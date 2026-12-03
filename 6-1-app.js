@@ -1,0 +1,638 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
+const $app = document.getElementById('app');
+const WA = '201068222064';
+const PAY = {
+  number: '01016667714',
+  bank: { name: 'Commercial International Bank (CIB Egypt)', holder: 'Abdalla Moshref Elgareb Abdelrazak', iban: 'EG760010021700000100067288267', swift: 'CIBEEGCXXXX' },
+};
+const MARGIN = 50;
+const ST = ['تمام', 'تحت الإجراء', 'مرفوض'];
+const SL = s => (s === 'تمام' ? 'تم الدفع' : s);
+const stCls = s => (s === 'تمام' ? 'ok' : s === 'مرفوض' ? 'no' : 'wip');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+
+let CAT, FEES = {}, STATS;
+const state = { nat: ls.get('gm_nat', 'مصري'), q: '' };
+
+/* ---------- icons ---------- */
+const I = {
+  home: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></svg>',
+  plane: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 12.2 21.5 3l-4.8 18-5.6-6.2z"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm2 5h8v2H8zm0 4h8v2H8zm0 4h5v2H8z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a8 8 0 00-8 8c0 1.6.5 3.1 1.3 4.4L4 20l5.8-1.2c.7.2 1.4.2 2.2.2a8 8 0 100-16z"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>',
+};
+
+/* ---------- data ---------- */
+async function load() {
+  const [c, f, s] = await Promise.all([
+    fetch('catalog.json').then(r => r.json()),
+    fetch('fees.json').then(r => r.json()).catch(() => ({})),
+    fetch('stats.json').then(r => r.json()).catch(() => null),
+  ]);
+  CAT = c; FEES = f; STATS = s;
+}
+const flagUrl = cc => (cc ? `https://flagcdn.com/w80/${cc}.png` : '');
+const flagImg = cc => `<img class="flag" loading="lazy" alt="" src="${flagUrl(cc)}" onerror="this.style.visibility='hidden'">`;
+const destList = () => (CAT.byNat[state.nat] || []);
+const destInfo = en => CAT.dests[en] || { ar: en, region: '' };
+// Single blended total: official fee + 100. Null when official fee is not confirmed.
+const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
+const RETAIL = { Moldova: 370, Serbia: 450, Montenegro: 450 };
+const totalOf = en => { if (RETAIL[en] != null) return RETAIL[en]; const f = feeOf(en); return f ? f.usd + MARGIN : null; };
+
+const ALB = {
+  inv: { id: 'inv', title: 'دعوة ألبانيا سياحية', usd: 50, sub: 'خطاب دعوة رسمي من جوميا ترافيل', docs: [['passport', 'صورة الجواز', true]], travel: true },
+  tour: {
+    id: 'tour', title: 'تأشيرة ألبانيا السياحية الإلكترونية', usd: 80, sub: 'الدعوة + تقديم الطلب على التأشيرة الإلكترونية',
+    docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية 47×36 مم', true], ['bank', 'كشف حساب بنكي آخر 12 شهر', true], ['salary', 'تعريف راتب', true], ['biz', 'سجل تجاري + بطاقة ضريبية (لأصحاب الأعمال)', false], ['student', 'شهادة قيد (للطلاب)', false]], travel: true,
+  },
+  tr45: { id: 'tr45', title: 'تأشيرة تركيا الإلكترونية (للمصريين فوق 45 سنة)', egp: 3000, tag: 'للمصريين', cc: 'tr', dest_en: 'Turkey', dest_ar: 'تركيا', sub: 'فوق 45 سنة (وتحت 15) من غير تأشيرة داعمة. من 15 لـ 45 سنة لازم تأشيرة شنجن/أمريكا/بريطانيا/أيرلندا سارية أو إقامة.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية', true]], travel: false },
+  inves: { id: 'inves', title: 'تأشيرة ألبانيا مستثمر (إقامة سنوية)', eur: 5000, sub: 'تأسيس شركة + تصريح عمل + فيزا D + مكتب افتراضي لمدة سنة', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية', true], ['other', 'مستندات أخرى (إن وجدت)', false]], travel: false },
+};
+const priceText = p => (p.egp ? `${p.egp.toLocaleString('en')} جنيه` : p.usd ? `$${p.usd}` : p.eur ? `€${p.eur.toLocaleString('en')}` : '');
+
+/* ---------- layout ---------- */
+function topbar(title, sub, { back = true, owner = false } = {}) {
+  return `<div class="hdr"><div class="toprow">
+    ${back ? `<a class="icobtn" href="javascript:history.back()" aria-label="رجوع">${I.back}</a>` : `<span class="icobtn" style="opacity:0"></span>`}
+    <div class="hdr-title">${title}</div>
+    ${owner ? `<a class="icobtn" href="#/owner/orders">${I.doc}</a>` : `<a class="icobtn" href="#/">${I.home}</a>`}
+  </div>${sub ? `<div class="hdr-sub">${sub}</div>` : ''}</div>`;
+}
+function nav(active) {
+  const it = (h, k, ic, t) => `<a class="navitem ${active === k ? 'active' : ''}" href="${h}">${I[ic]}<span>${t}</span></a>`;
+  return `<div class="navbar">${it('#/', 'home', 'home', 'الرئيسية')}${it('#/visas', 'visas', 'doc', 'التأشيرات')}${it('#/flights', 'flights', 'plane', 'الطيران')}${it('#/orders', 'orders', 'search', 'طلباتي')}${it('#/support', 'support', 'chat', 'الدعم')}</div>`;
+}
+function natChips() {
+  return `<div class="chips">${CAT.nats.map(n => `<button class="chip ${n === state.nat ? 'on' : ''}" data-nat="${n}">${n}</button>`).join('')}</div>`;
+}
+function destCard(d) {
+  const info = destInfo(d.en), t = totalOf(d.en);
+  return `<a class="item" href="#/dest/${encodeURIComponent(d.en)}">
+    ${flagImg(info.cc)}
+    <div class="info"><div class="dname">${esc(info.ar)} <span style="font-size:10.5px;color:#6B7899;font-weight:600">${esc(d.en)}</span>${d.cond ? '<span class="tag warn">بشروط</span>' : ''}${d.en === 'Serbia' ? '<span class="tag warn">لجنسيات محددة</span>' : ''}${d.en === 'Philippines' && state.nat === 'مصري' ? '<span class="tag">جديد</span>' : ''}</div>
+    <div class="muted">${esc(d.st)}${d.stay ? ' · ' + esc(d.stay) : ''}</div></div>
+    <div style="text-align:left">${t != null ? `<div class="price">$${t}</div>` : `<div class="price-pending">يتأكد السعر قبل الدفع</div>`}</div></a>`;
+}
+function albaniaCard(p) {
+  return `<div class="card" style="border:1.5px solid #0B3EDF;background:linear-gradient(135deg,#F7F9FF,#fff)">
+    <div class="drow">${flagImg(p.cc || 'al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${p.sub}</div></div></div>
+    <div class="orow" style="margin-top:10px"><div class="price">${priceText(p)}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div></div>`;
+}
+
+/* ---------- views ---------- */
+const WHERE_FIRST = ['Albania', 'Turkey', 'Serbia', 'Montenegro', 'Moldova'];
+function whereHref(en) { return en === 'Albania' ? '#/albania' : '#/dest/' + encodeURIComponent(en); }
+function vWhere() {
+  const nm = en => en === 'Albania' ? { ar: 'ألبانيا', cc: 'al' } : destInfo(en);
+  const rest = Object.keys(CAT.dests).filter(en => !WHERE_FIRST.includes(en)).sort((a, b) => destInfo(a).ar.localeCompare(destInfo(b).ar, 'ar'));
+  const row = en => { const i = nm(en); return `<a class="item" href="${whereHref(en)}">${flagImg(i.cc)}<div class="info"><div class="dname">${esc(i.ar)} <span style="font-size:10.5px;color:#6B7899;font-weight:600">${esc(en)}</span></div></div></a>`; };
+  return `${topbar('قول لنا عايز تسافر فين؟', 'اختر الدولة')}<div class="screen"><div class="card"><div class="items">${WHERE_FIRST.concat(rest).map(row).join('')}</div></div></div>${nav('home')}`;
+}
+
+function homeDestCard(en) {
+  const i = destInfo(en), t = totalOf(en);
+  return `<div class="card" style="border:1.5px solid #0B3EDF;background:linear-gradient(135deg,#F7F9FF,#fff)">
+    <div class="drow">${flagImg(i.cc)}<div class="info"><div class="dname">تأشيرة ${esc(i.ar)}</div><div class="muted">${esc(en)}</div></div></div>${en === 'Serbia' ? '<div style="margin-top:8px"><span class="tag warn">لجنسيات محددة</span></div>' : ''}
+    <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? '$' + t : 'السعر يتأكد قبل الدفع'}</div><a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div></div>`;
+}
+function vHome() {
+  return `${`<div class="hdr"><div class="toprow"><span class="icobtn" style="opacity:0"></span>
+    <div class="brand"><div class="logo-badge"><img src="logo.png" alt="Gomia Travel"></div><div class="brandname">جوميا ترافيل</div></div>
+    <a class="icobtn" href="#/owner">${'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 12a4.4 4.4 0 100-8.8A4.4 4.4 0 0012 12zm0 2.2c-3 0-8.8 1.5-8.8 4.4V21h17.6v-2.4c0-2.9-5.8-4.4-8.8-4.4z"/></svg>'}</a></div>
+
+    <div class="hdr-sub"><span class="hdr-pill">للتأشيرات السياحية والدعوات وحجز الطيران والفنادق</span></div></div>`}
+  <div class="screen">
+    <a class="hero" href="#/apply/inv"><h3>دعوات ألبانيا للتقديم على التأشيرة السياحية</h3><p>دعوة سياحية من شركة سياحة ألبانية مسجلة<br>الأوراق المطلوبة: صورة الجواز وتحديد ميعاد السفر.<br>مدة الإصدار: يوم عمل واحد.<br>السعر: 50 دولار فقط</p><span class="cta">اطلب دعوتك الآن</span></a>
+    <div class="squares">
+      <a class="sq" href="#/visas">${I.doc}<span>تأشيرات</span></a>
+      <a class="sq" href="#/flights">${I.plane}<span>حجز طيران</span></a>
+      <a class="sq" href="#/orders">${I.search}<span>تتبع الطلب</span></a>
+    </div>
+    <a class="card" href="#/where" style="display:block;text-align:center;border:1.5px solid #0B3EDF"><div class="dname" style="font-size:16px">قول لنا عايز تسافر فين؟</div><div class="muted" style="margin-top:4px">اضغط واختر الدولة</div></a>
+    <div class="sec-title">التأشيرات المتاحة</div>
+    ${albaniaCard(ALB.tour)}${['Serbia', 'Moldova', 'Montenegro'].map(homeDestCard).join('')}${state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}
+  </div>${nav('home')}`;
+}
+
+function vAlbania() {
+  return `${topbar('دعوات ألبانيا سياحة', 'جوميا ترافيل · تيرانا')}
+  <div class="screen">
+    <div class="dest-hero"><h2>دعوة ألبانيا السياحية</h2><p>دعوة رسمية من شركة جوميا ترافيل المسجلة في تيرانا، ترفع فيها صورة الجواز وتحدد موعد السفر.</p>
+      <div class="pricebox"><span>سعر الدعوة</span><b>$${ALB.inv.usd}</b></div></div>
+    <a class="bigbtn" href="#/apply/inv" style="margin-bottom:14px">اطلب الدعوة الآن</a>
+    <div class="card"><div class="sec-title" style="margin-top:0">خطوات الطلب</div><ol class="steps">
+      <li><b>١</b>املأ بياناتك وارفع صورة الجواز وحدد موعد السفر</li><li><b>٢</b>ادفع بتحويل بنكي أو فودافون كاش أو إنستا باي وارفع إيصال التحويل</li><li><b>٣</b>جوميا تراجع الدفع وتؤكد طلبك، وتتابع الحالة من التطبيق</li></ol></div>
+    <div class="sec-title">خدمات ألبانيا الأخرى</div>
+    ${albaniaCard(ALB.tour)}${albaniaCard(ALB.inves)}
+    <div class="note">مدة دراسة التأشيرة الإلكترونية 15 يوم عمل كحد أدنى بعد الدفع، وقد تصل إلى 30 يوم عمل في حالات استثنائية. رسوم السفارة الرسمية تُدفع بشكل منفصل وتختلف حسب الجنسية (35 يورو للمصريين).</div>
+  </div>${nav('visas')}`;
+}
+
+const CATS = { free: 'بدون تأشيرة', voa: 'عند الوصول', eta: 'تصريح ETA', evisa: 'تأشيرة إلكترونية', req: 'تتطلب تأشيرة' };
+function catBoxes(s) {
+  s = s || STATS?.stats?.[state.nat]; if (!s) return '';
+  const b = k => `<a href="#/cat/${k}"><b>${s[k]}</b><span>${CATS[k]}</span></a>`;
+  return `<div class="statbox">${b('free')}${b('voa')}${b('eta')}</div><div class="statbox">${b('evisa')}${b('req')}</div>`;
+}
+function vCat(k) {
+  const L = STATS?.lists?.[state.nat]?.[k] || [];
+  const online = new Set(destList().map(d => d.en));
+  return `${topbar(CATS[k] || 'الوجهات', 'جواز ' + state.nat)}<div class="screen">${natChips()}
+    <div class="sec-title" style="margin-top:0">${L.length} وجهة · ${CATS[k] || ''}</div>
+    <div class="card"><div class="items">${L.map(([en, ar, cc]) => { const inner = `${cc ? flagImg(cc) : ''}<div class="info"><div class="dname">${esc(ar)} <span style="font-size:10.5px;color:#6B7899;font-weight:600">${esc(en)}</span></div></div>`; return online.has(en) ? `<a class="item" href="#/dest/${encodeURIComponent(en)}">${inner}<div class="price-pending" style="color:#0B3EDF">قدم عبر جوميا</div></a>` : `<div class="item">${inner}</div>`; }).join('')}</div></div>
+    <div class="small" style="text-align:center">المصدر: ${esc(STATS?.source || '')}. لقطة بتاريخ ${esc(STATS?.fetched || '')}، وليست بيانات لحظية.</div></div>${nav('visas')}`;
+}
+
+function vVisas() {
+  const q = state.q.trim().toLowerCase();
+  const list = destList().filter(d => !q || d.en.toLowerCase().includes(q) || destInfo(d.en).ar.includes(state.q.trim()));
+  const regions = {};
+  list.forEach(d => { (regions[destInfo(d.en).region || 'أخرى'] ||= []).push(d); });
+  const order = Object.keys(regions).sort((a, b) => regions[b].length - regions[a].length);
+  return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
+  <div class="screen">${natChips()}
+    ${catBoxes()}
+    <div class="search">${I.search}<input id="q" placeholder="ابحث عن دولة" value="${esc(state.q)}" autocomplete="off"></div>
+    ${q ? `<div class="sec-title">${list.length} وجهة بجواز ${state.nat}</div>` : ''}
+    ${q ? order.map(r => `<details class="region" open><summary><span>${r}</span><span class="muted">${regions[r].length}</span></summary><div class="items">${regions[r].map(destCard).join('')}</div></details>`).join('') : '<div id="promo-area" style="min-height:8px"></div>'}
+    <div class="small" style="text-align:center;margin-top:8px">الأسعار شاملة كل الرسوم</div>
+  </div>${nav('visas')}`;
+}
+
+const DETAILS = {
+  Serbia: { time: 'مدة المعالجة غير محددة رسميًا في صفحة التقديم؛ تُؤكد بعد مراجعة الطلب', docs: ['جواز سفر ساري 90 يومًا على الأقل بعد تاريخ المغادرة وبه صفحتان فارغتان ومُصدر خلال آخر 10 سنوات', 'صورة شخصية 3.5×4.5 سم', 'نموذج الطلب إلكترونيًا عبر بوابة welcometoserbia.gov.rs (بحساب eID)', 'إثبات غرض الزيارة (للسياحة: إثبات دفع الرحلة أو الحجز)', 'تأمين سفر وعلاج ساري', 'إثبات الإقامة والملاءة المالية'], note: 'قد تصدر التأشيرة كتصريح سفر رقمي أو ملصق (استيكر) وهذا لا يمكن تأكيده مسبقًا. الرسوم 90 يورو.', src: 'https://www.mfa.rs/en/citizens/travel-serbia/visa-requirements' },
+  Moldova: { time: 'فحص الطلب حتى 10 أيام تقويمية وقد يمتد إلى 20 يومًا', docs: ['جواز سفر ساري', 'صورة شخصية حديثة', 'تأمين طبي للسفر يغطي كامل مدة الإقامة', 'كشف حساب بنكي (لا يقل عن 30 يورو يوميًا وبحد أدنى 300 يورو)', 'إثبات غرض الزيارة والإقامة'], note: 'رسوم تأشيرة الإقامة القصيرة (C) 60 يورو.', src: 'https://www.mfa.gov.md/en/content/types-visas-requirements' },
+  Georgia: { time: 'لا يقل عن 5 أيام عمل لاتخاذ القرار', docs: ['جواز سفر ساري 3 أشهر بعد انتهاء التأشيرة وبه صفحتان فارغتان', 'صورة شخصية خلال آخر 6 أشهر', 'بطاقة فيزا أو ماستر للدفع', 'عند الحدود: إثبات غرض السفر وحجز الإقامة وتأمين سفر وإثبات ملاءة مالية'], note: 'الرسوم 20 دولارًا + 2% رسوم بوابة الدفع. التقديم بالإنجليزية.', src: 'https://www.evisa.gov.ge/GeoVisa/en/Home/FAQ' },
+  Azerbaijan: { time: 'التأشيرة الإلكترونية العادية خلال 3 أيام عمل (أو 3 ساعات للمستعجلة)', docs: ['جواز سفر ساري 3 أشهر بعد انتهاء التأشيرة', 'بطاقة فيزا أو ماستر أو UnionPay أو JCB للدفع'], note: 'الرسم الرسمي 20 دولارًا + 9 دولارات رسوم خدمة. لم نتأكد بعد أن جواز المصريين مؤهل للتأشيرة الإلكترونية، لذلك لا يظهر سعر وتُؤكد الأهلية قبل الدفع.', src: 'https://evisa.gov.az/information' },
+  Montenegro: { time: '', docs: [], note: 'متطلبات ورسوم مونتينيجرو للمصريين لم تُؤكد بعد من مصدر رسمي، وتُؤكد قبل الدفع.', src: '' }
+};
+function vDest(en) {
+  const d = destList().find(x => x.en === en) || { en, st: 'تأشيرة إلكترونية', stay: '' };
+  const info = destInfo(en), t = totalOf(en);
+  return `${topbar('تأشيرة ' + esc(info.ar), 'المتطلبات حسب الجنسية')}
+  <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(info.cc)}<h2>تأشيرة ${esc(info.ar)}</h2></div>
+    <p>${esc(d.st)}${d.stay ? ' · مدة الإقامة ' + esc(d.stay) : ''} · لجواز ${state.nat}</p>
+    ${t != null ? `<div class="pricebox"><span>شامل كل الرسوم</span><b>$${t}</b></div>` : `<div class="pricebox"><span>يتأكد السعر قبل الدفع</span></div>`}</div>
+    <div class="card"><div class="sec-title" style="margin-top:0">خطوات التقديم</div><ol class="steps"><li><b>١</b>اكتب اسمك وأرقام التواصل وإيميلك</li><li><b>٢</b>ارفع المستندات المطلوبة من التطبيق</li><li><b>٣</b>ادفع وتابع حالة طلبك لحد صدور التأشيرة</li></ol></div>
+    ${DETAILS[en] ? `<div class="card"><div class="sec-title" style="margin-top:0">المستندات والمدة</div>${DETAILS[en].time ? `<div class="small" style="margin-bottom:6px"><b>المدة:</b> ${esc(DETAILS[en].time)}</div>` : ''}${DETAILS[en].docs.length ? `<ul class="list">${DETAILS[en].docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="small">${esc(DETAILS[en].note)}</div>${DETAILS[en].src ? `<div class="small" style="margin-top:6px;direction:ltr;word-break:break-all">المصدر الرسمي: ${esc(DETAILS[en].src)}</div>` : ''}</div>` : `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div><ul class="list"><li>صورة جواز السفر (صفحة البيانات)</li><li>صورة شخصية حديثة بخلفية بيضاء</li></ul><div class="small">قد تُطلب مستندات إضافية حسب الوجهة، وسنبلغك بها بعد مراجعة طلبك.</div></div>`}
+    ${en === 'Turkey' && state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}
+    <div class="note">${d.cond ? 'هذه الوجهة لها شروط خاصة لجنسيتك. ' : ''}السعر والمتطلبات تُؤكد لجنسيتك من الموقع الرسمي قبل الدفع.</div>
+    <a class="bigbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a><div class="small" style="text-align:center;margin-top:8px">التقديم كامل من داخل التطبيق</div>
+  </div>${nav('visas')}`;
+}
+
+/* ----- apply wizard ----- */
+const draft = { step: 1, data: {}, files: {} };
+function productFor(kind, en) {
+  if (ALB[kind]) { const p = ALB[kind]; return { title: p.title, docs: p.docs, travel: p.travel, usd: p.usd ?? null, ptext: priceText(p), dest_en: p.dest_en || 'Albania', dest_ar: p.dest_ar || 'ألبانيا', visa_kind: p.id }; }
+  const info = destInfo(en), t = totalOf(en);
+  return { title: 'تأشيرة ' + info.ar, docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية بخلفية بيضاء', true], ['other', 'مستندات أخرى (إن طُلبت)', false]], travel: false, usd: t, ptext: t != null ? '$' + t : '', dest_en: en, dest_ar: info.ar, visa_kind: 'catalog' };
+}
+function vApply(kind, en) {
+  const key = kind + '|' + (en || '');
+  draft.kind = kind; draft.en = en;
+  if (draft.key !== key) { Object.assign(draft, { key, step: 1, data: { nationality: state.nat }, files: {} }); }
+  const p = productFor(kind, en);
+  const bar = kind === 'inv' ? '' : `<div class="steps-bar"><div class="${draft.step >= 1 ? 'on' : ''}">١ بياناتك</div><div class="${draft.step >= 2 ? 'on' : ''}">٢ المستندات</div><div class="">٣ دفع وتتبع</div></div>`;
+  const d = draft.data;
+  let body;
+  if (kind === 'inv') {
+    body = `<form id="finv">
+      <div class="upl"><div class="t"><span>صورة الجواز</span><span class="req">مطلوب</span></div><input type="file" data-k="passport" accept="image/*,application/pdf"><div class="ok" id="ok-passport">${draft.files.passport ? '✓ ' + esc(draft.files.passport.name) : ''}</div></div>
+      <label class="f"><span>تاريخ السفر (من) *</span><input class="in ltr" name="travel_from" type="date" required value="${esc(d.travel_from)}"></label>
+      <label class="f"><span>تاريخ السفر (إلى) *</span><input class="in ltr" name="travel_to" type="date" required value="${esc(d.travel_to)}"></label>
+      <label class="f"><span>رقم الواتساب لإرسال الدعوة عليه *</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(d.phone)}"></label>
+      <label class="f"><span>البريد الإلكتروني *</span><input class="in ltr" name="email" type="email" required value="${esc(d.email)}"></label>
+      <button class="bigbtn" type="submit" id="send">إرسال الطلب والانتقال للدفع</button></form>`;
+  } else if (draft.step === 1) {
+    body = `<form id="f1">
+      <label class="f"><span>الاسم الكامل *</span><input class="in" name="name" required value="${esc(d.name)}"></label>
+      <label class="f"><span>رقم التواصل (واتساب) *</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(d.phone)}"></label>
+      <label class="f"><span>رقم طوارئ *</span><input class="in ltr" name="emergency_phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(d.emergency_phone)}"></label>
+      <label class="f"><span>البريد الإلكتروني *</span><input class="in ltr" name="email" type="email" required value="${esc(d.email)}"></label>
+      <label class="f"><span>ملاحظات</span><textarea class="in" name="notes" rows="2">${esc(d.notes)}</textarea></label>
+      <button class="bigbtn" type="submit">التالي</button></form>`;
+  } else {
+    body = `<form id="f2">${p.docs.map(([k, t, req]) => `<div class="upl"><div class="t"><span>${t}</span><span class="req ${req ? '' : 'opt'}">${req ? 'مطلوب' : 'اختياري'}</span></div>
+      <input type="file" data-k="${k}" accept="image/*,application/pdf" ${k === 'passport' || k === 'photo' ? '' : ''}>
+      <div class="ok" id="ok-${k}">${draft.files[k] ? '✓ ' + esc(draft.files[k].name) : ''}</div></div>`).join('')}
+      <div class="small" style="margin-bottom:10px">الصور تُضغط تلقائيًا قبل الرفع. الملفات الأخرى بحد أقصى 8 ميجا.</div>
+      <button class="bigbtn" type="submit" id="send">إرسال الطلب والانتقال للدفع</button>
+      <button class="ghost" type="button" id="prev" style="margin-top:10px">رجوع للبيانات</button></form>`;
+  }
+  return `${topbar(p.title, p.ptext ? 'السعر: <bdi>' + p.ptext + '</bdi>' + (kind === 'tour' ? ' (دعوة + تقديم)' : '') : 'السعر يتأكد قبل الدفع')}
+  <div class="screen">${bar}${kind === 'tour' ? '<div class="note">رسوم السفارة الرسمية تُدفع بشكل منفصل حسب الجنسية.</div>' : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${body}</div>${nav('visas')}`;
+}
+
+async function compress(file) {
+  if (!file.type.startsWith('image/')) return { blob: file, ext: (file.name.split('.').pop() || 'pdf').toLowerCase(), type: file.type };
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const max = 1800, sc = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+    return { blob, ext: 'jpg', type: 'image/jpeg' };
+  } catch { return { blob: file, ext: (file.name.split('.').pop() || 'jpg').toLowerCase(), type: file.type }; }
+  finally { URL.revokeObjectURL(url); }
+}
+const rid = () => crypto.randomUUID();
+async function upload(file, folder, kind) {
+  if (file.size > 25 * 1024 * 1024) throw new Error('الملف كبير جدًا');
+  const { blob, ext, type } = await compress(file);
+  if (blob.size > 8 * 1024 * 1024) throw new Error('حجم الملف أكبر من 8 ميجا');
+  const path = `${folder}/${kind}-${rid().slice(0, 8)}.${ext.replace(/[^a-z0-9]/g, '') || 'bin'}`;
+  const { error } = await sb.storage.from('docs').upload(path, blob, { contentType: type || 'application/octet-stream', upsert: false });
+  if (error) throw new Error('تعذر رفع الملف: ' + error.message);
+  return path;
+}
+function saveLocal(code, phone) {
+  const o = ls.get('gm_orders', []).filter(x => x.code !== code); o.unshift({ code, phone, at: Date.now() }); ls.set('gm_orders', o);
+}
+
+/* ----- payment ----- */
+async function vPay(code) {
+  const phone = ls.get('gm_orders', []).find(x => x.code === code)?.phone;
+  if (!phone) return `${topbar('الدفع', '', { back: false })}<div class="screen"><div class="card">افتح صفحة تتبع الطلب وأدخل رقم الطلب ورقم موبايلك.<a class="bigbtn" style="margin-top:12px" href="#/track">تتبع الطلب</a></div></div>${nav('orders')}`;
+  const { data: o, error } = await sb.rpc('get_order', { p_code: code, p_phone: phone });
+  if (error || !o) return `${topbar('الدفع', '')}<div class="screen"><div class="card">تعذر تحميل الطلب.</div></div>${nav('orders')}`;
+  return payView(o, phone);
+}
+function amountOf(o) {
+  if (o.price_usd != null) return '$' + Number(o.price_usd);
+  return o.applicant?.price_text || null;
+}
+function payView(o, phone) {
+  const amt = amountOf(o);
+  const paid = o.payment_status === 'تمام', rej = o.payment_status === 'مرفوض';
+  const method = state.method || o.pay_method || 'bank';
+  const mdetail = method === 'bank' ? `
+      <div class="kv"><span class="k">البنك</span><span class="v">${PAY.bank.name}</span></div>
+      <div class="kv"><span class="k">اسم الحساب</span><span class="v">${PAY.bank.holder}</span></div>
+      <div class="kv"><span class="k">IBAN</span><span class="v">${PAY.bank.iban}</span><button class="copy" data-copy="${PAY.bank.iban}">نسخ</button></div>
+      <div class="kv"><span class="k">SWIFT</span><span class="v">${PAY.bank.swift}</span><button class="copy" data-copy="${PAY.bank.swift}">نسخ</button></div>`
+    : `<div class="kv"><span class="k">${method === 'vodafone' ? 'رقم فودافون كاش' : 'رقم إنستا باي'}</span><span class="v">${PAY.number}</span><button class="copy" data-copy="${PAY.number}">نسخ</button></div>
+       <div class="kv"><span class="k">الاسم</span><span class="v">${PAY.bank.holder}</span></div>`;
+  const status = `<div class="card"><div class="orow"><b>حالة الدفع</b><span class="badge b-${stCls(o.payment_status)}">${paid ? 'تم الدفع' : rej ? 'مرفوض' : o.has_receipt ? 'تحت الإجراء (الإيصال قيد التحقق)' : 'بانتظار الدفع'}</span></div>
+    ${o.owner_note ? `<div class="small" style="margin-top:8px">ملاحظة من جوميا: ${esc(o.owner_note)}</div>` : ''}</div>`;
+  let pay = '';
+  if (amt == null) pay = `<div class="note">سعر طلبك يتأكد من الموقع الرسمي. هنراجع الطلب ونحدد لك المبلغ النهائي هنا في التطبيق، وبعدها تدفع.</div>`;
+  else if (!paid) pay = `<div class="sec-title" style="margin-top:4px">اختر وسيلة الدفع</div>
+    <div class="methods">
+      <button class="method ${method === 'bank' ? 'on' : ''}" data-method="bank"><span class="ic">🏦</span>تحويل بنكي</button>
+      <button class="method ${method === 'vodafone' ? 'on' : ''}" data-method="vodafone"><span class="ic">📱</span>فودافون كاش</button>
+      <button class="method ${method === 'instapay' ? 'on' : ''}" data-method="instapay"><span class="ic">⚡</span>إنستا باي</button></div>
+    <div class="card"><div class="orow" style="margin-bottom:6px"><b>المبلغ المطلوب</b><span class="price" style="font-size:22px">${amt}</span></div>${mdetail}</div>
+    <div class="card"><div class="sec-title" style="margin:0 0 8px">ارفع إيصال التحويل</div>
+      <div class="upl" style="margin:0"><input type="file" id="rcpt" accept="image/*,application/pdf"><div class="ok" id="rcpt-ok"></div></div>
+      <button class="bigbtn" id="subrcpt" style="margin-top:12px" ${o.has_receipt ? '' : ''}>${o.has_receipt ? 'استبدال الإيصال' : 'إرسال الإيصال'}</button>
+      <div class="small" style="margin-top:8px">بعد الإرسال تراجع جوميا التحويل وتؤكد الدفع. حالة الطلب تتغير فقط بعد التأكد.</div></div>`;
+  else pay = `<div class="note green">تم تأكيد الدفع. شكرًا لك.</div>`;
+  return `${topbar('دفع وتتبع', 'طلب رقم ' + o.code)}<div class="screen" data-code="${o.code}" data-phone="${esc(phone)}">
+    <div class="steps-bar"><div class="on">١ بياناتك</div><div class="on">٢ المستندات</div><div class="on">٣ دفع وتتبع</div></div>
+    <div class="card"><div class="orow"><div><div class="dname">${esc(o.destination_ar || 'طلب طيران')}</div><div class="muted">${esc(o.applicant?.product_title || '')}</div></div><span class="badge b-${stCls(o.order_status)}">${esc(SL(o.order_status))}</span></div>
+      <div class="kv" style="margin-top:8px"><span class="k">رقم الطلب (احتفظ به)</span><span class="v">${o.code}</span><button class="copy" data-copy="${o.code}">نسخ</button></div></div>
+    ${status}${pay}
+    <a class="wabtn" href="https://wa.me/${WA}?text=${encodeURIComponent('بخصوص طلبي رقم ' + o.code)}" target="_blank" rel="noopener">تواصل مع الدعم على واتساب</a>
+  </div>${nav('orders')}`;
+}
+
+/* ----- track / orders ----- */
+function vTrack() {
+  return `${topbar('تتبع الطلب', 'أدخل رقم الطلب ورقم الموبايل')}<div class="screen"><form id="ftrack">
+    <label class="f"><span>رقم الطلب</span><input class="in ltr" name="code" placeholder="GM-XXXXXX" required style="text-transform:uppercase"></label>
+    <label class="f"><span>رقم الموبايل المسجل في الطلب</span><input class="in ltr" name="phone" type="tel" required></label>
+    <button class="bigbtn" type="submit">بحث</button></form></div>${nav('orders')}`;
+}
+async function vOrders() {
+  const mine = ls.get('gm_orders', []);
+  const res = await Promise.all(mine.map(async m => { const { data } = await sb.rpc('get_order', { p_code: m.code, p_phone: m.phone }); return data; }));
+  const rows = res.filter(Boolean);
+  return `${topbar('طلباتي', '', { back: false })}<div class="screen">
+    ${rows.length ? rows.map(o => `<a class="card" style="display:block" href="#/pay/${o.code}"><div class="orow"><div><div class="dname">${esc(o.destination_ar || 'طلب طيران')}</div><div class="muted">${o.code} · ${new Date(o.created_at).toLocaleDateString('ar-EG')}</div></div><span class="badge b-${stCls(o.order_status)}">${esc(SL(o.order_status))}</span></div>
+      <div class="muted" style="margin-top:6px">الدفع: ${o.payment_status === 'تمام' ? 'تم الدفع' : o.payment_status === 'مرفوض' ? 'مرفوض' : o.has_receipt ? 'تحت الإجراء' : 'بانتظار الدفع'}</div></a>`).join('') : `<div class="card" style="text-align:center"><div class="muted">لا توجد طلبات على هذا الجهاز بعد</div></div>`}
+    <a class="ghost" href="#/track">تتبع طلب برقم الطلب</a></div>${nav('orders')}`;
+}
+
+/* ----- flights (price search, booking on partner sites) ----- */
+const FL_TO = [["ألبانيا", "Albania", "TIA"], ["تركيا", "Turkey", "IST"], ["جورجيا", "Georgia", "TBS"], ["أوزبكستان", "Uzbekistan", "TAS"], ["كينيا", "Kenya", "NBO"], ["سريلانكا", "Sri Lanka", "CMB"], ["تنزانيا", "Tanzania", "DAR"], ["إندونيسيا", "Indonesia", "DPS"], ["الأردن", "Jordan", "AMM"], ["تايلاند", "Thailand", "BKK"], ["نيبال", "Nepal", "KTM"], ["فيتنام", "Vietnam", "SGN"], ["الفلبين", "Philippines", "MNL"], ["ماليزيا", "Malaysia", "KUL"], ["المغرب", "Morocco", "CMN"], ["تونس", "Tunisia", "TUN"], ["الجزائر", "Algeria", "ALG"], ["السعودية", "Saudi Arabia", "RUH"], ["الإمارات", "United Arab Emirates", "DXB"], ["قطر", "Qatar", "DOH"], ["الكويت", "Kuwait", "KWI"], ["البحرين", "Bahrain", "BAH"], ["عُمان", "Oman", "MCT"], ["لبنان", "Lebanon", "BEY"], ["العراق", "Iraq", "BGW"], ["أذربيجان", "Azerbaijan", "GYD"], ["أرمينيا", "Armenia", "EVN"], ["صربيا", "Serbia", "BEG"], ["البوسنة", "Bosnia and Herzegovina", "SJJ"], ["مالديف", "Maldives", "MLE"], ["موريشيوس", "Mauritius", "MRU"], ["سيشل", "Seychelles", "SEZ"], ["إثيوبيا", "Ethiopia", "ADD"], ["جنوب أفريقيا", "South Africa", "JNB"], ["كمبوديا", "Cambodia", "PNH"], ["كولومبيا", "Colombia", "BOG"], ["البهاما", "Bahamas", "NAS"], ["بوليفيا", "Bolivia", "LPB"], ["السودان", "Sudan", "KRT"], ["الهند", "India", "DEL"], ["الصين", "China", "PEK"], ["اليابان", "Japan", "TYO"], ["كوريا الجنوبية", "South Korea", "ICN"], ["سنغافورة", "Singapore", "SIN"], ["بريطانيا", "United Kingdom", "LON"], ["فرنسا", "France", "PAR"], ["ألمانيا", "Germany", "FRA"], ["إيطاليا", "Italy", "ROM"], ["إسبانيا", "Spain", "MAD"], ["اليونان", "Greece", "ATH"], ["قبرص", "Cyprus", "LCA"], ["هولندا", "Netherlands", "AMS"], ["سويسرا", "Switzerland", "ZRH"], ["النمسا", "Austria", "VIE"], ["روسيا", "Russia", "MOW"], ["أمريكا", "United States", "NYC"], ["كندا", "Canada", "YTO"], ["البرازيل", "Brazil", "SAO"], ["أستراليا", "Australia", "SYD"], ["نيجيريا", "Nigeria", "LOS"], ["غانا", "Ghana", "ACC"], ["السنغال", "Senegal", "DSS"], ["أوغندا", "Uganda", "EBB"], ["رواندا", "Rwanda", "KGL"], ["زنزيبار (تنزانيا)", "Tanzania", "ZNZ"]];
+const FL_FROM = [["القاهرة", "Cairo", "CAI"], ["الإسكندرية", "Alexandria", "HBE"], ["شرم الشيخ", "Sharm El Sheikh", "SSH"], ["الغردقة", "Hurghada", "HRG"], ["الأقصر", "Luxor", "LXR"], ["أسوان", "Aswan", "ASW"], ["الرياض", "Riyadh", "RUH"], ["جدة", "Jeddah", "JED"], ["دبي", "Dubai", "DXB"], ["عمّان", "Amman", "AMM"], ["بغداد", "Baghdad", "BGW"], ["صنعاء", "Sanaa", "SAH"], ["تونس", "Tunis", "TUN"], ["الدار البيضاء", "Casablanca", "CMN"]];
+const FL_AIR = [["مصر للطيران", "https://www.egyptair.com/ar"], ["إير كايرو", "https://www.aircairo.com/"], ["نايل إير", "https://www.nileair.com/"], ["الخطوط السعودية", "https://www.saudia.com/"], ["طيران ناس", "https://www.flynas.com/ar"], ["الخطوط التركية", "https://www.turkishairlines.com/ar-int/"], ["طيران الإمارات", "https://www.emirates.com/eg/arabic/"], ["القطرية", "https://www.qatarairways.com/ar-eg/homepage.html"], ["الاتحاد", "https://www.etihad.com/ar-eg"], ["فلاي دبي", "https://www.flydubai.com/ar/"], ["العربية للطيران", "https://www.airarabia.com/ar"], ["الملكية الأردنية", "https://www.rj.com/ar"], ["بيجاسوس", "https://www.flypgs.com/ar"], ["ويز إير", "https://wizzair.com/"], ["الخطوط الإثيوبية", "https://www.ethiopianairlines.com/"]];
+function flLookup(list, v) { v = (v || '').trim(); return list.find(x => x[0] === v || x[1].toLowerCase() === v.toLowerCase()); }
+const FL_NAMES = {"IA":"Iraqi Airways","CZ":"China Southern Airlines","0I":"Meraj Airlines","VR":"Cabo Verde Airlines","LS":"Jet2.com","XL":"LATAM Airlines Ecuador","SM":"Air Cairo","NW":"Northwest Airlines","IP":"Pelita Air","R0":"Sapsan","3E":"Electra Airways","CS":"Chair Airlines","OT":"Aeropelican Air Services","3D":"DoKaSch","PN":"West Air","UT":"Utair","УТ":"Turukhan","НИ":"Khabarovsk Avia","9F":"Eurostar","2O":"Redemption Inc.","X3":"TUI fly Deutschland","DM":"Arajet","DE":"Condor","Q8":"Trans Air Congo","RL":"Royal Flight","KS":"FlyJaya","TT":"Texel Air Ltd","HX":"Hong Kong Airlines","2М":"Moldavian Airlines","2N":"NG Eagle","VV":"Pattaya Airways","P5":"Wingo","UL":"SriLankan Airlines","AA":"American Airlines","5C":"Challenge Airlines IL","B4":"BeOnd","Q3":"Anguilla Air Services","VK":"ValueJet","ML":"Sky Mali","C1":"Tectimes Sudamerica","5J":"Cebu Pacific","OP":"PassionAir","Z4":"Fly Red Sea","MM":"Peach","TO":"Transavia France","4N":"Air North","SP":"SATA Air Azores","IV":"GP Aviation","CD":"Corendon Dutch Airlines","WB":"RwandAir","VU":"Vietravel Airlines","B6":"jetBlue","TC":"Air Tanzania","FJ":"Fiji Airways","BP":"Air Botswana","IW":"Wings Air","LY":"EL AL","7M":"MAYAir","ИГ":"Komiaviatrans","SV":"Saudia","ZV":"Aerus","4S":"Red Sea Airlines","6D":"SmartWings Slovakia","BC":"Skymark Airlines","N8":"National Airlines","TN":"Air Tahiti Nui","6V":"Levu","9R":"SATENA","L5":"Red Air","LK":"Lao Skyway","SW":"Air Namibia","I7":"IndiaOne Air","W7":"Wings of Lebanon","3C":"Air Chathams","H9":"Himalaya Airlines","C5":"CommutAir","N2":"aero","AF":"Air France","TS":"Air Transat","KZ":"Nippon Cargo Airlines","L6":"Mauritania Airlines","PR":"Philippine Airlines","D7":"AirAsia X","K4":"Kalitta Air","OE":"Fly One (Romania)","1Y":"Electronic Data Systems Corporation","F7":"iFly","IH":"Southern Sky Airlines","1F":"INFINI Travel Information, Inc.","VT":"Air Tahiti","SL":"Thai Lion Air","UR":"Uganda Airlines","6Y":"SmartLynx Airlines Estonia","O4":"Andes Lineas Aereas","ПЭ":"Sochitransaero","CR":"UBM Aviation - OAG","CJ":"BA Cityflyer","9K":"Cape Air","TI":"Tailwind Airlines","ZT":"Titan Airways Limited","G8":"Guyane Express Fly","4O":"Air Montenegro","W8":"Cargojet Airways Ltd.","P2":"AirKenya","GT":"Air Guilin","MA":"Elitavia Malta","8E":"Bering Air","ZK":"Great Lakes Airlines","WL":"World Atlantic Airlines","M6":"Amerijet International Inc.","IN":"NAM Air","WA":"KLM Cityhopper","MZ":"Amakusa Airlines","ZI":"Aigle Azur","0E":"Northwest","B2":"Belavia","SY":"Sun Country Airlines","EQ":"TAME","BX":"Air Busan","OU":"Croatia Airlines","PF":"Primera Air","RK":"Ryanair UK","SI":"Blue Islands","JA":"JetSmart","FM":"Shanghai Airlines","7K":"MetroJet","W5":"Mahan Air","Y4":"Volaris","OA":"Olympic Air","NP":"Nile Air","R4":"Rano Air","NI":"Portugalia Airlines","RB":"SyrianAir","J2":"Azerbaijan Airlines","U4":"Buddha Air","QC":"Camair-Co","PX":"Air Niugini","MT":"Thomas Cook Airlines","SD":"Sudan Airways","HP":"PopulAir","LH":"Lufthansa","I8":"Izhavia","UU":"Air Austral","7D":"Maluti Sky","XM":"Zimex Aviation","8N":"Regional Air","7U":"Alpha Air Transport","LV":"Airzena","JG":"Airline Container Leasing Inc.","Y2":"Air Century","ZW":"Air Wisconsin","3A":"CKS Ferry","GP":"APG Airlines","B0":"La Compagnie","J0":"Buffalo Airways Ltd.","9U":"Air Moldova","UV":"Universal Airways","NT":"Binter Canarias","HB":"Greater Bay Airlines","1T":"Airfast Indonesia","UJ":"AlMasria Universal Airlines","RR":"Buzz","Y1":"Travel Technology Interactive SA","XJ":"Thai AirAsia X","5Z":"CemAir","P9":"APA Guam","AK":"AirAsia","TY":"Air Caledonie","8S":"Galistair","B3":"Bhutan Airlines","GK":"Jetstar Japan","DB":"Brit Air","HN":"Heston Airlines","ZA":"Sky Angkor Airlines","DS":"easyJet","KA":"Aero Nomad Airlines","8T":"Air Tindi","XQ":"SunExpress","CU":"Cubana","UE":"Ultimate Jet","PO":"Polar Air Cargo Worldwide, Inc.","KE":"Korean Air","CL":"Lufthansa CityLine","K9":"TezJet","QU":"Skyline Express Airline","LE":"St Barth Executive","ДЕ":"Kamchatka Aviation Enterprise","K6":"Air Cambodia","V3":"Carpatair","TE":"SkyTaxi","Ж1":"Azerbaijan Railways","BA":"British Airways","1P":"Worldspan","XH":"Special Ground Handling Service -XH","MC":"Air Mobility Command","DL":"Delta","6I":"Air Alsie","HK":"Skippers Aviation","TJ":"Tradewind Aviation","JF":"Jet Asia Airways","VD":"Vieques Air Link","ЖВ":"Estonian Railways","8M":"Myanmar Airways International","HV":"Transavia","Z0":"Norse Atlantic UK","AI":"Air India","YQ":"TAR México","ЖА":"Uzbek railway","G6":"Fly Arna","EB":"Wamos Air","8H":"BH Air","WU":"Western Air (Bahamas)","JW":"Vanilla Air","6J":"Solaseed Air","R1":"Zapways, Inc.","KW":"AeroStan","KT":"AirAsia Cambodia","LT":"LongJiang Airlines","BE":"Flybe","ZN":"Zambia Airways","4Y":"Discover Airlines","P3":"Porter Airlines","0A":"Emetebe Airlines","VO":"Universal Air","8I":"Insel Air Aruba","7C":"Jeju Air","SG":"SpiceJet","DI":"Marabu","DP":"Pobeda","9S":"Air Samarkand","АЧ":"2nd Arkhangelsk United Aviation Division","RC":"Atlantic Airways","AD":"Azul Airlines","QT":"Tampa Cargo","MK":"Air Mauritius","2F":"Azul Conecta","HU":"Hainan Airlines","T4":"TRIP Linhas Aéreas","GG":"Sky Lease I, Inc.","XB":"IATA - Clearing HouseInternational Air Transport Association","KH":"Kyrgyz Air","U7":"Tashkent Air","FA":"FlySafair","6B":"TUIfly Nordiс","E3":"East Asia Airlines","Y7":"NordStar","0Q":"Hydro - Quebec","R6":"DAT LT","WS":"WestJet","N4":"Nordwind Airlines","BS":"US-Bangla Airlines","XK":"Air Corsica","0M":"Premier Airlines","6T":"Longtail Aviation","9T":"ACT Havayollari A.S.","LU":"LATAM Airlines Chile","6F":"Fox Air","XZ":"AeroItalia","F9":"Frontier Airlines","AH":"Air Algerie","S2":"JetLite","C2":"CEIBA Intercontinental","EN":"AirDolomiti","JT":"Lion Air","1V":"Galileo International","AM":"Aeromexico","EG":"Ernest Airlines","O7":"Orenburzhye","B7":"Uni Air","6A":"Armenia Airways","J1":"OneJet","5G":"Shirak Avia","OQ":"Chongqing Airlines","KJ":"Air Incheon","H6":"European Air Charter","ТФ":"Avia Traffic Company","BK":"Okay Airways","PE":"People's","4X":"Avion Express Malta","EE":"Enugu Air","PC":"Pegasus Airlines","QP":"Akasa Air","L9":"Lumiwings","N6":"Nomad Aviation (PTY) Ltd.","SZ":"Somon Air","KC":"Air Astana","RJ":"Royal Jordanian","AW":"Africa World Airlines","UF":"Petroleum Air Services","SU":"Aeroflot","EZ":"Sun-Air","N7":"NORRA","IB":"Iberia","WJ":"JetSmart Argentina","BB":"Seaborne Airlines","FN":"Fastjet Zimbabwe","7E":"Sylt Air GmbH","GW":"GetJet Airlines","KY":"Kunming Airlines","5M":"Hi Fly Ltd","IR":"Iran Air","BF":"French Bee","5F":"Fly One","MF":"Xiamen Airlines","0O":"Air Ocean Airlines","RF":"Aero K","JP":"Adria Airways","A7":"Air Niamey","K2":"Yute Commuter Services","9Q":"Caicos Express Airways","HM":"Air Seychelles","LN":"Libyan Airlines","O6":"Avianca Brazil","A2":"Animawings","5W":"Wizz Air Abu Dhabi","S5":"Star Air","XA":"ARINC(Aeronautical Radio, Inc.)","2L":"Helvetic Airways","QF":"Qantas","UH":"Silk Avia","M3":"North Flying","KU":"Kuwait Airways","FX":"FedEx","OR":"TUIfly Netherlands","WV":"FlyNamibia","GS":"Tianjin Airlines","SX":"SkyWork Airlines","7T":"Trenitalia","HJ":"Humo Air","Ж2":"Armenian Railway","IE":"Solomon Airlines","O9":"NOVA Airlines","LO":"LOT Polish","LP":"LATAM Airlines Peru","P4":"Air Peace","A3":"Aegean Airlines","YS":"Flightlink","D2":"Severstal Air Company","1L":"CitizenPlane","2G":"Angara Airlines","H5":"CM Airlines","MW":"Malta Air","WF":"Widerøe","BT":"airBaltic","K7":"Mingalar","HO":"Juneyao Airlines","T7":"Twin Jet","LD":"AHK Air Hong Kong Limited","Ж4":"Georgian Railway","4H":"Air Congo","7Y":"Mann Yadanarpon Airlines","7Q":"FlyOne Asia","VI":"Volga-Dnepr Airlines","E9":"Iberojet","UX":"Air Europa","JC":"Japan Air Commuter","WT":"Swiftair","LC":"La Costeña","YC":"Yamal Airlines","LR":"avianca airlines Costa Rica","P1":"Public Charters","YM":"Montenegro Airlines","ZJ":"Zambezi Airlines","Ж0":"Turkmen Railway","OI":"Hinterland Aviation","UO":"HK Express","VB":"Viva Aerobus","KQ":"Kenya Airways","TZ":"Scoot","AS":"Alaska Airlines","WR":"WestJet Encore","BO":"BB Airways","4J":"JetAir Caribbean","R2":"Transair Senegal","HC":"Air Senegal","PK":"PIA","Ж3":"Belarusian Railway","II":"IBC Airways","T8":"Terra Avia","T3":"Eastern Airways","QZ":"Indonesia AirAsia","YJ":"Asian Wings Airways","AY":"Finnair","EP":"Iran Aseman Airlines","MS":"Egyptair","AJ":"Aztec Airways","8W":"Fly All Ways","4G":"Gazpromavia","8F":"STP Airways","X1":"Hahn Air Technologies","VH":"Viva Air Colombia","J5":"Alaska Seaplanes","IL":"Trigana Air Service","F1":"Farelogix","ГК":"Kosmos","7Z":"Z Air","9N":"Tropic Air","JN":"J&M Alaska Air","MU":"China Eastern","9B":"AccesRail","АЯ":"Aeroservis","SQ":"Singapore Airlines","FH":"Freebird Airlines","4V":"SkyUp Nistru","YU":"EuroAtlantic Airways","ВГ":"Vologda Air Company","Y9":"Lynx Air","MI":"SilkAir","DG":"Cebgo","HH":"Qanot Sharq","WX":"Cityjet","E4":"Enter Air","QH":"Bamboo Airways","JY":"InterCaribbean Airways","3L":"Air Arabia Abu Dhabi","K3":"Taquan Air","XS":"SITA - Airlines WorldwideTelecommunications and Information Svcs","СЛ":"SiLA","AB":"Bonza","HA":"Hawaiian Airlines","SJ":"Sriwijaya Air","IM":"JSC Aircompany ATMA","YW":"Iberia Regional by Air Nostrum","S1":"Lufthansa Systems","NU":"Japan Transocean Air","7F":"First Air","D4":"Georgian Wings","NH":"All Nippon Airways","J3":"Northwestern Air","XP":"Avelo Airlines","9G":"Sun PhuQuoc Airways","OJ":"NyxAir","8Y":"Skybus UK","X8":"Airmax S.A.","S9":"Starbow","ZL":"Rex - Regional Express","2C":"SNCF","B9":"Iran Airtour","W3":"Arik Air","9H":"Air Changan","Q6":"Volaris Costa Rica","IC":"Fly91","XG":"SunExpress Deutschland","ГЭ":"Flybusteam","MJ":"Myway Airlines","UK":"Vistara","VF":"Ajet","2U":"FlyKhiva","JM":"Jambojet","G3":"Gol Transportes Aéreos","KF":"Blue1","VG":"VLM Airlines","DR":"Ruili Airlines","5U":"TAG Airlines","CF":"China Postal Airlines Ltd.","Q2":"Maldivian","Э2":"Transdir","AZ":"ITA Airways","U5":"SkyUp MT","QK":"Air Canada Express","WH":"Wingo (Panama)","PB":"PAL Airlines","UZ":"Buraq Air","PA":"airblue","EI":"Aer Lingus","LM":"Loganair","NN":"VIM Airlines","KV":"KrasAvia","YH":"Sunsplash Aviation, LLC.","NS":"Hebei Airlines","BD":"Budget Lines","FF":"Airshop B.V.","JQ":"Jetstar","ZD":"EWA Air","EF":"Fly CamInter","TQ":"Tandem Aero","GA":"Garuda Indonesia","H7":"HiSky","6N":"Niger Airlines","AR":"Aerolineas Argentinas","1X":"Fly Branson Travel dba Branson AirExpress","GC":"Global Feeder Services","NF":"Air Vanuatu","OO":"SkyWest Airlines","ID":"Batik Air","ZR":"Aviacon Zitotrans Air Company JSC","КБ":"Kostroma Air","O2":"Linear Air","P8":"SprintAir","OS":"Austrian Airlines","0S":"Sunday Airlines","БА":"Balkan","SK":"SAS Scandinavian","ZQ":"German Airways","9L":"West Link Airlines","X5":"Air Europa Express","R5":"Jordan Aviation","JS":"Air Koryo","V6":"Serve Air","0R":"Renegade Air","JO":"Jonika Airlines","Z6":"Dniproavia","BG":"Biman Bangladesh Airlines","4L":"OneClick","ET":"Ethiopian Airlines","QB":"Qeshm Air","8G":"Aero Dili","YN":"Air Creebec","XX":"Major Airline","M0":"Aero Mongolia","N0":"Norse Atlantic Airways","NY":"Air Iceland Connect","6Z":"Euro-Asia Air","АП":"Amur Avia","CN":"Grand China Air","0L":"Lodyssey","0X":"Air Excel","VJ":"Vietjet","HE":"Air Berlin","AT":"Royal Air Maroc","K1":"SkyFru","GY":"Colorful Guizhou Airlines","IZ":"Arkia","TL":"Airnorth","C7":"Cinnamon Air","ЖД":"Kyrgyz Railways","5B":"Bassaka Air","3F":"FLYONE Armenia","E2":"AirHaifa","KR":"Cambodia Airways","EC":"easyJet","9I":"Alliance Air","AL":"ALPAVIA","8B":"Transnusa","SN":"Brussels Airlines","HS":"Héli Sécurité Hélicopter Airline","GV":"Grant Aviation","YR":"Grand Canyon Scenic Airlines","FS":"FlyArystan","LJ":"Jin Air","SS":"Corsair International","GB":"ABX Air, Inc.","2I":"Star Peru","XU":"African Express Airways","7S":"Arctic Transportation Services, Inc Ryan Air","ZF":"AZUR Air","KG":"Denver Air Connection (DAC)","LW":"Lauda Europe","OW":"Skyward Airlines","A0":"BA Euroflyer","KB":"Drukair","NE":"flyplus","5Y":"Atlas Air","UD":"UR Airlines","TU":"Tunisair","ST":"Air Thanlwin","RI":"Tigerair Mandala","LX":"SWISS","J8":"Berjaya Air","1K":"MixVel","CC":"Air Atlanta Icelandic","QW":"Qingdao Airlines","WW":"WOW Air","YI":"Fly OYA","0H":"Uzbekistan Express","QS":"SmartWings Czechia","MH":"Malaysia Airlines","DF":"Condor","RG":"Rotana Jet","VA":"Virgin Australia","FR":"Ryanair","Q9":"Green Africa Airways","RO":"Tarom","7L":"Silk Way West Airlines","TR":"Scoot","3R":"Divi Divi Air","L8":"Lulutai Airlines","7P":"Air Panama","ZP":"Paranair","R7":"Aserca Airlines","9Z":"Siam Wings Airlines","ER":"Serene Air","44":"IHY Izmir Havayollari A.S.","XF":"Vladivostok Air","PU":"Plus Ultra Lineas Aereas","55":"Buta Airways","XR":"Corendon Airlines Europe","4R":"Star East Airlines","I5":"AIX Connect","DV":"SCAT","FG":"Ariana Afghan Airlines","PQ":"SkyUp Airlines","S7":"S7 Airlines","ZM":"Air Manas","QX":"Horizon Air","Q4":"Euroairlines","L3":"DHL de Guatemala","8A":"Panama Airways","Z7":"Amaszonas Uruguay","FL":"Fly Lili","7N":"PAWA Dominicana","2R":"Sunlight Air","AV":"avianca airlines","MQ":"Envoy Air","WK":"Edelweiss Air","VX":"Virgin America","UI":"Auric Air","Ж6":"Latvian Railways","EU":"Chengdu Airlines","MY":"AirBorneo","VW":"Aeromar","0D":"Finist'air","BL":"Pacific Airlines","KP":"ASKY Airlines","00":"LANHSA","NC":"Northern Air Cargo","X4":"SeaPort Airlines","GU":"avianca Guatemala","JE":"Mango","DJ":"Air Djibouti","ZU":"SUN-AIR","F0":"Fly Jordan","3G":"Gambia Bird Airlines","YX":"Republic Airways","1M":"JSC Transport Automated InformationSystems - TAIS","YT":"Yeti Airlines","QY":"European Air Transport","2A":"Deutsche Bahn AG","JI":"Armenian Airlines","H4":"HiSky Europe","G2":"GullivAir","R8":"Sky Fru","VY":"Vueling","TP":"TAP Air Portugal","AO":"Australian Airlines","HZ":"Aurora","IX":"Air India Express","F4":"Air Flamenco","9V":"Avior Airlines","I2":"Iberia Express","D5":"DHL Aero Expreso S.A.","RQ":"Kam Air","BI":"Royal Brunei Airlines","NJ":"Ghadames Air","VZ":"Thai Vietjet Air","5V":"Everts Air Cargo","C4":"Conquest Air, Inc.","EA":"Eastern Air Lines","MX":"Breeze Airways","UQ":"Urumqi Air","I9":"Central Airlines","RT":"UVT Aero","VM":"Max Air","NV":"Chingis Airlines","UC":"LAN Chile Cargo","XV":"BVI Airways","OG":"PLAY","4F":"Freedom Airline Express","OZ":"Asiana Airlines","6G":"Go2Sky","DW":"Shohin Airlines","OD":"Batik Air Malaysia","UB":"Myanmar National Airlines","VS":"Virgin Atlantic","9X":"Southern Airways Express","QA":"Cimber","QV":"Lao Airlines","СИ":"Arktika","FV":"Rossiya Airlines","NQ":"Air Japan","XT":"Aerlink","LQ":"Lanmei Airlines","U1":"Videcom International Limited","NM":"Air Moana","V5":"Aerovias DAP","XI":"Aeronautical Telecommunications Ltd.(AEROTEL)","FI":"Icelandair","T5":"Turkmenistan Airlines","3K":"Jetstar Asia","5L":"Liat Air","0C":"AIS Airlines","P6":"Pascan Aviation","TF":"BRA","KM":"KM Malta Airlines","6W":"FlyBosnia","BN":"Luxwing","RX":"Riyadh Air","PD":"Porter Airlines Canada","FU":"Fuzhou Airlines","C6":"Centrum Air","T0":"Avianca Peru","D6":"Sunrise Dominicana","JZ":"JetSmart Peru","IO":"IrAero","F8":"Flair Airlines","3P":"World2Fly (Portugal)","V0":"Conviasa","V9":"Van Air Europe","ЖБ":"Ukrainian Railways","N9":"Shree Airlines","WP":"Island Air","BZ":"Blue Bird Airways","МН":"Kulula","SA":"South African Airways","DC":"Volo","9D":"Tian Jiao Airlines","H8":"Sky Airline Peru","LA":"LATAM Airlines Group","Ж9":"Tajik Railway","AE":"Mandarin Airlines","MG":"Eznis Airways","HI":"Papillon Airways","KI":"SKS Airways","AU":"Austral Lineas Aereas","CO":"Cobalt Air","E8":"Tayaran Jet","GO":"ULS Airlines Cargo","9M":"Central Mountain Air","KN":"China United Airlines","GE":"LIFT Airline","RM":"Air Dilijans","ЕП":"Armenia Airways","YV":"Mesa Airlines","AX":"Air X Charter","1G":"Travelport Global Distribution SystemB.V.","JR":"Joy Air","IY":"Yemenia","0T":"Total Linhas Aereas","BJ":"Nouvelair","A8":"AeroLink","NZ":"Air New Zealand","7J":"Tajik Air","P0":"Proflight Zambia","EM":"Empire Airlines","FQ":"Crown Airlines","FW":"Ibex Airlines","MD":"Air Madagascar","0G":"Grumeti Air","HQ":"Thomas Cook Airlines Belgium","FE":"FAT Far Eastern Air Transport","QN":"Skytrans Australia","NG":"NovAir","DN":"Dan Air","0N":"Jonair","I4":"Island Air Express","9C":"Spring Airlines","UP":"Bahamasair","FP":"Fly Pro","TA":"avianca airlines El Salvador","AQ":"9 Air","2T":"BermudAir","1U":"ITA Software Inc.","5T":"Canadian North","U6":"Ural Airlines","9J":"Dana Air","M4":"Mistral Air","6R":"ALROSA","KD":"Kalstar Aviation","7W":"Windrose Airlines","5R":"Rutaca Airlines","VC":"Aleutian Airways","ЮЭ":"UTair","J9":"Jazeera Airways","YE":"YANAIR","ЛЩ":"LUKOIL AVIA","M8":"SkyJet Airlines","KK":"LEAV Aviation","5A":"Lanexang Airways International","1Z":"Bird Information Systems Pvt. Ltd.","4Q":"Safi Airways","U2":"easyJet","QD":"Dobrolet","1B":"Abacus International Pte. Ltd.","WO":"Swoop","C3":"Trade Air","CQ":"Coastal Aviation","1I":"Varesh Airlines","F5":"Aerotranscargo","H1":"Hahn Air","BM":"BMI regional","J6":"JetSMART Colombia","B1":"TAB - Transportes Aéreos Bolivianos","Z2":"Philippines AirAsia","S6":"Sunrise Airways","PZ":"LATAM Airlines Paraguay","ZZ":"American Eagle","2M":"Maya Island Air","EL":"Ellinair","Ж7":"Lithuanian Railways","2V":"Amtrak","ТГ":"Taiga","KL":"KLM","MR":"Hunnu Air","NO":"Neos","8P":"Pacific Coastal Airlines","XE":"JSX Air","X9":"Avion Express Lithuania","TK":"Turkish Airlines","TB":"TUI fly Belgium","TM":"Air Mozambique","1C":"A-ICE","6O":"Iberojet","IG":"Global Aviation (GEA)","W2":"FlexFlight","EO":"Ikar","HW":"North-Wright Airways","PT":"Piedmont Airlines","Z3":"Avion Express Brasil","Ж8":"Moldovan Railway","QL":"LASER Airlines","L2":"Lynden Air Cargo, LLC","RE":"Airhub Airlines","4W":"Warbelows Air","GJ":"Loong Air","8V":"Wright Air Service","N3":"Volaris El Salvador","ZE":"Eastar Jet","ZH":"Shenzhen Airlines","D9":"Daallo Airlines (Somalia)","DU":"Sky Jet","OM":"MIAT Mongolian Airlines","0P":"Silver Air","CB":"Trans Caribbean Air","BU":"flyCAA","RV":"Air Canada Rouge","7H":"New Pacific Airlines","0K":"GlobeAir","LZ":"Air Link","3T":"Tarco Aviation","G5":"China Express Airlines","TG":"THAI Airways","2Q":"Air Cargo Carriers, LLC.","ZS":"JSC Kazaviaspas","PP":"Jet Aviation Business","7V":"Federal Air","8U":"Afriqiyah Airways","6E":"IndiGo","3X":"Premier Trans Aire Inc.","OK":"CSA Czech Airlines","2H":"Eurostar","1N":"Navitaire","HF":"Air Cote D'Ivoire","IT":"Tigerair Taiwan","1A":"Amadeus IT Group SA","CA":"Air China","DD":"Nok Air","LL":"Level","D8":"Norwegian Air Sweden","9E":"Endeavor Air","YB":"Harbour Air Seaplanes","0U":"Speed train","EX":"avianca express","G7":"GoJet","VQ":"Novoair","0J":"Premium Jet AG","XD":"Air Transport Association of Americad\\b\\a Airlines for America","ZY":"Sky Airlines","O8":"Marathon Airlines","Y5":"Hayways","CM":"Copa Airlines","IS":"Sepehran Airlines","CH":"Bemidji Airlines","DQ":"Alexandria Airlines","PH":"Phoenix Air","LG":"Luxair","7B":"Bees Airline","9W":"Jet Airways","PG":"Bangkok Airways","GX":"GX Airlines","7O":"SmartWings Hungary","A6":"Air Travel","PV":"St Barth Commuter","3W":"Malawi Airlines","X6":"Challenge Air Cargo Ltd","3Y":"Kartika Airlines","SB":"Aircalin","6U":"Air Cargo Germany","EK":"Emirates","VP":"Villa Air","0W":"AS SALAAM AIR","L1":"E-Savtravel","6H":"Israir Airlines","G4":"Allegiant Air","G9":"Air Arabia","Z9":"Polaris","8Z":"Congo Airways","YK":"Avia Traffic Company","OH":"PSA Airlines","TX":"Air Caraibes","VL":"Lufthansa City Airlines","8J":"EcoJet","2W":"World2Fly","LB":"Bul Air","5Q":"BQB Lineas Aereas","NA":"Nomad Aviation","HG":"Niki","XO":"SEAir International","9P":"FlyJinnah","ME":"Middle East Airlines","YY":"Major Airline","GD":"Nexus Airlines","CW":"SkyWest Charter","F3":"flyadeal","CX":"Cathay Pacific","QR":"Qatar Airways","DX":"DAT","DK":"Sunclass Airlines","AN":"Advanced Air","JV":"Bearskin Airlines","2Y":"PT. My Indo Airlines","EW":"Eurowings","U9":"Tatarstan Airlines","RN":"Eswatini Air","4A":"ATSA Airlines","A4":"Azimuth","GF":"Gulf Air","BQ":"SkyAlps","J4":"Badr Airlines","MV":"Air Mediterranean","V2":"Avialeasing Aviation Company","6M":"Maximus Air","RU":"AirBridgeCargo","DT":"TAAG Angola","J7":"FlyGabon","CK":"China Cargo Airlines","UY":"Umza Air","5K":"Springjet","PL":"Southern Air Charter","MN":"Asman Airlines","ED":"AirExplore","OF":"Overland Airways","Q1":"Sqiva Sistem","XW":"NokScoot","T9":"Turpial Airlines","ES":"Aerolíneas Estelar","XN":"XpressAir","8R":"Amelia","M2":"MHS Aviation (Germany)","FD":"Thai AirAsia","FC":"Link Airways","W9":"Wizz Air UK","P7":"Small Planet Airlines Poland","W1":"World Ticket Ltd","5H":"ASL Airlines Ireland","W6":"Wizz Air","YO":"Heli Air Monaco","QO":"Quikjet Cargo Airlines Pvt. Ltd","SR":"SundAir","E6":"Eurowings (Malta)","5I":"Alsa Grupo SLU","PS":"UIA","WY":"Oman Air","VN":"Vietnam Airlines","ZB":"Air Albania","0Z":"Magnicharters","3V":"ASL Airways","SF":"Tassili Airlines","BV":"Toki Air","UM":"Air Zimbabwe","1D":"Radixx Solutions International, Inc.","A9":"Georgian Airways","M9":"Motor Sich Airlines","R3":"Yakutia Airlines","E7":"Equaflight","W4":"Wizz Air Malta","WE":"Parata Air","1H":"JSC \"Sirena-Travel\"","7A":"Express Airline","H2":"Sky Airline","4E":"Stabo Air Limited","TH":"Raya Airways Sdn. Bhd.dba Raya Airways","RY":"Jiangxi Air","2D":"Eastern Airlines, LLC","C8":"Cronos Airlines","PI":"Polar Airlines","A1":"A.P.G. Distribution System","F2":"Safarilink Aviation","0B":"Blue Air","I3":"InnoAviation","4K":"Kenn Borek Air","YP":"Air Premia","АД":"ChukotAVIA","RD":"French Armed Forces","1S":"Sabre Inc.","IF":"Fly Baghdad","ZG":"ZIPAIR","SC":"Shandong Airlines","8K":"K-Mile Air Co. Ltd","GZ":"Air Rarotonga","7I":"Air Libya","01":"JetHunter","ZX":"Air Canada Express","AP":"AlbaStar","GL":"Air Greenland","WC":"Islena de Inversiones S.A. de C.V.dba Islena Airlines","HY":"Uzbekistan Airways","MB":"MNG Airlines","BH":"Basra Airlines","K5":"Kalitta Charters II","GR":"Aurigny","JX":"STARLUX Airlines","DO":"Sky High Dominicana","Ж5":"Kazakh Railway","4U":"XEJet","DH":"FlyAden","BY":"TUI Airways","RS":"Air Seoul","NK":"Spirit Airlines","PJ":"Air Saint Pierre","S3":"SATCO","2P":"PAL Express","3M":"Silver Airways","JL":"Japan Airlines","PY":"Surinam Airways","WM":"Winair","AG":"Aruba Airlines","OV":"SalamAir","B8":"Eritrean Airlines","US":"Silk Avia","AC":"Air Canada","L7":"Linea Aerea Carguera de Colombia S.A.","YG":"YTO Cargo Airlines","I6":"IRYO","MP":"Martinair","RZ":"SANSA","4Z":"Airlink","JD":"Beijing Capital Airlines","RA":"Nepal Airlines","JH":"Fuji Dream Airlines","FT":"FlyEgypt","QI":"Ibom Air","H3":"Hello Jets","WG":"Sunwing Airlines","PW":"Precision Air","QJ":"Jet Airways Inc.","3O":"Air Arabia Maroc","JU":"Air Serbia","FO":"Flybondi","CV":"Cargolux","TV":"Xizang Airlines","RH":"Hong Kong Air Cargo Carrier Limited","CI":"China Airlines","GQ":"Sky Express Greece","M7":"Mas de Carga S.A. de C.V. dba Masair","JJ":"LATAM Airlines Brasil","1E":"Travelsky Technology Limited","ZO":"Zagros Airlines","4D":"FLYYO","YF":"Department of National Defence","M5":"Kenmore Air","FB":"Bulgaria Air","RW":"Royal Air Philippines","HT":"Air Horizont","QM":"Monacair","9A":"Eaglexpress Air Charter Sdn.Bhd.dbaEaglexpress Air","CE":"Chalair Aviation","5N":"Smartavia","YD":"Ascend Airways","UN":"United Nigeria Airlines","V7":"Volotea","RP":"BASe Airlines","2B":"Ak Bars Aero","PM":"Canaryfly","СД":"SKOL","L4":"The Landline Company","РЖ":"Russian Railways","4T":"Rise Air","OB":"Boliviana de Aviación","HD":"Air Do","UW":"Uni-Top Airlines","5P":"Pyramids Airlines","FZ":"Flydubai","MO":"Calm Air","4M":"Mavi Gok Airlines","ZC":"Korongo Airlines","S8":"Sounds Air","ON":"Nauru Airlines","OY":"Omni Air International","5X":"UPS","UA":"United Airlines","T2":"Nakina Air Service","EV":"ExpressJet","7R":"RusLine","D0":"DHL Air Limited","OL":"Samoa Airways","S4":"Azores Airlines","2S":"Southwind airlines","3H":"Air Inuit","2Z":"VOEPASS Linhas Aéreas","F6":"Fly2Sky","8D":"FitsAir","0F":"FlyALS","5D":"Aeromexico Connect","8L":"Lucky Air","CT":"Air Atlanta Europe","8C":"Air Transport International L.L.C.","CP":"Compass Airlines","DY":"Norwegian Air Shuttle","TD":"Tbilisi Airways","IJ":"Spring Japan","Q7":"SkyBahamas","HR":"Hahn Air","BW":"Caribbean Airlines","EH":"ANA Wings","4P":"Air Arabia Dammam","OC":"Oriental Air Bridge","O3":"SF Airlines Company Ltd","E5":"Air Arabia Egypt","S0":"Aerolineas Sosa","KX":"Cayman Airways","BR":"EVA Air","U8":"Tus Airways","1J":"Navios Evolusi Solusindo","XC":"Corendon Airlines","IK":"Air Kiribati","TW":"Trinity Airways","3Q":"KC International Airlines","GM":"Chair Airlines","GH":"Georgian Airlines","CG":"PNG Air","7G":"StarFlyer","EY":"Etihad Airways","6L":"Aklak Air","3N":"Airline Urga","NB":"Berniq Airways","EJ":"ECAir - Equatorial Congo Airlines","4C":"LATAM Airlines Colombia","Z8":"Amaszonas","CY":"Cyprus Airways","SE":"Sky Vision Airlines","НЯ":"Naryan-Mar Airlines","5E":"Aero","5S":"Global Aviation Services Group","VE":"Clic","B5":"BBN Airlines","2J":"Air Burkina","XY":"Flynas","NL":"Shaheen Air","8Q":"Onur Air","Q5":"40-Mile Air","IQ":"Vietjet Qazaqstan","QG":"Citilink","YL":"Libyan Wings","OX":"Orient Thai Airlines","SH":"Sharp Airlines","ND":"Sky Wings Airlines","WI":"White Airways","0V":"Heron Aviation","JB":"Helijet","5O":"ASL Airlines France","X7":"Challenge Airlines BE","ДА":"Dalnerechensk Avia","Y8":"Suparna Airlines","4I":"Air Antilles","K8":"Kan Air","D3":"Daallo Airlines","2E":"Smokey Bay Air, Inc.","UG":"Tunisair Express","2K":"avianca airlines Ecuador","NX":"Air Macau","NR":"Manta Air","T6":"AirSWIFT","N5":"Nolinor Aviation","IU":"Super Air Jet","T1":"TIK Systems","V1":"IBS Software Services Americas, Inc.","QQ":"Alliance Airlines","LF":"Contour Airlines","FY":"Firefly","A5":"HOP!","3U":"Sichuan Airlines","U3":"Sky Gates Airlines","1R":"Bird Information Systems Private Limited","GI":"Itek Air","3Z":"SmartWings Poland","V8":"Atran","6C":"Air Timor","WN":"Southwest Airlines","6K":"Air Anka","DZ":"Donghai Airlines","WZ":"Red Wings","4B":"Aviastar-TU"};
+const FL_SITE = { MS: 'https://www.egyptair.com/ar', SM: 'https://www.aircairo.com/', NP: 'https://www.nileair.com/', SV: 'https://www.saudia.com/', XY: 'https://www.flynas.com/ar', TK: 'https://www.turkishairlines.com/ar-int/', EK: 'https://www.emirates.com/eg/arabic/', QR: 'https://www.qatarairways.com/ar-eg/homepage.html', EY: 'https://www.etihad.com/ar-eg', FZ: 'https://www.flydubai.com/ar/', G9: 'https://www.airarabia.com/ar', RJ: 'https://www.rj.com/ar', PC: 'https://www.flypgs.com/ar', W6: 'https://wizzair.com/', ET: 'https://www.ethiopianairlines.com/' };
+async function loadFlightPrices() {
+  const q = window.__fl, box = document.getElementById('flprices');
+  if (!q || !box) return;
+  const my = q.id = Date.now();
+  const call = async (dep, ret) => { const { data } = await sb.rpc('flight_prices', { p_origin: q.f.c, p_dest: q.t.c, p_dep: dep, p_ret: ret || null }); return (data && data.data) || []; };
+  let rows = [], near = false;
+  try {
+    rows = await call(q.date, q.ret);
+    if (rows.length < 3) { const m = await call(q.date.slice(0, 7), q.ret ? q.ret.slice(0, 7) : null); const seen = new Set(rows.map(r => r.link)); rows = rows.concat(m.filter(r => !seen.has(r.link))); near = true; }
+  } catch (e) { rows = []; }
+  if (window.__fl !== q || q.id !== my) return;
+  rows = rows.sort((a, b) => a.price - b.price).slice(0, 15);
+  if (!rows.length) { box.innerHTML = '<div class="card muted" style="text-align:center">لا توجد أسعار محفوظة لهذا المسار حاليًا. جرّب مواقع المقارنة أدناه.</div>'; return; }
+  const fmtd = s => new Date(s).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+  const dur = m => Math.floor(m / 60) + 'س ' + (m % 60) + 'د';
+  box.innerHTML = (near ? '<div class="muted" style="margin:4px 0 8px">أقرب أسعار متاحة حول تاريخك (الأسعار تقريبية وتتأكد عند الحجز)</div>' : '') + rows.map(r => {
+    const href = FL_SITE[r.airline] || ('https://www.aviasales.com' + r.link);
+    return `<a class="card" style="display:block" target="_blank" rel="noopener" href="${href}"><div class="orow"><div><div class="dname">${esc(FL_NAMES[r.airline] || r.airline)}</div><div class="muted">${fmtd(r.departure_at)} · ${r.transfers ? r.transfers + ' توقف' : 'مباشرة'} · ${dur(r.duration_to || r.duration)}</div></div><div style="text-align:left"><b style="color:#0B3EDF;font-size:16px">${Number(r.price).toLocaleString('en-US')} ج.م</b><div class="muted">احجز</div></div></div></a>`;
+  }).join('');
+}
+function vFlights() {
+  const q = window.__fl;
+  const dl = (id, l) => `<datalist id="${id}">${l.map(x => `<option value="${x[0]}">`).join('')}</datalist>`;
+  let res = '';
+  if (q) {
+    const f = q.f, t = q.t, d1 = q.date, d2 = q.ret;
+    const M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const fmt = s => { const [y, m, d] = s.split('-').map(Number); return `${M[m - 1]} ${d} ${y}`; };
+    const yymmdd = s => s.slice(2, 4) + s.slice(5, 7) + s.slice(8, 10);
+    const words = `${q.travelers > 1 ? q.travelers + ' adults ' : ''}${d2 ? '' : 'One way '}flights from ${f.en} to ${t.en} on ${fmt(d1)}${d2 ? ' through ' + fmt(d2) : ''}`;
+    const gf = 'https://www.google.com/travel/flights?hl=ar&curr=EGP&q=' + encodeURIComponent(words);
+    const ss = `https://www.skyscanner.net/transport/flights/${f.c.toLowerCase()}/${t.c.toLowerCase()}/${yymmdd(d1)}/${d2 ? yymmdd(d2) + '/' : ''}?adultsv2=${q.travelers}&locale=ar-EG&currency=EGP`;
+    const ky = `https://www.kayak.com/flights/${f.c}-${t.c}/${d1}${d2 ? '/' + d2 : ''}/${q.travelers}adults`;
+    const wg = 'https://www.wego.com/flights';
+    res = `<div class="card"><b>${esc(f.ar)} ← ${esc(t.ar)}</b><div class="muted">${d1}${d2 ? ' → ' + d2 : ''} · ${q.travelers} مسافر</div></div>
+    <div class="sec-title">أسعار شركات الطيران</div><div id="flprices"><div class="card muted" style="text-align:center">جاري البحث عن الأسعار...</div></div>
+    <div class="muted" style="margin:4px 0 8px;text-align:center">أسعار تقريبية من آخر عمليات بحث، والسعر النهائي يتأكد على موقع الحجز</div>
+    <div class="sec-title">قارن الأسعار من مواقع المقارنة</div>
+    <a class="card" style="display:block" target="_blank" rel="noopener" href="${gf}"><b>Google Flights</b><div class="muted">أسعار كل شركات الطيران بالجنيه المصري، الأرخص أولًا</div></a>
+    <a class="card" style="display:block" target="_blank" rel="noopener" href="${ss}"><b>Skyscanner</b><div class="muted">مقارنة أسعار شركات الطيران ووكلاء السفر</div></a>
+    <a class="card" style="display:block" target="_blank" rel="noopener" href="${ky}"><b>Kayak</b><div class="muted">مقارنة إضافية للأسعار</div></a>
+    <a class="card" style="display:block" target="_blank" rel="noopener" href="${wg}"><b>Wego</b><div class="muted">افتح ويجو وأدخل رحلتك</div></a>
+    <div class="sec-title">احجز مباشرة من موقع شركة الطيران</div>
+    <div class="chips">${FL_AIR.map(a => `<a class="chip" target="_blank" rel="noopener" href="${a[1]}">${a[0]}</a>`).join('')}</div>
+    <div class="muted" style="margin-top:10px;text-align:center">الأسعار تظهر على مواقع المقارنة وقت البحث، والحجز والدفع يتم على موقع شركة الطيران نفسها وليس داخل التطبيق.</div>`;
+  }
+  return `${topbar('بحث أسعار الطيران', 'قارن الأسعار واحجز من موقع شركة الطيران', { back: false })}<div class="screen"><form id="fflight">
+    <label class="f"><span>من *</span><input class="in" name="from" list="fl-from" required value="${q ? esc(q.f.ar) : 'القاهرة'}" placeholder="القاهرة"><small class="muted" id="flcodef">${q ? 'مطار ' + esc(q.f.en) + ' (' + q.f.c + ')' : 'مطار Cairo (CAI)'}</small></label>
+    <label class="f"><span>الدولة الوجهة *</span><input class="in" name="to" list="fl-to" required value="${q ? esc(q.t.ar) : ''}" placeholder="اختر الدولة أو اكتبها"><small class="muted" id="flcode">${q ? 'مطار ' + esc(q.t.en) + ' (' + q.t.c + ')' : ''}</small></label>
+    <label class="f"><span>تاريخ الذهاب *</span><input class="in" type="date" name="date" required value="${q ? q.date : ''}"></label>
+    <label class="f"><span>تاريخ العودة (اختياري)</span><input class="in" type="date" name="return" value="${q && q.ret ? q.ret : ''}"></label>
+    <label class="f"><span>عدد المسافرين *</span><input class="in" type="number" min="1" max="9" name="travelers" value="${q ? q.travelers : 1}" required></label>
+    ${dl('fl-from', FL_FROM)}${dl('fl-to', FL_TO)}
+    <button class="bigbtn" type="submit">ابحث عن أسعار الطيران</button></form>${res}</div>${nav('flights')}`;
+}
+
+/* ----- support ----- */
+function vSupport() {
+  return `${topbar('الدعم', 'جوميا ترافيل', { back: false })}<div class="screen">
+    <a class="wabtn" href="https://wa.me/${WA}" target="_blank" rel="noopener">تواصل على واتساب</a>
+    <div class="card"><b>جوميا ترافيل</b>
+      <div class="kv"><span class="k">العنوان</span><span class="v" style="direction:ltr">Rruga e Barrikadave, Nr. 2/3-N2, Tirana</span></div>
+      <div class="kv"><span class="k">NUIS</span><span class="v">M12030013O</span></div>
+      <div class="kv"><span class="k">البريد</span><span class="v">gomiatraveltirana@gmail.com</span></div></div>
+    <div class="card"><b>أسئلة شائعة</b><ul class="list" style="margin-top:6px">
+      <li>كيف أدفع؟ تحويل بنكي أو فودافون كاش أو إنستا باي، ثم ترفع إيصال التحويل في صفحة الدفع.</li>
+      <li>متى يتأكد طلبي؟ بعد إرسال الأوراق ومراجعتها من الشركة وإرسال رسوم التقديم.</li></ul></div>
+  </div>${nav('support')}`;
+}
+
+/* ----- stats ----- */
+function vStats() {
+  const s = STATS?.stats?.[state.nat];
+  return `${topbar('الإحصائيات', 'قوة الجواز', { back: false })}<div class="screen">${natChips()}
+    <div class="note">المصدر: ${esc(STATS?.source || '')}. لقطة بتاريخ ${esc(STATS?.fetched || '')}، وليست بيانات لحظية. التحديث الدوري قيد الإعداد.</div></div>${nav('home')}`;
+}
+
+/* ---------- owner ---------- */
+async function ownerSession() { const { data } = await sb.auth.getSession(); return data.session; }
+async function vOwnerLogin(err) {
+  return `${topbar('دخول المالك', 'لوحة التحكم', { back: true })}<div class="screen"><form id="flogin">
+    <label class="f"><span>البريد الإلكتروني *</span><input class="in ltr" name="email" type="email" required autocomplete="username"></label>
+    <label class="f"><span>كلمة المرور</span><input class="in ltr" name="password" type="password" required autocomplete="current-password"></label>
+    ${err ? `<div class="note red">${esc(err)}</div>` : ''}<button class="bigbtn" type="submit">دخول</button></form></div>`;
+}
+async function vOwnerList() {
+  const s = await ownerSession(); if (!s) return vOwnerLogin();
+  const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
+  if (error) return `${topbar('الطلبات', '', { owner: true })}<div class="screen"><div class="note red">${esc(error.message)}</div><button class="ghost" data-logout>خروج</button></div>`;
+  const f = state.ofilter || 'all';
+  const rows = data.filter(o => f === 'all' || (f === 'verify' ? o.receipt_path && o.payment_status === 'تحت الإجراء' : o.order_status === f));
+  const cnt = k => data.filter(o => (k === 'verify' ? o.receipt_path && o.payment_status === 'تحت الإجراء' : o.order_status === k)).length;
+  const vs = await visitStats();
+  return `${topbar('الطلبات', data.length + ' طلب', { owner: true })}<div class="screen">
+    <div class="chips">${[['all', 'الكل ' + data.length], ['verify', 'إيصال للتحقق ' + cnt('verify')], ['تحت الإجراء', 'تحت الإجراء ' + cnt('تحت الإجراء')], ['تمام', 'تم الدفع ' + cnt('تمام')], ['مرفوض', 'مرفوض ' + cnt('مرفوض')]].map(([k, t]) => `<button class="chip ${f === k ? 'on' : ''}" data-of="${k}">${t}</button>`).join('')}</div>
+    <div class="card"><b>تصفح التطبيق كمالك</b><div class="chips" style="margin-top:8px"><a class="chip" href="#/">الرئيسية</a><a class="chip" href="#/visas">التأشيرات</a><a class="chip" href="#/albania">ألبانيا</a><a class="chip" href="#/flights">الطيران</a><a class="chip" href="#/stats">الإحصائيات</a><a class="chip" href="#/support">الدعم</a><a class="chip" href="#/track">تتبع طلب</a></div></div>
+    ${vs}
+    ${rows.map(o => `<a class="card" style="display:block" href="#/owner/order/${o.id}"><div class="orow"><div><div class="dname">${esc(o.applicant?.name || '—')} · ${esc(o.destination_ar || 'طيران')}</div><div class="muted">${o.code} · ${new Date(o.created_at).toLocaleString('ar-EG')}</div></div><span class="badge b-${stCls(o.order_status)}">${esc(SL(o.order_status))}</span></div>
+      <div class="muted" style="margin-top:6px">${o.type === 'flight' ? 'طلب طيران · ' : ''}الدفع: <b>${esc(o.payment_status)}</b>${o.receipt_path ? ' · إيصال مرفوع' : ' · بدون إيصال'}</div></a>`).join('') || '<div class="card muted" style="text-align:center">لا توجد طلبات</div>'}
+    <button class="ghost" data-logout>تسجيل الخروج</button></div>`;
+}
+async function signed(path) { const { data } = await sb.storage.from('docs').createSignedUrl(path, 600); return data?.signedUrl; }
+async function vOwnerOrder(id) {
+  const s = await ownerSession(); if (!s) return vOwnerLogin();
+  const { data: o, error } = await sb.from('orders').select('*').eq('id', id).single();
+  if (error || !o) return `${topbar('الطلب', '', { owner: true })}<div class="screen"><div class="note red">${esc(error?.message || 'غير موجود')}</div></div>`;
+  const a = o.applicant || {};
+  const docs = await Promise.all((o.docs || []).map(async d => ({ ...d, url: await signed(d.path) })));
+  const rurl = o.receipt_path ? await signed(o.receipt_path) : null;
+  const isImg = p => /\.(jpe?g|png|webp|gif)$/i.test(p || '');
+  const kv = (k, v) => v ? `<div class="kv"><span class="k">${k}</span><span class="v" style="direction:auto;text-align:right">${esc(v)}</span></div>` : '';
+  const seg = (field, cur) => `<div class="seg" data-field="${field}">${ST.map(x => `<button class="${stCls(x)} ${x === cur ? 'on' : ''}" data-val="${x}">${SL(x)}</button>`).join('')}</div>`;
+  return `${topbar('طلب ' + o.code, esc(o.destination_ar || 'طيران'), { owner: true })}<div class="screen" data-id="${o.id}">
+    <div class="card"><b>بيانات العميل</b>${kv('الاسم', a.name)}${kv('تاريخ السفر', a.travel_from ? a.travel_from + ' ← ' + a.travel_to : '')}${kv('الموبايل', a.phone)}${kv('رقم الطوارئ', a.emergency_phone)}${kv('ملاحظات العميل', a.notes)}${kv('البريد', a.email)}${kv('الجنسية', o.nationality)}${kv('رقم الجواز', a.passport_no)}${kv('تاريخ الميلاد', a.birth)}${kv('موعد السفر', a.travel_date)}${kv('المنتج', a.product_title)}${kv('من', a.from)}${kv('إلى', a.to)}${kv('ذهاب', a.date)}${kv('عودة', a.return)}${kv('مسافرين', a.travelers)}${kv('ملاحظات', a.notes)}
+      <a class="ghost" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}">واتساب العميل</a></div>
+    <div class="card"><b>المستندات</b>${docs.length ? docs.map(d => `<div style="margin-top:8px"><div class="muted">${esc(d.name)}</div>${d.url ? (isImg(d.path) ? `<a href="${d.url}" target="_blank" rel="noopener"><img class="imgprev" src="${d.url}"></a>` : `<a class="ghost" href="${d.url}" target="_blank" rel="noopener">فتح الملف</a>`) : ''}</div>`).join('') : '<div class="muted">لا توجد مستندات</div>'}</div>
+    <div class="card"><b>الدفع</b>${kv('الوسيلة', { bank: 'تحويل بنكي', vodafone: 'فودافون كاش', instapay: 'إنستا باي' }[o.pay_method])}
+      ${rurl ? (isImg(o.receipt_path) ? `<a href="${rurl}" target="_blank" rel="noopener"><img class="imgprev" src="${rurl}"></a>` : `<a class="ghost" href="${rurl}" target="_blank" rel="noopener">فتح الإيصال</a>`) : '<div class="note">العميل لم يرفع إيصال بعد</div>'}
+      <label class="f" style="margin-top:12px"><span>المبلغ بالدولار ${a.price_text ? '(الطلب بسعر ' + esc(a.price_text) + ')' : '(سعر الطلب يتحدد من هنا)'}</span><input class="in ltr" id="price" type="number" step="0.01" value="${o.price_usd ?? ''}"></label>
+      <div class="muted">حالة الدفع</div>${seg('payment_status', o.payment_status)}
+      <div class="small">لا تختار "تم الدفع" إلا بعد التأكد من وصول التحويل.</div></div>
+    <div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
+      <label class="f"><span>ملاحظة تظهر للعميل</span><textarea class="in" id="onote" rows="2">${esc(o.owner_note || '')}</textarea></label>
+      <button class="bigbtn" id="osave">حفظ</button></div>
+    <button class="ghost" id="odel" data-paths="${esc(JSON.stringify([...(o.docs||[]).map(d=>d.path),o.receipt_path].filter(Boolean)))}" style="color:#C62828;border-color:#C62828">حذف الطلب نهائيًا</button></div>`;
+}
+
+/* ---------- anonymous visit counter (random id, no personal data) ---------- */
+function logVisit(page) {
+  try {
+    let sid = localStorage.getItem('gm_sid');
+    if (!sid) { sid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, '').slice(0, 20); localStorage.setItem('gm_sid', sid); }
+    sb.rpc('log_visit', { p_sid: sid, p_path: page }).then(() => {}, () => {});
+  } catch (e) {}
+}
+async function visitStats() {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const { data } = await sb.from('visits').select('ts,sid,path').gte('ts', since).order('ts', { ascending: false }).limit(20000);
+  const v = data || [];
+  const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+  const today = day(Date.now());
+  const days = {}; v.forEach(r => { const d = day(r.ts); (days[d] ||= { views: 0, sids: new Set() }).views++; days[d].sids.add(r.sid); });
+  const pages = {}; v.forEach(r => { pages[r.path] = (pages[r.path] || 0) + 1; });
+  const t = days[today] || { views: 0, sids: new Set() };
+  const names = { home: 'الرئيسية', visas: 'التأشيرات', albania: 'ألبانيا', dest: 'صفحة وجهة', apply: 'تقديم', pay: 'الدفع', track: 'تتبع', orders: 'طلباتي', flights: 'الطيران', support: 'الدعم', stats: 'الإحصائيات' };
+  const rows = Object.entries(days).sort((x, y) => y[0].localeCompare(x[0])).slice(0, 7);
+  const top = Object.entries(pages).sort((x, y) => y[1] - x[1]).slice(0, 6);
+  return `<div class="card"><b>الزوار (آخر 30 يوم)</b>
+    <div class="kv"><span class="k">زوار اليوم</span><span class="v">${t.sids.size}</span></div>
+    <div class="kv"><span class="k">مشاهدات اليوم</span><span class="v">${t.views}</span></div>
+    <div class="kv"><span class="k">زوار مختلفين (30 يوم)</span><span class="v">${new Set(v.map(r => r.sid)).size}</span></div>
+    <div class="kv"><span class="k">إجمالي المشاهدات (30 يوم)</span><span class="v">${v.length}</span></div>
+    <div class="muted" style="margin-top:8px">آخر 7 أيام (زوار / مشاهدات)</div>
+    ${rows.map(([d, x]) => `<div class="kv"><span class="k">${d}</span><span class="v">${x.sids.size} / ${x.views}</span></div>`).join('') || '<div class="small">لا توجد بيانات بعد</div>'}
+    <div class="muted" style="margin-top:8px">أكثر الصفحات زيارة</div>
+    ${top.map(([p, n]) => `<div class="kv"><span class="k">${names[p] || p}</span><span class="v">${n}</span></div>`).join('')}
+    <div class="small">إحصاء مجهول: رقم عشوائي لكل متصفح، بدون أسماء أو أرقام هواتف أو عناوين.</div></div>`;
+}
+
+/* ---------- router ---------- */
+let rendering = 0;
+async function route() {
+  const my = ++rendering;
+  const h = location.hash.replace(/^#\/?/, '');
+  const [a, b, c] = h.split('/').map(decodeURIComponent);
+  $app.className = a === 'owner' ? 'owner' : '';
+  if (a !== 'owner') logVisit(a || 'home');
+  let html;
+  try {
+    if (!a) html = vHome();
+    else if (a === 'visas') html = vVisas();
+    else if (a === 'albania') html = vAlbania();
+    else if (a === 'where') html = vWhere();
+    else if (a === 'dest') html = vDest(b);
+    else if (a === 'apply') html = vApply(b, c);
+    else if (a === 'pay') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vPay(b); }
+    else if (a === 'track') html = vTrack();
+    else if (a === 'orders') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOrders(); }
+    else if (a === 'flights') html = vFlights();
+    else if (a === 'support') html = vSupport();
+    else if (a === 'stats') html = vVisas();
+    else if (a === 'cat') html = vCat(b);
+    else if (a === 'owner' && !b) html = (await ownerSession()) ? await vOwnerList() : await vOwnerLogin();
+    else if (a === 'owner' && b === 'orders') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerList(); }
+    else if (a === 'owner' && b === 'order') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerOrder(c); }
+    else html = vHome();
+  } catch (e) { html = `<div class="screen"><div class="note red">حدث خطأ: ${esc(e.message)}</div><a class="ghost" href="#/">الرئيسية</a></div>`; }
+  if (my !== rendering) return;
+  $app.innerHTML = html;
+  if (a !== 'owner') { try { const sess = await ownerSession(); if (sess && my === rendering) $app.insertAdjacentHTML('afterbegin', '<a href="#/owner/orders" style="display:block;background:#0B3EDF;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px;position:sticky;top:0;z-index:50">لوحة المالك · العودة للطلبات</a>'); } catch { } }
+  if (!['visas', 'dest'].includes(a) || true) window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-nat],[data-copy],[data-method],[data-logout],[data-of],.seg button,#osave,#odel,#subrcpt,#prev');
+  if (!t) return;
+  if (t.dataset.nat) { state.nat = t.dataset.nat; ls.set('gm_nat', state.nat); route(); }
+  else if (t.dataset.copy) { try { await navigator.clipboard.writeText(t.dataset.copy); toast('تم النسخ'); } catch { toast(t.dataset.copy); } }
+  else if (t.dataset.method) { state.method = t.dataset.method; route(); }
+  else if (t.dataset.logout !== undefined) { await sb.auth.signOut(); location.hash = '#/owner'; route(); }
+  else if (t.dataset.of) { state.ofilter = t.dataset.of; route(); }
+  else if (t.closest('.seg')) { const seg = t.closest('.seg'); seg.querySelectorAll('button').forEach(b => b.classList.remove('on')); t.classList.add('on'); }
+  else if (t.id === 'osave') {
+    const root = document.querySelector('[data-id]'); const get = f => root.querySelector(`.seg[data-field=${f}] button.on`)?.dataset.val;
+    const price = document.getElementById('price').value;
+    const upd = { order_status: get('order_status'), payment_status: get('payment_status'), owner_note: document.getElementById('onote').value || null, price_usd: price === '' ? null : Number(price), updated_at: new Date().toISOString() };
+    const { error } = await sb.from('orders').update(upd).eq('id', root.dataset.id);
+    toast(error ? 'تعذر الحفظ: ' + error.message : 'تم الحفظ');
+  } else if (t.id === 'odel') {
+    if (!confirm('حذف الطلب نهائيًا مع مستنداته؟ لا يمكن التراجع.')) return;
+    const root = document.querySelector('[data-id]'); let paths = []; try { paths = JSON.parse(t.dataset.paths || '[]'); } catch { }
+    if (paths.length) await sb.storage.from('docs').remove(paths);
+    const { error } = await sb.from('orders').delete().eq('id', root.dataset.id);
+    if (error) return toast('تعذر الحذف: ' + error.message);
+    toast('تم حذف الطلب'); location.hash = '#/owner/orders'; route();
+  } else if (t.id === 'subrcpt') {
+    const root = document.querySelector('[data-code]'); const f = document.getElementById('rcpt').files[0];
+    if (!f) return toast('اختر صورة الإيصال أولًا');
+    t.disabled = true; t.textContent = 'جارٍ الرفع…';
+    try {
+      const path = await upload(f, 'receipts/' + root.dataset.code, 'receipt');
+      const method = state.method || 'bank';
+      const { data, error } = await sb.rpc('submit_receipt', { p_code: root.dataset.code, p_phone: root.dataset.phone, p_method: method, p_path: path });
+      if (error || !data) throw new Error(error?.message || 'تعذر ربط الإيصال بالطلب');
+      toast('تم إرسال الإيصال. جوميا هتراجع التحويل وتأكد الدفع'); route();
+    } catch (err) { toast(err.message); t.disabled = false; t.textContent = 'إرسال الإيصال'; }
+  } else if (t.id === 'prev') { draft.step = 1; route(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { state.q = e.target.value; const pos = e.target.selectionStart; route().then?.(() => { }); setTimeout(() => { const q = document.getElementById('q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }, 0); } });
+document.addEventListener('change', e => {
+  if (e.target.id === 'rcpt') document.getElementById('rcpt-ok').textContent = e.target.files[0] ? '✓ ' + e.target.files[0].name : '';
+  if (e.target.matches('input[type=file][data-k]')) { const k = e.target.dataset.k, f = e.target.files[0]; draft.files[k] = f || undefined; document.getElementById('ok-' + k).textContent = f ? '✓ ' + f.name : ''; }
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, fd = Object.fromEntries(new FormData(f));
+  if (f.id === 'f1') {
+    if ((fd.phone || '').replace(/\D/g, '').length < 8) return toast('رقم الموبايل غير صحيح');
+    Object.assign(draft.data, fd); draft.step = 2; route();
+  } else if (f.id === 'f2') {
+    const p = productFor(draft.kind, draft.en);
+    const missing = p.docs.filter(([k, , req]) => req && !draft.files[k]);
+    if (missing.length) return toast('ارفع: ' + missing.map(m => m[1]).join('، '));
+    const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'جارٍ الرفع…';
+    try {
+      const folder = 'orders/' + rid();
+      const docs = [];
+      for (const [k, t] of p.docs) if (draft.files[k]) docs.push({ name: t, path: await upload(draft.files[k], folder, k) });
+      const d = draft.data;
+      const payload = { type: 'visa', destination_en: p.dest_en, destination_ar: p.dest_ar, nationality: d.nationality, visa_kind: p.visa_kind, price_usd: p.usd ?? '',
+        applicant: { name: d.name, phone: d.phone, emergency_phone: d.emergency_phone || '', email: d.email || '', notes: d.notes || '', product_title: p.title, price_text: p.usd == null ? p.ptext : '' }, docs };
+      const { data, error } = await sb.rpc('create_order', { p: payload });
+      if (error) throw new Error(error.message);
+      saveLocal(data.code, d.phone);
+      draft.key = null; state.method = null;
+      location.hash = '#/pay/' + data.code;
+    } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = 'إرسال الطلب والانتقال للدفع'; }
+  } else if (f.id === 'finv') {
+    if ((fd.phone || '').replace(/\D/g, '').length < 8) return toast('رقم الواتساب غير صحيح');
+    if (!draft.files.passport) return toast('ارفع صورة الجواز');
+    if (fd.travel_to < fd.travel_from) return toast('تاريخ السفر (إلى) قبل (من)');
+    const p = productFor('inv'), btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'جارٍ الرفع…';
+    try {
+      const folder = 'orders/' + rid();
+      const docs = [{ name: 'صورة الجواز', path: await upload(draft.files.passport, folder, 'passport') }];
+      const payload = { type: 'visa', destination_en: p.dest_en, destination_ar: p.dest_ar, nationality: state.nat, visa_kind: p.visa_kind, price_usd: p.usd ?? '',
+        applicant: { name: '', phone: fd.phone, email: fd.email || '', travel_from: fd.travel_from, travel_to: fd.travel_to, product_title: p.title, price_text: '' }, docs };
+      const { data, error } = await sb.rpc('create_order', { p: payload });
+      if (error) throw new Error(error.message);
+      saveLocal(data.code, fd.phone);
+      draft.key = null; state.method = null;
+      location.hash = '#/pay/' + data.code;
+    } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = 'إرسال الطلب والانتقال للدفع'; }
+  } else if (f.id === 'ftrack') {
+    const { data } = await sb.rpc('get_order', { p_code: fd.code, p_phone: fd.phone });
+    if (!data) return toast('لم نجد طلبًا بهذه البيانات');
+    saveLocal(data.code, fd.phone); location.hash = '#/pay/' + data.code;
+  } else if (f.id === 'fflight') {
+    const from = flLookup(FL_FROM, fd.from) || flLookup(FL_TO, fd.from), to = flLookup(FL_TO, fd.to) || flLookup(FL_FROM, fd.to);
+    if (!from || !to) return toast('اختر المدينة أو الدولة من القائمة');
+    window.__fl = { f: { ar: from[0], en: from[1], c: from[2] }, t: { ar: to[0], en: to[1], c: to[2] }, date: fd.date, ret: fd.return || '', travelers: +fd.travelers || 1 };
+    await route(); loadFlightPrices();
+  } else if (f.id === 'flogin') {
+    const { error } = await sb.auth.signInWithPassword({ email: fd.email, password: fd.password });
+    if (error) { $app.innerHTML = await vOwnerLogin('بيانات الدخول غير صحيحة'); return; }
+    location.hash = '#/owner/orders'; route();
+  }
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+load().then(route).catch(e => { $app.innerHTML = `<div class="screen"><div class="note red">تعذر تحميل البيانات: ${esc(e.message)}</div></div>`; });
+
+document.addEventListener('input', e => {
+  const n = e.target && e.target.name;
+  if (n !== 'to' && n !== 'from') return;
+  const el = document.getElementById(n === 'to' ? 'flcode' : 'flcodef'); if (!el) return;
+  const m = flLookup(n === 'to' ? FL_TO : FL_FROM, e.target.value) || flLookup(n === 'to' ? FL_FROM : FL_TO, e.target.value);
+  el.textContent = m ? 'مطار ' + m[1] + ' (' + m[2] + ')' : '';
+});
