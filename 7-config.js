@@ -1,0 +1,2 @@
+export const SUPABASE_URL="https://aekscymsngvrtnelanfu.supabase.co";
+export const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFla3NjeW1zbmd2cnRuZWxhbmZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzc4ODYsImV4cCI6MjExMTg1Mzg4Nn0.JivbQPrXkZJXxTeA7Kyx5kgGx3QuGWIZ7J1IhEJIfbU";
