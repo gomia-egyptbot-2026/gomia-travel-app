@@ -111,7 +111,7 @@ function vHome() {
   return `${`<div class="hdr"><div class="toprow"><span class="icobtn" style="opacity:0"></span>
     <div class="brand"><div class="logo-badge"><img src="logo.png" alt="Gomia Travel"></div><div class="brandname">جوميا ترافيل</div></div>
     <a class="icobtn" href="#/owner">${'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 12a4.4 4.4 0 100-8.8A4.4 4.4 0 0012 12zm0 2.2c-3 0-8.8 1.5-8.8 4.4V21h17.6v-2.4c0-2.9-5.8-4.4-8.8-4.4z"/></svg>'}</a></div>
-    <div class="hdr-sub">تأشيرات وطيران لكل الجنسيات العربية</div></div>`}
+</div>`}
   <div class="screen">
     <a class="hero" href="#/albania"><h3>دعوات ألبانيا للتقديم على التأشيرة السياحية</h3><p>دعوة سياحية من شركة سياحة ألبانية مسجلة<br>الأوراق المطلوبة: صورة الجواز وتحديد ميعاد السفر.<br>مدة الإصدار: يوم عمل واحد.<br>السعر: 50 دولار فقط</p><span class="cta">اطلب دعوتك الآن</span></a>
     <div class="squares">
