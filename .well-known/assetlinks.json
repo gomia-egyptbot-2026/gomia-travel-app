@@ -1,14 +1,1 @@
-[
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "travel.gomia.app",
-      "sha256_cert_fingerprints": [
-        "CF:88:81:3A:D5:0C:5F:E6:D5:07:30:6D:AD:1E:4F:D4:17:E6:F5:8F:D5:38:3D:28:43:52:07:51:01:CE:AD:34"
-      ]
-    }
-  }
-]
+[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"travel.gomia.app","sha256_cert_fingerprints":["CF:88:81:3A:D5:0C:5F:E6:D5:07:30:6D:AD:1E:4F:D4:17:E6:F5:8F:D5:38:3D:28:43:52:07:51:01:CE:AD:34"]}}]
