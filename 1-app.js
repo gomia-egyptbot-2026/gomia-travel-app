@@ -49,7 +49,8 @@ const destList = () => (CAT.byNat[state.nat] || []);
 const destInfo = en => CAT.dests[en] || { ar: en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
 const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
-const totalOf = en => { const f = feeOf(en); return f ? f.usd + MARGIN : null; };
+const RETAIL = { Moldova: 370, Serbia: 450, Montenegro: 450 };
+const totalOf = en => { if (RETAIL[en] != null) return RETAIL[en]; const f = feeOf(en); return f ? f.usd + MARGIN : null; };
 
 const ALB = {
   inv: { id: 'inv', title: 'دعوة ألبانيا سياحية', usd: 50, sub: 'خطاب دعوة رسمي من جوميا ترافيل', docs: [['passport', 'صورة الجواز', true]], travel: true },
