@@ -124,3 +124,6 @@ input.ltr{direction:ltr;text-align:right}
 .search svg{width:20px;height:20px;flex-shrink:0;color:#9AA5C0}
 .tag{white-space:nowrap;display:inline-block}
 bdi{unicode-bidi:isolate}
+
+.hdr-pill{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;color:#fff;font-family:inherit;letter-spacing:0}
+.hdr-sub{margin-top:8px}
