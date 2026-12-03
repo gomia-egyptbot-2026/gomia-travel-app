@@ -82,7 +82,7 @@ function destCard(d) {
   const info = destInfo(d.en), t = totalOf(d.en);
   return `<a class="item" href="#/dest/${encodeURIComponent(d.en)}">
     ${flagImg(info.cc)}
-    <div class="info"><div class="dname">${esc(info.ar)} <span style="font-size:10.5px;color:#6B7899;font-weight:600">${esc(d.en)}</span>${d.cond ? '<span class="tag warn">بشروط</span>' : ''}${d.en === 'Philippines' && state.nat === 'مصري' ? '<span class="tag">جديد</span>' : ''}</div>
+    <div class="info"><div class="dname">${esc(info.ar)} <span style="font-size:10.5px;color:#6B7899;font-weight:600">${esc(d.en)}</span>${d.cond ? '<span class="tag warn">بشروط</span>' : ''}${d.en === 'Serbia' ? '<span class="tag warn">لجنسيات محددة</span>' : ''}${d.en === 'Philippines' && state.nat === 'مصري' ? '<span class="tag">جديد</span>' : ''}</div>
     <div class="muted">${esc(d.st)}${d.stay ? ' · ' + esc(d.stay) : ''}</div></div>
     <div style="text-align:left">${t != null ? `<div class="price">$${t}</div>` : `<div class="price-pending">يتأكد السعر قبل الدفع</div>`}</div></a>`;
 }
@@ -105,7 +105,7 @@ function vWhere() {
 function homeDestCard(en) {
   const i = destInfo(en), t = totalOf(en);
   return `<div class="card" style="border:1.5px solid #0B3EDF;background:linear-gradient(135deg,#F7F9FF,#fff)">
-    <div class="drow">${flagImg(i.cc)}<div class="info"><div class="dname">تأشيرة ${esc(i.ar)}</div><div class="muted">${esc(en)}</div></div></div>
+    <div class="drow">${flagImg(i.cc)}<div class="info"><div class="dname">تأشيرة ${esc(i.ar)}</div><div class="muted">${esc(en)}</div></div></div>${en === 'Serbia' ? '<div style="margin-top:8px"><span class="tag warn">لجنسيات محددة</span></div>' : ''}
     <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? '$' + t : 'السعر يتأكد قبل الدفع'}</div><a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div></div>`;
 }
 function vHome() {
