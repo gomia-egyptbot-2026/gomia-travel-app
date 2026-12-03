@@ -125,6 +125,9 @@ input.ltr{direction:ltr;text-align:right}
 .tag{white-space:nowrap;display:inline-block}
 bdi{unicode-bidi:isolate}
 
-.hdr-pill{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;color:#fff;font-family:inherit;letter-spacing:0}
+.hdr-pill{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;color:#fff;font-family:inherit;letter-spacing:0}
 .hdr-sub{margin-top:8px}
 #langbtn{position:fixed;top:8px;right:8px;z-index:99;background:#0B3EDF;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(11,62,223,.35);cursor:pointer;font-family:inherit}
+.brandname-en{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.72)}
+html[dir=ltr] body{direction:ltr}
+html[dir=ltr] .brandname-en{display:none}
