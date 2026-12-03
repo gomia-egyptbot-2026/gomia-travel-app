@@ -101,6 +101,12 @@ function vWhere() {
   return `${topbar('قول لنا عايز تسافر فين؟', 'اختر الدولة')}<div class="screen"><div class="card"><div class="items">${WHERE_FIRST.concat(rest).map(row).join('')}</div></div></div>${nav('home')}`;
 }
 
+function homeDestCard(en) {
+  const i = destInfo(en), t = totalOf(en);
+  return `<div class="card" style="border:1.5px solid #0B3EDF;background:linear-gradient(135deg,#F7F9FF,#fff)">
+    <div class="drow">${flagImg(i.cc)}<div class="info"><div class="dname">تأشيرة ${esc(i.ar)}</div><div class="muted">${esc(en)}</div></div></div>
+    <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? '$' + t : 'السعر يتأكد قبل الدفع'}</div><a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div></div>`;
+}
 function vHome() {
   return `${`<div class="hdr"><div class="toprow"><span class="icobtn" style="opacity:0"></span>
     <div class="brand"><div class="logo-badge"><img src="logo.png" alt="Gomia Travel"></div><div class="brandname">جوميا ترافيل</div></div>
@@ -115,7 +121,7 @@ function vHome() {
     </div>
     <a class="card" href="#/where" style="display:block;text-align:center;border:1.5px solid #0B3EDF"><div class="dname" style="font-size:16px">قول لنا عايز تسافر فين؟</div><div class="muted" style="margin-top:4px">اضغط واختر الدولة</div></a>
     <div class="sec-title">التأشيرات المتاحة</div>
-    ${albaniaCard(ALB.tour)}${state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}
+    ${albaniaCard(ALB.tour)}${['Serbia', 'Moldova', 'Montenegro'].map(homeDestCard).join('')}${state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}
   </div>${nav('home')}`;
 }
 
