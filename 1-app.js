@@ -1048,7 +1048,7 @@ function chatMount() {
   let b = document.getElementById('chatfab');
   if (!b) {
     b = document.createElement('button'); b.id = 'chatfab'; b.type = 'button'; b.setAttribute('data-chat', '1');
-    b.style.cssText = 'position:fixed;right:8px;top:58%;z-index:60;background:#F5B301;color:#071644;border:0;border-radius:22px;padding:8px 11px;font-weight:800;font-size:13px;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;gap:5px;cursor:pointer';
+    b.style.cssText = 'position:fixed;right:8px;top:58%;z-index:60;background:#F5B301;color:#071644;border:0;border-radius:18px;padding:5px 8px;font-weight:800;font-size:11px;font-family:inherit;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;align-items:center;gap:4px;cursor:pointer';
     document.body.appendChild(b);
     const p = document.createElement('div'); p.id = 'chatbox';
     p.style.cssText = 'position:fixed;right:8px;bottom:72px;width:min(340px,calc(100vw - 16px));height:min(470px,72vh);z-index:61;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;flex-direction:column;overflow:hidden;color:#071644';
@@ -1056,7 +1056,7 @@ function chatMount() {
   }
   const own = location.hash.startsWith('#/owner');
   b.style.display = own ? 'none' : 'flex';
-  b.innerHTML = '<span style="font-size:15px">💬</span><span>' + ctr('دردشة مباشرة', 'Live chat') + '</span>';
+  b.innerHTML = '<span style="font-size:12px">💬</span><span>' + ctr('دردشة مباشرة', 'Live chat') + '</span>';
   if (own) { CHAT.open = false; document.getElementById('chatbox').style.display = 'none'; clearInterval(CHAT.timer); }
 }
 function chatToggle(force) {
