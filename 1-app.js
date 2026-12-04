@@ -267,8 +267,11 @@ function vExh() {
   const tr = (a, e) => (LANG === 'en' ? e : a);
   delete draft.files.exhpass;
   const mo = euMonths().map(([v, x]) => `<option value="${v}">${x}</option>`).join('');
-  const ds = Object.entries(CAT.dests || {}).map(([en, v]) => [v.ar, en]).sort((a, b) => a[0].localeCompare(b[0], 'ar'));
-  const opts = ds.map(([a, e]) => `<option value="${esc(a)}">${esc(LANG === 'en' ? e : a)}</option>`).join('');
+  const grp = (lab, labEn, arr) => `<optgroup label="${LANG === 'en' ? labEn : lab}">${arr.map(([a, e]) => `<option value="${a}">${LANG === 'en' ? e : a}</option>`).join('')}</optgroup>`;
+  const opts = grp('كندا وأستراليا', 'Canada and Australia', [['كندا', 'Canada'], ['أستراليا', 'Australia']]) +
+    grp('دول الاتحاد الأوروبي', 'EU countries', [['النمسا', 'Austria'], ['بلجيكا', 'Belgium'], ['بلغاريا', 'Bulgaria'], ['كرواتيا', 'Croatia'], ['قبرص', 'Cyprus'], ['التشيك', 'Czechia'], ['الدنمارك', 'Denmark'], ['إستونيا', 'Estonia'], ['فنلندا', 'Finland'], ['فرنسا', 'France'], ['ألمانيا', 'Germany'], ['اليونان', 'Greece'], ['المجر', 'Hungary'], ['أيرلندا', 'Ireland'], ['إيطاليا', 'Italy'], ['لاتفيا', 'Latvia'], ['ليتوانيا', 'Lithuania'], ['لوكسمبورج', 'Luxembourg'], ['مالطا', 'Malta'], ['هولندا', 'Netherlands'], ['بولندا', 'Poland'], ['البرتغال', 'Portugal'], ['رومانيا', 'Romania'], ['سلوفاكيا', 'Slovakia'], ['سلوفينيا', 'Slovenia'], ['إسبانيا', 'Spain'], ['السويد', 'Sweden']]) +
+    grp('أمريكا الشمالية', 'North America', [['الولايات المتحدة', 'United States'], ['المكسيك', 'Mexico']]) +
+    grp('أمريكا الجنوبية', 'South America', [['الأرجنتين', 'Argentina'], ['بوليفيا', 'Bolivia'], ['البرازيل', 'Brazil'], ['تشيلي', 'Chile'], ['كولومبيا', 'Colombia'], ['الإكوادور', 'Ecuador'], ['غيانا', 'Guyana'], ['باراجواي', 'Paraguay'], ['بيرو', 'Peru'], ['سورينام', 'Suriname'], ['أوروجواي', 'Uruguay'], ['فنزويلا', 'Venezuela']]);
   return `${topbar(tr('دعوات معارض ومؤتمرات', 'Exhibition & conference invitations'), tr('الاتحاد الأوروبي وجميع دول العالم', 'EU and all countries worldwide'))}
   <div class="screen"><form id="fexh">
     <label class="f"><span>${tr('الدولة المطلوبة *', 'Country *')}</span><select class="in" name="country" required><option value="">${tr('اختر الدولة', 'Choose a country')}</option>${opts}</select></label>
