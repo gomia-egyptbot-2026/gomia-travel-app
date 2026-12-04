@@ -204,3 +204,5 @@ label.f{margin-bottom:9px}label.f span{font-size:11px;margin-bottom:3px}
 .navitem{font-size:10px;padding:4px 0;gap:2px}.navitem svg{width:20px;height:20px}
 #app{padding-bottom:70px}
 #langbtn{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));right:8px;padding:4px 10px;font-size:11px;opacity:.92;background:#071644}
+.hdr{padding-top:calc(env(safe-area-inset-top) + 24px)}
+#langbtn{top:4px;bottom:auto;right:6px;padding:2px 9px;font-size:10px;opacity:1;line-height:1.5}
