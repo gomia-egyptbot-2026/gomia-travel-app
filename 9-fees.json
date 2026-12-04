@@ -1,4 +1,10 @@
 {
+ "Vanuatu": {
+  "usd": 43,
+  "src": "https://immigration.gov.vu/visit/",
+  "note": "رسوم طلب التأشيرة السياحية الرسمية 5,150 فاتو فانواتو (حوالي 42.1 دولار). التأشيرة السياحية للدول غير المعفاة",
+  "checked": "2026-12-04"
+ },
  "Georgia": {
   "usd": 20,
   "src": "https://www.evisa.gov.ge/GeoVisa/en/Home/FAQ",
