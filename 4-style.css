@@ -166,3 +166,41 @@ ol.steps li b,ul.list li:before{color:#071644}
 .chip,.sbtn,.cta{letter-spacing:0}
 #langbtn{background:#071644;color:#F5B301;border:1px solid #F5B301;box-shadow:none}
 .seg button{border-radius:8px}
+
+/* ===== THEME A compact sizing (phone). Rollback: delete from this marker to the end ===== */
+.hdr{padding:calc(env(safe-area-inset-top) + 10px) 14px 12px;border-bottom-width:3px}
+.hdr-title{font-size:15px}
+.hdr-sub{font-size:10.5px;margin-top:5px}
+.hdr-pill{padding:4px 10px;font-size:10.5px}
+.brandname{font-size:14.5px}
+.logo-badge{width:32px;height:32px}
+.icobtn{width:34px;height:34px}.icobtn svg{width:17px;height:17px}
+.screen{padding:10px 14px}
+.card{padding:11px;margin-bottom:9px}
+.screen a.card[style]{padding:9px 8px!important}
+.screen a.card[style] img{max-height:24px!important;width:auto!important}
+.screen a.card[style] svg{width:26px!important;height:26px!important}
+.hero{padding:12px;margin-bottom:9px}.hero h3{font-size:14.5px}.hero p{font-size:11.5px;line-height:1.55}
+.hero .cta{padding:6px 14px;font-size:12px;margin-top:8px}
+.squares{gap:8px;margin-bottom:10px}
+.sq{max-width:82px;aspect-ratio:1/.82;gap:5px;font-size:11px;border-radius:10px}.sq svg{width:22px;height:22px}
+.sbtn{padding:7px 14px;font-size:12px}
+.bigbtn{padding:11px;font-size:14.5px}
+.ghost{padding:10px;font-size:13px}
+.wabtn{padding:11px;font-size:14px}
+input.in,select.in,textarea.in{padding:8px 12px;font-size:16px}
+label.f{margin-bottom:9px}label.f span{font-size:11px;margin-bottom:3px}
+.upl{padding:9px;margin-bottom:8px}
+.statbox{gap:6px;margin:8px 0}.statbox div,.statbox a{padding:7px 2px}.statbox b{font-size:17px}.statbox span{font-size:10px}
+.chip{padding:5px 12px;font-size:11.5px}
+.chips{margin-bottom:6px}
+.search{padding:8px 12px;margin-bottom:9px}
+.sec-title{font-size:14px;margin:10px 0 8px}
+.dname{font-size:13px}
+.dest-hero{padding:13px;margin-bottom:9px}.dest-hero h2{font-size:17px}
+.price{font-size:15px}
+.kv{padding:7px 0}
+.navbar{height:calc(56px + env(safe-area-inset-bottom))}
+.navitem{font-size:10px;padding:4px 0;gap:2px}.navitem svg{width:20px;height:20px}
+#app{padding-bottom:70px}
+#langbtn{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));right:8px;padding:4px 10px;font-size:11px;opacity:.92;background:#071644}
