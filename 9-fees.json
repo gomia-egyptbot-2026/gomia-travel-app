@@ -329,5 +329,57 @@
   "src": "https://equatorialguinea-evisa.com/tourist-visa.html",
   "note": "رسوم التأشيرة 50 دولار + رسوم خدمة VFS 25 دولار",
   "checked": "2026-12-04"
+ },
+ "Côte d'Ivoire": {
+  "usd": 79,
+  "src": "https://snedai.com/e-visa/",
+  "note": "رسوم رسمية 73 يورو شامل الرسوم البنكية (تأشيرة 3 أشهر متعددة الدخول)، محوّلة بسعر صرف 4 ديسمبر 2026",
+  "checked": "2026-12-04"
+ },
+ "Burkina Faso": {
+  "usd": 55,
+  "src": "https://www.visaburkina.bf/en/entry-visas-to-burkina-faso-the-short-term-visa/",
+  "note": "رسوم رسمية 33,000 فرنك غرب أفريقيا للتأشيرة السياحية دخول واحد (يلزم حجز فندق)، محوّلة بسعر صرف 4 ديسمبر 2026",
+  "checked": "2026-12-04"
+ },
+ "Trinidad and Tobago": {
+  "usd": 119,
+  "src": "https://homelandsecurity.gov.tt/divisions/immigrationdivision/evisa-online/",
+  "note": "رسوم رسمية 800 دولار ترينيداد (دخول متعدد)، محوّلة بسعر صرف 4 ديسمبر 2026",
+  "checked": "2026-12-04"
+ },
+ "Namibia": {
+  "usd": 90,
+  "src": "https://eservices.mhaiss.gov.na/form/FactSheetVisaRequirementstoNamibia.pdf",
+  "note": "رسوم رسمية 1,600 دولار ناميبي (حوالي 90 دولارًا حسب الوثيقة الرسمية)",
+  "checked": "2026-12-04"
+ },
+ "Togo": {
+  "usd": 108,
+  "tiers": [
+   {
+    "k": "15s",
+    "ar": "1 إلى 15 يوم دخول واحد",
+    "usd": 42
+   },
+   {
+    "k": "15m",
+    "ar": "1 إلى 15 يوم دخول متعدد",
+    "usd": 58
+   },
+   {
+    "k": "30",
+    "ar": "16 إلى 30 يوم",
+    "usd": 75
+   },
+   {
+    "k": "90",
+    "ar": "31 إلى 90 يوم",
+    "usd": 108
+   }
+  ],
+  "src": "https://neo.voyage.gouv.tg/about",
+  "note": "رسوم رسمية 25,000 / 35,000 / 45,000 / 65,000 فرنك غرب أفريقيا حسب المدة، محوّلة بسعر صرف 4 ديسمبر 2026",
+  "checked": "2026-12-04"
  }
 }
