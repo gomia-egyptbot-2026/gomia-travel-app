@@ -1,4 +1,10 @@
 {
+ "Djibouti": {
+  "usd": 23,
+  "src": "https://www.evisa.gouv.dj/applicant-api/#/faq",
+  "note": "البوابة الرسمية: تأشيرة الإقامة القصيرة (15 إلى 90 يوم) 23 دولار، والعبور (1 إلى 14 يوم) 12 دولار",
+  "checked": "2026-12-05"
+ },
  "Sierra Leone": {
   "usd": 50,
   "src": "https://www.evisa.sl/#/apply",
