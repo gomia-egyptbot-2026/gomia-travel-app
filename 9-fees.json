@@ -254,5 +254,80 @@
   "src": "https://ircc.canada.ca/english/information/fees/fees.asp",
   "note": "100 + 85 بصمات = 185 دولار كندي، بسعر بنك كندا 1.4266 في 3 ديسمبر 2026",
   "checked": "2026-12-04"
+ },
+ "Azerbaijan": {
+  "usd": 20,
+  "src": "https://mfa.gov.az/en/category/visa/state-fee",
+  "note": "رسوم الدولة الرسمية لتأشيرة الدخول الواحد 20 دولار (وزارة خارجية أذربيجان)",
+  "checked": "2026-12-04"
+ },
+ "Pakistan": {
+  "usd": 25,
+  "nats": [
+   "مصري"
+  ],
+  "src": "https://www.dgip.gov.pk/visa/fee.php",
+  "note": "رسوم التأشيرة الإلكترونية سياحة دخول واحد للمصريين 25 دولار (المديرية العامة للهجرة والجوازات)",
+  "checked": "2026-12-04"
+ },
+ "Madagascar": {
+  "usd": 59,
+  "tiers": [
+   {
+    "k": "15",
+    "ar": "تأشيرة حتى 15 يوم",
+    "usd": 35
+   },
+   {
+    "k": "30",
+    "ar": "تأشيرة 16-30 يوم",
+    "usd": 41
+   },
+   {
+    "k": "60",
+    "ar": "تأشيرة 31-60 يوم",
+    "usd": 47
+   },
+   {
+    "k": "90",
+    "ar": "تأشيرة 61-90 يوم",
+    "usd": 59
+   }
+  ],
+  "src": "https://evisamada-mg.com/en/info/about",
+  "note": "رسوم التأشيرة الإلكترونية حسب المدة: 35 / 41 / 47 / 59 دولار",
+  "checked": "2026-12-04"
+ },
+ "Afghanistan": {
+  "usd": 132,
+  "src": "https://afghanconsulate.ae/services/applying-for-visa/",
+  "note": "تأشيرة سياحة دخول واحد: رسوم 120 دولار + رسوم خدمة 8 دولار + رسوم معالجة ~4 دولار (قنصلية أفغانستان - دبي، لغير الأمريكيين)",
+  "checked": "2026-12-04"
+ },
+ "Gabon": {
+  "usd": 92,
+  "local": "EUR 85 (70 + 15 رسوم ملف)",
+  "rate": "1 USD = 0.924132 EUR",
+  "rate_src": "https://open.er-api.com/v6/latest/USD",
+  "rate_date": "2026-12-04",
+  "src": "https://evisa.dgdi.ga/",
+  "note": "تأشيرة دخول واحد من شهر إلى 3 أشهر 70 يورو + 15 يورو رسوم معالجة الملف، مقربة لفوق",
+  "checked": "2026-12-04"
+ },
+ "Cameroon": {
+  "usd": 165,
+  "local": "XAF 100,000",
+  "rate": "1 USD = 606.185064 XAF",
+  "rate_src": "https://open.er-api.com/v6/latest/USD",
+  "rate_date": "2026-12-04",
+  "src": "https://www.diplocam.cm/e-visa/",
+  "note": "تأشيرة إقامة قصيرة عادية (6 أشهر) 100,000 فرنك وسط إفريقيا (وزارة العلاقات الخارجية)",
+  "checked": "2026-12-04"
+ },
+ "Equatorial Guinea": {
+  "usd": 75,
+  "src": "https://equatorialguinea-evisa.com/tourist-visa.html",
+  "note": "رسوم التأشيرة 50 دولار + رسوم خدمة VFS 25 دولار",
+  "checked": "2026-12-04"
  }
 }
