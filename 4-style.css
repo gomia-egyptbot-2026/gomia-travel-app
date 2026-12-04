@@ -131,3 +131,38 @@ bdi{unicode-bidi:isolate}
 .brandname-en{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.72)}
 html[dir=ltr] body{direction:ltr}
 html[dir=ltr] .brandname-en{display:none}
+
+/* ===== THEME A: Navy & Gold (rollback: delete everything from this marker to the end) ===== */
+html,body{background:#0A1330}
+#app{background:#F6F7FB;box-shadow:none}
+.hdr{background:#071644;border-radius:0;border-bottom:4px solid #F5B301;padding-bottom:22px}
+.icobtn{background:rgba(245,179,1,.18);color:#F5B301;border-radius:10px}
+.card,.region{border-radius:10px;box-shadow:none;border:1px solid #D9DFF0}
+.hero{background:#0B3EDF;border-radius:12px;border-inline-start:6px solid #F5B301}
+.hero:before{display:none}
+.hero .cta,.sbtn,.bigbtn{background:#F5B301;color:#071644;border-radius:8px;box-shadow:none;font-weight:900}
+.bigbtn[disabled]{background:#D9DFF0;color:#8D9ACB}
+.wabtn{border-radius:8px}
+.sq{background:#071644;border-radius:12px;box-shadow:none;border-bottom:3px solid #F5B301;color:#fff}
+.sq svg{color:#F5B301}
+.navbar{background:#071644;border-top:0}
+.navitem{color:#8D9ACB}.navitem.active{color:#F5B301}
+.chip{border-radius:8px;background:#E3E8F8}.chip.on{background:#071644;color:#fff}
+.price,.sec-title,.rank,.statbox b{color:#071644}
+.ghost{background:#E3E8F8;border-radius:8px;color:#071644}
+.search{border-radius:10px;box-shadow:none;border:1px solid #D9DFF0}
+.dest-hero{background:#071644;border-radius:12px;border-inline-start:6px solid #F5B301}
+.dest-hero:before{display:none}
+input.in,select.in,textarea.in{border-radius:8px;background:#fff;border:1.5px solid #CBD3EA}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:#F5B301;background:#fff;box-shadow:0 0 0 3px rgba(245,179,1,.25)}
+.upl{border-radius:8px;border-color:#B7C3E8}
+.method{border-radius:8px}.method.on{border-color:#071644;background:#EEF1FA;color:#071644}
+.steps-bar div.on{color:#071644;border-color:#F5B301}
+ol.steps li b,ul.list li:before{color:#071644}
+.copy{background:#E3E8F8;color:#071644;border-radius:6px}
+.tl div.cur{color:#071644}.tl div.cur i{background:#F5B301}
+.pricebox{border-radius:8px;background:rgba(255,255,255,.14)}
+.statbox div,.statbox a{border-radius:8px;background:#EEF1FA}
+.chip,.sbtn,.cta{letter-spacing:0}
+#langbtn{background:#071644;color:#F5B301;border:1px solid #F5B301;box-shadow:none}
+.seg button{border-radius:8px}
