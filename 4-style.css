@@ -221,4 +221,11 @@ html[lang=en] .dname{font-size:13px!important;line-height:1.35!important}
 html[lang=en] .sbtn,html[lang=en] .cta{font-size:12.5px!important;line-height:1.3!important;padding:7px 12px!important}
 
 /* DESKTOP layout (>=900px): same app, wider column */
-@media (min-width:900px){body{background:#071644!important}#app{max-width:860px!important;box-shadow:0 0 60px rgba(0,0,0,.35)!important}.navbar{max-width:860px!important}.squares .sq{max-width:150px!important}.squares .sq span{font-size:13px!important}}
+@media (min-width:900px){body{background:#071644!important}#app{max-width:1180px!important;box-shadow:0 0 60px rgba(0,0,0,.35)!important}.navbar{max-width:1180px!important}
+#app:not(.owner) .screen{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;align-items:start;padding:22px 28px!important}
+#app:not(.owner) .screen>*{margin:0!important;min-width:0}
+#app:not(.owner) .screen>.hero,#app:not(.owner) .screen>.sec-title,#app:not(.owner) .screen>.cta,#app:not(.owner) .screen>.squares,#app:not(.owner) .screen>form,#app:not(.owner) .screen>.note,#app:not(.owner) .screen>.cbtns,#app:not(.owner) .screen>.card:only-child,#app:not(.owner) .screen>.muted,#app:not(.owner) .screen>h1,#app:not(.owner) .screen>h2,#app:not(.owner) .screen>h3,#app:not(.owner) .screen>.seg,#app:not(.owner) .screen>.bigbtn,#app:not(.owner) .screen>.ghost{grid-column:1/-1}
+.squares{display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:14px!important}.squares .sq{max-width:none!important;width:auto!important}.squares .sq span{font-size:14px!important}
+.hdr{padding-left:28px!important;padding-right:28px!important}
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cbtns .wabtn{margin-top:0!important}}
+@media (min-width:1280px){#app:not(.owner) .screen{grid-template-columns:repeat(3,minmax(0,1fr))}}
