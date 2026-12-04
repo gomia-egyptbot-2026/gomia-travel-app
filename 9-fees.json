@@ -1,4 +1,10 @@
 {
+ "Sierra Leone": {
+  "usd": 50,
+  "src": "https://www.evisa.sl/#/apply",
+  "note": "نظام التأشيرة الإلكترونية الحكومي: للمصريين دخول واحد 25 دولار، متعدد الدخول 50 دولار. السعر المعروض يعتمد على أعلى رسم",
+  "checked": "2026-12-04"
+ },
  "Vanuatu": {
   "usd": 43,
   "src": "https://immigration.gov.vu/visit/",
