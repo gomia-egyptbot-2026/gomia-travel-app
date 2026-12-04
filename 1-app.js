@@ -159,7 +159,7 @@ function vHome() {
     </div>
     <a class="card" href="#/where" style="display:block;text-align:center;border:1.5px solid #0B3EDF"><div class="dname" style="font-size:16px">قول لنا عايز تسافر فين؟</div><div class="muted" style="margin-top:4px">اضغط واختر الدولة</div></a>
     <div class="sec-title">التأشيرات المتاحة</div>
-    ${albaniaCard(ALB.tour)}${investorCard()}${['Serbia', 'Moldova', 'Montenegro'].map(homeDestCard).join('')}${state.nat === 'مصري' ? ['South Korea', 'Canada'].map(homeDestCard).join('') : ''}${state.nat === 'مصري' ? albaniaCard(ALB.tr45) + bahrainCard() : ''}
+    ${albaniaCard(ALB.tour)}${investorCard()}${['Serbia', 'Moldova', 'Montenegro'].map(homeDestCard).join('')}${state.nat === 'مصري' ? albaniaCard(ALB.tr45) + bahrainCard() : ''}
   </div>${nav('home')}`;
 }
 
