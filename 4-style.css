@@ -219,3 +219,6 @@ label.f{margin-bottom:9px}label.f span{font-size:11px;margin-bottom:3px}
 html[lang=en] body{font-size:14px}
 html[lang=en] .dname{font-size:13px!important;line-height:1.35!important}
 html[lang=en] .sbtn,html[lang=en] .cta{font-size:12.5px!important;line-height:1.3!important;padding:7px 12px!important}
+
+/* DESKTOP layout (>=900px): same app, wider column */
+@media (min-width:900px){body{background:#071644!important}#app{max-width:860px!important;box-shadow:0 0 60px rgba(0,0,0,.35)!important}.navbar{max-width:860px!important}.squares .sq{max-width:150px!important}.squares .sq span{font-size:13px!important}}
