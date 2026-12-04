@@ -8,6 +8,7 @@ const PAY = {
   number: '01016667714',
   bank: { name: 'Commercial International Bank (CIB Egypt)', holder: 'Abdalla Moshref Elgareb Abdelrazak', iban: 'EG760010021700000100067288267', swift: 'CIBEEGCXXXX' },
 };
+const maskName = s => String(s || '').split(/\s+/).filter(Boolean).map((w, i) => { const k = i === 0 ? 2 : 1; return w.slice(0, k) + '*'.repeat(Math.max(w.length - k, 0)); }).join(' ');
 const MARGIN = 50;
 const ST = ['تمام', 'تحت الإجراء', 'مرفوض'];
 const SL = s => (s === 'تمام' ? 'تم الدفع' : s);
@@ -381,11 +382,11 @@ function payView(o, phone) {
   const method = state.method || o.pay_method || 'bank';
   const mdetail = method === 'bank' ? `
       <div class="kv"><span class="k">البنك</span><span class="v">${PAY.bank.name}</span></div>
-      <div class="kv"><span class="k">اسم الحساب</span><span class="v">${PAY.bank.holder}</span></div>
+      <div class="kv"><span class="k">اسم الحساب</span><span class="v">${maskName(PAY.bank.holder)}</span></div>
       <div class="kv"><span class="k">IBAN</span><span class="v">${PAY.bank.iban}</span><button class="copy" data-copy="${PAY.bank.iban}">نسخ</button></div>
       <div class="kv"><span class="k">SWIFT</span><span class="v">${PAY.bank.swift}</span><button class="copy" data-copy="${PAY.bank.swift}">نسخ</button></div>`
     : `<div class="kv"><span class="k">${method === 'vodafone' ? 'رقم فودافون كاش' : 'رقم إنستا باي'}</span><span class="v">${PAY.number}</span><button class="copy" data-copy="${PAY.number}">نسخ</button></div>
-       <div class="kv"><span class="k">الاسم</span><span class="v">${PAY.bank.holder}</span></div>`;
+       <div class="kv"><span class="k">الاسم</span><span class="v">${maskName(PAY.bank.holder)}</span></div>`;
   const status = `<div class="card"><div class="orow"><b>حالة الدفع</b><span class="badge b-${stCls(o.payment_status)}">${paid ? 'تم الدفع' : rej ? 'مرفوض' : o.has_receipt ? 'تحت الإجراء (الإيصال قيد التحقق)' : 'بانتظار الدفع'}</span></div>
     ${o.owner_note ? `<div class="small" style="margin-top:8px">ملاحظة من جوميا: ${esc(o.owner_note)}</div>` : ''}</div>`;
   let pay = '';
