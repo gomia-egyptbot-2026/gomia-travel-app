@@ -206,3 +206,8 @@ label.f{margin-bottom:9px}label.f span{font-size:11px;margin-bottom:3px}
 #langbtn{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));right:8px;padding:4px 10px;font-size:11px;opacity:.92;background:#071644}
 .hdr{padding-top:calc(env(safe-area-inset-top) + 24px)}
 #langbtn{top:4px;bottom:auto;right:6px;padding:2px 9px;font-size:10px;opacity:1;line-height:1.5}
+
+#langbtn{top:auto!important;bottom:64px!important;left:8px!important;right:auto!important;padding:3px 9px;font-size:10px;opacity:.92}
+.tapbtn{display:inline-flex;align-items:center;gap:6px;background:#F5B301;color:#071644;font-weight:800;font-size:13px;padding:7px 16px;border-radius:999px;box-shadow:0 2px 0 #c28f00}
+.squares{display:flex!important;justify-content:center!important;gap:10px!important;width:100%;margin-left:auto;margin-right:auto}
+.squares .sq{flex:0 0 96px!important;width:96px!important;margin:0!important}
