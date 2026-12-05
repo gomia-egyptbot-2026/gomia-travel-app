@@ -1,4 +1,16 @@
 {
+ "Cuba": {
+  "usd": 81,
+  "src": "http://misiones.cubaminrex.cu/sites/default/files/formularios/editoregipto/services_for_foreigners.pdf",
+  "note": "السفارة الكوبية بالقاهرة: التأشيرة 75 يورو (تقريبا 81 دولار)",
+  "checked": "2026-12-05"
+ },
+ "Angola": {
+  "usd": 40,
+  "src": "https://www.sme.gov.ao/ao/perguntas-frequentes/evisa-english-version/",
+  "note": "الرسم الرسمي 36,600 كوانزا نقدا عند الحدود (حوالي 39.49 دولار، مقرب إلى 40)",
+  "checked": "2026-12-05"
+ },
  "Djibouti": {
   "usd": 23,
   "src": "https://www.evisa.gouv.dj/applicant-api/#/faq",
