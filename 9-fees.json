@@ -1,4 +1,4 @@
-{"Papua New Guinea":{"usd":50,"src":"https://icsa.gov.pg/visas/visa-fees","note":"رسوم رسمية: التأشيرة السياحية بدون رسوم + رسوم التأشيرة الإلكترونية 50 دولار (دليل هيئة الهجرة PNG ICA)","checked":"2026-12-05"},
+{"Mauritania":{"usd":44,"local":"40 EUR","rate":0.923803,"rate_src":"https://open.er-api.com/v6/latest/USD","rate_date":"2026-12-05","src":"https://www.procedures.gov.mr/fr/procedure/1621","note":"رسوم رسمية 40 يورو للدول العربية والأفريقية (تأشيرة 30 يوم، بوابة الإجراءات الحكومية الموريتانية)","checked":"2026-12-05"},"Papua New Guinea":{"usd":50,"src":"https://icsa.gov.pg/visas/visa-fees","note":"رسوم رسمية: التأشيرة السياحية بدون رسوم + رسوم التأشيرة الإلكترونية 50 دولار (دليل هيئة الهجرة PNG ICA)","checked":"2026-12-05"},
  "Benin": {
   "usd": 54,
   "def": "d30",
