@@ -1,4 +1,17 @@
 {
+ "Qatar": {
+  "usd": 27,
+  "src": "https://visitqatar.com/intl-en/plan-your-trip/visas",
+  "note": "منصة هيا الرسمية: رسم التأشيرة 100 ريال قطري (حوالي 27.5 دولار) للدخول الواحد",
+  "checked": "2026-12-05"
+ },
+ "Bolivia": {
+  "usd": 30,
+  "src": "https://embajadas.cancilleria.gob.bo/base/arancel-consular/",
+  "note": "التعريفة القنصلية الرسمية: تأشيرة سياحية V-2 = 30 دولار (يوجد أيضا تأشيرة متعددة سنة V-5 بـ200 دولار)",
+  "checked": "2026-12-05"
+ },
+
  "Antigua and Barbuda": {
   "usd": 100,
   "src": "https://abevisa.com/agEvisa-app/",
