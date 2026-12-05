@@ -7,11 +7,14 @@
  },
  "Bolivia": {
   "usd": 30,
+  "tiers": [
+   {"k":"v2","ar":"تأشيرة سياحية - دخول واحد","en":"Tourist visa - single entry","usd":30},
+   {"k":"v5","ar":"تأشيرة متعددة الدخول - سنة","en":"Multiple entry - one year","usd":200}
+  ],
   "src": "https://embajadas.cancilleria.gob.bo/base/arancel-consular/",
-  "note": "التعريفة القنصلية الرسمية: تأشيرة سياحية V-2 = 30 دولار (يوجد أيضا تأشيرة متعددة سنة V-5 بـ200 دولار)",
+  "note": "التعريفة القنصلية الرسمية: تأشيرة سياحية V-2 بـ30 دولار، وتأشيرة متعددة الدخول سنة V-5 بـ200 دولار",
   "checked": "2026-12-05"
  },
-
  "Antigua and Barbuda": {
   "usd": 100,
   "src": "https://abevisa.com/agEvisa-app/",
