@@ -370,7 +370,7 @@ function vApply(kind, en) {
       <button class="ghost" type="button" id="prev" style="margin-top:10px">رجوع للبيانات</button></form>`;
   }
   return `${topbar(p.title, p.ptext ? 'السعر: <bdi>' + p.ptext + '</bdi>' + (kind === 'tour' ? ' (دعوة + تقديم)' : kind === 'inv' ? ' · مدة الإصدار: يوم عمل واحد' : '') : 'السعر يتأكد قبل الدفع')}
-  <div class="screen">${bar}${kind === 'tour' ? '<div class="note">رسوم السفارة الرسمية تُدفع بشكل منفصل حسب الجنسية.</div>' : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${body}</div>${nav('visas')}`;
+  <div class="screen">${bar}${kind === 'tour' ? '<div class="note">رسوم السفارة الرسمية تُدفع بشكل منفصل حسب الجنسية.</div>' : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${kind === 'dest' && en === 'Kenya' && state.nat === 'مصري' ? `<div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-bottom:10px">${"مهم: المواطنون المصريون معفون من تصريح السفر الإلكتروني (eTA) لكينيا للإقامة حتى 60 يومًا، ولا يحتاجون إلى التقديم ولا الدفع في هذه الحالة. التقديم والدفع هنا لمن سيقيم أكثر من 60 يومًا فقط."}</div>` : ''}${body}</div>${nav('visas')}`;
 }
 
 async function compress(file) {
