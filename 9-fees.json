@@ -1,4 +1,34 @@
 {
+ "Benin": {
+  "usd": 54,
+  "def": "d30",
+  "tiers": [
+   {"k":"d30","ar":"تأشيرة 30 يوم - دخول واحد","en":"30-day visa - single entry","usd":54},
+   {"k":"m30","ar":"تأشيرة 30 يوم - متعدد الدخول","en":"30-day visa - multiple entry","usd":81},
+   {"k":"m90","ar":"تأشيرة 90 يوم - متعدد الدخول","en":"90-day visa - multiple entry","usd":108}
+  ],
+  "src": "https://www.evisa.bj/articles/costs-of-entry-visas-to-benin/8c948600-ca08-443e-bac9-33aae6583b54",
+  "note": "البوابة الرسمية: 50 يورو دخول واحد 30 يوم، 75 يورو متعدد 30 يوم، 100 يورو متعدد 90 يوم (بسعر 1.08 دولار لليورو)",
+  "checked": "2026-12-05"
+ },
+ "Burundi": {
+  "usd": 70,
+  "def": "single",
+  "tiers": [
+   {"k":"single","ar":"تأشيرة دخول - شهر","en":"Entry visa - one month","usd":70},
+   {"k":"multi","ar":"تأشيرة متعددة الدخول - شهر","en":"Multiple entry - one month","usd":90}
+  ],
+  "src": "https://tourisme.gov.bi/en/visa_/",
+  "note": "الموقع الرسمي للسياحة: دخول 70 دولار شهريا، متعدد الدخول 90 دولار شهريا، عبور 40 دولار",
+  "checked": "2026-12-05"
+ },
+ "Saint Kitts and Nevis": {
+  "usd": 100,
+  "src": "https://www.embassydc.gov.kn/faqs/",
+  "note": "سفارة سانت كيتس ونيفيس: التأشيرة الإلكترونية 100 دولار",
+  "checked": "2026-12-05"
+ },
+
  "Qatar": {
   "usd": 27,
   "src": "https://visitqatar.com/intl-en/plan-your-trip/visas",
