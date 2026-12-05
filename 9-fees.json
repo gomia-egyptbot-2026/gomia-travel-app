@@ -7,6 +7,7 @@
  },
  "Bolivia": {
   "usd": 30,
+  "def": "v2",
   "tiers": [
    {"k":"v2","ar":"تأشيرة سياحية - دخول واحد","en":"Tourist visa - single entry","usd":30},
    {"k":"v5","ar":"تأشيرة متعددة الدخول - سنة","en":"Multiple entry - one year","usd":200}
