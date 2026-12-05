@@ -1,4 +1,11 @@
 {
+ "Antigua and Barbuda": {
+  "usd": 100,
+  "src": "https://abevisa.com/agEvisa-app/",
+  "note": "البوابة الرسمية للتأشيرة الإلكترونية: 100 دولار للدخول الواحد (تأشيرة زيارة) تظهر في صفحة المراجعة قبل الدفع",
+  "checked": "2026-12-05"
+ },
+
  "Nigeria": {
   "usd": 45,
   "src": "https://immigration.gov.ng/wp-content/uploads/2026/04/SERVICE-LEVEL-AGREEMENT-2026_.pdf",
