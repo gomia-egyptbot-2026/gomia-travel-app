@@ -661,7 +661,7 @@ function vTrips() {
   const tr = (ar, en) => (LANG === 'en' ? en : ar);
   return `${topbar(tr('الرحلات الكاملة', 'Full trips'), tr('باقات الرحلات اللي بنوفرها', 'The trips we provide'))}
   <div class="screen">
-    <a class="card" href="#/orders" style="display:flex;align-items:center;gap:10px;border:1.5px solid #0B3EDF"><span style="flex:0 0 auto;color:#0B3EDF;display:flex;width:22px">${I.search}</span><div style="flex:1"><div class="dname">${tr('قسم تتبع الطلبات', 'Order tracking')}</div><div class="muted" style="font-size:12px">${tr('تابع طلبك وحالته من هنا', 'Follow your order and its status here')}</div></div><span style="color:#0B3EDF;font-weight:800">${LANG === 'en' ? '&larr;' : '&rarr;'}</span></a>
+    <div class="muted" style="font-size:13.5px;font-weight:700;margin:2px 2px 10px">${tr('اختر رحلتك من الدول الموجودة بالأسفل', 'Choose your trip from the countries below.')}</div>
     <div class="trip-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">${TRIP_COUNTRIES.map(c => `<a href="#/trips/${c.id}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:128px;padding:16px 10px;border-radius:18px;background:#0B1F4D;color:#fff;text-decoration:none;box-shadow:0 2px 8px rgba(11,31,77,.18)"><img class="flag" alt="" src="${flagUrl(c.cc)}" style="width:48px;height:34px;object-fit:cover;border-radius:5px" onerror="this.style.visibility='hidden'"><span style="font-weight:800;font-size:15px;text-align:center">${LANG === 'en' ? c.en : c.ar}</span></a>`).join('')}</div>
   </div>${nav('trips')}`;
 }
