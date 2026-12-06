@@ -180,6 +180,7 @@ const loadFX = async () => { try { const c = JSON.parse(localStorage.getItem('gm
 const usdTxt = egp => { if (!FXR || !FXR.usd || !egp) return ''; const v = Math.round(egp * FXR.usd).toLocaleString('en'); return LANG === 'en' ? 'USD ' + v + ' (approx.)' : v + ' دولار (تقريبي)'; };
 const usdEq = egp => { const t = usdTxt(egp); return t ? `<div class="muted" style="font-size:11px;font-weight:600">≈ ${t}</div>` : ''; };
 // Price in its own currency, plus the approximate equivalent in the client's currency (EGP).
+const ownerFxLine = t => { const m = String(t || '').match(/([\u20ac$])\s*([\d.,]+)/); if (!m || !FXR) return ''; const amt = parseFloat(m[2].replace(/,/g, '')); const rate = m[1] === '\u20ac' ? FXR.eur : FXR.usd; if (!amt || !rate) return ''; const egp = Math.round(amt / rate); return `<div class="muted" style="font-size:12px;margin-top:4px">\u2248 ${egp.toLocaleString('en')} \u062c\u0646\u064a\u0647 (\u062a\u0642\u0631\u064a\u0628\u064a)</div>`; };
 const curLine = p => {
   if (!FXR) return '';
   const r = c => (c === 'EUR' ? FXR.eur : FXR.usd);
@@ -904,7 +905,7 @@ async function vOwnerOrder(id) {
     <div class="card"><b>المستندات</b>${docs.length ? docs.map(d => `<div style="margin-top:8px"><div class="muted">${esc(d.name)}</div>${d.url ? (isImg(d.path) ? `<a href="${d.url}" target="_blank" rel="noopener"><img class="imgprev" src="${d.url}"></a>` : `<a class="ghost" href="${d.url}" target="_blank" rel="noopener">فتح الملف</a>`) : ''}</div>`).join('') : '<div class="muted">لا توجد مستندات</div>'}</div>
     <div class="card"><b>الدفع</b>${kv('الوسيلة', { bank: 'تحويل بنكي', vodafone: 'فودافون كاش', instapay: 'إنستا باي' }[o.pay_method])}
       ${rurl ? (isImg(o.receipt_path) ? `<a href="${rurl}" target="_blank" rel="noopener"><img class="imgprev" src="${rurl}"></a>` : `<a class="ghost" href="${rurl}" target="_blank" rel="noopener">فتح الإيصال</a>`) : '<div class="note">العميل لم يرفع إيصال بعد</div>'}
-      <label class="f" style="margin-top:12px"><span>${RETAIL_EUR[o.destination_en] != null ? 'المبلغ باليورو' : 'المبلغ بالدولار'} ${a.price_text ? '(الطلب بسعر ' + esc(a.price_text) + ')' : '(سعر الطلب يتحدد من هنا)'}</span><input class="in ltr" id="price" type="number" step="0.01" value="${RETAIL_EUR[o.destination_en] != null ? '' : (o.price_usd ?? '')}" ${RETAIL_EUR[o.destination_en] != null ? 'disabled' : ''}></label>
+      <label class="f" style="margin-top:12px"><span>${a.price_text ? 'سعر الطلب' : (RETAIL_EUR[o.destination_en] != null ? 'المبلغ باليورو' : 'المبلغ بالدولار')} ${a.price_text ? '(الطلب بسعر ' + esc(a.price_text) + ')' : '(سعر الطلب يتحدد من هنا)'}</span><input class="in ltr" id="price" type="number" step="0.01" value="${RETAIL_EUR[o.destination_en] != null ? '' : (o.price_usd ?? '')}" ${RETAIL_EUR[o.destination_en] != null ? 'disabled' : ''}></label>${ownerFxLine(a.price_text)}
       <div class="muted">حالة الدفع</div>${seg('payment_status', o.payment_status)}
       <div class="small">لا تختار "تم الدفع" إلا بعد التأكد من وصول التحويل.</div></div>
     <div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
