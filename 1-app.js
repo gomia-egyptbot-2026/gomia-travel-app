@@ -581,6 +581,30 @@ function cancellationNote(o) {
   const cancelled = o.expired_unpaid || (o.order_status === 'محذوف' && o.owner_note === EXPIRY_REASON);
   return cancelled ? `<div class="note" data-order-cancelled="true">${LANG === 'en' ? 'The request was cancelled because the documents were not completed and the fees were not paid.' : EXPIRY_REASON}</div>` : '';
 }
+const WARN_MSG_AR = 'تحذير ١٢ ساعة — طلبك رقم (CODE) في انتظار سداد رسوم الطلب. أمامك ١٢ ساعة، ثم يتم إلغاء الطلب تلقائيًا.';
+const WARN_MSG_EN = '12-hour warning: your request (CODE) is waiting for the order fee. You have 12 hours left; after that the request is cancelled automatically.';
+const CANCEL_MSG_AR = 'تم إلغاء طلبك رقم (CODE) لعدم السداد. بإمكانك التقديم مرة أخرى عند انتهائك من إتمام أوراق التقديم للطلب المطلوب.';
+const CANCEL_MSG_EN = 'Your request (CODE) was cancelled because it was not paid. You can apply again once you finish completing the documents for the requested application.';
+const lifecycleMsg = (kind, code) => {
+  const ar = kind === 'warn' ? WARN_MSG_AR : CANCEL_MSG_AR;
+  const en = kind === 'warn' ? WARN_MSG_EN : CANCEL_MSG_EN;
+  return (LANG === 'en' ? en : ar).split('(CODE)').join(code);
+};
+async function orderNotify(o, kind) {
+  const body = lifecycleMsg(kind, o.code);
+  const phone = String((o.applicant && o.applicant.phone) || o.phone || '').replace(/\D/g, '');
+  if (!phone) return false;
+  try {
+    const { data: ss } = await sb.from('chat_sessions').select('id,phone').limit(200);
+    const tail = phone.slice(-9);
+    const sess = (ss || []).find(x => String(x.phone || '').replace(/\D/g, '').slice(-9) === tail);
+    if (!sess) return false;
+    const { data: dup } = await sb.from('chat_messages').select('id').eq('session_id', sess.id).eq('body', body).limit(1);
+    if (dup && dup.length) return true;
+    const { error } = await sb.from('chat_messages').insert({ session_id: sess.id, sender: 'o', body });
+    return !error;
+  } catch (e) { return false; }
+}
 function warningNote(o) {
   return o.expired_warning ? `<div class="note" data-order-warning="true" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700">${esc(warnText(o.code))}</div>` : '';
 }
@@ -921,20 +945,23 @@ async function vOwnerList() {
   const s = await ownerSession(); if (!s) return vOwnerLogin();
   const { data: rawData, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
   const expiryFailures = [];
+  const gone = new Set();
   for (const current of (rawData || [])) {
-    if (!orderExpired(current) || orderArchived(current)) continue;
-    let q = sb.from('orders').update({order_status:'محذوف', owner_note:EXPIRY_REASON, updated_at:new Date().toISOString()}).eq('id',current.id).is('receipt_path',null);
-    q = (current.payment_status == null || current.payment_status === '') ? q.is('payment_status', null) : q.eq('payment_status', current.payment_status);
-    q = (current.order_status == null || current.order_status === '') ? q.is('order_status', null) : q.eq('order_status', current.order_status);
-    const result = await q.select('id');
-    if (result.error || !result.data?.length) expiryFailures.push(current.code);
-    else {current.order_status='محذوف';current.owner_note=EXPIRY_REASON;}
+    if (orderArchived(current) || orderHasPaymentEvidence(current) || current.order_status === 'مرفوض') continue;
+    const h = hoursOld(current);
+    if (h >= 24) {
+      await orderNotify(current, 'cancel');
+      const { error: delErr } = await sb.from('orders').delete().eq('id', current.id);
+      if (delErr) expiryFailures.push(current.code); else gone.add(current.id);
+    } else if (h >= 12) {
+      await orderNotify(current, 'warn');
+    }
   }
-  const data = (rawData || []).map(orderForDisplay);
+  const data = (rawData || []).filter(o => !gone.has(o.id)).map(orderForDisplay);
   if (error) return `${topbar('الطلبات', '', { owner: true })}<div class="screen"><div class="note red">${esc(error.message)}</div><button class="ghost" data-logout>خروج</button></div>`;
   const f = state.ofilter || 'all';
   const act = data.filter(o => o.order_status !== 'محذوف');
-  const rows = act.filter(o => f === 'all' || (f === 'verify' ? o.receipt_path && o.payment_status === 'تحت الإجراء' : o.order_status === f || (f === 'warn' && o.expired_warning)));
+  const rows = act.filter(o => f === 'all' || (f === 'verify' ? o.receipt_path && o.payment_status === 'تحت الإجراء' : (f === 'warn' ? !!o.expired_warning : (o.order_status === f && !o.expired_warning))));
   return `${topbar('الطلبات', '', { owner: true })}<div class="screen">
     <div class="chips">${[['all', 'الكل'], ['verify', 'إيصال للتحقق'], ['تحت الإجراء', 'تحت الإجراء'], ['تمام', 'تم الدفع'], ['مرفوض', 'مرفوض'], ['warn', 'تحذير ١٢ ساعة']].map(([k, t]) => `<button class="chip ${f === k ? 'on' : ''}" data-of="${k}">${t}</button>`).join('')}</div>
     <div class="card"><b>تصفح التطبيق كمالك</b><div class="chips" style="margin-top:8px"><a class="chip" href="#/">الرئيسية</a><a class="chip" href="#/visas">التأشيرات</a><a class="chip" href="#/albania">ألبانيا</a><a class="chip" href="#/flights">الطيران</a><a class="chip" href="#/stats">الإحصائيات</a><a class="chip" href="#/support">الدعم</a><a class="chip" href="#/track">تتبع طلب</a></div></div>
