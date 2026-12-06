@@ -141,6 +141,7 @@ function applyApprovedEntries() {
 const flagUrl = cc => (cc ? ((OV.images && OV.images.flags && OV.images.flags[cc]) || `https://flagcdn.com/w80/${cc}.png`) : '');
 const flagImg = cc => `<img class="flag" loading="lazy" alt="" src="${flagUrl(cc)}" onerror="this.style.visibility='hidden'">`;
 const destList = () => (CAT.byNat[state.nat] || []);
+const natCat = en => { const L = (STATS && STATS.lists && STATS.lists[state.nat]) || {}; for (const k of ['free', 'voa', 'eta', 'evisa']) if ((L[k] || []).some(r => r[0] === en)) return k; return null; };
 const DEST_AR = { Palestine: 'الأراضي الفلسطينية', Burundi: 'بوروندي' };
 const destInfo = en => CAT.dests[en] || { ar: DEST_AR[en] || en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
@@ -205,10 +206,11 @@ function nav(active) {
   return `<div class="navbar">${it('#/', 'home', 'home', 'الرئيسية')}${it('#/visas', 'visas', 'doc', 'التأشيرات')}${it('#/flights', 'flights', 'plane', 'الطيران')}${it('#/orders', 'orders', 'search', 'قسم الطلبات')}${it('#/about', 'about', 'info', 'نبذة عننا')}${it('#/support', 'support', 'chat', 'الدعم')}</div>`;
 }
 const NAT_LABEL = {'مصري':['جنسية مصرية','Egyptian nationality'],'يمني':['جنسية يمنية','Yemeni nationality'],'عراقي':['جنسية عراقية','Iraqi nationality'],'سوري':['جنسية سورية','Syrian nationality'],'لبناني':['جنسية لبنانية','Lebanese nationality'],'فلسطيني':['جنسية فلسطينية','Palestinian nationality'],'مغربي':['جنسية مغربية','Moroccan nationality'],'تونسي':['جنسية تونسية','Tunisian nationality']};
-const natLabel = n => (NAT_LABEL[n] || [n, n])[LANG === 'en' ? 1 : 0];
+const NAT_CC = { 'مصري': 'eg', 'يمني': 'ye', 'عراقي': 'iq', 'سوري': 'sy', 'لبناني': 'lb', 'فلسطيني': 'ps', 'مغربي': 'ma', 'تونسي': 'tn' };
 function natChips() {
-  return `<div class="chips nationality-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible;white-space:normal;margin-bottom:12px">${CAT.nats.map(n => `<button style="width:100%;min-height:34px;padding:0 6px;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:0;border-radius:9px;box-shadow:0 1px 3px #07164408" class="chip ${n === state.nat ? 'on' : ''}" data-nat="${n}">${natLabel(n)}</button>`).join('')}</div>`;
+  return `<div class="chips nationality-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible;white-space:normal;margin-bottom:12px">${CAT.nats.map(n => `<button style="width:100%;min-height:34px;padding:0 6px;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:0;border-radius:9px;box-shadow:0 1px 3px #07164408;display:flex;align-items:center;justify-content:center;gap:6px" class="chip ${n === state.nat ? 'on' : ''}" data-nat="${n}">${NAT_CC[n] ? `<img src="${flagUrl(NAT_CC[n])}" alt="" style="width:20px;height:14px;object-fit:cover;border-radius:2px;flex:none">` : ''}<span>${natLabel(n)}</span></button>`).join('')}</div>`;
 }
+const natLabel = n => (NAT_LABEL[n] || [n, n])[LANG === 'en' ? 1 : 0];
 function destCard(d) {
   const info = destInfo(d.en), t = totalOf(d.en);
   return `<a class="item" href="#/dest/${encodeURIComponent(d.en)}">
@@ -308,12 +310,15 @@ function catBoxes(s) {
   const b = k => `<a href="#/cat/${k}"><b>${s[k]}</b><span>${CATS[k]}</span></a>`;
   return `<div class="statbox">${b('free')}${b('voa')}${b('eta')}</div><div class="statbox">${b('evisa')}</div>`;
 }
-const CAT_ORDER = ['evisa', 'eta', 'voa', 'free'];
+const CAT_ORDER = ['free', 'voa', 'eta', 'evisa'];
 const CAT_LABEL = { evisa: ['تأشيرة إلكترونية', 'E-visa'], eta: ['تصريح ETA', 'ETA permit'], voa: ['عند الوصول', 'Visa on arrival'], free: ['بدون تأشيرة', 'Visa-free'] };
 const catLabel = k => (CAT_LABEL[k] || [CATS[k] || k, CATS[k] || k])[LANG === 'en' ? 1 : 0];
-function visaRow(r, online) {
+function visaRow(r, online, k) {
   const en = r[0], ar = r[1], cc = r[2];
-  return `<div style="display:flex;align-items:center;gap:8px;direction:${LANG === 'en' ? 'ltr' : 'rtl'};box-sizing:border-box;width:100%;background:#fff;border:1px solid #E4E9F5;border-radius:12px;padding:8px 8px;margin-bottom:7px"><a href="#/dest/${encodeURIComponent(en)}" style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;direction:${LANG === 'en' ? 'ltr' : 'rtl'};color:inherit;text-decoration:none">${cc ? flagImg(cc) : ''}<div class="info" style="min-width:0"><div class="dname" style="line-height:1.25">${esc(LANG === 'en' ? en : ar)}</div>${LANG === 'en' ? '' : `<div style="font-size:10px;color:#6B7899;font-weight:600;line-height:1.2">${esc(en)}</div>`}</div></a>${(online.has(en) || en === 'Albania' || totalOf(en) != null) ? `<a href="${en === 'Albania' ? '#/albania' : '#/apply/dest/' + encodeURIComponent(en)}" style="flex:0 0 100px;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B3EDF;border-radius:9px;padding:5px 3px;margin:0 2px;color:#0B3EDF;font-size:10px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;background:#F7F9FF"><span style="flex:0 0 auto;font-size:12px">${LANG === 'en' ? '&larr;' : '&rarr;'}</span><span style="flex:1;min-width:0">${LANG === 'en' ? 'Apply for this visa here' : 'قدم لطلب التأشيرة من هنا'}</span></a>` : ''}</div>`;
+  const paid = k === 'evisa' || k === 'eta';
+  const pr = paid ? priceStr(en) : null;
+  const canApply = paid && (online.has(en) || en === 'Albania' || totalOf(en) != null);
+  return `<div style="display:flex;align-items:center;gap:8px;direction:${LANG === 'en' ? 'ltr' : 'rtl'};box-sizing:border-box;width:100%;background:#fff;border:1px solid #E4E9F5;border-radius:12px;padding:8px 8px;margin-bottom:7px"><a href="#/dest/${encodeURIComponent(en)}" style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;direction:${LANG === 'en' ? 'ltr' : 'rtl'};color:inherit;text-decoration:none">${cc ? flagImg(cc) : ''}<div class="info" style="min-width:0"><div class="dname" style="line-height:1.25">${esc(LANG === 'en' ? en : ar)}</div>${LANG === 'en' ? '' : `<div style="font-size:10px;color:#6B7899;font-weight:600;line-height:1.2">${esc(en)}</div>`}${pr ? `<div style="font-size:11.5px;font-weight:800;color:#0B3EDF;margin-top:2px">${pr}</div>` : ''}</div></a>${canApply ? `<a href="${en === 'Albania' ? '#/albania' : '#/apply/dest/' + encodeURIComponent(en)}" style="flex:0 0 100px;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B3EDF;border-radius:9px;padding:5px 3px;margin:0 2px;color:#0B3EDF;font-size:10px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;background:#F7F9FF"><span style="flex:0 0 auto;font-size:12px">${LANG === 'en' ? '&larr;' : '&rarr;'}</span><span style="flex:1;min-width:0">${LANG === 'en' ? 'Apply for this visa here' : 'قدم لطلب التأشيرة من هنا'}</span></a>` : ''}</div>`;
 }
 function vCat() { return vVisas(); }
 function vVisas() {
@@ -329,7 +334,7 @@ function vVisas() {
     ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
     ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D6DEEE;margin:18px 0 2px"></div>' : ''}
       <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
-      <div class="items" style="margin-bottom:4px">${g.rows.map(r => visaRow(r, online)).join('')}</div>`).join('')}
+      <div class="items" style="margin-bottom:4px">${g.rows.map(r => visaRow(r, online, g.k)).join('')}</div>`).join('')}
     <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
   </div>${nav('visas')}`;
 }
@@ -375,6 +380,19 @@ window.keConfirm = () => confirm(LANG === 'en' ? "Egyptians are exempt from the 
 const stripUrl = x => String(x == null ? '' : x).replace(/https?:\/\/\S+/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\s+([.,،])/g, '$1').trim();
 function vDest(en) {
   if (en === 'Iraq') return vVisas();
+  const ncat = natCat(en);
+  if (ncat === 'free' || ncat === 'voa') {
+    const inf2 = destInfo(en), ttl = 'تأشيرة ' + inf2.ar;
+    const msg = ncat === 'free'
+      ? (LANG === 'en' ? 'Visa-free for your nationality. No visa fee and no application through us.' : 'من غير تأشيرة لجنسيتك. مفيش رسوم تأشيرة ولا تقديم من خلالنا.')
+      : (LANG === 'en' ? 'Visa on arrival for your nationality. It is issued at the border; no application through us.' : 'تأشيرة عند الوصول لجنسيتك. تُستخرج عند الوصول، ومفيش تقديم من خلالنا.');
+    return `${topbar(ttl, 'المتطلبات حسب الجنسية')}
+  <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(inf2.cc)}<h2>${esc(ttl)}</h2></div>
+    <div class="pricebox"><span>${ncat === 'free' ? (LANG === 'en' ? 'Visa-free' : 'بدون تأشيرة') : (LANG === 'en' ? 'Visa on arrival' : 'تأشيرة عند الوصول')}</span><b>${LANG === 'en' ? 'No fee' : 'بدون رسوم'}</b></div>
+    <div class="note">${msg}</div></div>
+  <div class="card"><div class="small">${LANG === 'en' ? 'The airline and the border officer confirm the conditions at travel time.' : 'الشروط تُؤكدها شركة الطيران وضابط الحدود وقت السفر.'}</div></div>
+  </div>${nav('visas')}`;
+  }
   const dDocs = (DETAILS[en] && LANG === 'en' && DETAILS[en].docs_en) ? DETAILS[en].docs_en : (DETAILS[en] ? DETAILS[en].docs : []);
   const d = destList().find(x => x.en === en) || { en, st: 'تأشيرة إلكترونية', stay: '' };
   const info = destInfo(en), t = totalOf(en), ke = en === 'Kenya' && state.nat === 'مصري';
@@ -393,10 +411,6 @@ function vDest(en) {
 
 /* ----- EU embassy appointments ----- */
 const EU_C = [['ألمانيا', 'Germany'], ['فرنسا', 'France'], ['إيطاليا', 'Italy'], ['إسبانيا', 'Spain'], ['هولندا', 'Netherlands'], ['اليونان', 'Greece'], ['النمسا', 'Austria'], ['بلجيكا', 'Belgium'], ['سويسرا', 'Switzerland'], ['السويد', 'Sweden'], ['الدنمارك', 'Denmark'], ['النرويج', 'Norway'], ['فنلندا', 'Finland'], ['بولندا', 'Poland'], ['التشيك', 'Czechia'], ['المجر', 'Hungary'], ['البرتغال', 'Portugal'], ['رومانيا', 'Romania'], ['بلغاريا', 'Bulgaria'], ['كرواتيا', 'Croatia'], ['سلوفاكيا', 'Slovakia'], ['سلوفينيا', 'Slovenia'], ['ليتوانيا', 'Lithuania'], ['لاتفيا', 'Latvia'], ['إستونيا', 'Estonia'], ['مالطا', 'Malta'], ['لوكسمبورج', 'Luxembourg'], ['أيسلندا', 'Iceland']];
-const EU_PRICE = { 'إيطاليا': 8000, 'اليونان': 8000 }, EU_DEFAULT = 5000;
-const euPriceText = e => e ? ((EU_PRICE[e] || EU_DEFAULT).toLocaleString('en') + ' جنيه') : 'يتحدد بعد اختيار السفارة';
-window.euPriceText = euPriceText;
-window.euPriceShow = v => { const b = document.getElementById('euprice'); if (!b) return; const w = b.parentElement; if (!v) { w.style.display = 'none'; b.textContent = ''; return; } b.textContent = euPriceText(v); w.style.display = 'block'; };
 function euMonths() { const out = [], d = new Date(); d.setDate(1); for (let i = 0; i < 18; i++) { out.push([d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), d.toLocaleDateString(LANG === 'en' ? 'en-US' : 'ar-EG', { month: 'long', year: 'numeric' })]); d.setMonth(d.getMonth() + 1); } return out; }
 function vEU() {
   const tr = (a, e) => (LANG === 'en' ? e : a);
@@ -406,8 +420,7 @@ function vEU() {
   return `${topbar(tr('حجز مواعيد الاتحاد الأوروبي', 'EU embassy appointments'), tr('مواعيد سفارات الشنجن فقط', 'Schengen embassy appointments only'))}
   <div class="screen"><div class="card" style="display:flex;justify-content:center">${euFlag(84)}</div>
   <form id="feu">
-    <label class="f"><span>${tr('السفارة *', 'Embassy *')}</span><select class="in" name="embassy" required onchange="euPriceShow(this.value)"><option value="">${tr('اختر السفارة', 'Choose an embassy')}</option>${em}</select></label>
-    <div class="pricebox" id="eupriceline" style="display:none;margin:2px 0 10px"><span>${tr('سعر حجز الموعد', 'Appointment booking price')}</span><b id="euprice"></b></div>
+    <label class="f"><span>${tr('السفارة *', 'Embassy *')}</span><select class="in" name="embassy" required><option value="">${tr('اختر السفارة', 'Choose an embassy')}</option>${em}</select></label>
     <label class="f"><span>${tr('مكان الموعد *', 'Appointment city *')}</span><select class="in" name="city" required><option value="Cairo">${tr('القاهرة', 'Cairo')}</option><option value="Alexandria">${tr('الإسكندرية', 'Alexandria')}</option></select></label>
     <label class="f"><span>${tr('أقرب شهر مناسب لك *', 'Earliest month that suits you *')}</span><select class="in" name="mfrom" required>${mo}</select></label>
     <label class="f"><span>${tr('أبعد شهر مناسب لك *', 'Latest month that suits you *')}</span><select class="in" name="mto" required>${mo}</select></label>
@@ -415,7 +428,7 @@ function vEU() {
     <div class="upl"><div class="t"><span>${tr('صورة الجواز', 'Passport photo')}</span><span class="req">${tr('مطلوب', 'Required')}</span></div><input type="file" data-k="eupass" accept="image/*,application/pdf"><div class="ok" id="ok-eupass"></div></div>
     <label class="f"><span>${tr('رقم الواتساب *', 'WhatsApp number *')}</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
     <label class="f"><span>${tr('البريد الإلكتروني *', 'Email *')}</span><input class="in ltr" name="email" type="email" required></label>
-    <div class="note">${tr('ابعتلنا الدولة والتواريخ ونوع التأشيرة وصورة الجواز، وهنرد عليك على واتساب بالموعد المتاح وسعره.', 'Send us the country, the dates you need, the visa type and your passport photo. We reply on WhatsApp with the available appointment and its price.')}</div>
+    <div class="note">${tr('سعر حجز الموعد بيتحدد حسب الدولة ونوع التأشيرة والمواعيد المتاحة، ومفيش سعر ثابت لأي سفارة. ابعتلنا طلبك وهنبلغك بالسعر والموعد المتاح على واتساب.', 'The appointment price depends on the country, the visa type and the appointments available. There is no fixed price per embassy. Send your request and we tell you the price and the available slot on WhatsApp.')}</div>
     <button class="bigbtn" type="submit" id="send">${tr('إرسال طلب الموعد', 'Submit appointment request')}</button></form></div>${nav('home')}`;
 }
 
@@ -1183,7 +1196,7 @@ document.addEventListener('submit', async e => {
       const cityAr = fd.city === 'Alexandria' ? 'الإسكندرية' : 'القاهرة';
       const notes = 'سفارة: ' + fd.embassy + ' | المكان: ' + cityAr + ' | من شهر: ' + fd.mfrom + ' | إلى شهر: ' + fd.mto + ' | نوع الموعد: ' + typeAr;
       const payload = { type: 'visa', destination_en: 'Schengen (EU) appointment', destination_ar: 'حجز مواعيد الاتحاد الأوروبي', nationality: state.nat, visa_kind: 'eu_appt', price_usd: '',
-        applicant: { name: '', phone: fd.phone, email: fd.email || '', notes, product_title: 'حجز مواعيد الاتحاد الأوروبي - ' + fd.embassy, price_text: euPriceText(fd.embassy) }, docs };
+        applicant: { name: '', phone: fd.phone, email: fd.email || '', notes, product_title: 'حجز مواعيد الاتحاد الأوروبي - ' + fd.embassy, price_text: '' }, docs };
       const { data, error } = await sb.rpc('create_order', { p: payload });
       if (error) throw new Error(error.message);
       saveLocal(data.code, fd.phone); delete draft.files.eupass;
