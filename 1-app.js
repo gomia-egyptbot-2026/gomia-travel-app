@@ -333,7 +333,7 @@ function catBoxes(s) {
   const b = k => `<a href="#/cat/${k}"><b>${s[k]}</b><span>${CATS[k]}</span></a>`;
   return `<div class="statbox">${b('evisa')}${b('eta')}</div><div class="statbox">${b('voa')}${b('free')}</div>`;
 }
-const CAT_ORDER = ['free', 'voa', 'evisa'];
+const CAT_ORDER = ['evisa', 'voa', 'free'];
 const CAT_LABEL = { evisa: ['تأشيرة إلكترونية', 'E-visa'], eta: ['تصريح ETA', 'ETA permit'], voa: ['عند الوصول', 'Visa on arrival'], free: ['بدون تأشيرة', 'Visa-free'], req: ['تتطلب تأشيرة', 'Visa required'] };
 const catLabel = k => (CAT_LABEL[k] || [CATS[k] || k, CATS[k] || k])[LANG === 'en' ? 1 : 0];
 function visaRow(r, online, k) {
