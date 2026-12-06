@@ -31,6 +31,7 @@ const I = {
   home: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></svg>',
   plane: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 12.2 21.5 3l-4.8 18-5.6-6.2z"/></svg>',
   doc: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm2 5h8v2H8zm0 4h8v2H8zm0 4h5v2H8z"/></svg>',
+  trips: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 3h5A1.5 1.5 0 0116 4.5V6h3a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h3V4.5A1.5 1.5 0 019.5 3zm.5 3h4V5h-4v1z"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a8 8 0 00-8 8c0 1.6.5 3.1 1.3 4.4L4 20l5.8-1.2c.7.2 1.4.2 2.2.2a8 8 0 100-16z"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
@@ -287,7 +288,7 @@ function vHome() {
     <div class="squares">
       <a class="sq" href="#/visas">${I.doc}<span>قسم التأشيرات</span></a>
       <a class="sq" href="#/flights">${I.plane}<span>قسم حجز الطيران</span></a>
-      <a class="sq" href="#/orders">${I.search}<span>قسم تتبع الطلبات</span></a>
+      <a class="sq" href="#/trips">${I.trips}<span>قسم الرحلات الكاملة</span></a>
     </div>
     <a class="card" href="#/where" style="display:block;text-align:center;border:1.5px solid #0B3EDF;padding:11px 14px;margin:0 0 12px"><div class="dname" style="font-size:16px;line-height:1.5">سافر انت لست شجرة <span>😄</span></div></a>
     <div class="sec-title">التأشيرات المتاحة</div>
@@ -373,7 +374,7 @@ const DETAILS = {
   Tanzania: { time: '', docs: ['نسخة من صفحة بيانات جواز السفر ساري 6 أشهر على الأقل وبه صفحة تأشيرة فارغة واحدة على الأقل', 'صورة شخصية ملونة بخلفية سادة، لا تزيد عن 45×35 مم، بصيغة JPG وحجم لا يزيد عن 500 كيلوبايت', 'سداد رسم التأشيرة'], note: 'تأشيرة الدخول الواحد للسياحة (Ordinary Visa) حسب دليل التأشيرات الرسمي. يجب إظهار تذكرة العودة عند الوصول.', src: 'https://visa.immigration.go.tz/guidelines', form: [['passport','صورة الجواز (صفحة البيانات)',true], ['photo','صورة شخصية حديثة بخلفية بيضاء',true], ] },
   Uzbekistan: { time: '', docs: ['صورة شخصية بمواصفات ICAO DOC9303', 'نسخة واضحة من صفحة بيانات جواز السفر بحجم لا يزيد عن 500 كيلوبايت', 'بطاقة Visa لسداد الرسم القنصلي 20 دولارًا'], note: 'التأشيرة الإلكترونية تُرسل PDF على البريد ويجب تقديمها مطبوعة أو إلكترونيًا عند الحدود مع جواز السفر المطابق للبيانات.', src: 'https://e-visa.gov.uz/what-you-need-to-know', form: [['passport','صورة الجواز (صفحة البيانات)',true], ['photo','صورة شخصية حديثة بخلفية بيضاء',true]] },
   Uganda: { time: '', docs: ['نسخة من صفحة بيانات جواز السفر ساري 6 أشهر على الأقل', 'صورة شخصية حديثة بمواصفات جواز السفر (خلال آخر 6 أشهر)'], note: 'تأشيرة سياحة دخول واحد حتى 3 أشهر. الموافقة صالحة 90 يومًا من الإصدار ويجب السفر خلالها.', src: 'https://immigration.go.ug/services/tourist-visa', form: [['passport','صورة الجواز (صفحة البيانات)',true], ['photo','صورة شخصية حديثة بخلفية بيضاء',true], ] },
-  Serbia: { time: '', docs: ['كشف حساب بنكي ٦ شهور', 'جواز سفر ساري', 'إثبات وظيفة', 'تأمين طبي', 'صورة شخصية'], note: '', src: '' },
+  Serbia: { time: '30 يوم', docs: ['كشف حساب بنكي ٦ شهور', 'جواز سفر ساري', 'إثبات وظيفة', 'تأمين طبي', 'صورة شخصية'], note: 'تأشيرة سياحية فقط، والعمل غير مسموح بها. الموافقة أو الرفض قرار السفارة وحدها، ومفيش أي ضمان للحصول على التأشيرة.', src: '' },
   Armenia: { time: 'معالجة الطلب عادة 3 أيام عمل (البوابة الرسمية)', docs: ['صورة صفحة بيانات جواز السفر', 'صورة شخصية حديثة بخلفية بيضاء', 'تأمين طبي للسفر', 'كشف حساب بنكي'], note: 'عليك: جواز السفر والصورة والتأمين الطبي وكشف الحساب البنكي. علينا: حجز الطيران وإثبات الإقامة. تتطلب أرمينيا للمصريين شروطًا خاصة وقد تطلب مستندات إضافية قبل القرار.', src: 'https://www.mfa.am/en/visa', form: [['passport', 'صورة الجواز (صفحة البيانات)', true], ['photo', 'صورة شخصية حديثة بخلفية بيضاء', true], ['insurance', 'تأمين طبي للسفر', true], ['bank', 'كشف حساب بنكي', true]] },
   Moldova: { time: 'فحص الطلب حتى 10 أيام تقويمية وقد يمتد إلى 20 يومًا', docs: ['جواز سفر ساري', 'صورة شخصية حديثة', 'تأمين طبي للسفر يغطي كامل مدة الإقامة', 'كشف حساب بنكي (لا يقل عن 30 يورو يوميًا وبحد أدنى 300 يورو)'], note: 'الرسوم القنصلية الرسمية لتأشيرة الإقامة القصيرة (C) هي 60 يورو حسب بوابة التأشيرة الإلكترونية المولدوفية (evisa.gov.md)، وهي مشمولة في السعر الإجمالي المعروض أعلاه، ولا يُدفع أي مبلغ آخر.', src: 'https://www.mfa.gov.md/en/content/types-visas-requirements' },
   Georgia: { time: 'لا يقل عن 5 أيام عمل لاتخاذ القرار', docs: ['جواز سفر ساري 3 أشهر بعد انتهاء التأشيرة وبه صفحتان فارغتان', 'صورة شخصية خلال آخر 6 أشهر', 'بطاقة فيزا أو ماستر للدفع'], note: 'الرسوم 20 دولارًا + 2% رسوم بوابة الدفع. التقديم بالإنجليزية.', src: 'https://www.evisa.gov.ge/GeoVisa/en/Home/FAQ' },
@@ -418,6 +419,7 @@ function vDest(en) {
     ${DETAILS[en] && !dDocs.length && !['Bhutan','Mauritania','Ghana'].includes(en) ? '' : DETAILS[en] ? `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div>${dDocs.length ? `<ul class="list">${dDocs.map(x => `<li>${esc(stripUrl(x))}</li>`).join('')}</ul>` : ''}${['Bhutan','Mauritania','Ghana'].includes(en) ? `<div class="small">${esc(stripUrl(DETAILS[en].note))}</div>` : ''}</div>` : `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div><ul class="list"><li>صورة جواز السفر (صفحة البيانات)</li><li>صورة شخصية حديثة بخلفية بيضاء</li></ul><div class="small">قد تُطلب مستندات إضافية حسب الوجهة، وسنبلغك بها بعد مراجعة طلبك.</div></div>`}
     ${['Singapore','Philippines','Thailand'].includes(en) ? `<div class="note">${en === 'Singapore' ? (LANG==='en'?'Filed through an authorised visa agent. Processing: 3-5 working days.':'يتم التقديم من خلال وكيل تأشيرات معتمد. المعالجة: 3-5 أيام عمل.') : en === 'Philippines' ? (LANG==='en'?'E-visa for Egyptian and Sudanese nationals through the Cairo mission, including permanent residents in Egypt. Other nationalities retain their current route. Single entry. Processing: 7-12 working days.':'تأشيرة إلكترونية للمصريين والسودانيين من خلال بعثة القاهرة، بما في ذلك المقيمون إقامة دائمة في مصر. باقي الجنسيات حسب مسارها الحالي. دخول واحد. المعالجة: 7-12 يوم عمل.') : (LANG==='en'?'Single-entry tourist e-visa, stay up to 60 days. Available through Cairo to Egyptian, Sudanese, Djibouti and Eritrean nationals, and other nationalities holding Egyptian residency. Proof of Egyptian residency is required for other nationalities.':'تأشيرة سياحية إلكترونية لدخول واحد وإقامة حتى 60 يومًا. متاحة من خلال القاهرة للمصريين والسودانيين وجيبوتي وإريتريا، وللجنسيات الأخرى الحاملة لإقامة مصرية. إثبات الإقامة المصرية مطلوب للجنسيات الأخرى.')}</div>` : ''}
     ${en === 'Turkey' && state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}${en === 'Morocco' ? `<div class="note">${LANG === 'en' ? "The Morocco e-visa is open only to a fixed list of nationalities, and to residents holding a valid residence permit in the EU, USA, Canada, UK, Japan, Norway, New Zealand, UAE or Switzerland. An Egyptian resident in Egypt applies at the Moroccan embassy in Cairo. A trade-fair registration opens the event e-visa track (fee shown at payment)." : "التأشيرة الإلكترونية للمغرب متاحة لقائمة جنسيات محددة فقط، وللمقيمين إقامة سارية في الاتحاد الأوروبي أو أمريكا أو كندا أو بريطانيا أو اليابان أو النرويج أو نيوزيلندا أو الإمارات أو سويسرا. المصري المقيم في مصر يقدم من سفارة المغرب في القاهرة. تسجيلك في معرض تجاري يفتح لك مسار تأشيرة المعرض الإلكترونية (الرسوم تظهر عند الدفع)."}</div>` : ''}
+    ${en === 'Serbia' ? `<div class="note">${LANG === 'en' ? 'Tourist visa only; work is not permitted. Approval or refusal is the embassy\'s decision alone, with no guarantee of a visa.' : 'تأشيرة سياحية فقط، والعمل غير مسموح بها. الموافقة أو الرفض قرار السفارة وحدها، ومفيش أي ضمان للحصول على التأشيرة.'}</div>` : ''}
     <div class="note">${d.cond ? 'هذه الوجهة لها شروط خاصة لجنسيتك. ' : ''}السعر والمتطلبات تُؤكد لجنسيتك من الموقع الرسمي قبل الدفع.</div>
     ${en === 'Bahrain' ? '' : `<a class="bigbtn" href="#/apply/dest/${encodeURIComponent(en)}"${ke ? ' onclick="return window.keConfirm()"' : ''}>${ke ? "قدم الآن (لأكثر من 60 يومًا فقط)" : 'قدم الآن'}</a>`}
   </div>${nav('visas')}`;
@@ -630,6 +632,14 @@ function payView(o, phone) {
 }
 
 /* ----- track / orders ----- */
+function vTrips() {
+  const tr = (ar, en) => (LANG === 'en' ? en : ar);
+  return `${topbar(tr('الرحلات الكاملة', 'Full trips'), tr('باقات الرحلات اللي بنوفرها', 'The trips we provide'))}
+  <div class="screen">
+    <a class="card" href="#/orders" style="display:flex;align-items:center;gap:10px;border:1.5px solid #0B3EDF"><span style="flex:0 0 auto;color:#0B3EDF;display:flex;width:22px">${I.search}</span><div style="flex:1"><div class="dname">${tr('قسم تتبع الطلبات', 'Order tracking')}</div><div class="muted" style="font-size:12px">${tr('تابع طلبك وحالته من هنا', 'Follow your order and its status here')}</div></div><span style="color:#0B3EDF;font-weight:800">${LANG === 'en' ? '&larr;' : '&rarr;'}</span></a>
+    <div class="card"><div class="muted" style="font-size:13px;line-height:1.7">${tr('باقات الرحلات الكاملة هتظهر هنا.', 'Full trip packages will appear here.')}</div></div>
+  </div>${nav('trips')}`;
+}
 function vTrack() {
   return `${topbar('تتبع الطلب', 'أدخل رقم الطلب ورقم الموبايل')}<div class="screen"><form id="ftrack">
     <label class="f"><span>رقم الطلب</span><input class="in ltr" name="code" placeholder="GM-XXXXXX" required style="text-transform:uppercase"></label>
@@ -1079,6 +1089,7 @@ async function route() {
     else if (a === 'exh') html = vExh();
     else if (a === 'track') html = vTrack();
     else if (a === 'orders') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOrders(); }
+    else if (a === 'trips') html = vTrips();
     else if (a === 'flights') html = vFlights();
     else if (a === 'about') html = vAbout();
     else if (a === 'privacy') html = vPrivacy();
