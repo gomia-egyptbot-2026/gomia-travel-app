@@ -143,7 +143,7 @@ function applyApprovedEntries() {
 const flagUrl = cc => (cc ? ((OV.images && OV.images.flags && OV.images.flags[cc]) || `https://flagcdn.com/w80/${cc}.png`) : '');
 const flagImg = cc => `<img class="flag" loading="lazy" alt="" src="${flagUrl(cc)}" onerror="this.style.visibility='hidden'">`;
 const destList = () => ((CAT && CAT.byNat && CAT.byNat[state.nat]) || []);
-const natCat = en => { const L = (STATS && STATS.lists && STATS.lists[state.nat]) || {}; for (const k of ['free', 'voa', 'eta', 'evisa', 'req']) if ((L[k] || []).some(r => r[0] === en)) return k; return null; };
+const natCat = en => { const L = (STATS && STATS.lists && STATS.lists[state.nat]) || {}; for (const k of ['free', 'voa', 'eta', 'evisa']) if ((L[k] || []).some(r => r[0] === en)) return k; return null; };
 const DEST_AR = { Palestine: 'الأراضي الفلسطينية', Burundi: 'بوروندي' };
 const destInfo = en => (CAT && CAT.dests && CAT.dests[en]) || { ar: DEST_AR[en] || en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
@@ -314,9 +314,9 @@ const CATS = { free: 'بدون تأشيرة', voa: 'عند الوصول', eta: '
 function catBoxes(s) {
   s = s || STATS?.stats?.[state.nat]; if (!s) return '';
   const b = k => `<a href="#/cat/${k}"><b>${s[k]}</b><span>${CATS[k]}</span></a>`;
-  return `<div class="statbox">${b('free')}${b('voa')}${b('eta')}</div><div class="statbox">${b('evisa')}</div>`;
+  return `<div class="statbox">${b('evisa')}${b('eta')}</div><div class="statbox">${b('voa')}${b('free')}</div>`;
 }
-const CAT_ORDER = ['free', 'voa', 'eta', 'evisa', 'req'];
+const CAT_ORDER = ['evisa', 'voa', 'free'];
 const CAT_LABEL = { evisa: ['تأشيرة إلكترونية', 'E-visa'], eta: ['تصريح ETA', 'ETA permit'], voa: ['عند الوصول', 'Visa on arrival'], free: ['بدون تأشيرة', 'Visa-free'], req: ['تتطلب تأشيرة', 'Visa required'] };
 const catLabel = k => (CAT_LABEL[k] || [CATS[k] || k, CATS[k] || k])[LANG === 'en' ? 1 : 0];
 function visaRow(r, online, k) {
@@ -332,7 +332,10 @@ function vVisas() {
   const q = raw.toLowerCase();
   const lists = STATS?.lists?.[state.nat] || {};
   const online = new Set(destList().map(d => d.en));
-  const groups = CAT_ORDER.map(k => ({ k, rows: (lists[k] || []).filter(r => !q || String(r[0]).toLowerCase().includes(q) || String(r[1]).includes(raw)) })).filter(g => g.rows.length);
+  const rowsOf = k => (k === 'evisa'
+    ? [...(lists.evisa || []).map(r => ({ r, k: 'evisa' })), ...(lists.eta || []).map(r => ({ r, k: 'eta' }))]
+    : (lists[k] || []).map(r => ({ r, k })));
+  const groups = CAT_ORDER.map(k => ({ k, rows: rowsOf(k).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
   const total = groups.reduce((n, g) => n + g.rows.length, 0);
   return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
   <div class="screen">${natChips()}
@@ -340,7 +343,7 @@ function vVisas() {
     ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
     ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D6DEEE;margin:18px 0 2px"></div>' : ''}
       <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
-      <div class="items" style="margin-bottom:4px">${g.rows.map(r => visaRow(r, online, g.k)).join('')}</div>`).join('')}
+      <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>`).join('')}
     <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
   </div>${nav('visas')}`;
 }
@@ -387,6 +390,8 @@ const stripUrl = x => String(x == null ? '' : x).replace(/https?:\/\/\S+/g, '').
 function vDest(en) {
   if (en === 'Iraq') return vVisas();
   const ncat = natCat(en);
+  const _rl = (STATS && STATS.lists && STATS.lists[state.nat]) || {};
+  if (!ncat && (_rl.req || []).some(r => r[0] === en)) return vVisas();
   if (ncat === 'req' && totalOf(en) == null) {
     const inf3 = destInfo(en), ttl3 = 'تأشيرة ' + inf3.ar;
     return `${topbar(ttl3, 'المتطلبات حسب الجنسية')}
