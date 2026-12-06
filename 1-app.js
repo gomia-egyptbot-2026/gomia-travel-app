@@ -654,7 +654,7 @@ function vTripCountry(id) {
   <div class="screen">
     <div class="card" style="display:flex;align-items:center;gap:12px;background:#0B1F4D;color:#fff"><img class="flag" alt="" src="${flagUrl(c.cc)}" style="width:52px;height:37px;object-fit:cover;border-radius:5px" onerror="this.style.visibility='hidden'"><div style="font-weight:800;font-size:18px">${name}</div></div>
     ${has ? '' : `<div class="card" style="text-align:center;padding:28px 14px"><div class="muted" style="font-size:14px;line-height:1.8">${tr('باقات ' + name + ' هتظهر هنا', name + ' packages will appear here')}</div></div>`}
-    <a class="card" href="#/trips" style="text-align:center;font-weight:700;color:#0B3EDF">${tr('رجوع للرحلات الكاملة', 'Back to full trips')}</a>
+    <a class="card" href="#/trips" style="display:block;width:100%;box-sizing:border-box;text-align:center;font-weight:700;color:#0B3EDF">${tr('رجوع للرحلات الكاملة', 'Back to full trips')}</a>
   </div>${nav('trips')}`;
 }
 function vTrips() {
