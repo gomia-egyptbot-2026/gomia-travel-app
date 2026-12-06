@@ -224,3 +224,7 @@ html[lang=en] .sbtn,html[lang=en] .cta{font-size:12.5px!important;line-height:1.
 @media (min-width:900px){body{background:#071644!important}#app{max-width:1180px!important;box-shadow:0 0 60px rgba(0,0,0,.35)!important}.navbar{max-width:1180px!important}
 .squares{display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:14px!important}.squares .sq{max-width:none!important;width:auto!important}.squares .sq span{font-size:14px!important}
 .cbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cbtns .wabtn{margin-top:0!important}}
+
+/* hide the browser's English "No file chosen" text next to the picker */
+input[type=file]{color:transparent;max-width:100%}
+input[type=file]::file-selector-button{color:#071644;font-family:inherit;font-weight:700;font-size:12px;border:1px solid #C9D4EA;border-radius:8px;background:#fff;padding:5px 10px;margin-inline-end:8px;cursor:pointer}
