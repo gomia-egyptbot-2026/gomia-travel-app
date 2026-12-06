@@ -560,7 +560,7 @@ function saveLocal(code, phone) {
 
 /* ----- payment ----- */
 const EXPIRY_REASON = 'تم إلغاء الطلب لعدم تكملة الأوراق وسداد الرسوم';
-const WARN_AR = 'طلبك رقم (…) لم يكتمل سداده ولم تكتمل أوراقه. برجاء تكميل الأوراق وسداد رسوم التأشيرة. في حالة عدم السداد وتكميل الأوراق، سيتم إلغاء طلبك خلال ٢٤ ساعة من تاريخ التقديم، ويمكنك تقديم طلب مرة أخرى حين تكمّل الأوراق.';
+const WARN_AR = 'طلبك رقم (…) لم يكتمل سداده ولم تكتمل أوراقه. برجاء تكملة الأوراق وسداد رسوم التأشيرة. في حالة عدم السداد وتكملة الأوراق، سيتم إلغاء طلبك خلال ٢٤ ساعة من تاريخ التقديم، ويمكنك تقديم طلب مرة أخرى حين تكملة الأوراق.';
 const WARN_EN = 'Your request (…) has not been paid and its documents are not complete. Please complete the documents and pay the visa fee. If payment and documents are not completed, your request will be cancelled within 24 hours of submission, and you can submit a new request once the documents are complete.';
 const warnText = code => (LANG === 'en' ? WARN_EN : WARN_AR).replace('(…)', '(' + code + ')');
 function orderHasPaymentEvidence(o) {
