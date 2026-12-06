@@ -176,9 +176,18 @@ const FXN = '<div class="fxn" style="font-size:10.5px;color:#6B7899;font-weight:
 const fx = x => (/\$/.test(String(x ?? '')) ? FXN : '');
 // Approximate USD equivalent for EGP-priced products, from an hourly cached free rate.
 let FXR = null;
-const loadFX = async () => { try { const c = JSON.parse(localStorage.getItem('gm_fx') || 'null'); if (c && c.usd && Date.now() - c.ts < 36e5) { FXR = c; return; } const j = await (await fetch('https://open.er-api.com/v6/latest/EGP')).json(); const usd = j && j.rates && j.rates.USD; if (usd) { FXR = { usd, ts: Date.now() }; localStorage.setItem('gm_fx', JSON.stringify(FXR)); } } catch { } };
+const loadFX = async () => { try { const c = JSON.parse(localStorage.getItem('gm_fx') || 'null'); if (c && c.usd && Date.now() - c.ts < 36e5) { FXR = c; return; } const j = await (await fetch('https://open.er-api.com/v6/latest/EGP')).json(); const usd = j && j.rates && j.rates.USD, eur = j && j.rates && j.rates.EUR; if (usd) { FXR = { usd, eur, ts: Date.now() }; localStorage.setItem('gm_fx', JSON.stringify(FXR)); } } catch { } };
 const usdTxt = egp => { if (!FXR || !FXR.usd || !egp) return ''; const v = Math.round(egp * FXR.usd).toLocaleString('en'); return LANG === 'en' ? 'USD ' + v + ' (approx.)' : v + ' دولار (تقريبي)'; };
 const usdEq = egp => { const t = usdTxt(egp); return t ? `<div class="muted" style="font-size:11px;font-weight:600">≈ ${t}</div>` : ''; };
+// Price in its own currency, plus the approximate equivalent in the client's currency (EGP).
+const curLine = p => {
+  if (!FXR) return '';
+  const r = c => (c === 'EUR' ? FXR.eur : FXR.usd);
+  const near = v => Math.round(v / 100) * 100;
+  if (p.eur) { const l = near(p.eur / r('EUR')); return l ? (LANG === 'en' ? p.eur + ' EUR, equivalent to about EGP ' + l.toLocaleString('en') + ' in your country\'s currency' : 'السعر ' + p.eur + ' يورو، ما يعادل ' + l.toLocaleString('en') + ' جنيه بعملة بلدك') : ''; }
+  if (p.usd) { const l = near(p.usd / r('USD')); return l ? (LANG === 'en' ? p.usd + ' USD, equivalent to about EGP ' + l.toLocaleString('en') + ' in your country\'s currency' : 'السعر ' + p.usd + ' دولار، ما يعادل ' + l.toLocaleString('en') + ' جنيه بعملة بلدك') : ''; }
+  return '';
+};
 const priceText = p => (p.egp ? `${p.egp.toLocaleString('en')} جنيه` : p.usd ? `$${p.usd}` : p.eur ? `€${p.eur.toLocaleString('en')}` : '');
 
 /* ---------- layout ---------- */
@@ -440,7 +449,7 @@ function vExh() {
 /* ----- apply wizard ----- */
 const draft = { step: 1, data: {}, files: {} };
 function productFor(kind, en) {
-  if (ALB[kind]) { const p = ALB[kind]; return { title: p.title, docs: p.docs, travel: p.travel, usd: p.usd ?? null, egp: p.egp ?? null, ptext: priceText(p), dest_en: p.dest_en || 'Albania', dest_ar: p.dest_ar || 'ألبانيا', visa_kind: p.id }; }
+  if (ALB[kind]) { const p = ALB[kind]; return { title: p.title, docs: p.docs, travel: p.travel, usd: p.usd ?? null, eur: p.eur ?? null, egp: p.egp ?? null, ptext: priceText(p), dest_en: p.dest_en || 'Albania', dest_ar: p.dest_ar || 'ألبانيا', visa_kind: p.id }; }
   const info = destInfo(en), t = totalOf(en), tiers = tiersOf(en);
   if (tiers) { const k = (draft.en === en && draft.data.tier) || (defTier(en) || tiers[0]).k, x = tiers.find(y => y.k === k) || defTier(en) || tiers[0], tot = x.usd + MARGIN; return { title: 'تأشيرة ' + info.ar + ' - ' + tierName(x), docs: (DETAILS[en] && DETAILS[en].form) || [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية بخلفية بيضاء', true]], travel: false, usd: tot, ptext: '$' + tot, dest_en: en, dest_ar: info.ar, visa_kind: 'catalog' }; }
   return { title: 'تأشيرة ' + info.ar, docs: (DETAILS[en] && DETAILS[en].form) || [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية بخلفية بيضاء', true], ['other', 'مستندات أخرى (إن طُلبت)', false]], travel: false, usd: (t != null && priceStr(en) !== '$' + t) ? null : t, ptext: t != null ? priceStr(en) : '', dest_en: en, dest_ar: info.ar, visa_kind: 'catalog' };
@@ -480,7 +489,7 @@ function vApply(kind, en) {
       <button class="bigbtn" type="submit" id="send">إرسال الطلب والانتقال للدفع</button>
       <button class="ghost" type="button" id="prev" style="margin-top:10px">رجوع للبيانات</button></form>`;
   }
-  return `${topbar(p.title, p.ptext ? 'السعر: <bdi>' + p.ptext + '</bdi>' + (p.egp ? ' · ' + usdTxt(p.egp) : '') + (kind === 'tour' ? ' (دعوة + تقديم)' : kind === 'inv' ? ' · مدة الإصدار: يوم عمل واحد' : '') : 'السعر يتأكد قبل الدفع')}
+  return `${topbar(p.title, p.ptext ? 'السعر: <bdi>' + p.ptext + '</bdi>' + (p.egp ? ' · ' + usdTxt(p.egp) : '') + (curLine(p) ? ' · ' + curLine(p) : '') + (kind === 'tour' ? ' (دعوة + تقديم)' : kind === 'inv' ? ' · مدة الإصدار: يوم عمل واحد' : '') : 'السعر يتأكد قبل الدفع')}
   <div class="screen">${bar}${kind === 'tour' ? '<div class="note">رسوم السفارة الرسمية تُدفع بشكل منفصل حسب الجنسية.</div>' : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${kind === 'dest' && en === 'Kenya' && state.nat === 'مصري' ? `<div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-bottom:10px">${"المصري مش محتاج eTA لكينيا لحد 60 يوم"}</div>` : ''}${body}</div>${nav('visas')}`;
 }
 
