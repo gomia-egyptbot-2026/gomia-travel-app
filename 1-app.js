@@ -147,7 +147,7 @@ const destInfo = en => CAT.dests[en] || { ar: DEST_AR[en] || en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
 const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
 const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 };
-const RETAIL_NAT = { India: { nats: ['مغربي', 'فلسطيني'], usd: 75 } };
+const RETAIL_NAT = { India: { nats: ['مغربي', 'فلسطيني'], usd: 75 }, 'Cape Verde': { nats: ['مغربي'], usd: 83.38 } };
 // Destinations whose visa is free of charge for a nationality: say so instead of asking for a price.
 const ZERO_FEE = { Ghana: ['مصري'] };
 const RETAIL_EGP = { Singapore: 5040, Thailand: 4700 };
@@ -386,7 +386,7 @@ function vDest(en) {
   if (ncat === 'free' || ncat === 'voa') {
     const inf2 = destInfo(en), ttl = 'تأشيرة ' + inf2.ar;
     const msg = ncat === 'free'
-      ? (LANG === 'en' ? 'Visa-free for your nationality. No visa fee and no application through us.' : 'من غير تأشيرة لجنسيتك. مفيش رسوم تأشيرة ولا تقديم من خلالنا.')
+      ? (LANG === 'en' ? 'Visa-free for your nationality. No visa fee and no application through us.' + (en === 'Kenya' ? ' The exemption covers stays up to 60 days; a longer stay needs the eTA.' : '') : 'من غير تأشيرة لجنسيتك. مفيش رسوم تأشيرة ولا تقديم من خلالنا.' + (en === 'Kenya' ? ' الإعفاء لحد 60 يوم، ولو هتقعد أكتر لازم eTA.' : ''))
       : (LANG === 'en' ? 'Visa on arrival for your nationality. It is issued at the border; no application through us.' : 'تأشيرة عند الوصول لجنسيتك. تُستخرج عند الوصول، ومفيش تقديم من خلالنا.');
     return `${topbar(ttl, 'المتطلبات حسب الجنسية')}
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(inf2.cc)}<h2>${esc(ttl)}</h2></div>
