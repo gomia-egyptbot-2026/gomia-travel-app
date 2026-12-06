@@ -9,6 +9,15 @@ const PAY = {
   number: '01016667714',
   bank: { name: 'Commercial International Bank (CIB Egypt)', holder: 'Abdalla Moshref Elgareb Abdelrazak', iban: 'EG760010021700000100067288267', swift: 'CIBEEGCXXXX' },
 };
+/* Paymob card payments. Only the public key + integration ID reach the browser.
+   The secret key and HMAC live in the Supabase Edge Function (functions/paymob).
+   To go live: set enabled true and replace the four values with the live ones. */
+const PAYMOB = {
+  enabled: true,                      /* test mode; flip to live keys when the account goes live */
+  publicKey: 'egy_pk_test_CFmydtj93rqhj7SF1aCfpJ0OdGU9dRn7',   /* test public key */
+  integrationId: 6094439,                 /* card integration id (test) */
+  fnUrl: SUPABASE_URL + '/functions/v1/paymob'
+};
 const maskName = s => String(s || '').split(/\s+/).filter(Boolean).map((w, i) => { const k = i === 0 ? 2 : 1; return w.slice(0, k) + '*'.repeat(Math.max(w.length - k, 0)); }).join(' ');
 const MARGIN = 50;
 const ST = ['تمام', 'تحت الإجراء', 'مرفوض'];
@@ -149,18 +158,25 @@ const destInfo = en => (CAT && CAT.dests && CAT.dests[en]) || { ar: DEST_AR[en] 
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
 const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
 const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 };
-const RETAIL_NAT = { India: { nats: ['مغربي', 'فلسطيني'], usd: 75 }, 'Cape Verde': { nats: ['مغربي'], usd: 83.38 } };
+const RETAIL_NAT = {
+  India: [{ nats: ['مغربي', 'فلسطيني'], usd: 75 }],
+  'Cape Verde': [{ nats: ['مغربي'], usd: 83.38 }],
+  Albania: [{ nats: ['سوداني'], usd: 117.11 }, { nats: ['ليبي', 'بنغلاديش'], usd: 77.06 }],
+  Bahrain: [{ nats: ['جزائري', 'سوداني', 'ليبي', 'بنغلاديش'], usd: 76.6 }],
+  'DR Congo': [{ nats: ['جزائري', 'سوداني', 'ليبي', 'بنغلاديش'], usd: 350 }]
+};
+const retailNatOf = en => { const g = RETAIL_NAT[en]; if (!g) return null; const hit = (Array.isArray(g) ? g : [g]).find(x => x.nats.includes(state.nat)); return hit ? hit.usd : null; };
 // Destinations whose visa is free of charge for a nationality: say so instead of asking for a price.
 const ZERO_FEE = { Ghana: ['مصري'] };
 const RETAIL_EGP = { Singapore: 5040, Thailand: 4700 };
 const RETAIL_EGP_FROM = { Bahrain: 4500 };
 const RETAIL_EUR = { Serbia: 150, Montenegro: 300 };
-const totalOf = en => { const rn = RETAIL_NAT[en]; if (rn && rn.nats.includes(state.nat)) return rn.usd; if (RETAIL_EGP_FROM[en] != null) return RETAIL_EGP_FROM[en]; if (RETAIL_EGP[en] != null) return RETAIL_EGP[en]; if (RETAIL_EUR[en] != null) return RETAIL_EUR[en]; if (RETAIL[en] != null) return RETAIL[en]; const f = feeOf(en); return f ? (typeof f.total === 'number' ? f.total : f.usd + MARGIN) : null; };
+const totalOf = en => { const rn = retailNatOf(en); if (rn != null) return rn; if (RETAIL_EGP_FROM[en] != null) return RETAIL_EGP_FROM[en]; if (RETAIL_EGP[en] != null) return RETAIL_EGP[en]; if (RETAIL_EUR[en] != null) return RETAIL_EUR[en]; if (RETAIL[en] != null) return RETAIL[en]; const f = feeOf(en); return f ? (typeof f.total === 'number' ? f.total : f.usd + MARGIN) : null; };
 // Price text: single blended total, or a from-to range when the official fee itself is a range (usd..usd_max).
-const tiersOf = en => { const rn = RETAIL_NAT[en]; if (rn && rn.nats.includes(state.nat)) return null; const f = RETAIL_EGP[en] == null && RETAIL[en] == null ? feeOf(en) : null; return f && Array.isArray(f.tiers) ? f.tiers : null; };
+const tiersOf = en => { if (retailNatOf(en) != null) return null; const f = RETAIL_EGP[en] == null && RETAIL[en] == null ? feeOf(en) : null; return f && Array.isArray(f.tiers) ? f.tiers : null; };
 const tierName = x => (LANG === 'en' && x && x.en) ? x.en : (x ? x.ar : '');
 const defTier = en => { const f = RETAIL[en] == null ? feeOf(en) : null; const tt = f && Array.isArray(f.tiers) ? f.tiers : null; if (!tt) return null; return (f.def && tt.find(y => y.k === f.def)) || tt[tt.length - 1]; };
-const priceStr = en => { const rn = RETAIL_NAT[en]; if (rn && rn.nats.includes(state.nat)) return '$' + rn.usd; if (RETAIL_EGP[en] != null) return RETAIL_EGP[en].toLocaleString('en') + (LANG === 'en' ? ' EGP' : ' جنيه'); if (RETAIL_EGP_FROM[en] != null) return (LANG === 'en' ? 'From EGP ' : 'من ') + RETAIL_EGP_FROM[en].toLocaleString('en') + (LANG === 'en' ? '' : ' جنيه'); if (RETAIL_EUR[en] != null) return RETAIL_EUR[en] + ' EUR'; const t = totalOf(en); if (t == null) return null; const tr_ = tiersOf(en); if (tr_) { const a = tr_.map(x => x.usd + MARGIN); return 'من $' + Math.min(...a) + ' إلى $' + Math.max(...a); } const f = RETAIL[en] == null ? feeOf(en) : null; return f && typeof f.usd_max === 'number' ? 'من $' + t + ' إلى $' + (f.usd_max + MARGIN) : '$' + t; };
+const priceStr = en => { const rn = retailNatOf(en); if (rn != null) return '$' + rn; if (RETAIL_EGP[en] != null) return RETAIL_EGP[en].toLocaleString('en') + (LANG === 'en' ? ' EGP' : ' جنيه'); if (RETAIL_EGP_FROM[en] != null) return (LANG === 'en' ? 'From EGP ' : 'من ') + RETAIL_EGP_FROM[en].toLocaleString('en') + (LANG === 'en' ? '' : ' جنيه'); if (RETAIL_EUR[en] != null) return RETAIL_EUR[en] + ' EUR'; const t = totalOf(en); if (t == null) return null; const tr_ = tiersOf(en); if (tr_) { const a = tr_.map(x => x.usd + MARGIN); return 'من $' + Math.min(...a) + ' إلى $' + Math.max(...a); } const f = RETAIL[en] == null ? feeOf(en) : null; return f && typeof f.usd_max === 'number' ? 'من $' + t + ' إلى $' + (f.usd_max + MARGIN) : '$' + t; };
 const euFlag = (w = 54) => { const st = []; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, cx = 24 + 10 * Math.sin(a), cy = 16 - 10 * Math.cos(a); let p = ''; for (let k = 0; k < 10; k++) { const r = k % 2 ? 1.5 : 3.1, b = k * Math.PI / 5; p += (cx + r * Math.sin(b)).toFixed(2) + ',' + (cy - r * Math.cos(b)).toFixed(2) + ' '; } st.push('<polygon points="' + p + '" fill="#FFCC00"/>'); } return '<svg viewBox="0 0 48 32" width="' + w + '" height="' + Math.round(w * 2 / 3) + '" style="border-radius:4px;flex:none" aria-label="EU"><rect width="48" height="32" fill="#003399"/>' + st.join('') + '</svg>'; };
 
 const ALB = {
@@ -317,7 +333,7 @@ function catBoxes(s) {
   const b = k => `<a href="#/cat/${k}"><b>${s[k]}</b><span>${CATS[k]}</span></a>`;
   return `<div class="statbox">${b('evisa')}${b('eta')}</div><div class="statbox">${b('voa')}${b('free')}</div>`;
 }
-const CAT_ORDER = ['evisa', 'voa', 'free'];
+const CAT_ORDER = ['free', 'voa', 'evisa'];
 const CAT_LABEL = { evisa: ['تأشيرة إلكترونية', 'E-visa'], eta: ['تصريح ETA', 'ETA permit'], voa: ['عند الوصول', 'Visa on arrival'], free: ['بدون تأشيرة', 'Visa-free'], req: ['تتطلب تأشيرة', 'Visa required'] };
 const catLabel = k => (CAT_LABEL[k] || [CATS[k] || k, CATS[k] || k])[LANG === 'en' ? 1 : 0];
 function visaRow(r, online, k) {
@@ -638,7 +654,7 @@ function payView(o, phone) {
   const amt = amountOf(o);
   const paid = o.payment_status === 'تمام', rej = o.payment_status === 'مرفوض';
   const method = state.method || o.pay_method || 'bank';
-  const mdetail = method === 'bank' ? `
+  const mdetail = method === 'card' ? '' : method === 'bank' ? `
       <div class="kv"><span class="k">البنك</span><span class="v">${PAY.bank.name}</span></div>
       <div class="kv"><span class="k">اسم الحساب</span><span class="v">${maskName(PAY.bank.holder)}</span></div>
       <div class="kv"><span class="k">IBAN</span><span class="v">${PAY.bank.iban}</span><button class="copy" data-copy="${PAY.bank.iban}">نسخ</button></div>
@@ -647,18 +663,21 @@ function payView(o, phone) {
        <div class="kv"><span class="k">الاسم</span><span class="v">${maskName(PAY.bank.holder)}</span></div>`;
   const status = `<div class="card"><div class="orow"><b>حالة الدفع</b><span class="badge b-${stCls(o.payment_status)}">${paid ? 'تم الدفع' : rej ? 'مرفوض' : o.has_receipt ? 'تحت الإجراء (الإيصال قيد التحقق)' : 'بانتظار الدفع'}</span></div>
     ${o.owner_note ? `<div class="small" style="margin-top:8px">ملاحظة من جوميا: ${esc(o.owner_note)}</div>` : ''}${warningNote(o)}</div>`;
+  const cardBlock = `<div class="card"><div class="sec-title" style="margin:0 0 8px">${LANG === 'en' ? 'Card payment' : 'الدفع بالبطاقة'}</div>
+    <button class="bigbtn" id="paycard">${LANG === 'en' ? 'Pay by card now' : 'ادفع بالبطاقة الآن'}</button>
+    <div class="small" style="margin-top:8px">${LANG === 'en' ? 'You go to a secure payment page. The order is confirmed automatically once the payment succeeds.' : 'هتتحول لصفحة دفع آمنة. حالة الطلب تتأكد تلقائيًا بعد نجاح الدفع.'}</div></div>`;
   let pay = '';
   if (amt == null) pay = `<div class="note">سعر طلبك يتأكد من الموقع الرسمي. هنراجع الطلب ونحدد لك المبلغ النهائي هنا في التطبيق، وبعدها تدفع.</div>`;
   else if (!paid) pay = `<div class="sec-title" style="margin-top:4px">اختر وسيلة الدفع</div>
     <div class="methods">
       <button class="method ${method === 'bank' ? 'on' : ''}" data-method="bank"><span class="ic">🏦</span>تحويل بنكي</button>
       <button class="method ${method === 'vodafone' ? 'on' : ''}" data-method="vodafone"><span class="ic">📱</span>فودافون كاش</button>
-      <button class="method ${method === 'instapay' ? 'on' : ''}" data-method="instapay"><span class="ic">⚡</span>إنستا باي</button></div>
+      <button class="method ${method === 'instapay' ? 'on' : ''}" data-method="instapay"><span class="ic">⚡</span>إنستا باي</button>${PAYMOB.enabled ? `<button class="method ${method === 'card' ? 'on' : ''}" data-method="card"><span class="ic">💳</span>${LANG === 'en' ? 'Card' : 'بطاقة بنكية'}</button>` : ''}</div>
     <div class="card"><div class="orow" style="margin-bottom:6px"><b>المبلغ المطلوب</b><span class="price" style="font-size:22px">${amt}</span></div>${fx(amt)}${mdetail}</div>
-    <div class="card"><div class="sec-title" style="margin:0 0 8px">ارفع إيصال التحويل</div>
+    ${method === 'card' ? cardBlock : `<div class="card"><div class="sec-title" style="margin:0 0 8px">ارفع إيصال التحويل</div>
       <div class="upl" style="margin:0"><input type="file" id="rcpt" accept="image/*,application/pdf"><div class="ok" id="rcpt-ok"></div></div>
       <button class="bigbtn" id="subrcpt" style="margin-top:12px" ${o.has_receipt ? '' : ''}>${o.has_receipt ? 'استبدال الإيصال' : 'إرسال الإيصال'}</button>
-      <div class="small" style="margin-top:8px">بعد الإرسال تراجع جوميا التحويل وتؤكد الدفع. حالة الطلب تتغير فقط بعد التأكد.</div></div>`;
+      <div class="small" style="margin-top:8px">بعد الإرسال تراجع جوميا التحويل وتؤكد الدفع. حالة الطلب تتغير فقط بعد التأكد.</div></div>`}`;
   else pay = `<div class="note green">تم تأكيد الدفع. شكرًا لك.</div>`;
   return `${topbar('دفع وتتبع', 'طلب رقم ' + o.code)}<div class="screen" data-code="${o.code}" data-phone="${esc(phone)}">
     <div class="steps-bar"><div class="on">١ بياناتك</div><div class="on">٢ المستندات</div><div class="on">٣ دفع وتتبع</div></div>
@@ -1180,7 +1199,7 @@ window.addEventListener('hashchange', route);
 
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-nat],[data-copy],[data-method],[data-logout],[data-of],.seg button,#osave,#odel,#odelp,#orestore,#subrcpt,#prev');
+  const t = e.target.closest('[data-nat],[data-copy],[data-method],[data-logout],[data-of],.seg button,#osave,#odel,#odelp,#orestore,#subrcpt,#paycard,#prev');
   if (!t) return;
   if (t.dataset.nat) { state.nat = t.dataset.nat; ls.set('gm_nat', state.nat); route(); }
   else if (t.dataset.copy) { try { await navigator.clipboard.writeText(t.dataset.copy); toast('تم النسخ'); } catch { toast(t.dataset.copy); } }
@@ -1215,6 +1234,17 @@ document.addEventListener('click', async e => {
     const { error } = await sb.from('orders').delete().eq('id', root.dataset.id);
     if (error) return toast('تعذر الحذف: ' + error.message);
     toast('تم الحذف نهائيًا'); location.hash = '#/owner/orders'; route();
+  } else if (t.id === 'paycard') {
+    const root = document.querySelector('[data-code]');
+    if (!root) return;
+    const old = t.textContent; t.disabled = true;
+    t.textContent = LANG === 'en' ? 'Opening the payment page\u2026' : '\u062c\u0627\u0631\u064d \u0641\u062a\u062d \u0635\u0641\u062d\u0629 \u0627\u0644\u062f\u0641\u0639\u2026';
+    try {
+      const r = await fetch(PAYMOB.fnUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, body: JSON.stringify({ code: root.dataset.code, phone: root.dataset.phone }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j || !j.url) throw new Error(j && j.error ? j.error : (LANG === 'en' ? 'Could not start the card payment' : '\u062a\u0639\u0630\u0631 \u0628\u062f\u0621 \u0627\u0644\u062f\u0641\u0639 \u0628\u0627\u0644\u0628\u0637\u0627\u0642\u0629'));
+      location.href = j.url;
+    } catch (err) { toast(err.message); t.disabled = false; t.textContent = old; }
   } else if (t.id === 'subrcpt') {
     const root = document.querySelector('[data-code]'); const f = document.getElementById('rcpt').files[0];
     if (!f) return toast('اختر صورة الإيصال أولًا');
