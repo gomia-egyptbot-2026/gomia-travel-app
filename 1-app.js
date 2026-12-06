@@ -109,8 +109,10 @@ function nav(active) {
   const it = (h, k, ic, t) => `<a class="navitem ${active === k ? 'active' : ''}" href="${h}">${I[ic]}<span>${t}</span></a>`;
   return `<div class="navbar">${it('#/', 'home', 'home', 'الرئيسية')}${it('#/visas', 'visas', 'doc', 'التأشيرات')}${it('#/flights', 'flights', 'plane', 'الطيران')}${it('#/orders', 'orders', 'search', 'قسم الطلبات')}${it('#/about', 'about', 'info', 'نبذة عننا')}${it('#/support', 'support', 'chat', 'الدعم')}</div>`;
 }
+const NAT_LABEL = {'مصري':['جنسية مصرية','Egyptian nationality'],'يمني':['جنسية يمنية','Yemeni nationality'],'عراقي':['جنسية عراقية','Iraqi nationality'],'سوري':['جنسية سورية','Syrian nationality'],'لبناني':['جنسية لبنانية','Lebanese nationality'],'فلسطيني':['جنسية فلسطينية','Palestinian nationality'],'مغربي':['جنسية مغربية','Moroccan nationality'],'تونسي':['جنسية تونسية','Tunisian nationality']};
+const natLabel = n => (NAT_LABEL[n] || [n, n])[LANG === 'en' ? 1 : 0];
 function natChips() {
-  return `<div class="chips nationality-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible;white-space:normal;margin-bottom:12px">${CAT.nats.map(n => `<button style="width:100%;min-height:34px;padding:0 6px;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.1px;border-radius:9px;box-shadow:0 1px 3px #07164408" class="chip ${n === state.nat ? 'on' : ''}" data-nat="${n}">${n}</button>`).join('')}</div>`;
+  return `<div class="chips nationality-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible;white-space:normal;margin-bottom:12px">${CAT.nats.map(n => `<button style="width:100%;min-height:34px;padding:0 6px;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:0;border-radius:9px;box-shadow:0 1px 3px #07164408" class="chip ${n === state.nat ? 'on' : ''}" data-nat="${n}">${natLabel(n)}</button>`).join('')}</div>`;
 }
 function destCard(d) {
   const info = destInfo(d.en), t = totalOf(d.en);
@@ -211,28 +213,30 @@ function catBoxes(s) {
   const b = k => `<a href="#/cat/${k}"><b>${s[k]}</b><span>${CATS[k]}</span></a>`;
   return `<div class="statbox">${b('free')}${b('voa')}${b('eta')}</div><div class="statbox">${b('evisa')}</div>`;
 }
-function vCat(k) {
-  const L = STATS?.lists?.[state.nat]?.[k] || [];
-  const online = new Set(destList().map(d => d.en));
-  return `${topbar(CATS[k] || 'الوجهات', 'جواز ' + state.nat)}<div class="screen">${natChips()}
-    <div class="sec-title" style="margin-top:0">${L.length} وجهة · ${CATS[k] || ''}</div>
-    <div class="card"><div class="items">${L.map(([en, ar, cc]) => `<div style="display:flex;align-items:center;gap:8px;direction:${LANG==='en'?'ltr':'rtl'};background:#fff;border:1px solid #E4E9F5;border-radius:12px;padding:8px 10px;margin-bottom:7px"><a href="#/dest/${encodeURIComponent(en)}" style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;direction:${LANG==='en'?'ltr':'rtl'};color:inherit;text-decoration:none">${cc ? flagImg(cc) : ''}<div class="info" style="min-width:0"><div class="dname" style="line-height:1.25">${esc(ar)}</div><div style="font-size:10px;color:#6B7899;font-weight:600;line-height:1.2">${esc(en)}</div></div></a>${online.has(en) ? `<a href="#/apply/dest/${encodeURIComponent(en)}" style="flex:0 0 106px;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B3EDF;border-radius:9px;padding:5px 3px;color:#0B3EDF;font-size:10px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;background:#F7F9FF"><span style="flex:0 0 auto;font-size:12px">${LANG==='en'?'&larr;':'&rarr;'}</span><span style="flex:1;min-width:0">${LANG==='en'?'Apply for this visa here':'قدم لطلب التأشيرة من هنا'}</span></a>` : ''}</div>`).join('')}</div></div>
-    <div class="small" style="text-align:center">${LANG==='en'?'Source: '+esc(STATS?.source || '')+'. Snapshot dated '+esc(STATS?.fetched || '')+', not live data.':'المصدر: '+esc(STATS?.source || '')+'. لقطة بتاريخ '+esc(STATS?.fetched || '')+'، وليست بيانات لحظية.'}</div></div>${nav('visas')}`;
+const CAT_ORDER = ['evisa', 'eta', 'voa', 'free'];
+const CAT_LABEL = { evisa: ['تأشيرة إلكترونية', 'E-visa'], eta: ['تصريح ETA', 'ETA permit'], voa: ['عند الوصول', 'Visa on arrival'], free: ['بدون تأشيرة', 'Visa-free'] };
+const catLabel = k => (CAT_LABEL[k] || [CATS[k] || k, CATS[k] || k])[LANG === 'en' ? 1 : 0];
+function visaRow(r, online) {
+  const en = r[0], ar = r[1], cc = r[2];
+  return `<div style="display:flex;align-items:center;gap:8px;direction:${LANG === 'en' ? 'ltr' : 'rtl'};background:#fff;border:1px solid #E4E9F5;border-radius:12px;padding:8px 10px;margin-bottom:7px"><a href="#/dest/${encodeURIComponent(en)}" style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;direction:${LANG === 'en' ? 'ltr' : 'rtl'};color:inherit;text-decoration:none">${cc ? flagImg(cc) : ''}<div class="info" style="min-width:0"><div class="dname" style="line-height:1.25">${esc(ar)}</div><div style="font-size:10px;color:#6B7899;font-weight:600;line-height:1.2">${esc(en)}</div></div></a>${online.has(en) ? `<a href="#/apply/dest/${encodeURIComponent(en)}" style="flex:0 0 106px;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B3EDF;border-radius:9px;padding:5px 3px;color:#0B3EDF;font-size:10px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;background:#F7F9FF"><span style="flex:0 0 auto;font-size:12px">${LANG === 'en' ? '&larr;' : '&rarr;'}</span><span style="flex:1;min-width:0">${LANG === 'en' ? 'Apply for this visa here' : 'قدم لطلب التأشيرة من هنا'}</span></a>` : ''}</div>`;
 }
-
+function vCat() { return vVisas(); }
 function vVisas() {
-  const q = state.q.trim().toLowerCase();
-  const list = destList().filter(d => !q || d.en.toLowerCase().includes(q) || destInfo(d.en).ar.includes(state.q.trim()));
-  const regions = {};
-  list.forEach(d => { (regions[destInfo(d.en).region || 'أخرى'] ||= []).push(d); });
-  const order = Object.keys(regions).sort((a, b) => regions[b].length - regions[a].length);
+  const raw = state.q.trim();
+  const q = raw.toLowerCase();
+  const lists = STATS?.lists?.[state.nat] || {};
+  const online = new Set(destList().map(d => d.en));
+  const groups = CAT_ORDER.map(k => ({ k, rows: (lists[k] || []).filter(r => !q || String(r[0]).toLowerCase().includes(q) || String(r[1]).includes(raw)) })).filter(g => g.rows.length);
+  const total = groups.reduce((n, g) => n + g.rows.length, 0);
   return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
   <div class="screen">${natChips()}
-    ${catBoxes()}
     <div class="search">${I.search}<input id="q" placeholder="ابحث عن دولة" value="${esc(state.q)}" autocomplete="off"></div>
-    ${q ? `<div class="sec-title">${list.length} وجهة بجواز ${state.nat}</div>` : ''}
-    ${q ? order.map(r => `<details class="region" open><summary><span>${r}</span><span class="muted">${regions[r].length}</span></summary><div class="items">${regions[r].map(destCard).join('')}</div></details>`).join('') : '<div id="promo-area" style="min-height:8px"></div>'}
-    <div class="small" style="text-align:center;margin-top:8px">الأسعار شاملة كل الرسوم</div>
+    ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
+    ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D6DEEE;margin:18px 0 2px"></div>' : ''}
+      <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
+      <div class="items" style="margin-bottom:4px">${g.rows.map(r => visaRow(r, online)).join('')}</div>`).join('')}
+    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
+    <div class="small" style="text-align:center">${LANG === 'en' ? 'Source: ' + esc(STATS?.source || '') + '. Snapshot dated ' + esc(STATS?.fetched || '') + ', not live data.' : 'المصدر: ' + esc(STATS?.source || '') + '. لقطة بتاريخ ' + esc(STATS?.fetched || '') + '، وليست بيانات لحظية.'}</div>
   </div>${nav('visas')}`;
 }
 
