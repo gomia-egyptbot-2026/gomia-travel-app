@@ -764,6 +764,7 @@ function vStats() {
 }
 
 /* ---------- owner ---------- */
+let OWNER_RETURN = '';
 async function ownerSession() { const { data } = await sb.auth.getSession(); return data.session; }
 async function vOwnerLogin(err) {
   return `${topbar('دخول المالك', 'لوحة التحكم', { back: true })}<div class="screen"><form id="flogin">
@@ -1082,8 +1083,8 @@ async function route() {
     else if (a === 'cat') html = vCat(b);
     else if (a === 'owner' && !b) html = (await ownerSession()) ? await vOwnerList() : await vOwnerLogin();
     else if (a === 'owner' && b === 'orders') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerList(); }
-    else if (a === 'owner' && b === 'chats') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerChats(); }
-    else if (a === 'owner' && b === 'chat') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerChat(c); }
+    else if (a === 'owner' && b === 'chats') { const s0 = await ownerSession(); if (!s0) { OWNER_RETURN = location.hash; html = await vOwnerLogin(); } else { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerChats(); } }
+    else if (a === 'owner' && b === 'chat') { const s1 = await ownerSession(); if (!s1) { OWNER_RETURN = location.hash; html = await vOwnerLogin(); } else { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerChat(c); } }
     else if (a === 'owner' && b === 'site') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerSite(); }
     else if (a === 'owner' && b === 'order') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerOrder(c); }
     else html = vHome();
@@ -1250,7 +1251,7 @@ document.addEventListener('submit', async e => {
   } else if (f.id === 'flogin') {
     const { error } = await sb.auth.signInWithPassword({ email: fd.email, password: fd.password });
     if (error) { $app.innerHTML = await vOwnerLogin('بيانات الدخول غير صحيحة'); return; }
-    location.hash = '#/owner/orders'; route();
+    location.hash = OWNER_RETURN || '#/owner/orders'; OWNER_RETURN = ''; route();
   }
 });
 
@@ -1368,5 +1369,5 @@ async function chatOwnerLoad(id) {
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'ochatsend') return; e.preventDefault(); e.stopImmediatePropagation();
   const msg = new FormData(e.target).get('msg'); const { error } = await sb.from('chat_messages').insert({ session_id: OCHAT.id, sender: 'o', body: String(msg).slice(0, 1000) });
-  if (error) return toast(error.message); e.target.reset();
+  if (error) { const rls = /row-level security/i.test(error.message); return toast(rls ? 'انتهت صلاحية الدخول: سجّل الدخول من جديد من صفحة المالك ثم ابعت الرد تاني.' : error.message); } e.target.reset();
 }, true);
