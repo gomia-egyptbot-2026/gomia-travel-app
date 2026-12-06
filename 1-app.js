@@ -934,9 +934,9 @@ async function vOwnerList() {
   if (error) return `${topbar('الطلبات', '', { owner: true })}<div class="screen"><div class="note red">${esc(error.message)}</div><button class="ghost" data-logout>خروج</button></div>`;
   const f = state.ofilter || 'all';
   const act = data.filter(o => o.order_status !== 'محذوف');
-  const rows = (f === 'محذوف' ? data.filter(o => o.order_status === 'محذوف') : act).filter(o => f === 'all' || f === 'محذوف' || (f === 'verify' ? o.receipt_path && o.payment_status === 'تحت الإجراء' : o.order_status === f || (f === 'warn' && o.expired_warning)));
+  const rows = act.filter(o => f === 'all' || (f === 'verify' ? o.receipt_path && o.payment_status === 'تحت الإجراء' : o.order_status === f || (f === 'warn' && o.expired_warning)));
   return `${topbar('الطلبات', '', { owner: true })}<div class="screen">
-    <div class="chips">${[['all', 'الكل'], ['verify', 'إيصال للتحقق'], ['تحت الإجراء', 'تحت الإجراء'], ['تمام', 'تم الدفع'], ['مرفوض', 'مرفوض'], ['warn', 'تحذير ١٢ ساعة'], ['محذوف', 'أرشيف المحذوفات']].map(([k, t]) => `<button class="chip ${f === k ? 'on' : ''}" data-of="${k}">${t}</button>`).join('')}</div>
+    <div class="chips">${[['all', 'الكل'], ['verify', 'إيصال للتحقق'], ['تحت الإجراء', 'تحت الإجراء'], ['تمام', 'تم الدفع'], ['مرفوض', 'مرفوض'], ['warn', 'تحذير ١٢ ساعة']].map(([k, t]) => `<button class="chip ${f === k ? 'on' : ''}" data-of="${k}">${t}</button>`).join('')}</div>
     <div class="card"><b>تصفح التطبيق كمالك</b><div class="chips" style="margin-top:8px"><a class="chip" href="#/">الرئيسية</a><a class="chip" href="#/visas">التأشيرات</a><a class="chip" href="#/albania">ألبانيا</a><a class="chip" href="#/flights">الطيران</a><a class="chip" href="#/stats">الإحصائيات</a><a class="chip" href="#/support">الدعم</a><a class="chip" href="#/track">تتبع طلب</a></div></div>
     <a class="card" style="display:block;font-weight:800" href="#/owner/chats">💬 الدردشة المباشرة</a>
     <a class="card" style="display:block;font-weight:800" href="#/owner/site">⚙️ تعديل الموقع: الدول والأسعار والصور</a>
@@ -1163,11 +1163,11 @@ document.addEventListener('click', async e => {
     const { error } = await sb.from('orders').update(upd).eq('id', root.dataset.id);
     toast(error ? 'تعذر الحفظ: ' + error.message : 'تم الحفظ');
   } else if (t.id === 'odel') {
-    if (!confirm('نقل الطلب إلى أرشيف المحذوفات؟ تقدر تستعيده أو تحذفه نهائيًا من الأرشيف.')) return;
+    if (!confirm('حذف الطلب نهائيًا؟ هيتشال من كل القوائم والأرشيف.')) return;
     const root = document.querySelector('[data-id]');
     const { error } = await sb.from('orders').update({ order_status: 'محذوف', updated_at: new Date().toISOString() }).eq('id', root.dataset.id);
     if (error) return toast('تعذر النقل: ' + error.message);
-    toast('تم نقل الطلب إلى أرشيف المحذوفات'); location.hash = '#/owner/orders'; route();
+    toast('تم حذف الطلب'); location.hash = '#/owner/orders'; route();
   } else if (t.id === 'orestore') {
     const root = document.querySelector('[data-id]');
     const { error } = await sb.from('orders').update({ order_status: 'تحت الإجراء', updated_at: new Date().toISOString() }).eq('id', root.dataset.id);
