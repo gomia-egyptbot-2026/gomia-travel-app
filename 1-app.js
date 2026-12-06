@@ -139,7 +139,8 @@ function applyApprovedEntries() {
 const flagUrl = cc => (cc ? ((OV.images && OV.images.flags && OV.images.flags[cc]) || `https://flagcdn.com/w80/${cc}.png`) : '');
 const flagImg = cc => `<img class="flag" loading="lazy" alt="" src="${flagUrl(cc)}" onerror="this.style.visibility='hidden'">`;
 const destList = () => (CAT.byNat[state.nat] || []);
-const destInfo = en => CAT.dests[en] || { ar: en, region: '' };
+const DEST_AR = { Palestine: 'الأراضي الفلسطينية', Burundi: 'بوروندي' };
+const destInfo = en => CAT.dests[en] || { ar: DEST_AR[en] || en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
 const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
 const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 };
