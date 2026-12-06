@@ -44,7 +44,7 @@ async function load() {
     fetch('stats.json').then(r => r.json()).catch(() => null),
   ]);
   CAT = c; FEES = f; STATS = s;
-  await loadOV(); applyOV(); applyApprovedEntries(); removeIraq();
+  await loadOV(); applyOV(); applyApprovedEntries(); removeIraq(); normalizeSriLanka();
 }
 // Iraq is removed at the owner's instruction: destination, lists and page.
 // The Iraqi nationality stays in the selector.
@@ -55,6 +55,25 @@ function removeIraq() {
   Object.keys(lists).forEach(n => {
     const L = lists[n] || {};
     Object.keys(L).forEach(k => { if (Array.isArray(L[k])) L[k] = L[k].filter(r => r[0] !== 'Iraq'); });
+    if (STATS.stats && STATS.stats[n]) Object.keys(CATS).forEach(k => { STATS.stats[n][k] = (L[k] || []).length; });
+  });
+}
+// Sri Lanka runs an ETA, not a visa: keep it in the ETA bucket for every nationality we list.
+function normalizeSriLanka() {
+  const lists = (STATS && STATS.lists) ? STATS.lists : {};
+  const info = CAT.dests['Sri Lanka'] || {};
+  Object.keys(lists).forEach(n => {
+    const L = lists[n] || {};
+    let row = null;
+    ['evisa', 'voa', 'free'].forEach(k => {
+      if (!Array.isArray(L[k])) return;
+      const hit = L[k].find(r => r[0] === 'Sri Lanka');
+      if (hit) { row = hit; L[k] = L[k].filter(r => r[0] !== 'Sri Lanka'); }
+    });
+    if (!row) return;
+    (L.eta ||= []).push(row);
+    const b = (CAT.byNat[n] || []).find(d => d.en === 'Sri Lanka');
+    if (b) b.st = 'تصريح ETA';
     if (STATS.stats && STATS.stats[n]) Object.keys(CATS).forEach(k => { STATS.stats[n][k] = (L[k] || []).length; });
   });
 }
