@@ -110,16 +110,14 @@ function applyAudit() {
   // Ghana: five nationalities need a visa in advance. Egypt stays free on arrival, Morocco and Tunisia on the African Union row.
   ['يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني'].forEach(n => move(n, 'Ghana', 'req'));
 
-  // Grounded fees, official fee plus 50, charged only where the destination is not visa-free.
+  // Grounded fees, exact totals, charged only where the destination is not visa-free.
   const AUDIT_FEE = { Oman: 102.02, 'Hong Kong': 92.12, Macao: 74.79, 'Cape Verde': 143.38, Haiti: 60, 'Timor-Leste': 80, 'DR Congo': 350, Guinea: 150 };
   Object.keys(AUDIT_FEE).forEach(en => {
     const nats = Object.keys(STATS.lists || {}).filter(n => !((STATS.lists[n].free || []).some(r => r[0] === en)));
-    FEES[en] = { usd: AUDIT_FEE[en], nats };
+    FEES[en] = { usd: AUDIT_FEE[en], total: AUDIT_FEE[en], nats };
   });
-  // Oman: 102.02 + 50 kept as a fixed total, so the float sum cannot render as 152.01999999999998.
-  RETAIL.Oman = 152.02;
   // Cape Verde: Morocco pays the airport security tax only.
-  RETAIL_NAT['Cape Verde'] = { nats: ['مغربي'], usd: 133.38 };
+  RETAIL_NAT['Cape Verde'] = { nats: ['مغربي'], usd: 83.38 };
   DETAILS.Ghana = { time: '', docs: [], docs_en: [], note: 'غانا: المصريون معفيون من الرسوم عند الوصول. المغرب وتونس داخل بند الاتحاد الأفريقي: التأشيرة مطلوبة وتُمنح عند الوصول لمدة 60 يومًا. اليمن وسوريا ولبنان وفلسطين تحتاج تأشيرة مسبقة من السفارة.' };
 }
 // Approved service additions, kept separate from the audit snapshot.
@@ -148,9 +146,11 @@ const destInfo = en => CAT.dests[en] || { ar: en, region: '' };
 const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
 const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 };
 const RETAIL_NAT = { India: { nats: ['مغربي', 'فلسطيني'], usd: 75 } };
+// Destinations whose visa is free of charge for a nationality: say so instead of asking for a price.
+const ZERO_FEE = { Ghana: ['مصري'] };
 const RETAIL_EGP = { Singapore: 5040, Thailand: 4700 };
 const RETAIL_EUR = { Serbia: 150, Montenegro: 300 };
-const totalOf = en => { const rn = RETAIL_NAT[en]; if (rn && rn.nats.includes(state.nat)) return rn.usd; if (RETAIL_EGP[en] != null) return RETAIL_EGP[en]; if (RETAIL_EUR[en] != null) return RETAIL_EUR[en]; if (RETAIL[en] != null) return RETAIL[en]; const f = feeOf(en); return f ? f.usd + MARGIN : null; };
+const totalOf = en => { const rn = RETAIL_NAT[en]; if (rn && rn.nats.includes(state.nat)) return rn.usd; if (RETAIL_EGP[en] != null) return RETAIL_EGP[en]; if (RETAIL_EUR[en] != null) return RETAIL_EUR[en]; if (RETAIL[en] != null) return RETAIL[en]; const f = feeOf(en); return f ? (typeof f.total === 'number' ? f.total : f.usd + MARGIN) : null; };
 // Price text: single blended total, or a from-to range when the official fee itself is a range (usd..usd_max).
 const tiersOf = en => { const rn = RETAIL_NAT[en]; if (rn && rn.nats.includes(state.nat)) return null; const f = RETAIL_EGP[en] == null && RETAIL[en] == null ? feeOf(en) : null; return f && Array.isArray(f.tiers) ? f.tiers : null; };
 const tierName = x => (LANG === 'en' && x && x.en) ? x.en : (x ? x.ar : '');
@@ -314,7 +314,6 @@ function vVisas() {
       <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
       <div class="items" style="margin-bottom:4px">${g.rows.map(r => visaRow(r, online)).join('')}</div>`).join('')}
     <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
-    <div class="small" style="text-align:center">${LANG === 'en' ? 'Source: ' + esc(STATS?.source || '') + '. Snapshot dated ' + esc(STATS?.fetched || '') + ', not live data.' : 'المصدر: ' + esc(STATS?.source || '') + '. لقطة بتاريخ ' + esc(STATS?.fetched || '') + '، وليست بيانات لحظية.'}</div>
   </div>${nav('visas')}`;
 }
 
@@ -365,7 +364,7 @@ function vDest(en) {
   return `${topbar('تأشيرة ' + esc(info.ar), 'المتطلبات حسب الجنسية')}
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(info.cc)}<h2>تأشيرة ${esc(info.ar)}</h2></div>
 
-    ${ke ? `<div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-bottom:10px">${"المصري مش محتاج eTA لكينيا لحد 60 يوم"}</div>` : ''}${t != null ? `<div class="pricebox"><span>${ke ? "للإقامة أكثر من 60 يومًا فقط، شامل كل الرسوم" : 'شامل كل الرسوم'}</span><b>${priceStr(en)}</b></div>${fx(priceStr(en))}` : `<div class="pricebox"><span>يتأكد السعر قبل الدفع</span></div>`}</div>
+    ${ke ? `<div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-bottom:10px">${"المصري مش محتاج eTA لكينيا لحد 60 يوم"}</div>` : ''}${t != null ? `<div class="pricebox"><span>${ke ? "للإقامة أكثر من 60 يومًا فقط، شامل كل الرسوم" : 'شامل كل الرسوم'}</span><b>${priceStr(en)}</b></div>${fx(priceStr(en))}` : (ZERO_FEE[en] && ZERO_FEE[en].includes(state.nat) ? `<div class="pricebox"><span>${LANG === 'en' ? 'No visa fee applies for your nationality' : 'لا توجد رسوم تأشيرة لهذه الجنسية'}</span></div>` : `<div class="pricebox"><span>يتأكد السعر قبل الدفع</span></div>`)}</div>
     ${DETAILS[en] && !dDocs.length && !['Bhutan','Mauritania','Ghana'].includes(en) ? '' : DETAILS[en] ? `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div>${dDocs.length ? `<ul class="list">${dDocs.map(x => `<li>${esc(stripUrl(x))}</li>`).join('')}</ul>` : ''}${['Bhutan','Mauritania','Ghana'].includes(en) ? `<div class="small">${esc(stripUrl(DETAILS[en].note))}</div>` : ''}</div>` : `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div><ul class="list"><li>صورة جواز السفر (صفحة البيانات)</li><li>صورة شخصية حديثة بخلفية بيضاء</li></ul><div class="small">قد تُطلب مستندات إضافية حسب الوجهة، وسنبلغك بها بعد مراجعة طلبك.</div></div>`}
     ${['Singapore','Philippines','Thailand'].includes(en) ? `<div class="note">${en === 'Singapore' ? (LANG==='en'?'Filed through an authorised visa agent. Processing: 3-5 working days.':'يتم التقديم من خلال وكيل تأشيرات معتمد. المعالجة: 3-5 أيام عمل.') : en === 'Philippines' ? (LANG==='en'?'E-visa for Egyptian and Sudanese nationals through the Cairo mission, including permanent residents in Egypt. Other nationalities retain their current route. Single entry. Processing: 7-12 working days.':'تأشيرة إلكترونية للمصريين والسودانيين من خلال بعثة القاهرة، بما في ذلك المقيمون إقامة دائمة في مصر. باقي الجنسيات حسب مسارها الحالي. دخول واحد. المعالجة: 7-12 يوم عمل.') : (LANG==='en'?'Single-entry tourist e-visa, stay up to 60 days. Available through Cairo to Egyptian, Sudanese, Djibouti and Eritrean nationals, and other nationalities holding Egyptian residency. Proof of Egyptian residency is required for other nationalities.':'تأشيرة سياحية إلكترونية لدخول واحد وإقامة حتى 60 يومًا. متاحة من خلال القاهرة للمصريين والسودانيين وجيبوتي وإريتريا، وللجنسيات الأخرى الحاملة لإقامة مصرية. إثبات الإقامة المصرية مطلوب للجنسيات الأخرى.')}</div>` : ''}
     ${en === 'Turkey' && state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}
@@ -725,7 +724,7 @@ function vSupport() {
 function vStats() {
   const s = STATS?.stats?.[state.nat];
   return `${topbar('الإحصائيات', 'قوة الجواز', { back: false })}<div class="screen">${natChips()}
-    <div class="note">المصدر: ${esc(STATS?.source || '')}. لقطة بتاريخ ${esc(STATS?.fetched || '')}، وليست بيانات لحظية. التحديث الدوري قيد الإعداد.</div></div>${nav('home')}`;
+    <div class="note">لقطة وليست بيانات لحظية. التحديث الدوري قيد الإعداد.</div></div>${nav('home')}`;
 }
 
 /* ---------- owner ---------- */
