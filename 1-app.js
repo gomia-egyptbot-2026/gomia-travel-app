@@ -52,8 +52,8 @@ const destList = () => (CAT.byNat[state.nat] || []);
 const destInfo = en => CAT.dests[en] || { ar: en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
 const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
-const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 250 };
-const RETAIL_EUR = { Serbia: 150, Montenegro: 250 };
+const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300 };
+const RETAIL_EUR = { Serbia: 150, Montenegro: 300 };
 const totalOf = en => { if (RETAIL_EUR[en] != null) return RETAIL_EUR[en]; if (RETAIL[en] != null) return RETAIL[en]; const f = feeOf(en); return f ? f.usd + MARGIN : null; };
 // Price text: single blended total, or a from-to range when the official fee itself is a range (usd..usd_max).
 const tiersOf = en => { const f = RETAIL[en] == null ? feeOf(en) : null; return f && Array.isArray(f.tiers) ? f.tiers : null; };
