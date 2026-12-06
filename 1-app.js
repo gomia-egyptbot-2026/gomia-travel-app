@@ -680,14 +680,7 @@ function vFlights() {
     <label class="f"><span>رقم التواصل (واتساب) *</span><input class="in ltr" name="phone" required placeholder="01xxxxxxxxx"></label>
     ${dl('fl-from', FL_FROM)}${dl('fl-to', FL_TO)}
     <button class="bigbtn" type="submit">إرسال طلب الحجز على واتساب</button></form></div>
-    <div class="sec-title">ابحث عن أسعار الطيران</div><form id="fflight">
-    <label class="f"><span>من *</span><input class="in" name="from" list="fl-from" required value="${q ? esc(q.f.ar) : 'القاهرة'}" placeholder="القاهرة"><small class="muted" id="flcodef">${q ? 'مطار ' + esc(q.f.en) + ' (' + q.f.c + ')' : 'مطار Cairo (CAI)'}</small></label>
-    <label class="f"><span>الدولة الوجهة *</span><input class="in" name="to" list="fl-to" required value="${q ? esc(q.t.ar) : ''}" placeholder="اختر الدولة أو اكتبها"><small class="muted" id="flcode">${q ? 'مطار ' + esc(q.t.en) + ' (' + q.t.c + ')' : ''}</small></label>
-    <label class="f"><span>تاريخ الذهاب *</span><input class="in" type="date" name="date" required value="${q ? q.date : ''}"></label>
-    <label class="f"><span>تاريخ العودة (اختياري)</span><input class="in" type="date" name="return" value="${q && q.ret ? q.ret : ''}"></label>
-    <label class="f"><span>عدد المسافرين *</span><input class="in" type="number" min="1" max="9" name="travelers" value="${q ? q.travelers : 1}" required></label>
-    ${dl('fl-from', FL_FROM)}${dl('fl-to', FL_TO)}
-    <button class="bigbtn" type="submit">ابحث عن أسعار الطيران</button></form>${res}</div>${nav('flights')}`;
+    ${res}</div>${nav('flights')}`;
 }
 
 /* ----- about ----- */
