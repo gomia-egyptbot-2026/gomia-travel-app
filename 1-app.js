@@ -414,7 +414,7 @@ function vEU() {
     <div class="upl"><div class="t"><span>${tr('صورة الجواز', 'Passport photo')}</span><span class="req">${tr('مطلوب', 'Required')}</span></div><input type="file" data-k="eupass" accept="image/*,application/pdf"><div class="ok" id="ok-eupass"></div></div>
     <label class="f"><span>${tr('رقم الواتساب *', 'WhatsApp number *')}</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
     <label class="f"><span>${tr('البريد الإلكتروني *', 'Email *')}</span><input class="in ltr" name="email" type="email" required></label>
-    <div class="note">${tr('هندور لك على أقرب موعد متاح خلال الفترة اللي اخترتها، ونحجزه ونبعته لك. هتدفع بعد الإرسال وبنبعت لك الموعد.', 'We search for the earliest available slot within the months you chose, book it, and send it to you. You pay after submitting and we send you the appointment.')}</div>
+    <div class="note">${tr('هندور لك على موعد متاح لحد الشهر اللي اخترته، ونبلغك بالموعد والرسوم. بعد موافقتك نحجزه ونبعته لك.', 'We look for an available appointment up to the month you chose, and tell you the date and the fee. Once you agree, we book it and send it to you.')}</div>
     <button class="bigbtn" type="submit" id="send">${tr('إرسال طلب الموعد', 'Submit appointment request')}</button></form></div>${nav('home')}`;
 }
 
