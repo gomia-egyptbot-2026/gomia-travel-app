@@ -396,6 +396,7 @@ const EU_C = [['ألمانيا', 'Germany'], ['فرنسا', 'France'], ['إيط�
 const EU_PRICE = { 'إيطاليا': 8000, 'اليونان': 8000 }, EU_DEFAULT = 5000;
 const euPriceText = e => e ? ((EU_PRICE[e] || EU_DEFAULT).toLocaleString('en') + ' جنيه') : 'يتحدد بعد اختيار السفارة';
 window.euPriceText = euPriceText;
+window.euPriceShow = v => { const b = document.getElementById('euprice'); if (!b) return; const w = b.parentElement; if (!v) { w.style.display = 'none'; b.textContent = ''; return; } b.textContent = euPriceText(v); w.style.display = 'block'; };
 function euMonths() { const out = [], d = new Date(); d.setDate(1); for (let i = 0; i < 18; i++) { out.push([d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), d.toLocaleDateString(LANG === 'en' ? 'en-US' : 'ar-EG', { month: 'long', year: 'numeric' })]); d.setMonth(d.getMonth() + 1); } return out; }
 function vEU() {
   const tr = (a, e) => (LANG === 'en' ? e : a);
@@ -404,9 +405,9 @@ function vEU() {
   const em = EU_C.map(([a, e]) => `<option value="${a}">${tr(a, e)}</option>`).join('');
   return `${topbar(tr('حجز مواعيد الاتحاد الأوروبي', 'EU embassy appointments'), tr('مواعيد سفارات الشنجن فقط', 'Schengen embassy appointments only'))}
   <div class="screen"><div class="card" style="display:flex;justify-content:center">${euFlag(84)}</div>
-  <div class="pricebox" style="margin-bottom:10px"><span>${tr('سعر حجز الموعد', 'Appointment booking price')}</span><b id="euprice">${euPriceText('')}</b></div>
   <form id="feu">
-    <label class="f"><span>${tr('السفارة *', 'Embassy *')}</span><select class="in" name="embassy" required onchange="document.getElementById('euprice').textContent=euPriceText(this.value)"><option value="">${tr('اختر السفارة', 'Choose an embassy')}</option>${em}</select></label>
+    <label class="f"><span>${tr('السفارة *', 'Embassy *')}</span><select class="in" name="embassy" required onchange="euPriceShow(this.value)"><option value="">${tr('اختر السفارة', 'Choose an embassy')}</option>${em}</select></label>
+    <div class="pricebox" id="eupriceline" style="display:none;margin:2px 0 10px"><span>${tr('سعر حجز الموعد', 'Appointment booking price')}</span><b id="euprice"></b></div>
     <label class="f"><span>${tr('مكان الموعد *', 'Appointment city *')}</span><select class="in" name="city" required><option value="Cairo">${tr('القاهرة', 'Cairo')}</option><option value="Alexandria">${tr('الإسكندرية', 'Alexandria')}</option></select></label>
     <label class="f"><span>${tr('أقرب شهر مناسب لك *', 'Earliest month that suits you *')}</span><select class="in" name="mfrom" required>${mo}</select></label>
     <label class="f"><span>${tr('أبعد شهر مناسب لك *', 'Latest month that suits you *')}</span><select class="in" name="mto" required>${mo}</select></label>
