@@ -1273,7 +1273,7 @@ document.addEventListener('submit', async e => {
   } else if (f.id === 'f2') {
     const p = productFor(draft.kind, draft.en);
     const missing = p.docs.filter(([k, , req]) => req && !draft.files[k]);
-    if (missing.length) return toast('ارفع: ' + missing.map(m => m[1]).join('، '));
+    if (missing.length) return toast('ارفع: ' + missing.map(m => m[1]).join(LANG === 'en' ? ', ' : '، '));
     const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'جارٍ الرفع…';
     try {
       const folder = 'orders/' + rid();
