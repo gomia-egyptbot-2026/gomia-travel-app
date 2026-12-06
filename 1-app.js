@@ -288,9 +288,9 @@ function vHome() {
     <div class="squares">
       <a class="sq" href="#/visas">${I.doc}<span>قسم التأشيرات</span></a>
       <a class="sq" href="#/flights">${I.plane}<span>قسم حجز الطيران</span></a>
-      <a class="sq" href="#/trips">${I.trips}<span>قسم الرحلات الكاملة</span></a>
+      <a class="sq" href="#/trips">${I.trips}<span>${LANG === 'en' ? 'Full Trips Section' : 'قسم الرحلات الكاملة'}</span></a>
     </div>
-    <a class="card" href="#/where" style="display:block;text-align:center;border:1.5px solid #0B3EDF;padding:11px 14px;margin:0 0 12px"><div class="dname" style="font-size:16px;line-height:1.5">سافر انت لست شجرة <span>😄</span></div></a>
+    <a class="card" href="#/where" style="display:block;text-align:center;border:1.5px solid #0B3EDF;padding:11px 14px;margin:0 0 12px"><div class="dname" style="font-size:16px;line-height:1.5">${LANG === 'en' ? 'Travel, you are not a tree' : 'سافر انت لست شجرة'} <span>😄</span></div></a>
     <div class="sec-title">التأشيرات المتاحة</div>
     ${albaniaCard(ALB.tour)}${investorCard()}${['Serbia', 'Moldova', 'Montenegro'].map(homeDestCard).join('')}${state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}${bahrainCard()}${albaniaCard(ALB.qa)}
   </div>${nav('home')}`;
