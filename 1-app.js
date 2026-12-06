@@ -593,13 +593,20 @@ const lifecycleMsg = (kind, code) => {
 };
 async function orderNotify(o, kind) {
   const body = lifecycleMsg(kind, o.code);
-  const phone = String((o.applicant && o.applicant.phone) || o.phone || '').replace(/\D/g, '');
-  if (!phone) return false;
+  const norm = x => String(x || '').replace(/\D/g, '');
+  const phone = norm((o.applicant && o.applicant.phone) || o.phone);
+  if (phone.length < 8) return false;
   try {
     const { data: ss } = await sb.from('chat_sessions').select('id,phone').limit(200);
-    const tail = phone.slice(-9);
-    const sess = (ss || []).find(x => String(x.phone || '').replace(/\D/g, '').slice(-9) === tail);
-    if (!sess) return false;
+    const matches = (ss || []).filter(x => {
+      const p = norm(x.phone);
+      if (p.length < 8) return false;
+      if (p === phone) return true;
+      const n = Math.min(p.length, phone.length);
+      return n >= 10 && p.slice(-n) === phone.slice(-n);
+    });
+    if (matches.length !== 1) return false;
+    const sess = matches[0];
     const { data: dup } = await sb.from('chat_messages').select('id').eq('session_id', sess.id).eq('body', body).limit(1);
     if (dup && dup.length) return true;
     const { error } = await sb.from('chat_messages').insert({ session_id: sess.id, sender: 'o', body });
