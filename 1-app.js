@@ -633,12 +633,36 @@ function payView(o, phone) {
 }
 
 /* ----- track / orders ----- */
+/* Trip countries: add packages/photos/prices per country in TRIP_DATA (empty = empty state). */
+const TRIP_COUNTRIES = [
+  { id: 'albania', cc: 'al', ar: 'ألبانيا', en: 'Albania' },
+  { id: 'serbia', cc: 'rs', ar: 'صربيا', en: 'Serbia' },
+  { id: 'montenegro', cc: 'me', ar: 'الجبل الأسود', en: 'Montenegro' },
+  { id: 'north-macedonia', cc: 'mk', ar: 'مقدونيا الشمالية', en: 'North Macedonia' },
+  { id: 'kosovo', cc: 'xk', ar: 'كوسوفو', en: 'Kosovo' },
+  { id: 'moldova', cc: 'md', ar: 'مولدوفا', en: 'Moldova' }
+];
+const TRIP_DATA = {}; /* id -> { photos: [], landmarks: [], hotels: [], packages: [{ title, price, ... }] } */
+function vTripCountry(id) {
+  const c = TRIP_COUNTRIES.find(x => x.id === id);
+  if (!c) return vTrips();
+  const tr = (ar, en) => (LANG === 'en' ? en : ar);
+  const name = LANG === 'en' ? c.en : c.ar;
+  const d = TRIP_DATA[id] || {};
+  const has = d.packages && d.packages.length;
+  return `${topbar(tr('رحلات ' + name, name + ' trips'), tr('الرحلات الكاملة', 'Full trips'))}
+  <div class="screen">
+    <div class="card" style="display:flex;align-items:center;gap:12px;background:#0B1F4D;color:#fff"><img class="flag" alt="" src="${flagUrl(c.cc)}" style="width:52px;height:37px;object-fit:cover;border-radius:5px" onerror="this.style.visibility='hidden'"><div style="font-weight:800;font-size:18px">${name}</div></div>
+    ${has ? '' : `<div class="card" style="text-align:center;padding:28px 14px"><div class="muted" style="font-size:14px;line-height:1.8">${tr('باقات ' + name + ' هتظهر هنا', name + ' packages will appear here')}</div></div>`}
+    <a class="card" href="#/trips" style="text-align:center;font-weight:700;color:#0B3EDF">${tr('رجوع للرحلات الكاملة', 'Back to full trips')}</a>
+  </div>${nav('trips')}`;
+}
 function vTrips() {
   const tr = (ar, en) => (LANG === 'en' ? en : ar);
   return `${topbar(tr('الرحلات الكاملة', 'Full trips'), tr('باقات الرحلات اللي بنوفرها', 'The trips we provide'))}
   <div class="screen">
     <a class="card" href="#/orders" style="display:flex;align-items:center;gap:10px;border:1.5px solid #0B3EDF"><span style="flex:0 0 auto;color:#0B3EDF;display:flex;width:22px">${I.search}</span><div style="flex:1"><div class="dname">${tr('قسم تتبع الطلبات', 'Order tracking')}</div><div class="muted" style="font-size:12px">${tr('تابع طلبك وحالته من هنا', 'Follow your order and its status here')}</div></div><span style="color:#0B3EDF;font-weight:800">${LANG === 'en' ? '&larr;' : '&rarr;'}</span></a>
-    <div class="card"><div class="muted" style="font-size:13px;line-height:1.7">${tr('باقات الرحلات الكاملة هتظهر هنا.', 'Full trip packages will appear here.')}</div></div>
+    <div class="trip-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">${TRIP_COUNTRIES.map(c => `<a href="#/trips/${c.id}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:128px;padding:16px 10px;border-radius:18px;background:#0B1F4D;color:#fff;text-decoration:none;box-shadow:0 2px 8px rgba(11,31,77,.18)"><img class="flag" alt="" src="${flagUrl(c.cc)}" style="width:48px;height:34px;object-fit:cover;border-radius:5px" onerror="this.style.visibility='hidden'"><span style="font-weight:800;font-size:15px;text-align:center">${LANG === 'en' ? c.en : c.ar}</span></a>`).join('')}</div>
   </div>${nav('trips')}`;
 }
 function vTrack() {
@@ -1090,7 +1114,7 @@ async function route() {
     else if (a === 'exh') html = vExh();
     else if (a === 'track') html = vTrack();
     else if (a === 'orders') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOrders(); }
-    else if (a === 'trips') html = vTrips();
+    else if (a === 'trips') html = b ? vTripCountry(b) : vTrips();
     else if (a === 'flights') html = vFlights();
     else if (a === 'about') html = vAbout();
     else if (a === 'privacy') html = vPrivacy();
