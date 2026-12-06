@@ -1193,7 +1193,9 @@ document.addEventListener('submit', async e => {
       const { data, error } = await sb.rpc('create_order', { p: payload });
       if (error) throw new Error(error.message);
       saveLocal(data.code, fd.phone); delete draft.files.eupass;
-      location.hash = '#/pay/' + data.code;
+      const scr = f.closest('.screen') || f.parentElement;
+      scr.innerHTML = `<div class="card" style="text-align:center"><div class="dname" style="font-size:16px;line-height:1.6">${en ? 'Request received' : 'تم استلام طلبك'}</div><div class="muted" style="margin-top:8px;line-height:1.8">${en ? 'We will reply on WhatsApp with the available appointment and its price.' : 'هنرد عليك على واتساب بالموعد المتاح وسعره.'}</div><div class="muted" style="margin-top:6px;font-size:12px">${en ? 'Reference: ' : 'رقم الطلب: '}${esc(data.code)}</div><a class="sbtn" style="display:inline-block;margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${WA}">${en ? 'Message us on WhatsApp' : 'كلمنا على واتساب'}</a></div>`;
+      window.scrollTo(0, 0);
     } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = en ? 'Submit appointment request' : 'إرسال طلب الموعد'; }
   } else if (f.id === 'fexh') {
     const file = draft.files.exhpass, en = LANG === 'en';
