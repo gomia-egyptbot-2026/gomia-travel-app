@@ -184,9 +184,11 @@ const curLine = p => {
   if (!FXR) return '';
   const r = c => (c === 'EUR' ? FXR.eur : FXR.usd);
   const near = v => Math.round(v / 100) * 100;
-  if (p.eur) { const l = near(p.eur / r('EUR')); return l ? (LANG === 'en' ? p.eur + ' EUR, equivalent to about EGP ' + l.toLocaleString('en') + ' in your country\'s currency' : 'السعر ' + p.eur + ' يورو، ما يعادل ' + l.toLocaleString('en') + ' جنيه بعملة بلدك') : ''; }
-  if (p.usd) { const l = near(p.usd / r('USD')); return l ? (LANG === 'en' ? p.usd + ' USD, equivalent to about EGP ' + l.toLocaleString('en') + ' in your country\'s currency' : 'السعر ' + p.usd + ' دولار، ما يعادل ' + l.toLocaleString('en') + ' جنيه بعملة بلدك') : ''; }
-  return '';
+  const b = p.eur ? [p.eur, 'EUR'] : p.usd ? [p.usd, 'USD'] : null;
+  if (!b) return '';
+  const l = near(b[0] / r(b[1]));
+  if (!l) return '';
+  return LANG === 'en' ? '≈ EGP ' + l.toLocaleString('en') + " in your country's currency (approx.)" : '≈ ' + l.toLocaleString('en') + ' جنيه بعملة بلدك (تقريبي)';
 };
 const priceText = p => (p.egp ? `${p.egp.toLocaleString('en')} جنيه` : p.usd ? `$${p.usd}` : p.eur ? `€${p.eur.toLocaleString('en')}` : '');
 
