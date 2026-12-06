@@ -86,7 +86,9 @@ function applyAudit() {
     'Cape Verde': ['الرأس الأخضر', 'cv', 'أفريقيا'],
     Haiti: ['هايتي', 'ht', 'أمريكا الشمالية والكاريبي'],
     'Timor-Leste': ['تيمور - ليشتي', 'tl', 'آسيا'],
-    'DR Congo': ['الكونغو - كينشاسا', 'cd', 'أفريقيا']
+    'DR Congo': ['الكونغو - كينشاسا', 'cd', 'أفريقيا'],
+    Ghana: ['غانا', 'gh', 'أفريقيا'],
+    Senegal: ['السنغال', 'sn', 'أفريقيا']
   };
   Object.keys(NAMES).forEach(en => { if (!CAT.dests[en]) CAT.dests[en] = { ar: NAMES[en][0], cc: NAMES[en][1], region: NAMES[en][2] }; });
 
