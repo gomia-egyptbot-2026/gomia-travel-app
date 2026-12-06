@@ -160,7 +160,7 @@ const priceStr = en => { const rn = RETAIL_NAT[en]; if (rn && rn.nats.includes(s
 const euFlag = (w = 54) => { const st = []; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, cx = 24 + 10 * Math.sin(a), cy = 16 - 10 * Math.cos(a); let p = ''; for (let k = 0; k < 10; k++) { const r = k % 2 ? 1.5 : 3.1, b = k * Math.PI / 5; p += (cx + r * Math.sin(b)).toFixed(2) + ',' + (cy - r * Math.cos(b)).toFixed(2) + ' '; } st.push('<polygon points="' + p + '" fill="#FFCC00"/>'); } return '<svg viewBox="0 0 48 32" width="' + w + '" height="' + Math.round(w * 2 / 3) + '" style="border-radius:4px;flex:none" aria-label="EU"><rect width="48" height="32" fill="#003399"/>' + st.join('') + '</svg>'; };
 
 const ALB = {
-  inv: { id: 'inv', title: 'دعوة ألبانيا سياحية', eur: 50, sub: 'خطاب دعوة رسمي من جوميا ترافيل', docs: [['passport', 'صورة الجواز', true]], travel: true },
+  inv: { id: 'inv', title: 'دعوة ألبانيا سياحية', usd: 50, sub: 'خطاب دعوة رسمي من جوميا ترافيل', docs: [['passport', 'صورة الجواز', true]], travel: true },
   tour: {
     id: 'tour', title: 'تأشيرة ألبانيا السياحية الإلكترونية', eur: 80, sub: 'الدعوة + تقديم الطلب على التأشيرة الإلكترونية',
     docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية 47×36 مم', true], ['bank', 'كشف حساب بنكي آخر 12 شهر', true], ['salary', 'تعريف راتب', true], ['biz', 'سجل تجاري + بطاقة ضريبية (لأصحاب الأعمال)', false], ['student', 'شهادة قيد (للطلاب)', false]], travel: true,
@@ -180,7 +180,6 @@ const loadFX = async () => { try { const c = JSON.parse(localStorage.getItem('gm
 const usdTxt = egp => { if (!FXR || !FXR.usd || !egp) return ''; const v = Math.round(egp * FXR.usd).toLocaleString('en'); return LANG === 'en' ? 'USD ' + v + ' (approx.)' : v + ' دولار (تقريبي)'; };
 const usdEq = egp => { const t = usdTxt(egp); return t ? `<div class="muted" style="font-size:11px;font-weight:600">≈ ${t}</div>` : ''; };
 // Price in its own currency, plus the approximate equivalent in the client's currency (EGP).
-const ownerFxLine = t => { const m = String(t || '').match(/([\u20ac$])\s*([\d.,]+)/); if (!m || !FXR) return ''; const amt = parseFloat(m[2].replace(/,/g, '')); const rate = m[1] === '\u20ac' ? FXR.eur : FXR.usd; if (!amt || !rate) return ''; const egp = Math.round(amt / rate); return `<div class="muted" style="font-size:12px;margin-top:4px">\u2248 ${egp.toLocaleString('en')} \u062c\u0646\u064a\u0647 (\u062a\u0642\u0631\u064a\u0628\u064a)</div>`; };
 const curLine = p => {
   if (!FXR) return '';
   const r = c => (c === 'EUR' ? FXR.eur : FXR.usd);
@@ -242,7 +241,7 @@ function vInvestor() {
 function albaniaCard(p) {
   return `<div class="card" style="border:1.5px solid #0B3EDF;background:#fff">
     <div class="drow">${flagImg(p.cc || 'al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${p.sub}</div></div></div>
-    <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${fx(priceText(p))}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div></div>`;
+    <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${p.id === 'inv' && curLine(p) ? `<div class="fxn" style="font-size:10.5px;color:#6B7899;font-weight:400;margin-top:2px;line-height:1.5">${curLine(p)}</div>` : fx(priceText(p))}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div></div>`;
 }
 
 function bahrainCard(noHead) {
@@ -293,7 +292,7 @@ function vAlbania() {
   return `${topbar('دعوات ألبانيا سياحة', 'جوميا ترافيل · تيرانا')}
   <div class="screen">
     <div class="dest-hero"><h2>دعوة ألبانيا السياحية</h2><p>دعوة رسمية من شركة جوميا ترافيل المسجلة في تيرانا، ترفع فيها صورة الجواز وتحدد موعد السفر.</p>
-      <div class="pricebox"><span>سعر الدعوة</span><b>${priceText(ALB.inv)}</b></div></div>
+      <div class="pricebox"><span>سعر الدعوة</span><b>${priceText(ALB.inv)}</b>${curLine(ALB.inv) ? `<div class="fxn" style="font-size:10.5px;color:#6B7899;font-weight:400;margin-top:2px;line-height:1.5">${curLine(ALB.inv)}</div>` : ''}</div></div>
     <a class="bigbtn" href="#/apply/inv" style="margin-bottom:14px">اطلب الدعوة الآن</a>
     <div class="card"><div class="sec-title" style="margin-top:0">خطوات الطلب</div><ol class="steps">
       <li><b>١</b>املأ بياناتك وارفع صورة الجواز وحدد موعد السفر</li><li><b>٢</b>ادفع بتحويل بنكي أو فودافون كاش أو إنستا باي وارفع إيصال التحويل</li><li><b>٣</b>جوميا تراجع الدفع وتؤكد طلبك، وتتابع الحالة من التطبيق</li></ol></div>
@@ -905,7 +904,7 @@ async function vOwnerOrder(id) {
     <div class="card"><b>المستندات</b>${docs.length ? docs.map(d => `<div style="margin-top:8px"><div class="muted">${esc(d.name)}</div>${d.url ? (isImg(d.path) ? `<a href="${d.url}" target="_blank" rel="noopener"><img class="imgprev" src="${d.url}"></a>` : `<a class="ghost" href="${d.url}" target="_blank" rel="noopener">فتح الملف</a>`) : ''}</div>`).join('') : '<div class="muted">لا توجد مستندات</div>'}</div>
     <div class="card"><b>الدفع</b>${kv('الوسيلة', { bank: 'تحويل بنكي', vodafone: 'فودافون كاش', instapay: 'إنستا باي' }[o.pay_method])}
       ${rurl ? (isImg(o.receipt_path) ? `<a href="${rurl}" target="_blank" rel="noopener"><img class="imgprev" src="${rurl}"></a>` : `<a class="ghost" href="${rurl}" target="_blank" rel="noopener">فتح الإيصال</a>`) : '<div class="note">العميل لم يرفع إيصال بعد</div>'}
-      <label class="f" style="margin-top:12px"><span>${a.price_text ? 'سعر الطلب' : (RETAIL_EUR[o.destination_en] != null ? 'المبلغ باليورو' : 'المبلغ بالدولار')} ${a.price_text ? '(الطلب بسعر ' + esc(a.price_text) + ')' : '(سعر الطلب يتحدد من هنا)'}</span><input class="in ltr" id="price" type="number" step="0.01" value="${RETAIL_EUR[o.destination_en] != null ? '' : (o.price_usd ?? '')}" ${RETAIL_EUR[o.destination_en] != null ? 'disabled' : ''}></label>${ownerFxLine(a.price_text)}
+      <label class="f" style="margin-top:12px"><span>${RETAIL_EUR[o.destination_en] != null ? 'المبلغ باليورو' : 'المبلغ بالدولار'} ${a.price_text ? '(الطلب بسعر ' + esc(a.price_text) + ')' : '(سعر الطلب يتحدد من هنا)'}</span><input class="in ltr" id="price" type="number" step="0.01" value="${RETAIL_EUR[o.destination_en] != null ? '' : (o.price_usd ?? '')}" ${RETAIL_EUR[o.destination_en] != null ? 'disabled' : ''}></label>
       <div class="muted">حالة الدفع</div>${seg('payment_status', o.payment_status)}
       <div class="small">لا تختار "تم الدفع" إلا بعد التأكد من وصول التحويل.</div></div>
     <div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
