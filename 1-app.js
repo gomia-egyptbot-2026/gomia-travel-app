@@ -982,7 +982,7 @@ function i18nInit() {
   const b = document.createElement('button');
   b.id = 'langbtn'; b.type = 'button'; b.dir = 'ltr';
   b.textContent = 'لغة عربي / English';
-  b.setAttribute('style', 'position:static!important;inset:auto!important;display:inline-block;margin:7px auto 0;padding:3px 11px!important;font-size:10.5px!important;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);box-shadow:none;opacity:1!important;font-weight:700');
+  b.setAttribute('style', 'position:static!important;inset:auto!important;display:block;width:max-content;margin:6px auto 0;padding:3px 11px!important;font-size:10.5px!important;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);box-shadow:none;opacity:1!important;font-weight:700');
   b.addEventListener('click', () => { LANG = LANG === 'ar' ? 'en' : 'ar'; ls.set('gm_lang', LANG); route(); });
   LANGBTN = b;
   document.body.appendChild(b);
