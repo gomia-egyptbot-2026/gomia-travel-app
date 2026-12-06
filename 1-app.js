@@ -873,9 +873,8 @@ async function vOwnerList() {
   const f = state.ofilter || 'all';
   const act = data.filter(o => o.order_status !== 'محذوف');
   const rows = (f === 'محذوف' ? data.filter(o => o.order_status === 'محذوف') : act).filter(o => f === 'all' || f === 'محذوف' || (f === 'verify' ? o.receipt_path && o.payment_status === 'تحت الإجراء' : o.order_status === f || (f === 'warn' && o.expired_warning)));
-  const cnt = k => data.filter(o => (k === 'verify' ? o.receipt_path && o.payment_status === 'تحت الإجراء' : o.order_status === k)).length;
-  return `${topbar('الطلبات', act.length + ' طلب', { owner: true })}<div class="screen">
-    <div class="chips">${[['all', 'الكل ' + act.length], ['verify', 'إيصال للتحقق ' + cnt('verify')], ['تحت الإجراء', 'تحت الإجراء ' + cnt('تحت الإجراء')], ['تمام', 'تم الدفع ' + cnt('تمام')], ['مرفوض', 'مرفوض ' + cnt('مرفوض')], ['warn', 'تحذير ١٢ ساعة ' + data.filter(o => o.expired_warning).length], ['محذوف', 'أرشيف المحذوفات ' + cnt('محذوف')]].map(([k, t]) => `<button class="chip ${f === k ? 'on' : ''}" data-of="${k}">${t}</button>`).join('')}</div>
+  return `${topbar('الطلبات', '', { owner: true })}<div class="screen">
+    <div class="chips">${[['all', 'الكل'], ['verify', 'إيصال للتحقق'], ['تحت الإجراء', 'تحت الإجراء'], ['تمام', 'تم الدفع'], ['مرفوض', 'مرفوض'], ['warn', 'تحذير ١٢ ساعة'], ['محذوف', 'أرشيف المحذوفات']].map(([k, t]) => `<button class="chip ${f === k ? 'on' : ''}" data-of="${k}">${t}</button>`).join('')}</div>
     <div class="card"><b>تصفح التطبيق كمالك</b><div class="chips" style="margin-top:8px"><a class="chip" href="#/">الرئيسية</a><a class="chip" href="#/visas">التأشيرات</a><a class="chip" href="#/albania">ألبانيا</a><a class="chip" href="#/flights">الطيران</a><a class="chip" href="#/stats">الإحصائيات</a><a class="chip" href="#/support">الدعم</a><a class="chip" href="#/track">تتبع طلب</a></div></div>
     <a class="card" style="display:block;font-weight:800" href="#/owner/chats">💬 الدردشة المباشرة</a>
     <a class="card" style="display:block;font-weight:800" href="#/owner/site">⚙️ تعديل الموقع: الدول والأسعار والصور</a>
