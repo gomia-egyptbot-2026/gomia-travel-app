@@ -176,7 +176,7 @@ const FXN = '<div class="fxn" style="font-size:10.5px;color:#6B7899;font-weight:
 const fx = x => (/\$/.test(String(x ?? '')) ? FXN : '');
 // Approximate USD equivalent for EGP-priced products, from an hourly cached free rate.
 let FXR = null;
-const loadFX = async () => { try { const c = JSON.parse(localStorage.getItem('gm_fx') || 'null'); if (c && c.usd && Date.now() - c.ts < 36e5) { FXR = c; return; } const j = await (await fetch('https://open.er-api.com/v6/latest/EGP')).json(); const usd = j && j.rates && j.rates.USD, eur = j && j.rates && j.rates.EUR; if (usd) { FXR = { usd, eur, ts: Date.now() }; localStorage.setItem('gm_fx', JSON.stringify(FXR)); } } catch { } };
+const loadFX = async () => { try { const c = JSON.parse(localStorage.getItem('gm_fx') || 'null'); if (c && c.usd && c.eur && Date.now() - c.ts < 36e5) { FXR = c; return; } const j = await (await fetch('https://open.er-api.com/v6/latest/EGP')).json(); const usd = j && j.rates && j.rates.USD, eur = j && j.rates && j.rates.EUR; if (usd) { FXR = { usd, eur, ts: Date.now() }; localStorage.setItem('gm_fx', JSON.stringify(FXR)); } } catch { } };
 const usdTxt = egp => { if (!FXR || !FXR.usd || !egp) return ''; const v = Math.round(egp * FXR.usd).toLocaleString('en'); return LANG === 'en' ? 'USD ' + v + ' (approx.)' : v + ' دولار (تقريبي)'; };
 const usdEq = egp => { const t = usdTxt(egp); return t ? `<div class="muted" style="font-size:11px;font-weight:600">≈ ${t}</div>` : ''; };
 // Price in its own currency, plus the approximate equivalent in the client's currency (EGP).
