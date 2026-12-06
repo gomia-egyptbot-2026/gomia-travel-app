@@ -162,7 +162,7 @@ const euFlag = (w = 54) => { const st = []; for (let i = 0; i < 12; i++) { const
 const ALB = {
   inv: { id: 'inv', title: 'دعوة ألبانيا سياحية', usd: 50, sub: 'خطاب دعوة رسمي من جوميا ترافيل', docs: [['passport', 'صورة الجواز', true]], travel: true },
   tour: {
-    id: 'tour', title: 'تأشيرة ألبانيا السياحية الإلكترونية', eur: 80, sub: 'الدعوة + تقديم الطلب على التأشيرة الإلكترونية',
+    id: 'tour', title: 'تأشيرة ألبانيا السياحية الإلكترونية', usd: 80, sub: 'الدعوة + تقديم الطلب على التأشيرة الإلكترونية',
     docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية 47×36 مم', true], ['bank', 'كشف حساب بنكي آخر 12 شهر', true], ['salary', 'تعريف راتب', true], ['biz', 'سجل تجاري + بطاقة ضريبية (لأصحاب الأعمال)', false], ['student', 'شهادة قيد (للطلاب)', false]], travel: true,
   },
   tr45: { id: 'tr45', title: 'تأشيرة تركيا الإلكترونية (للمصريين فوق 45 سنة)', egp: 3000, tag: 'للمصريين', cc: 'tr', dest_en: 'Turkey', dest_ar: 'تركيا', sub: 'فوق 45 سنة (وتحت 15) من غير تأشيرة داعمة. من 15 لـ 45 سنة لازم تأشيرة شنجن/أمريكا/بريطانيا/أيرلندا سارية أو إقامة.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية', true]], travel: false },
@@ -241,7 +241,7 @@ function vInvestor() {
 function albaniaCard(p) {
   return `<div class="card" style="border:1.5px solid #0B3EDF;background:#fff">
     <div class="drow">${flagImg(p.cc || 'al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${p.sub}</div></div></div>
-    <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${p.id === 'inv' && curLine(p) ? `<div class="fxn" style="font-size:10.5px;color:#6B7899;font-weight:400;margin-top:2px;line-height:1.5">${curLine(p)}</div>` : fx(priceText(p))}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div></div>`;
+    <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${(p.usd || p.eur) && curLine(p) ? `<div class="fxn" style="font-size:10.5px;color:#6B7899;font-weight:400;margin-top:2px;line-height:1.5">${curLine(p)}</div>` : fx(priceText(p))}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div></div>`;
 }
 
 function bahrainCard(noHead) {
