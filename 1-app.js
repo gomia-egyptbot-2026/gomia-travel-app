@@ -70,7 +70,7 @@ const destList = () => (CAT.byNat[state.nat] || []);
 const destInfo = en => CAT.dests[en] || { ar: en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
 const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
-const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100, Bahrain: 76.6 };
+const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 };
 const RETAIL_NAT = { India: { nats: ['مغربي', 'فلسطيني'], usd: 75 } };
 const RETAIL_EGP = { Singapore: 5040, Thailand: 4700 };
 const RETAIL_EUR = { Serbia: 150, Montenegro: 300 };
