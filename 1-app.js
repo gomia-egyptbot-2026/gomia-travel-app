@@ -22,7 +22,8 @@ const ls = {
 };
 function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
 
-let CAT, FEES = {}, STATS;
+let CAT = { dests: {}, byNat: {}, nats: [] }, FEES = {}, STATS = { lists: {}, stats: {} };
+let DATA_READY = false, LOAD_P = null;
 const state = { nat: ls.get('gm_nat', 'مصري'), q: '' };
 
 /* ---------- icons ---------- */
@@ -140,10 +141,10 @@ function applyApprovedEntries() {
 }
 const flagUrl = cc => (cc ? ((OV.images && OV.images.flags && OV.images.flags[cc]) || `https://flagcdn.com/w80/${cc}.png`) : '');
 const flagImg = cc => `<img class="flag" loading="lazy" alt="" src="${flagUrl(cc)}" onerror="this.style.visibility='hidden'">`;
-const destList = () => (CAT.byNat[state.nat] || []);
+const destList = () => ((CAT && CAT.byNat && CAT.byNat[state.nat]) || []);
 const natCat = en => { const L = (STATS && STATS.lists && STATS.lists[state.nat]) || {}; for (const k of ['free', 'voa', 'eta', 'evisa', 'req']) if ((L[k] || []).some(r => r[0] === en)) return k; return null; };
 const DEST_AR = { Palestine: 'الأراضي الفلسطينية', Burundi: 'بوروندي' };
-const destInfo = en => CAT.dests[en] || { ar: DEST_AR[en] || en, region: '' };
+const destInfo = en => (CAT && CAT.dests && CAT.dests[en]) || { ar: DEST_AR[en] || en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
 const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
 const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 };
@@ -260,7 +261,7 @@ const WHERE_FIRST = ['Albania', 'Turkey', 'Serbia', 'Montenegro', 'Moldova'];
 function whereHref(en) { return en === 'Albania' ? '#/albania' : '#/dest/' + encodeURIComponent(en); }
 function vWhere() {
   const nm = en => en === 'Albania' ? { ar: 'ألبانيا', cc: 'al' } : destInfo(en);
-  const rest = Object.keys(CAT.dests).filter(en => !WHERE_FIRST.includes(en)).sort((a, b) => destInfo(a).ar.localeCompare(destInfo(b).ar, 'ar'));
+  const rest = Object.keys((CAT && CAT.dests) || {}).filter(en => !WHERE_FIRST.includes(en)).sort((a, b) => destInfo(a).ar.localeCompare(destInfo(b).ar, 'ar'));
   const row = en => { const i = nm(en); return `<a class="item" href="${whereHref(en)}">${flagImg(i.cc)}<div class="info"><div class="dname">${esc(i.ar)} <span style="font-size:10.5px;color:#6B7899;font-weight:600">${esc(en)}</span></div></div></a>`; };
   return `${topbar('قول لنا عايز تسافر فين؟', 'اختر الدولة')}<div class="screen"><div class="card"><div class="items">${WHERE_FIRST.concat(rest).map(row).join('')}</div></div></div>${nav('home')}`;
 }
@@ -805,7 +806,7 @@ async function vOwnerSite() {
   await loadOV();
   const tr = (a, e) => (LANG === 'en' ? e : a);
   const prices = ovGet('prices', {}), hidden = ovGet('hidden', {}), custom = ovGet('custom', []), imgs = ovGet('images', {});
-  const all = Object.assign({}, CAT0.dests); custom.forEach(c => { all[c.en] = { ar: c.ar, cc: c.cc }; });
+  const all = Object.assign({}, (CAT0 && CAT0.dests) || {}); custom.forEach(c => { all[c.en] = { ar: c.ar, cc: c.cc }; });
   const ens = Object.keys(all).sort((a, b) => all[a].ar.localeCompare(all[b].ar, 'ar'));
   const rowHtml = en => {
     const base = baseTotal(en), ov = prices[en], cur = ov != null ? ov : base;
@@ -1055,6 +1056,7 @@ document.addEventListener('submit', async (e) => {
 
 let rendering = 0;
 async function route() {
+  if (!DATA_READY && LOAD_P) { try { await LOAD_P; } catch (e) { } }
   const my = ++rendering;
   if (recoveryMode) { $app.className = ''; $app.innerHTML = vRecovery(); applyLang(); return; }
   const h = location.hash.replace(/^#\/?/, '');
@@ -1262,7 +1264,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
     try { const { error } = await sb.auth.setSession({ access_token: decodeURIComponent(m[1]), refresh_token: decodeURIComponent(m[2]) }); if (!error) { recoveryMode = true; history.replaceState(null, '', location.pathname + '#/owner'); } } catch (e) { }
   }
 })().then(() => { try { route(); } catch (e) { } });
-i18nInit(); load().then(() => { i18nRebuild(); route(); }).catch(e => { $app.innerHTML = `<div class="screen"><div class="note red">تعذر تحميل البيانات: ${esc(e.message)}</div></div>`; });
+i18nInit(); LOAD_P = load(); LOAD_P.then(() => { DATA_READY = true; i18nRebuild(); route(); }).catch(e => { DATA_READY = true; $app.innerHTML = `<div class="screen"><div class="note red">تعذر تحميل البيانات: ${esc(e.message)}</div></div>`; });
 
 document.addEventListener('input', e => {
   const n = e.target && e.target.name;
