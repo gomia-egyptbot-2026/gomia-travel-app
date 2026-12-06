@@ -141,7 +141,7 @@ function applyApprovedEntries() {
 const flagUrl = cc => (cc ? ((OV.images && OV.images.flags && OV.images.flags[cc]) || `https://flagcdn.com/w80/${cc}.png`) : '');
 const flagImg = cc => `<img class="flag" loading="lazy" alt="" src="${flagUrl(cc)}" onerror="this.style.visibility='hidden'">`;
 const destList = () => (CAT.byNat[state.nat] || []);
-const natCat = en => { const L = (STATS && STATS.lists && STATS.lists[state.nat]) || {}; for (const k of ['free', 'voa', 'eta', 'evisa']) if ((L[k] || []).some(r => r[0] === en)) return k; return null; };
+const natCat = en => { const L = (STATS && STATS.lists && STATS.lists[state.nat]) || {}; for (const k of ['free', 'voa', 'eta', 'evisa', 'req']) if ((L[k] || []).some(r => r[0] === en)) return k; return null; };
 const DEST_AR = { Palestine: 'الأراضي الفلسطينية', Burundi: 'بوروندي' };
 const destInfo = en => CAT.dests[en] || { ar: DEST_AR[en] || en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
@@ -312,8 +312,8 @@ function catBoxes(s) {
   const b = k => `<a href="#/cat/${k}"><b>${s[k]}</b><span>${CATS[k]}</span></a>`;
   return `<div class="statbox">${b('free')}${b('voa')}${b('eta')}</div><div class="statbox">${b('evisa')}</div>`;
 }
-const CAT_ORDER = ['free', 'voa', 'eta', 'evisa'];
-const CAT_LABEL = { evisa: ['تأشيرة إلكترونية', 'E-visa'], eta: ['تصريح ETA', 'ETA permit'], voa: ['عند الوصول', 'Visa on arrival'], free: ['بدون تأشيرة', 'Visa-free'] };
+const CAT_ORDER = ['free', 'voa', 'eta', 'evisa', 'req'];
+const CAT_LABEL = { evisa: ['تأشيرة إلكترونية', 'E-visa'], eta: ['تصريح ETA', 'ETA permit'], voa: ['عند الوصول', 'Visa on arrival'], free: ['بدون تأشيرة', 'Visa-free'], req: ['تتطلب تأشيرة', 'Visa required'] };
 const catLabel = k => (CAT_LABEL[k] || [CATS[k] || k, CATS[k] || k])[LANG === 'en' ? 1 : 0];
 function visaRow(r, online, k) {
   const en = r[0], ar = r[1], cc = r[2];
@@ -383,10 +383,19 @@ const stripUrl = x => String(x == null ? '' : x).replace(/https?:\/\/\S+/g, '').
 function vDest(en) {
   if (en === 'Iraq') return vVisas();
   const ncat = natCat(en);
+  if (ncat === 'req' && totalOf(en) == null) {
+    const inf3 = destInfo(en), ttl3 = 'تأشيرة ' + inf3.ar;
+    return `${topbar(ttl3, 'المتطلبات حسب الجنسية')}
+  <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(inf3.cc)}<h2>${esc(ttl3)}</h2></div>
+    <div class="pricebox"><span>${LANG === 'en' ? 'Applied for at the embassy' : 'تُطلب من السفارة'}</span><b>${LANG === 'en' ? 'No fixed price' : 'بدون سعر ثابت'}</b></div>
+    <div class="note">${LANG === 'en' ? 'This visa is applied for at the embassy for your nationality. We can help with an official invitation where one is available, and we confirm the requirements and the price before anything is paid.' : 'التأشيرة دي بتتطلب من السفارة لجنسيتك. نقدر نساعدك بدعوة رسمية لو متاحة، وبنأكد المتطلبات والسعر قبل أي دفع.'}</div></div>
+  <div class="card"><div class="small">${LANG === 'en' ? 'The airline and the border officer confirm the conditions at travel time.' : 'الشروط تُؤكدها شركة الطيران وضابط الحدود وقت السفر.'}</div></div>
+  </div>${nav('visas')}`;
+  }
   if (ncat === 'free' || ncat === 'voa') {
     const inf2 = destInfo(en), ttl = 'تأشيرة ' + inf2.ar;
     const msg = ncat === 'free'
-      ? (LANG === 'en' ? 'Visa-free for your nationality. No visa fee and no application through us.' + (en === 'Kenya' ? ' The exemption covers stays up to 60 days; a longer stay needs the eTA.' : '') : 'من غير تأشيرة لجنسيتك. مفيش رسوم تأشيرة ولا تقديم من خلالنا.' + (en === 'Kenya' ? ' الإعفاء لحد 60 يوم، ولو هتقعد أكتر لازم eTA.' : ''))
+      ? (LANG === 'en' ? 'Visa-free for your nationality. No visa fee and no application through us.' + (en === 'Kenya' ? ' The exemption covers stays up to 60 days; a longer stay needs the eTA. Since 5 October 2026 inbound travellers also need travel health insurance.' : '') : 'من غير تأشيرة لجنسيتك. مفيش رسوم تأشيرة ولا تقديم من خلالنا.' + (en === 'Kenya' ? ' الإعفاء لحد 60 يوم، ولو هتقعد أكتر لازم eTA. ومن 5 أكتوبر 2026 لازم تأمين صحي للسفر للدخول.' : ''))
       : (LANG === 'en' ? 'Visa on arrival for your nationality. It is issued at the border; no application through us.' : 'تأشيرة عند الوصول لجنسيتك. تُستخرج عند الوصول، ومفيش تقديم من خلالنا.');
     return `${topbar(ttl, 'المتطلبات حسب الجنسية')}
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(inf2.cc)}<h2>${esc(ttl)}</h2></div>
