@@ -1500,7 +1500,7 @@ const TOUR_KEY = 'gm_tour_done';
 let tourStep = -1, tourTries = 0;
 function tourEl(i) {
   if (i === 0) return document.querySelector('.navbar .navitem[href="#/visas"]');
-  if (i === 1) return document.querySelector('.items a.item') || document.querySelector('a.item');
+  if (i === 1) return document.querySelector('.items a[href^="#/dest/"]') || document.querySelector('.items a[href="#/albania"]') || document.querySelector('.items a');
   if (i === 2) return [...document.querySelectorAll('a')].find(a => a.offsetParent && /قدم الآن|Apply now/.test(a.textContent));
   if (i === 3) return document.querySelector('.upl');
   if (i === 4) return document.getElementById('send');
