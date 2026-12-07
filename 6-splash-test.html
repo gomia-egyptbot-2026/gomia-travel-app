@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جوميا ترافيل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;background:#061335;overflow:hidden}</style>
+<style>
+#splash{position:fixed;inset:0;z-index:99999;background:#061335;overflow:hidden;opacity:1;-webkit-transition:opacity .42s ease;transition:opacity .42s ease}
+#splash.sp-out{opacity:0;pointer-events:none}
+#splash .sp-bg{position:absolute;inset:-2%;background:url(splash-bg.jpg) center 44%/cover no-repeat;animation:spZoom 5.2s cubic-bezier(.15,.4,.4,1) both}
+#splash .sp-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,9,30,.92) 0%,rgba(6,22,78,.52) 24%,rgba(5,18,64,.66) 56%,rgba(2,7,26,.96) 100%),radial-gradient(120% 55% at 50% 40%,rgba(16,72,235,.26),rgba(4,10,34,0) 72%)}
+#splash .sp-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 28px 34px;text-align:center}
+#splash .sp-logo{width:108px;height:108px;border-radius:28px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 46px rgba(2,8,28,.55),0 0 0 1px rgba(255,255,255,.45);animation:spPop .6s cubic-bezier(.22,.9,.25,1) .04s both}
+#splash .sp-logo img{width:88px;height:88px;border-radius:20px;display:block}
+#splash .sp-route{position:relative;width:212px;height:64px;margin-top:24px}
+#splash .sp-flag{position:absolute;left:0;bottom:0;width:42px;height:42px;border-radius:50%;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.8);animation:spFlag .46s cubic-bezier(.2,.9,.25,1.18) .78s both}
+#splash .sp-flag img{width:100%;height:100%;object-fit:cover;display:block}
+#splash .sp-arc{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#splash .sp-arc path{fill:none;stroke:rgba(255,255,255,.6);stroke-width:1.3;stroke-dasharray:3 6;stroke-linecap:round;stroke-dashoffset:170;animation:spDraw .9s ease-out .9s both}
+#splash .sp-plane{position:absolute;left:0;top:0;width:21px;height:21px;offset-path:path("M198 12 C 158 0, 98 6, 56 36");offset-rotate:auto;animation:spFly 1.05s cubic-bezier(.42,.02,.5,.98) .92s both}
+#splash .sp-rule{width:40px;height:2px;border-radius:2px;background:rgba(255,255,255,.55);margin-top:20px;animation:spRule .5s ease-out .5s both}
+#splash .sp-ar{font-family:'Noto Kufi Arabic',sans-serif;font-weight:800;font-size:18px;line-height:1.78;color:#fff;max-width:322px;margin-top:16px;text-shadow:0 2px 16px rgba(0,0,0,.6);animation:spUp .55s cubic-bezier(.2,.8,.25,1) .58s both}
+#splash .sp-en{font-family:'Noto Sans Arabic',sans-serif;font-weight:500;font-size:12px;line-height:1.62;color:rgba(255,255,255,.84);max-width:296px;margin-top:14px;direction:ltr;text-shadow:0 2px 14px rgba(0,0,0,.5);animation:spUp .55s cubic-bezier(.2,.8,.25,1) .78s both}
+#splash .sp-bar{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);width:108px;height:2px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden;animation:spFade .4s ease .9s both}
+#splash .sp-bar i{display:block;height:100%;width:0;background:#fff;border-radius:2px;animation:spBar 1.35s cubic-bezier(.4,0,.2,1) .95s both}
+@keyframes spZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes spPop{from{opacity:0;transform:scale(.84)}to{opacity:1;transform:scale(1)}}
+@keyframes spFlag{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes spDraw{from{stroke-dashoffset:170}to{stroke-dashoffset:0}}
+@keyframes spFly{0%{opacity:0;offset-distance:0%}14%{opacity:1}100%{opacity:1;offset-distance:100%}}
+@keyframes spRule{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes spUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+@keyframes spBar{from{width:0}to{width:100%}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+
+<div id="splash" role="img" aria-label="Gomia Travel">
+  <div class="sp-bg"></div>
+  <div class="sp-veil"></div>
+  <div class="sp-in">
+    <div class="sp-logo"><img src="splash-logo.png" alt="Gomia Travel"></div>
+    <div class="sp-route">
+      <svg class="sp-arc" viewBox="0 0 212 64" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M198 12 C 158 0, 98 6, 56 36"/>
+      </svg>
+      <div class="sp-flag"><img src="al.png" alt="Albania"></div>
+      <div class="sp-plane" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="#fff"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+      </div>
+    </div>
+    <div class="sp-rule"></div>
+    <p class="sp-ar">شركة جوميا ترافيل للسياحة والسفر بدولة ألبانيا ترحب بكم، خدمتكم شرف لنا</p>
+    <p class="sp-en">Gomia Travel for Tourism and Travel, Albania, welcomes you. Serving you is our honour.</p>
+  </div>
+  <div class="sp-bar"><i></i></div>
+</div>
+
+</body>
+</html>
