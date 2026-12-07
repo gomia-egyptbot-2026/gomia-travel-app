@@ -249,33 +249,14 @@ function investorCard() {
     <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${fx(priceText(p))}</div><span class="sbtn">التفاصيل</span></div></a></div>`;
 }
 function poaCard() {
-  const EN = LANG === 'en';
-  const badge = n => `<span style="flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#0B3EDF;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:2px">${n}</span>`;
-  const arrow = () => `<div style="display:flex;justify-content:center;padding:1px 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v14"/><path d="M6 12l6 6 6-6"/></svg></div>`;
-  const step = (n, t) => `<div style="display:flex;gap:9px;align-items:flex-start;padding:5px 0">${badge(n)}<div style="font-size:12.5px;line-height:1.75">${t}</div></div>`;
-  const STEPS_AR = [
-    'يُحرَّر التوكيل أمام الجهة الحكومية المختصة (التوثيق / الشهر العقاري) في بلد العميل.',
-    'ثم يُوثَّق من وزارة الخارجية في بلد العميل.',
-    'ثم يُوثَّق من السفارة الألبانية في بلد إقامة العميل.',
-    'ثم يُرسَل إلينا.'
-  ];
-  const STEPS_EN = [
-    'The power of attorney is executed before the competent government authority (notary public / real estate registry) in the client\'s country.',
-    'It is then authenticated by the Ministry of Foreign Affairs in the client\'s country.',
-    'It is then authenticated by the Albanian embassy in the client\'s country of residence.',
-    'It is then sent to us.'
-  ];
-  const S = EN ? STEPS_EN : STEPS_AR;
-  const nums = ['١', '٢', '٣', '٤'];
-  return `<div class="card"><div class="sec-title" style="margin-top:0">${EN ? 'Power of attorney for company formation' : 'التوكيل الخاص بتأسيس الشركة'}</div>
-      <div style="display:flex;gap:9px;align-items:center;background:#FFF8E1;border:1.5px dashed #F5B301;border-radius:12px;padding:9px 11px;margin-bottom:9px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 4v14"/><path d="M6 12l6 6 6-6"/></svg><b style="font-size:13px;line-height:1.6">${EN ? 'Start here: download the form' : 'ابدأ هنا: حمّل النموذج'}</b></div>
-      <a class="bigbtn" href="poa-ar.pdf" download style="margin-bottom:8px">${EN ? 'Download the power of attorney form in Arabic (PDF)' : 'تحميل نموذج التوكيل الخاص بتأسيس الشركة'}</a>
-      <a class="bigbtn" href="poa-en.pdf" download>${EN ? 'Download the power of attorney form in English (PDF)' : 'تحميل نموذج التوكيل باللغة الإنجليزية'}</a>
-      ${arrow()}
-      <div class="sec-title" style="margin-top:8px">${EN ? 'Steps for authenticating the power of attorney' : 'خطوات توثيق التوكيل'}</div>
-      <div class="small" style="margin-bottom:4px">${EN ? 'Follow them in order:' : 'اتبع الخطوات بالترتيب:'}</div>
-      ${S.map((t, i) => step(nums[i], t) + (i < S.length - 1 ? arrow() : '')).join('')}
-      <div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-top:12px">${EN ? 'If there is no Albanian embassy in your country of residence, please let us know and we will complete the remaining authentication procedures.' : 'ملاحظة: إذا لم تكن هناك سفارة ألبانية في بلد إقامتك، يُرجى إبلاغنا بذلك وسنُكمل باقي إجراءات التوثيق.'}</div></div>
+  return `<div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Power of attorney for company formation' : 'التوكيل الخاص بتأسيس الشركة'}</div>
+      <a class="bigbtn" href="poa-ar.pdf" download style="margin-bottom:8px">${LANG === 'en' ? 'Download the power of attorney form in Arabic (PDF)' : 'تحميل نموذج التوكيل الخاص بتأسيس الشركة'}</a>
+      <a class="bigbtn" href="poa-en.pdf" download>${LANG === 'en' ? 'Download the power of attorney form in English (PDF)' : 'تحميل نموذج التوكيل باللغة الإنجليزية'}</a>
+      <div class="sec-title" style="margin-top:14px">${LANG === 'en' ? 'Steps for authenticating the power of attorney' : 'خطوات توثيق التوكيل'}</div>
+      <ol class="steps">${LANG === 'en'
+        ? '<li><b>١</b>The power of attorney is executed before the competent government authority (notary public / real estate registry) in the client\'s country.</li><li><b>٢</b>It is then authenticated by the Ministry of Foreign Affairs in the client\'s country.</li><li><b>٣</b>It is then authenticated by the Albanian embassy in the client\'s country of residence.</li><li><b>٤</b>It is then sent to us.</li>'
+        : '<li><b>١</b>يُحرَّر التوكيل أمام الجهة الحكومية المختصة (التوثيق / الشهر العقاري) في بلد العميل.</li><li><b>٢</b>ثم يُوثَّق من وزارة الخارجية في بلد العميل.</li><li><b>٣</b>ثم يُوثَّق من السفارة الألبانية في بلد إقامة العميل.</li><li><b>٤</b>ثم يُرسَل إلينا.</li>'}</ol>
+      <div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-top:12px">${LANG === 'en' ? 'If there is no Albanian embassy in your country of residence, please let us know and we will complete the remaining authentication procedures.' : 'ملاحظة: إذا لم تكن هناك سفارة ألبانية في بلد إقامتك، يُرجى إبلاغنا بذلك وسنُكمل باقي إجراءات التوثيق.'}</div></div>
   `;
 }
 function vInvestor() {
@@ -1225,6 +1206,7 @@ async function route() {
   applyLang();
   if (a !== 'owner') { try { const sess = await ownerSession(); if (sess && my === rendering) $app.insertAdjacentHTML('afterbegin', '<a href="#/owner/orders" style="display:block;background:#0B3EDF;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px;position:sticky;top:0;z-index:50">لوحة المالك · العودة للطلبات</a>'); } catch { } }
   if (!['visas', 'dest'].includes(a) || true) window.scrollTo(0, 0);
+  try { tourRefresh(); } catch (e) { }
 }
 window.addEventListener('hashchange', route);
 
@@ -1511,4 +1493,97 @@ document.addEventListener('submit', async e => {
   if (e.target.id !== 'ochatsend') return; e.preventDefault(); e.stopImmediatePropagation();
   const msg = new FormData(e.target).get('msg'); const { error } = await sb.from('chat_messages').insert({ session_id: OCHAT.id, sender: 'o', body: String(msg).slice(0, 1000) });
   if (error) { const rls = /row-level security/i.test(error.message); return toast(rls ? 'انتهت صلاحية الدخول: سجّل الدخول من جديد من صفحة المالك ثم ابعت الرد تاني.' : error.message); } e.target.reset();
+}, true);
+
+/* ---------- first-run guided tour ---------- */
+const TOUR_KEY = 'gm_tour_done';
+let tourStep = -1, tourTries = 0;
+function tourEl(i) {
+  if (i === 0) return document.querySelector('.navbar .navitem[href="#/visas"]');
+  if (i === 1) return document.querySelector('.items a.item') || document.querySelector('a.item');
+  if (i === 2) return [...document.querySelectorAll('a')].find(a => a.offsetParent && /قدم الآن|Apply now/.test(a.textContent));
+  if (i === 3) return document.querySelector('.upl');
+  if (i === 4) return document.getElementById('send');
+  return null;
+}
+const TOUR_TXT = [
+  ['ابدأ من هنا: اضغط «التأشيرات» لعرض التأشيرات المتاحة.', 'Start here: tap Visas to see the visas available.'],
+  ['اختر وجهتك: اضغط على الدولة لعرض السعر والمستندات.', 'Choose your destination: tap a country to see the price and documents.'],
+  ['اضغط «قدم الآن» لبدء الطلب.', 'Tap Apply now to start your request.'],
+  ['ارفع مستنداتك من هنا: صورة الجواز أولًا.', 'Upload your documents here, starting with the passport photo.'],
+  ['أخيرًا اضغط «إرسال الطلب» بعد رفع المستندات.', 'Finally tap Submit request once the documents are uploaded.']
+];
+function tourEnd() {
+  tourStep = -1;
+  ls.set(TOUR_KEY, 1);
+  const o = document.getElementById('gm-tour');
+  if (o) o.remove();
+}
+function tourNext() {
+  if (tourStep >= TOUR_TXT.length - 1) { tourEnd(); return; }
+  tourStep++; tourTries = 0; tourRefresh();
+}
+function tourStart() {
+  if (ls.get(TOUR_KEY)) return;
+  if (location.hash.indexOf('#/owner') === 0) return;
+  tourStep = 0; tourTries = 0;
+  tourRefresh();
+}
+function tourRefresh() {
+  if (tourStep < 0) {
+    if (!ls.get(TOUR_KEY) && (!location.hash || location.hash === '#/' || location.hash === '#')) setTimeout(tourStart, 900);
+    return;
+  }
+  if (location.hash.indexOf('#/owner') === 0) { tourEnd(); return; }
+  const el = tourEl(tourStep);
+  if (!el) {
+    if (tourTries < 8) { tourTries++; setTimeout(tourRefresh, 300); return; }
+    if (tourStep < TOUR_TXT.length - 1) { tourStep++; tourTries = 0; setTimeout(tourRefresh, 200); return; }
+    tourEnd(); return;
+  }
+  tourTries = 0;
+  let o = document.getElementById('gm-tour');
+  if (!o) {
+    o = document.createElement('div');
+    o.id = 'gm-tour';
+    o.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none';
+    o.innerHTML = '<div id="gm-tour-ring" style="position:absolute;border:3px solid #F5B301;border-radius:14px;box-shadow:0 0 0 9999px rgba(7,22,68,.55);pointer-events:none;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease"></div><div id="gm-tour-tip" style="position:absolute;pointer-events:auto;background:#fff;border:2px solid #F5B301;border-radius:14px;padding:12px 13px;box-shadow:0 10px 30px rgba(7,22,68,.28)"></div>';
+    document.body.appendChild(o);
+  }
+  const EN = LANG === 'en';
+  const txt = EN ? TOUR_TXT[tourStep][1] : TOUR_TXT[tourStep][0];
+  const cnt = EN ? 'Step ' + (tourStep + 1) + ' of ' + TOUR_TXT.length : 'الخطوة ' + (tourStep + 1) + ' من ' + TOUR_TXT.length;
+  const tip = o.querySelector('#gm-tour-tip');
+  tip.innerHTML = '<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px"><span style="width:22px;height:22px;border-radius:50%;background:#0B3EDF;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">' + (tourStep + 1) + '</span><b style="font-size:12px;color:#6B7899;font-weight:700">' + cnt + '</b></div><div style="font-size:13.5px;line-height:1.75;color:#071644;font-weight:700">' + txt + '</div><div style="display:flex;align-items:center;gap:8px;margin-top:10px"><button id="gm-tour-next" style="flex:1;background:#0B3EDF;color:#fff;border:0;border-radius:10px;padding:9px 10px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">' + (EN ? (tourStep === TOUR_TXT.length - 1 ? 'Done' : 'Next') : (tourStep === TOUR_TXT.length - 1 ? 'تم' : 'التالي')) + '</button><button id="gm-tour-skip" style="background:#fff;color:#6B7899;border:1.5px solid #DDE3F2;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer">' + (EN ? 'Skip' : 'تخطي') + '</button></div>';
+  tip.querySelector('#gm-tour-next').onclick = e => { e.stopPropagation(); tourNext(); };
+  tip.querySelector('#gm-tour-skip').onclick = e => { e.stopPropagation(); tourEnd(); };
+  el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  setTimeout(() => {
+    const r = el.getBoundingClientRect();
+    const pad = 7;
+    const ring = o.querySelector('#gm-tour-ring');
+    ring.style.left = (r.left - pad) + 'px';
+    ring.style.top = (r.top - pad) + 'px';
+    ring.style.width = (r.width + pad * 2) + 'px';
+    ring.style.height = (r.height + pad * 2) + 'px';
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const tw = Math.min(300, vw - 24);
+    tip.style.width = tw + 'px';
+    const th = tip.offsetHeight || 130;
+    let top = r.top - th - 18;
+    if (top < 10) top = Math.min(r.bottom + 18, vh - th - 10);
+    let left = r.left + r.width / 2 - tw / 2;
+    left = Math.max(12, Math.min(left, vw - tw - 12));
+    tip.style.top = top + 'px';
+    tip.style.left = left + 'px';
+    tip.style.direction = EN ? 'ltr' : 'rtl';
+    tip.style.textAlign = EN ? 'left' : 'right';
+  }, 220);
+}
+document.addEventListener('click', e => {
+  if (tourStep < 0) return;
+  const el = tourEl(tourStep);
+  if (el && el.contains(e.target) && !e.target.closest('#gm-tour')) {
+    setTimeout(() => { if (tourStep >= 0) tourNext(); }, 500);
+  }
 }, true);
