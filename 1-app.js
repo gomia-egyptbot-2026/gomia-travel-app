@@ -13,7 +13,7 @@ const PAY = {
    The secret key and HMAC live in the Supabase Edge Function (functions/paymob).
    To go live: set enabled true and replace the four values with the live ones. */
 const PAYMOB = {
-  enabled: true,                      /* test mode; flip to live keys when the account goes live */
+  enabled: false,                     /* card hidden until live keys: the account is still on test keys */
   publicKey: 'egy_pk_test_CFmydtj93rqhj7SF1aCfpJ0OdGU9dRn7',   /* test public key */
   integrationId: 6094439,                 /* card integration id (test) */
   fnUrl: SUPABASE_URL + '/functions/v1/paymob'
