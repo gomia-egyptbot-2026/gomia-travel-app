@@ -49,6 +49,43 @@ const I = {
 };
 
 /* ---------- data ---------- */
+
+/* Trinidad and Tobago: real e-visa for the nationalities where it exists (owner request, 2026-12-07).
+   The reference tables carry it as an embassy visa, so it never reached the list. The eVisa is issued
+   online by the Immigration Division, multiple entry, and is emailed once approved. */
+function applyTrinidad() {
+  const TT = 'Trinidad and Tobago', TT_AR = 'ترينيداد وتوباغو', TT_CC = 'tt';
+  const NATS = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي'];
+  const NOTE = "تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة. تُشترط جواز سفر ساري ستة أشهر على الأقل من تاريخ الوصول، وصورة شخصية رقمية بخلفية بيضاء، وإثبات قدرة مالية، وتعريف راتب أو خطاب من جهة العمل لا يزيد عمره على ثلاثة أشهر. معالجة الطلب تستغرق عادة نحو أربعة عشر يوم عمل بعد الدفع، ومدة الإقامة تُحدَّد في الموافقة، والقرار النهائي للدخول لدى ضابط الهجرة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.";
+  const NOTE_EN = "A multiple-entry e-visa applied for before travel; the visa is emailed to you once it is approved. You need a passport valid for at least six months from the date of arrival, a digital photograph on a white background, proof of funds, and a job letter no older than three months. Processing usually takes about fourteen working days after payment; the permitted stay is set in the approval, and admission is decided by the immigration officer. Ours: submitting and following up the application. Yours: the documents listed below.";
+  RETAIL[TT] = 168;
+  DETAILS[TT] = {
+    time: 'معالجة الطلب عادة نحو أربعة عشر يوم عمل بعد الدفع، ويُرسَل التأشير بالبريد الإلكتروني بعد الموافقة',
+    docs: ["صورة ملوّنة واضحة لصفحة بيانات جواز السفر، ساري ستة أشهر على الأقل من تاريخ الوصول", "صورة شخصية حديثة ملوّنة بخلفية بيضاء", "كشف حساب بنكي حديث يثبت القدرة على تغطية تكاليف الرحلة", "تعريف راتب أو خطاب من جهة العمل لا يزيد عمره على ثلاثة أشهر", "خطاب دعوة أو خطاب شركة يوضح الغرض من الزيارة والعنوان في ترينيداد وتوباغو، إن وُجد", "للرحلة العائلية مع قُصَّر: شهادة الميلاد وشهادة الوصاية أو الحضانة وصورة جواز ولي الأمر", "إثبات الوضع القانوني أو تصريح الإقامة، إن لم تكن مقيماً في بلد جنسيتك"],
+    docs_en: ["A clear colour scan of the passport bio page, valid for at least six months from the date of arrival", "A recent colour passport photograph on a white background", "A recent bank statement showing you can cover the cost of the trip", "A job letter or salary certificate no older than three months", "An invitation or company letter stating the purpose of the visit and the address in Trinidad and Tobago, where one applies", "For a family trip with minors: birth certificate, custody or guardianship document, and the guardian's passport page", "Proof of legal status or a residence permit, if you do not live in your country of nationality"],
+    cond_ar: NOTE,
+    cond_en: NOTE_EN,
+    note: NOTE,
+    noteEn: NOTE_EN,
+    form: [["passport", "صورة الجواز (صفحة البيانات)", true], ["photo", "صورة شخصية حديثة بخلفية بيضاء", true], ["bank", "كشف حساب بنكي", true], ["salary", "تعريف راتب أو خطاب من جهة العمل", true], ["invite", "خطاب دعوة أو خطاب شركة", false], ["birth", "شهادة الميلاد (للقُصَّر)", false], ["residence", "إثبات الإقامة إن لم تكن في بلد جنسيتك", false]]
+  };
+  NATS.forEach(n => {
+    const rows = CAT.byNat[n] || (CAT.byNat[n] = []);
+    let r = rows.find(x => x.en === TT);
+    if (!r) { r = { en: TT, st: 'تأشيرة إلكترونية', stay: 'حسب الموافقة', cond: true }; rows.push(r); }
+    r.st = 'تأشيرة إلكترونية'; r.stay = 'حسب الموافقة'; r.cond = true; r.note = NOTE; r.noteEn = NOTE_EN;
+    const L = (STATS && STATS.lists && STATS.lists[n]) || null;
+    if (L) {
+      ['voa', 'free', 'eta', 'req'].forEach(k => { if (Array.isArray(L[k])) L[k] = L[k].filter(x => x[0] !== TT); });
+      L.evisa = Array.isArray(L.evisa) ? L.evisa.filter(x => x[0] !== TT) : [];
+      L.evisa.push([TT, TT_AR, TT_CC]);
+      L.evisa.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+      const s = STATS.stats && STATS.stats[n];
+      if (s) { s.evisa = L.evisa.length; s.req = Array.isArray(L.req) ? L.req.length : s.req; }
+    }
+  });
+}
+
 async function load() {
   const [c, f, s] = await Promise.all([
     fetch('catalog.json').then(r => r.json()),
@@ -56,7 +93,7 @@ async function load() {
     fetch('stats.json').then(r => r.json()).catch(() => null),
   ]);
   CAT = c; FEES = f; STATS = s;
-  await loadOV(); applyOV(); applyApprovedEntries(); removeIraq(); normalizeSriLanka(); applyAudit(); applyCorrections();
+  await loadOV(); applyOV(); applyApprovedEntries(); removeIraq(); normalizeSriLanka(); applyAudit(); applyCorrections(); applyTrinidad();
   loadFX().then(() => { if (FXR) route(); });
   I18N_ALL = 0;
 }
@@ -254,7 +291,7 @@ function topbar(title, sub, { back = true, owner = false } = {}) {
 }
 function nav(active) {
   const it = (h, k, ic, t) => `<a class="navitem ${active === k ? 'active' : ''}" href="${h}">${I[ic]}<span>${t}</span></a>`;
-  return `<div class="navbar">${it('#/', 'home', 'home', 'الرئيسية')}${it('#/visas', 'visas', 'doc', 'التأشيرات')}${it('#/flights', 'flights', 'plane', 'الطيران')}${it('#/orders', 'orders', 'search', 'قسم الطلبات')}${it('#/about', 'about', 'info', 'نبذة عننا')}${it('#/support', 'support', 'chat', 'الدعم')}</div>`;
+  return `<div class="navbar">${it('#/', 'home', 'home', 'الرئيسية')}${it('#/visas', 'visas', 'doc', 'التأشيرات')}${it('#/flights', 'flights', 'plane', 'الطيران')}${it('#/orders', 'orders', 'search', 'قسم الطلبات')}${it('#/about', 'about', 'info', 'تفاصيل عننا')}${it('#/support', 'support', 'chat', 'الدعم')}</div>`;
 }
 const NAT_LABEL = {'مصري':['جنسية مصرية','Egyptian nationality'],'يمني':['جنسية يمنية','Yemeni nationality'],'عراقي':['جنسية عراقية','Iraqi nationality'],'سوري':['جنسية سورية','Syrian nationality'],'لبناني':['جنسية لبنانية','Lebanese nationality'],'فلسطيني':['جنسية فلسطينية','Palestinian nationality'],'مغربي':['جنسية مغربية','Moroccan nationality'],'تونسي':['جنسية تونسية','Tunisian nationality']};
 const NAT_CC = { 'مصري': 'eg', 'يمني': 'ye', 'عراقي': 'iq', 'سوري': 'sy', 'لبناني': 'lb', 'فلسطيني': 'ps', 'مغربي': 'ma', 'تونسي': 'tn' };
@@ -350,6 +387,7 @@ function vHome() {
       <a class="sq" href="#/visas">${I.doc}<span>قسم التأشيرات</span></a>
       <a class="sq" href="#/flights">${I.plane}<span>قسم حجز الطيران</span></a>
       <a class="sq" href="#/trips">${I.trips}<span>${LANG === 'en' ? 'Full Trips Section' : 'قسم الرحلات الكاملة'}</span></a>
+      <a class="sq" href="#" data-chat="1">${I.chat}<span>${ctr('خدمة العملاء', 'Customer Service')}</span></a>
     </div>
     <a class="card" href="#/where" style="display:block;text-align:center;border:1.5px solid #0B3EDF;padding:11px 14px;margin:0 0 12px"><div class="dname" style="font-size:16px;line-height:1.5">${LANG === 'en' ? 'Travel, you are not a tree' : 'سافر انت لست شجرة'} <span>😄</span></div></a>
     <div class="sec-title">التأشيرات المتاحة</div>
@@ -1642,7 +1680,6 @@ function vExh() {
     <label class="f"><span>${tr('تاريخ السفر (إلى) *', 'Travel date (to) *')}</span><input class="in ltr" name="travel_to" type="date" required min="${minTravel()}"></label>
     <div class="note">${travelHint()}</div>
     <label class="f"><span>${tr('رقم الواتساب (تُرسل إليه الدعوة) *', 'WhatsApp number (the invitation is sent here) *')}</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
-    <label class="f"><span>${tr('رقم احتياطي *', 'Backup phone number *')}</span><input class="in ltr" name="emergency_phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
     <label class="f"><span>${tr('البريد الإلكتروني (تُرسل إليه الدعوة) *', 'Email (the invitation is sent here) *')}</span><input class="in ltr" name="email" type="email" required></label>
     <div class="pricebox" style="margin-bottom:10px"><span>${tr('السعر', 'Price')}</span><b>$${EXH_USD}</b></div>${FXN}
     <div class="note">${tr('بعد الإرسال هتدفع، وبنجهز لك الدعوة ونبعتها لك.', 'After submitting you pay, then we prepare the invitation and send it to you.')}</div>
@@ -1677,12 +1714,10 @@ function vApply(kind, en) {
   } else if (draft.step === 1) {
     body = `<form id="f1">
       <label class="f"><span>الاسم الكامل *</span><input class="in" name="name" required value="${esc(d.name)}"></label>
-      <label class="f"><span>رقم التواصل (واتساب) *</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(d.phone)}"></label>
-      <label class="f"><span>رقم طوارئ *</span><input class="in ltr" name="emergency_phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(d.emergency_phone)}"></label>
+      <label class="f"><span>رقم التواصل (اتصال واتساب) *</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(d.phone)}"></label>
       <label class="f"><span>البريد الإلكتروني *</span><input class="in ltr" name="email" type="email" required value="${esc(d.email)}"></label>
       ${kind === 'dest' && tiersOf(en) ? `<label class="f"><span>مدة التأشيرة *</span><select class="in" name="tier" required>${tiersOf(en).map(x => `<option value="${x.k}" ${(d.tier || (defTier(en) || tiersOf(en)[0]).k) === x.k ? 'selected' : ''}>${tierName(x)} - $${x.usd + MARGIN}</option>`).join('')}</select></label>` : ''}
       ${kind === 'inves' ? `<label class="f"><span>نوع النشاط *</span><textarea class="in" name="activity" rows="3" required>${esc(d.activity)}</textarea></label><div class="note">يمكنك كتابة حتى 3 أنشطة (كل نشاط في سطر)</div>` : ''}
-      <label class="f"><span>ملاحظات</span><textarea class="in" name="notes" rows="2">${esc(d.notes)}</textarea></label>
       <button class="bigbtn" type="submit">التالي</button></form>`;
   } else {
     body = `<form id="f2">${p.docs.map(([k, t, req]) => `<div class="upl"><div class="t"><span>${t}</span><span class="req ${req ? '' : 'opt'}">${req ? 'مطلوب' : 'اختياري'}</span></div>
@@ -1943,7 +1978,7 @@ function vFlights() {
     <label class="f"><span>مطار الوصول *</span><input class="in" name="bto" list="fl-to" required placeholder="اختر الدولة أو اكتبها"></label>
     <label class="f"><span>تاريخ الذهاب *</span><input class="in" type="date" name="date" required></label>
     <label class="f"><span>تاريخ العودة (اختياري)</span><input class="in" type="date" name="return"></label>
-    <label class="f"><span>رقم التواصل (واتساب) *</span><input class="in ltr" name="phone" required placeholder="01xxxxxxxxx"></label>
+    <label class="f"><span>رقم التواصل (اتصال واتساب) *</span><input class="in ltr" name="phone" required placeholder="01xxxxxxxxx"></label>
     ${dl('fl-from', FL_FROM)}${dl('fl-to', FL_TO)}
     <button class="bigbtn" type="submit">إرسال طلب الحجز على واتساب</button></form></div>
     ${res}</div>${nav('flights')}`;
@@ -1951,7 +1986,7 @@ function vFlights() {
 
 /* ----- about ----- */
 function vAbout() {
-  return `${topbar('نبذة عننا', 'جوميا ترافيل', { back: false })}<div class="screen">
+  return `${topbar('تفاصيل عننا', 'جوميا ترافيل', { back: false })}<div class="screen">
     <div class="card"><b>نبذة عن الشركة</b><ul class="list" style="margin-top:6px">
       <li>جوميا ترافيل تأسست عام 2021 (مسجلة رسميًا في أغسطس 2021)</li>
       <li>المقر الرئيسي: تيرانا، ألبانيا - Rruga e Barrikadave, Nr.2/3-N2</li>
@@ -1980,7 +2015,7 @@ function vPrivacy() {
 
 function contactBtns(msg) {
   const wa = 'https://wa.me/' + WA + (msg ? '?text=' + encodeURIComponent(msg) : '');
-  return `<div class="cbtns"><a class="wabtn" href="${wa}" target="_blank" rel="noopener">تواصل معنا على واتساب</a><a class="wabtn" style="background:#F5B301;color:#071644;margin-top:8px" href="mailto:info@gomiatravel.net">تواصل معنا عبر البريد</a><a class="wabtn" style="background:#071644;color:#fff;margin-top:8px;cursor:pointer" href="#" data-chat="1">دردشة مباشرة</a></div>`;
+  return `<div class="cbtns"><a class="wabtn" href="${wa}" target="_blank" rel="noopener">تواصل معنا على واتساب</a><a class="wabtn" style="background:#F5B301;color:#071644;margin-top:8px" href="mailto:info@gomiatravel.net">تواصل معنا عبر البريد</a><a class="wabtn" style="background:#071644;color:#fff;margin-top:8px;cursor:pointer" href="#" data-chat="1">${ctr('خدمة العملاء', 'Customer Service')}</a></div>`;
 }
 
 /* ----- support ----- */
@@ -2485,7 +2520,7 @@ document.addEventListener('submit', async e => {
       const folder = 'orders/' + rid();
       const docs = [{ name: 'صورة الجواز', path: await upload(file, folder, 'passport') }];
       const payload = { type: 'visa', destination_en: 'Invitation: ' + fd.country, destination_ar: 'دعوة ' + fd.etype + ' - ' + fd.country, nationality: state.nat, visa_kind: 'exh_inv', price_usd: EXH_USD,
-        applicant: { name: '', phone: fd.phone, emergency_phone: fd.emergency_phone, email: fd.email || '', notes: 'الدولة: ' + fd.country + ' | النوع: ' + fd.etype + ' | تاريخ السفر: ' + fd.travel_from + ' ← ' + fd.travel_to, travel_from: fd.travel_from, travel_to: fd.travel_to, product_title: 'دعوة ' + fd.etype + ' - ' + fd.country, price_text: '$' + EXH_USD }, docs };
+        applicant: { name: '', phone: fd.phone, emergency_phone: fd.emergency_phone || '', email: fd.email || '', notes: 'الدولة: ' + fd.country + ' | النوع: ' + fd.etype + ' | تاريخ السفر: ' + fd.travel_from + ' ← ' + fd.travel_to, travel_from: fd.travel_from, travel_to: fd.travel_to, product_title: 'دعوة ' + fd.etype + ' - ' + fd.country, price_text: '$' + EXH_USD }, docs };
       const { data, error } = await sb.rpc('create_order', { p: payload });
       if (error) throw new Error(error.message);
       saveLocal(data.code, fd.phone); delete draft.files.exhpass;
@@ -2539,19 +2574,15 @@ function chatMsgsHtml(list, mine) {
   return list.map(m => `<div style="display:flex;justify-content:${m.sender === mine ? 'flex-end' : 'flex-start'};margin:4px 0"><div data-notr="1" style="max-width:80%;padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;${m.sender === mine ? 'background:#071644;color:#fff' : 'background:#EEF1FA;color:#071644'}">${esc(m.body)}<div style="font-size:10px;opacity:.6;margin-top:2px">${chatTime(m.at || m.created_at)}</div></div></div>`).join('');
 }
 function chatMount() {
-  let b = document.getElementById('chatfab');
-  if (!b) {
-    b = document.createElement('button'); b.id = 'chatfab'; b.type = 'button'; b.setAttribute('data-chat', '1');
-    b.style.cssText = 'position:fixed;right:14px;left:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));top:auto;max-width:calc(100vw - 28px);white-space:nowrap;box-sizing:border-box;z-index:60;background:#F5B301;color:#071644;border:0;border-radius:18px;padding:5px 8px;font-weight:800;font-size:11px;font-family:inherit;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;align-items:center;gap:4px;cursor:pointer';
-    document.body.appendChild(b);
+  /* Live chat opens only from the support section. The floating button was removed at the owner's request. */
+  const b = document.getElementById('chatfab'); if (b) b.remove();
+  if (!document.getElementById('chatbox')) {
     const p = document.createElement('div'); p.id = 'chatbox';
-    p.style.cssText = 'position:fixed;right:8px;bottom:calc(124px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 16px));height:min(440px,62vh);z-index:61;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;flex-direction:column;overflow:hidden;color:#071644';
+    p.style.cssText = 'position:fixed;right:8px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 16px));height:min(440px,62vh);z-index:61;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;flex-direction:column;overflow:hidden;color:#071644';
     document.body.appendChild(p);
   }
-  const own = location.hash.startsWith('#/owner');
-  b.style.display = own ? 'none' : 'flex';
-  b.innerHTML = '<span style="font-size:12px">💬</span><span>' + ctr('دردشة مباشرة', 'Live chat') + '</span>';
-  if (own) { CHAT.open = false; document.getElementById('chatbox').style.display = 'none'; clearInterval(CHAT.timer); }
+  const box = document.getElementById('chatbox');
+  if (box) box.style.display = CHAT.open ? 'flex' : 'none';
 }
 function chatToggle(force) {
   CHAT.open = force === undefined ? !CHAT.open : force;
@@ -2562,7 +2593,7 @@ function chatToggle(force) {
 }
 function chatRender() {
   const p = document.getElementById('chatbox'); if (!p) return;
-  const head = `<div style="background:#071644;color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-weight:800;font-size:15px">${ctr('دردشة مباشرة', 'Live chat')}</div><div style="font-size:12px;color:#8FE0A8"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ECC71;margin-inline-end:5px"></span>${ctr('نحن متاحون الآن', 'We are available now')}</div></div><button type="button" data-chatclose="1" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">×</button></div>`;
+  const head = `<div style="background:#071644;color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-weight:800;font-size:15px">${ctr('خدمة العملاء', 'Customer Service')}</div><div style="font-size:12px;color:#8FE0A8"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ECC71;margin-inline-end:5px"></span>${ctr('نحن متاحون الآن', 'We are available now')}</div></div><button type="button" data-chatclose="1" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">×</button></div>`;
   if (!CHAT.sid) {
     p.innerHTML = head + `<form id="chatstart" style="padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto"><div style="font-size:13px">${ctr('اكتب رسالتك وهنرد عليك في أقرب وقت.', 'Write your message and we will reply as soon as possible.')}</div><input class="in" name="name" placeholder="${ctr('الاسم', 'Name')}" maxlength="60" required><input class="in ltr" name="phone" type="tel" placeholder="${ctr('رقم الواتساب (اختياري)', 'WhatsApp number (optional)')}" maxlength="30"><textarea class="in" name="msg" rows="3" placeholder="${ctr('رسالتك', 'Your message')}" maxlength="1000" required></textarea><button class="bigbtn" type="submit">${ctr('ابدأ الدردشة', 'Start chat')}</button></form>`;
   } else {
