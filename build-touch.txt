@@ -1,1 +1,1 @@
-deploy trigger 2026-12-07 22:30 EET
+deploy trigger 2026-12-07 23:08 Cairo - Armenia e-visa row (8-app.js)
