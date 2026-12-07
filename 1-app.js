@@ -335,7 +335,7 @@ function vAlbania() {
       <li><b>١</b>املأ بياناتك وارفع صورة الجواز وحدد موعد السفر</li><li><b>٢</b>ادفع بتحويل بنكي أو فودافون كاش أو إنستا باي وارفع إيصال التحويل</li><li><b>٣</b>جوميا تراجع الدفع وتؤكد طلبك، وتتابع الحالة من التطبيق</li></ol></div>
     <div class="sec-title">خدمات ألبانيا الأخرى</div>
     ${albaniaCard(ALB.tour)}${albaniaCard(ALB.inves)}
-    <div class="note">مدة دراسة التأشيرة الإلكترونية 15 يوم عمل كحد أدنى بعد الدفع، وقد تصل إلى 30 يوم عمل في حالات استثنائية. رسوم السفارة الرسمية تُدفع بشكل منفصل وتختلف حسب الجنسية (35 يورو للمصريين).</div>
+    <div class="note">${LANG === 'en' ? 'E-visa processing takes at least 15 business days after payment and may reach 30 business days in exceptional cases. Official embassy fees are paid separately and vary by nationality: EUR 35 for Egyptian nationals, and EUR 20 to 80 for other nationalities.' : 'مدة دراسة التأشيرة الإلكترونية 15 يوم عمل كحد أدنى بعد الدفع، وقد تصل إلى 30 يوم عمل في حالات استثنائية. رسوم السفارة الرسمية تُدفع بشكل منفصل وتختلف حسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو لغيرهم.'}</div>
   </div>${nav('visas')}`;
 }
 
@@ -557,7 +557,7 @@ function vApply(kind, en) {
       <button class="ghost" type="button" id="prev" style="margin-top:10px">رجوع للبيانات</button></form>`;
   }
   return `${topbar(p.title, p.ptext ? 'السعر: <bdi>' + p.ptext + '</bdi>' + (p.egp ? ' · ' + usdTxt(p.egp) : '') + (curLine(p) ? ' · ' + curLine(p) : '') + (kind === 'tour' ? ' (دعوة + تقديم)' : kind === 'inv' ? ' · مدة الإصدار: يوم عمل واحد' : '') : 'السعر يتأكد قبل الدفع')}
-  <div class="screen">${bar}${kind === 'tour' ? '<div class="note">رسوم السفارة الرسمية تُدفع بشكل منفصل حسب الجنسية.</div>' : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${kind === 'dest' && en === 'Kenya' && state.nat === 'مصري' ? `<div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${body}</div>${nav('visas')}`;
+  <div class="screen">${bar}${kind === 'tour' ? `<div class="note">${LANG === 'en' ? 'The official embassy fee is paid separately and varies by nationality: EUR 35 for Egyptian nationals, EUR 20 to 80 for other nationalities. Processing takes 15 to 30 business days after payment.' : 'رسوم السفارة الرسمية تُدفع بشكل منفصل وتختلف حسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو لغيرهم. ومدة دراسة التأشيرة الإلكترونية من 15 إلى 30 يوم عمل بعد الدفع.'}</div>` : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${kind === 'dest' && en === 'Kenya' && state.nat === 'مصري' ? `<div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${body}</div>${nav('visas')}`;
 }
 
 async function compress(file) {
@@ -1114,7 +1114,7 @@ function applyLang() {
     const skip = new Set(['SCRIPT', 'STYLE']);
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const nodes = [];
-    let n; while ((n = w.nextNode())) { if (!skip.has(n.parentElement && n.parentElement.tagName)) nodes.push(n); }
+    let n; while ((n = w.nextNode())) { const pe = n.parentElement; if (!pe || skip.has(pe.tagName) || pe.closest('[data-notr]')) continue; nodes.push(n); }
     for (const nd of nodes) { const v = nd.textContent, nv = T(v); if (nv !== v) nd.textContent = nv; }
     document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e => {
       for (const a of ['placeholder', 'title', 'aria-label']) { const v = e.getAttribute(a); if (v) { const nv = T(v); if (nv !== v) e.setAttribute(a, nv); } }
@@ -1400,7 +1400,7 @@ const CHAT = { open: false, timer: null, last: 0, sid: null, tok: null };
 try { const cs = JSON.parse(localStorage.getItem('gomia_chat') || 'null'); if (cs) { CHAT.sid = cs.sid; CHAT.tok = cs.tok; } } catch (_) {}
 const chatTime = t => { try { return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } };
 function chatMsgsHtml(list, mine) {
-  return list.map(m => `<div style="display:flex;justify-content:${m.sender === mine ? 'flex-end' : 'flex-start'};margin:4px 0"><div style="max-width:80%;padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;${m.sender === mine ? 'background:#071644;color:#fff' : 'background:#EEF1FA;color:#071644'}">${esc(m.body)}<div style="font-size:10px;opacity:.6;margin-top:2px">${chatTime(m.at || m.created_at)}</div></div></div>`).join('');
+  return list.map(m => `<div style="display:flex;justify-content:${m.sender === mine ? 'flex-end' : 'flex-start'};margin:4px 0"><div data-notr="1" style="max-width:80%;padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;${m.sender === mine ? 'background:#071644;color:#fff' : 'background:#EEF1FA;color:#071644'}">${esc(m.body)}<div style="font-size:10px;opacity:.6;margin-top:2px">${chatTime(m.at || m.created_at)}</div></div></div>`).join('');
 }
 function chatMount() {
   let b = document.getElementById('chatfab');
