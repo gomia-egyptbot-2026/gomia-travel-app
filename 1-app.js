@@ -1206,7 +1206,6 @@ async function route() {
   applyLang();
   if (a !== 'owner') { try { const sess = await ownerSession(); if (sess && my === rendering) $app.insertAdjacentHTML('afterbegin', '<a href="#/owner/orders" style="display:block;background:#0B3EDF;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px;position:sticky;top:0;z-index:50">لوحة المالك · العودة للطلبات</a>'); } catch { } }
   if (!['visas', 'dest'].includes(a) || true) window.scrollTo(0, 0);
-  try { tourRefresh(); } catch (e) { }
 }
 window.addEventListener('hashchange', route);
 
@@ -1493,97 +1492,4 @@ document.addEventListener('submit', async e => {
   if (e.target.id !== 'ochatsend') return; e.preventDefault(); e.stopImmediatePropagation();
   const msg = new FormData(e.target).get('msg'); const { error } = await sb.from('chat_messages').insert({ session_id: OCHAT.id, sender: 'o', body: String(msg).slice(0, 1000) });
   if (error) { const rls = /row-level security/i.test(error.message); return toast(rls ? 'انتهت صلاحية الدخول: سجّل الدخول من جديد من صفحة المالك ثم ابعت الرد تاني.' : error.message); } e.target.reset();
-}, true);
-
-/* ---------- first-run guided tour ---------- */
-const TOUR_KEY = 'gm_tour_done';
-let tourStep = -1, tourTries = 0;
-function tourEl(i) {
-  if (i === 0) return document.querySelector('.navbar .navitem[href="#/visas"]');
-  if (i === 1) return document.querySelector('.items a[href^="#/dest/"]') || document.querySelector('.items a[href="#/albania"]') || document.querySelector('.items a');
-  if (i === 2) return [...document.querySelectorAll('a')].find(a => a.offsetParent && /قدم الآن|Apply now/.test(a.textContent));
-  if (i === 3) return [...document.querySelectorAll('button')].find(b => b.offsetParent && /^(التالي|Next)$/.test(b.textContent.trim())) || document.querySelector('.upl');
-  if (i === 4) return document.querySelector('.upl') || document.getElementById('send');
-  return null;
-}
-const TOUR_TXT = [
-  ['ابدأ من هنا: اضغط «التأشيرات» لعرض التأشيرات المتاحة.', 'Start here: tap Visas to see the visas available.'],
-  ['اختر وجهتك: اضغط على الدولة لعرض السعر والمستندات.', 'Choose your destination: tap a country to see the price and documents.'],
-  ['اضغط «قدم الآن» لبدء الطلب.', 'Tap Apply now to start your request.'],
-  ['أدخل بياناتك في الحقول ثم اضغط «التالي».', 'Fill in your details, then tap Next.'],
-  ['ارفع مستنداتك من هنا، ثم اضغط «إرسال الطلب» في آخر الصفحة.', 'Upload your documents here, then tap Submit request at the bottom.']
-];
-function tourEnd() {
-  tourStep = -1;
-  ls.set(TOUR_KEY, 1);
-  const o = document.getElementById('gm-tour');
-  if (o) o.remove();
-}
-function tourNext() {
-  if (tourStep >= TOUR_TXT.length - 1) { tourEnd(); return; }
-  tourStep++; tourTries = 0; tourRefresh();
-}
-function tourStart() {
-  if (ls.get(TOUR_KEY)) return;
-  if (location.hash.indexOf('#/owner') === 0) return;
-  tourStep = 0; tourTries = 0;
-  tourRefresh();
-}
-function tourRefresh() {
-  if (tourStep < 0) {
-    if (!ls.get(TOUR_KEY) && (!location.hash || location.hash === '#/' || location.hash === '#')) setTimeout(tourStart, 900);
-    return;
-  }
-  if (location.hash.indexOf('#/owner') === 0) { tourEnd(); return; }
-  const el = tourEl(tourStep);
-  if (!el) {
-    if (tourTries < 8) { tourTries++; setTimeout(tourRefresh, 300); return; }
-    if (tourStep < TOUR_TXT.length - 1) { tourStep++; tourTries = 0; setTimeout(tourRefresh, 200); return; }
-    tourEnd(); return;
-  }
-  tourTries = 0;
-  let o = document.getElementById('gm-tour');
-  if (!o) {
-    o = document.createElement('div');
-    o.id = 'gm-tour';
-    o.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none';
-    o.innerHTML = '<div id="gm-tour-ring" style="position:absolute;border:3px solid #F5B301;border-radius:14px;box-shadow:0 0 0 9999px rgba(7,22,68,.55);pointer-events:none;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease"></div><div id="gm-tour-tip" style="position:absolute;pointer-events:auto;background:#fff;border:2px solid #F5B301;border-radius:14px;padding:12px 13px;box-shadow:0 10px 30px rgba(7,22,68,.28)"></div>';
-    document.body.appendChild(o);
-  }
-  const EN = LANG === 'en';
-  const txt = EN ? TOUR_TXT[tourStep][1] : TOUR_TXT[tourStep][0];
-  const cnt = EN ? 'Step ' + (tourStep + 1) + ' of ' + TOUR_TXT.length : 'الخطوة ' + (tourStep + 1) + ' من ' + TOUR_TXT.length;
-  const tip = o.querySelector('#gm-tour-tip');
-  tip.innerHTML = '<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px"><span style="width:22px;height:22px;border-radius:50%;background:#0B3EDF;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">' + (tourStep + 1) + '</span><b style="font-size:12px;color:#6B7899;font-weight:700">' + cnt + '</b></div><div style="font-size:13.5px;line-height:1.75;color:#071644;font-weight:700">' + txt + '</div><div style="display:flex;align-items:center;gap:8px;margin-top:10px"><button id="gm-tour-next" style="flex:1;background:#0B3EDF;color:#fff;border:0;border-radius:10px;padding:9px 10px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">' + (EN ? (tourStep === TOUR_TXT.length - 1 ? 'Done' : 'Next') : (tourStep === TOUR_TXT.length - 1 ? 'تم' : 'التالي')) + '</button><button id="gm-tour-skip" style="background:#fff;color:#6B7899;border:1.5px solid #DDE3F2;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer">' + (EN ? 'Skip' : 'تخطي') + '</button></div>';
-  tip.querySelector('#gm-tour-next').onclick = e => { e.stopPropagation(); tourNext(); };
-  tip.querySelector('#gm-tour-skip').onclick = e => { e.stopPropagation(); tourEnd(); };
-  el.scrollIntoView({ block: 'center', behavior: 'instant' });
-  setTimeout(() => {
-    const r = el.getBoundingClientRect();
-    const pad = 7;
-    const ring = o.querySelector('#gm-tour-ring');
-    ring.style.left = (r.left - pad) + 'px';
-    ring.style.top = (r.top - pad) + 'px';
-    ring.style.width = (r.width + pad * 2) + 'px';
-    ring.style.height = (r.height + pad * 2) + 'px';
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const tw = Math.min(300, vw - 24);
-    tip.style.width = tw + 'px';
-    const th = tip.offsetHeight || 130;
-    let top = r.top - th - 18;
-    if (top < 10) top = Math.min(r.bottom + 18, vh - th - 10);
-    let left = r.left + r.width / 2 - tw / 2;
-    left = Math.max(12, Math.min(left, vw - tw - 12));
-    tip.style.top = top + 'px';
-    tip.style.left = left + 'px';
-    tip.style.direction = EN ? 'ltr' : 'rtl';
-    tip.style.textAlign = EN ? 'left' : 'right';
-  }, 220);
-}
-document.addEventListener('click', e => {
-  if (tourStep < 0) return;
-  const el = tourEl(tourStep);
-  if (el && el.contains(e.target) && !e.target.closest('#gm-tour')) {
-    setTimeout(() => { if (tourStep >= 0) tourNext(); }, 500);
-  }
 }, true);
