@@ -1502,16 +1502,16 @@ function tourEl(i) {
   if (i === 0) return document.querySelector('.navbar .navitem[href="#/visas"]');
   if (i === 1) return document.querySelector('.items a[href^="#/dest/"]') || document.querySelector('.items a[href="#/albania"]') || document.querySelector('.items a');
   if (i === 2) return [...document.querySelectorAll('a')].find(a => a.offsetParent && /قدم الآن|Apply now/.test(a.textContent));
-  if (i === 3) return document.querySelector('.upl');
-  if (i === 4) return document.getElementById('send');
+  if (i === 3) return [...document.querySelectorAll('button')].find(b => b.offsetParent && /^(التالي|Next)$/.test(b.textContent.trim())) || document.querySelector('.upl');
+  if (i === 4) return document.querySelector('.upl') || document.getElementById('send');
   return null;
 }
 const TOUR_TXT = [
   ['ابدأ من هنا: اضغط «التأشيرات» لعرض التأشيرات المتاحة.', 'Start here: tap Visas to see the visas available.'],
   ['اختر وجهتك: اضغط على الدولة لعرض السعر والمستندات.', 'Choose your destination: tap a country to see the price and documents.'],
   ['اضغط «قدم الآن» لبدء الطلب.', 'Tap Apply now to start your request.'],
-  ['ارفع مستنداتك من هنا: صورة الجواز أولًا.', 'Upload your documents here, starting with the passport photo.'],
-  ['أخيرًا اضغط «إرسال الطلب» بعد رفع المستندات.', 'Finally tap Submit request once the documents are uploaded.']
+  ['أدخل بياناتك في الحقول ثم اضغط «التالي».', 'Fill in your details, then tap Next.'],
+  ['ارفع مستنداتك من هنا، ثم اضغط «إرسال الطلب» في آخر الصفحة.', 'Upload your documents here, then tap Submit request at the bottom.']
 ];
 function tourEnd() {
   tourStep = -1;
