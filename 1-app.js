@@ -190,7 +190,7 @@ const ALB = {
   bh3m: { id: 'bh3m', title: 'تأشيرة البحرين 3 شهور', egp: 7500, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب: صورة الجواز وصورة شخصية والإيميل', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية', true], ['bank', 'كشف حساب بنكي إذا كان متوفراً (لمدة ثلاثة أو ستة أشهر)', false]], travel: false },
   bh1y: { id: 'bh1y', title: 'تأشيرة البحرين سنة', egp: 10000, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب: صورة الجواز وصورة شخصية والإيميل', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية', true], ['bank', 'كشف حساب بنكي إذا كان متوفراً (لمدة ثلاثة أو ستة أشهر)', false]], travel: false },
   qa: { id: 'qa', title: 'تأشيرة قطر (هيّا)', usd: 77, tag: 'قطر', cc: 'qa', dest_en: 'Qatar', dest_ar: 'قطر', sub: 'تأشيرة سياحية إلكترونية عبر هيّا، دخول واحد وإقامة 30 يومًا. المعالجة عادة خلال أسبوع تقريبًا أو أقل. عليك: جواز ساري 3 أشهر وصورة شخصية رقمية. علينا: حجز الفندق وتفاصيل السفر.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية رقمية', true]], travel: false },
-  inves: { id: 'inves', title: 'تأشيرة ألبانيا المستثمر', eur: 5000, sub: 'تأسيس شركة وتصريح إقامة', docs: [['other', 'مستندات أخرى (إن وجدت)', false]], travel: false },
+  inves: { id: 'inves', title: 'تأشيرة ألبانيا المستثمر', eur: 5000, sub: 'تأسيس شركة وتصريح إقامة', docs: [['passport', 'صورة جواز السفر', true], ['poa', 'التوكيل الخاص بتأسيس الشركة موثقًا من الجهات الحكومية المختصة', true]], travel: false },
 };
 const FXN = '<div class="fxn" style="font-size:10.5px;color:#6B7899;font-weight:400;margin-top:2px;line-height:1.5">أو ما يعادلها بعملة بلدك بسعر صرف اليوم</div>';
 const fx = x => (/\$/.test(String(x ?? '')) ? FXN : '');
@@ -248,6 +248,17 @@ function investorCard() {
     <a href="#/investor" style="display:block;text-decoration:none;color:inherit"><div class="drow">${flagImg('al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${p.sub}</div></div></div>
     <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${fx(priceText(p))}</div><span class="sbtn">التفاصيل</span></div></a></div>`;
 }
+function poaCard() {
+  return `<div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Power of attorney for company formation' : 'التوكيل الخاص بتأسيس الشركة'}</div>
+      <a class="bigbtn" href="poa-ar.pdf" download style="margin-bottom:8px">${LANG === 'en' ? 'Download the power of attorney form in Arabic (PDF)' : 'تحميل نموذج التوكيل الخاص بتأسيس الشركة'}</a>
+      <a class="bigbtn" href="poa-en.pdf" download>${LANG === 'en' ? 'Download the power of attorney form in English (PDF)' : 'تحميل نموذج التوكيل باللغة الإنجليزية'}</a>
+      <div class="sec-title" style="margin-top:14px">${LANG === 'en' ? 'Steps for authenticating the power of attorney' : 'خطوات توثيق التوكيل'}</div>
+      <ol class="steps">${LANG === 'en'
+        ? '<li><b>١</b>The power of attorney is executed before the competent government authority (notary public / real estate registry) in the client\'s country.</li><li><b>٢</b>It is then authenticated by the Ministry of Foreign Affairs in the client\'s country.</li><li><b>٣</b>It is then authenticated by the Albanian embassy in the client\'s country of residence.</li><li><b>٤</b>It is then sent to us.</li>'
+        : '<li><b>١</b>يُحرَّر التوكيل أمام الجهة الحكومية المختصة (التوثيق / الشهر العقاري) في بلد العميل.</li><li><b>٢</b>ثم يُوثَّق من وزارة الخارجية في بلد العميل.</li><li><b>٣</b>ثم يُوثَّق من السفارة الألبانية في بلد إقامة العميل.</li><li><b>٤</b>ثم يُرسَل إلينا.</li>'}</ol>
+      <div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-top:12px">${LANG === 'en' ? 'If there is no Albanian embassy in your country of residence, please let us know and we will complete the remaining authentication procedures.' : 'ملاحظة: إذا لم تكن هناك سفارة ألبانية في بلد إقامتك، يُرجى إبلاغنا بذلك وسنُكمل باقي إجراءات التوثيق.'}</div></div>
+  `;
+}
 function vInvestor() {
   const p = ALB.inves;
   return `${topbar(p.title, 'جوميا ترافيل · تيرانا')}
@@ -259,14 +270,7 @@ function vInvestor() {
     <div class="card"><div class="sec-title" style="margin-top:0">الرسوم تشمل</div><ul class="list"><li>تأسيس الشركة</li><li>تصريح العمل</li><li>التأشيرة</li><li>مقر فعلي لمدة سنة</li></ul></div>
     <div class="card"><div class="sec-title" style="margin-top:0">الأوراق المطلوبة</div><ul class="list"><li>تحديد نوع النشاط (حتى 3 أنشطة)</li></ul></div>
     <div class="card"><div class="sec-title" style="margin-top:0">مدة الإنجاز</div><div class="small">من 90 إلى 120 يوم. أوراق الشركة تكون جاهزة خلال شهر، وباقي المدة لتصريح العمل والتأشيرة.</div></div>
-    <div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Power of attorney for company formation' : 'التوكيل الخاص بتأسيس الشركة'}</div>
-      <a class="bigbtn" href="poa-ar.pdf" download style="margin-bottom:8px">${LANG === 'en' ? 'Download the power of attorney form in Arabic (PDF)' : 'تحميل نموذج التوكيل الخاص بتأسيس الشركة'}</a>
-      <a class="bigbtn" href="poa-en.pdf" download>${LANG === 'en' ? 'Download the power of attorney form in English (PDF)' : 'تحميل نموذج التوكيل باللغة الإنجليزية'}</a>
-      <div class="sec-title" style="margin-top:14px">${LANG === 'en' ? 'Steps for authenticating the power of attorney' : 'خطوات توثيق التوكيل'}</div>
-      <ol class="steps">${LANG === 'en'
-        ? '<li><b>١</b>The power of attorney is executed before the competent government authority (notary public / real estate registry) in the client\'s country.</li><li><b>٢</b>It is then authenticated by the Ministry of Foreign Affairs in the client\'s country.</li><li><b>٣</b>It is then authenticated by the Albanian embassy in the client\'s country of residence.</li><li><b>٤</b>It is then sent to us.</li>'
-        : '<li><b>١</b>يُحرَّر التوكيل أمام الجهة الحكومية المختصة (التوثيق / الشهر العقاري) في بلد العميل.</li><li><b>٢</b>ثم يُوثَّق من وزارة الخارجية في بلد العميل.</li><li><b>٣</b>ثم يُوثَّق من السفارة الألبانية في بلد إقامة العميل.</li><li><b>٤</b>ثم يُرسَل إلينا.</li>'}</ol>
-      <div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-top:12px">${LANG === 'en' ? 'If there is no Albanian embassy in your country of residence, please let us know and we will complete the remaining authentication procedures.' : 'ملاحظة: إذا لم تكن هناك سفارة ألبانية في بلد إقامتك، يُرجى إبلاغنا بذلك وسنُكمل باقي إجراءات التوثيق.'}</div></div>
+    ${poaCard()}
     <div class="note">ألبانيا مرشحة لدخول الاتحاد الأوروبي قريبًا جدًا، انتهز الفرصة.</div>
     <a class="bigbtn" href="#/apply/inves">قدم الآن</a><div class="small" style="text-align:center;margin-top:8px">التقديم كامل من داخل التطبيق</div>
   </div>${nav('visas')}`;
@@ -545,7 +549,7 @@ function vApply(kind, en) {
       <label class="f"><span>ملاحظات</span><textarea class="in" name="notes" rows="2">${esc(d.notes)}</textarea></label>
       <button class="bigbtn" type="submit">التالي</button></form>`;
   } else {
-    body = `<form id="f2">${p.docs.map(([k, t, req]) => `<div class="upl"><div class="t"><span>${t}</span><span class="req ${req ? '' : 'opt'}">${req ? 'مطلوب' : 'اختياري'}</span></div>
+    body = `<form id="f2">${kind === 'inves' ? poaCard() : ''}${p.docs.map(([k, t, req]) => `<div class="upl"><div class="t"><span>${t}</span><span class="req ${req ? '' : 'opt'}">${req ? 'مطلوب' : 'اختياري'}</span></div>
       <input type="file" data-k="${k}" accept="image/*,application/pdf" ${k === 'passport' || k === 'photo' ? '' : ''}>
       <div class="ok" id="ok-${k}">${draft.files[k] ? '✓ ' + esc(draft.files[k].name) : ''}</div></div>`).join('')}
       <div class="small" style="margin-bottom:10px">الصور تُضغط تلقائيًا قبل الرفع. الملفات الأخرى بحد أقصى 8 ميجا.</div>
