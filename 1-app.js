@@ -249,14 +249,33 @@ function investorCard() {
     <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${fx(priceText(p))}</div><span class="sbtn">التفاصيل</span></div></a></div>`;
 }
 function poaCard() {
-  return `<div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Power of attorney for company formation' : 'التوكيل الخاص بتأسيس الشركة'}</div>
-      <a class="bigbtn" href="poa-ar.pdf" download style="margin-bottom:8px">${LANG === 'en' ? 'Download the power of attorney form in Arabic (PDF)' : 'تحميل نموذج التوكيل الخاص بتأسيس الشركة'}</a>
-      <a class="bigbtn" href="poa-en.pdf" download>${LANG === 'en' ? 'Download the power of attorney form in English (PDF)' : 'تحميل نموذج التوكيل باللغة الإنجليزية'}</a>
-      <div class="sec-title" style="margin-top:14px">${LANG === 'en' ? 'Steps for authenticating the power of attorney' : 'خطوات توثيق التوكيل'}</div>
-      <ol class="steps">${LANG === 'en'
-        ? '<li><b>١</b>The power of attorney is executed before the competent government authority (notary public / real estate registry) in the client\'s country.</li><li><b>٢</b>It is then authenticated by the Ministry of Foreign Affairs in the client\'s country.</li><li><b>٣</b>It is then authenticated by the Albanian embassy in the client\'s country of residence.</li><li><b>٤</b>It is then sent to us.</li>'
-        : '<li><b>١</b>يُحرَّر التوكيل أمام الجهة الحكومية المختصة (التوثيق / الشهر العقاري) في بلد العميل.</li><li><b>٢</b>ثم يُوثَّق من وزارة الخارجية في بلد العميل.</li><li><b>٣</b>ثم يُوثَّق من السفارة الألبانية في بلد إقامة العميل.</li><li><b>٤</b>ثم يُرسَل إلينا.</li>'}</ol>
-      <div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-top:12px">${LANG === 'en' ? 'If there is no Albanian embassy in your country of residence, please let us know and we will complete the remaining authentication procedures.' : 'ملاحظة: إذا لم تكن هناك سفارة ألبانية في بلد إقامتك، يُرجى إبلاغنا بذلك وسنُكمل باقي إجراءات التوثيق.'}</div></div>
+  const EN = LANG === 'en';
+  const badge = n => `<span style="flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#0B3EDF;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:2px">${n}</span>`;
+  const arrow = () => `<div style="display:flex;justify-content:center;padding:1px 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v14"/><path d="M6 12l6 6 6-6"/></svg></div>`;
+  const step = (n, t) => `<div style="display:flex;gap:9px;align-items:flex-start;padding:5px 0">${badge(n)}<div style="font-size:12.5px;line-height:1.75">${t}</div></div>`;
+  const STEPS_AR = [
+    'يُحرَّر التوكيل أمام الجهة الحكومية المختصة (التوثيق / الشهر العقاري) في بلد العميل.',
+    'ثم يُوثَّق من وزارة الخارجية في بلد العميل.',
+    'ثم يُوثَّق من السفارة الألبانية في بلد إقامة العميل.',
+    'ثم يُرسَل إلينا.'
+  ];
+  const STEPS_EN = [
+    'The power of attorney is executed before the competent government authority (notary public / real estate registry) in the client\'s country.',
+    'It is then authenticated by the Ministry of Foreign Affairs in the client\'s country.',
+    'It is then authenticated by the Albanian embassy in the client\'s country of residence.',
+    'It is then sent to us.'
+  ];
+  const S = EN ? STEPS_EN : STEPS_AR;
+  const nums = ['١', '٢', '٣', '٤'];
+  return `<div class="card"><div class="sec-title" style="margin-top:0">${EN ? 'Power of attorney for company formation' : 'التوكيل الخاص بتأسيس الشركة'}</div>
+      <div style="display:flex;gap:9px;align-items:center;background:#FFF8E1;border:1.5px dashed #F5B301;border-radius:12px;padding:9px 11px;margin-bottom:9px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 4v14"/><path d="M6 12l6 6 6-6"/></svg><b style="font-size:13px;line-height:1.6">${EN ? 'Start here: download the form' : 'ابدأ هنا: حمّل النموذج'}</b></div>
+      <a class="bigbtn" href="poa-ar.pdf" download style="margin-bottom:8px">${EN ? 'Download the power of attorney form in Arabic (PDF)' : 'تحميل نموذج التوكيل الخاص بتأسيس الشركة'}</a>
+      <a class="bigbtn" href="poa-en.pdf" download>${EN ? 'Download the power of attorney form in English (PDF)' : 'تحميل نموذج التوكيل باللغة الإنجليزية'}</a>
+      ${arrow()}
+      <div class="sec-title" style="margin-top:8px">${EN ? 'Steps for authenticating the power of attorney' : 'خطوات توثيق التوكيل'}</div>
+      <div class="small" style="margin-bottom:4px">${EN ? 'Follow them in order:' : 'اتبع الخطوات بالترتيب:'}</div>
+      ${S.map((t, i) => step(nums[i], t) + (i < S.length - 1 ? arrow() : '')).join('')}
+      <div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-top:12px">${EN ? 'If there is no Albanian embassy in your country of residence, please let us know and we will complete the remaining authentication procedures.' : 'ملاحظة: إذا لم تكن هناك سفارة ألبانية في بلد إقامتك، يُرجى إبلاغنا بذلك وسنُكمل باقي إجراءات التوثيق.'}</div></div>
   `;
 }
 function vInvestor() {
