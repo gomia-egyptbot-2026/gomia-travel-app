@@ -259,6 +259,14 @@ function vInvestor() {
     <div class="card"><div class="sec-title" style="margin-top:0">الرسوم تشمل</div><ul class="list"><li>تأسيس الشركة</li><li>تصريح العمل</li><li>التأشيرة</li><li>مقر فعلي لمدة سنة</li></ul></div>
     <div class="card"><div class="sec-title" style="margin-top:0">الأوراق المطلوبة</div><ul class="list"><li>تحديد نوع النشاط (حتى 3 أنشطة)</li></ul></div>
     <div class="card"><div class="sec-title" style="margin-top:0">مدة الإنجاز</div><div class="small">من 90 إلى 120 يوم. أوراق الشركة تكون جاهزة خلال شهر، وباقي المدة لتصريح العمل والتأشيرة.</div></div>
+    <div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Power of attorney for company formation' : 'التوكيل الخاص بتأسيس الشركة'}</div>
+      <a class="bigbtn" href="poa-ar.pdf" download style="margin-bottom:8px">${LANG === 'en' ? 'Download the power of attorney form in Arabic (PDF)' : 'تحميل نموذج التوكيل الخاص بتأسيس الشركة'}</a>
+      <a class="bigbtn" href="poa-en.pdf" download>${LANG === 'en' ? 'Download the power of attorney form in English (PDF)' : 'تحميل نموذج التوكيل باللغة الإنجليزية'}</a>
+      <div class="sec-title" style="margin-top:14px">${LANG === 'en' ? 'Steps for authenticating the power of attorney' : 'خطوات توثيق التوكيل'}</div>
+      <ol class="steps">${LANG === 'en'
+        ? '<li><b>١</b>The power of attorney is executed before the competent government authority (notary public / real estate registry) in the client\'s country.</li><li><b>٢</b>It is then authenticated by the Ministry of Foreign Affairs in the client\'s country.</li><li><b>٣</b>It is then authenticated by the Albanian embassy in the client\'s country of residence.</li><li><b>٤</b>It is then sent to us.</li>'
+        : '<li><b>١</b>يُحرَّر التوكيل أمام الجهة الحكومية المختصة (التوثيق / الشهر العقاري) في بلد العميل.</li><li><b>٢</b>ثم يُوثَّق من وزارة الخارجية في بلد العميل.</li><li><b>٣</b>ثم يُوثَّق من السفارة الألبانية في بلد إقامة العميل.</li><li><b>٤</b>ثم يُرسَل إلينا.</li>'}</ol>
+      <div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-top:12px">${LANG === 'en' ? 'If there is no Albanian embassy in your country of residence, please let us know and we will complete the remaining authentication procedures.' : 'ملاحظة: إذا لم تكن هناك سفارة ألبانية في بلد إقامتك، يُرجى إبلاغنا بذلك وسنُكمل باقي إجراءات التوثيق.'}</div></div>
     <div class="note">ألبانيا مرشحة لدخول الاتحاد الأوروبي قريبًا جدًا، انتهز الفرصة.</div>
     <a class="bigbtn" href="#/apply/inves">قدم الآن</a><div class="small" style="text-align:center;margin-top:8px">التقديم كامل من داخل التطبيق</div>
   </div>${nav('visas')}`;
