@@ -433,8 +433,8 @@ function vDest(en) {
   if (ncat === 'free' || ncat === 'voa') {
     const inf2 = destInfo(en), ttl = 'تأشيرة ' + inf2.ar;
     const msg = ncat === 'free'
-      ? (LANG === 'en' ? 'Visa-free for your nationality. No visa fee and no application through us.' + (en === 'Kenya' ? ' The exemption covers stays up to 60 days; a longer stay needs the eTA. Since 5 October 2026 inbound travellers also need travel health insurance.' : '') : 'من غير تأشيرة لجنسيتك. مفيش رسوم تأشيرة ولا تقديم من خلالنا.' + (en === 'Kenya' ? ' الإعفاء لحد 60 يوم، ولو هتقعد أكتر لازم eTA. ومن 5 أكتوبر 2026 لازم تأمين صحي للسفر للدخول.' : ''))
-      : (LANG === 'en' ? 'Visa on arrival for your nationality. It is issued at the border; no application through us.' : 'تأشيرة عند الوصول لجنسيتك. تُستخرج عند الوصول، ومفيش تقديم من خلالنا.');
+      ? (LANG === 'en' ? 'Visa-free for your nationality. No visa fee and no application through us.' + (en === 'Kenya' ? ' The exemption covers stays up to 60 days; a longer stay needs the eTA. Since 5 October 2026 inbound travellers also need travel health insurance.' : '') : 'الإعفاء من التأشيرة يشمل جنسيتك: لا توجد رسوم تأشيرة ولا تقديم من خلالنا.' + (en === 'Kenya' ? ' الإعفاء يشمل الإقامة حتى 60 يومًا، ومن يبقى مدة أطول يحتاج تصريح eTA. ومنذ 5 أكتوبر 2026 يُشترط تأمين صحي للسفر عند الدخول.' : ''))
+      : (LANG === 'en' ? 'Visa on arrival for your nationality. It is issued at the border; no application through us.' : 'تأشيرة عند الوصول لجنسيتك، تُستخرج عند الوصول، ولا يوجد تقديم من خلالنا.');
     return `${topbar(ttl, 'المتطلبات حسب الجنسية')}
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(inf2.cc)}<h2>${esc(ttl)}</h2></div>
     <div class="pricebox"><span>${ncat === 'free' ? (LANG === 'en' ? 'Visa-free' : 'بدون تأشيرة') : (LANG === 'en' ? 'Visa on arrival' : 'تأشيرة عند الوصول')}</span><b>${LANG === 'en' ? 'No fee' : 'بدون رسوم'}</b></div>
@@ -479,7 +479,7 @@ function vEU() {
     <div class="upl"><div class="t"><span>${tr('صورة الجواز', 'Passport photo')}</span><span class="req">${tr('مطلوب', 'Required')}</span></div><input type="file" data-k="eupass" accept="image/*,application/pdf"><div class="ok" id="ok-eupass"></div></div>
     <label class="f"><span>${tr('رقم الواتساب *', 'WhatsApp number *')}</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
     <label class="f"><span>${tr('البريد الإلكتروني *', 'Email *')}</span><input class="in ltr" name="email" type="email" required></label>
-    <div class="note">${tr('سعر حجز الموعد بيتحدد حسب الدولة ونوع التأشيرة والمواعيد المتاحة، ومفيش سعر ثابت لأي سفارة. ابعتلنا طلبك وهنبلغك بالسعر والموعد المتاح على واتساب.', 'The appointment price depends on the country, the visa type and the appointments available. There is no fixed price per embassy. Send your request and we tell you the price and the available slot on WhatsApp.')}</div>
+    <div class="note">${tr('يُحدَّد سعر حجز الموعد حسب الدولة ونوع التأشيرة والمواعيد المتاحة، ولا يوجد سعر ثابت لأي سفارة. أرسل طلبك وسنبلغك بالسعر والموعد المتاح على واتساب.', 'The appointment price depends on the country, the visa type and the appointments available. There is no fixed price per embassy. Send your request and we tell you the price and the available slot on WhatsApp.')}</div>
     <button class="bigbtn" type="submit" id="send">${tr('إرسال طلب الموعد', 'Submit appointment request')}</button></form></div>${nav('home')}`;
 }
 
@@ -505,9 +505,9 @@ function vExh() {
     <label class="f"><span>${tr('تاريخ السفر (من) *', 'Travel date (from) *')}</span><input class="in ltr" name="travel_from" type="date" required min="${minTravel()}"></label>
     <label class="f"><span>${tr('تاريخ السفر (إلى) *', 'Travel date (to) *')}</span><input class="in ltr" name="travel_to" type="date" required min="${minTravel()}"></label>
     <div class="note">${travelHint()}</div>
-    <label class="f"><span>${tr('رقم الواتساب (هتوصلك عليه الدعوة) *', 'WhatsApp number (the invitation is sent here) *')}</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
+    <label class="f"><span>${tr('رقم الواتساب (تُرسل إليه الدعوة) *', 'WhatsApp number (the invitation is sent here) *')}</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
     <label class="f"><span>${tr('رقم احتياطي *', 'Backup phone number *')}</span><input class="in ltr" name="emergency_phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
-    <label class="f"><span>${tr('البريد الإلكتروني (هتوصلك عليه الدعوة) *', 'Email (the invitation is sent here) *')}</span><input class="in ltr" name="email" type="email" required></label>
+    <label class="f"><span>${tr('البريد الإلكتروني (تُرسل إليه الدعوة) *', 'Email (the invitation is sent here) *')}</span><input class="in ltr" name="email" type="email" required></label>
     <div class="pricebox" style="margin-bottom:10px"><span>${tr('السعر', 'Price')}</span><b>$${EXH_USD}</b></div>${FXN}
     <div class="note">${tr('بعد الإرسال هتدفع، وبنجهز لك الدعوة ونبعتها لك.', 'After submitting you pay, then we prepare the invitation and send it to you.')}</div>
     <button class="bigbtn" type="submit" id="send">${tr('إرسال الطلب', 'Submit request')}</button></form></div>${nav('home')}`;
@@ -677,9 +677,9 @@ function payView(o, phone) {
     ${o.owner_note ? `<div class="small" style="margin-top:8px">ملاحظة من جوميا: ${esc(o.owner_note)}</div>` : ''}${warningNote(o)}</div>`;
   const cardBlock = `<div class="card"><div class="sec-title" style="margin:0 0 8px">${LANG === 'en' ? 'Card payment' : 'الدفع بالبطاقة'}</div>
     <button class="bigbtn" id="paycard">${LANG === 'en' ? 'Pay by card now' : 'ادفع بالبطاقة الآن'}</button>
-    <div class="small" style="margin-top:8px">${LANG === 'en' ? 'You go to a secure payment page. The order is confirmed automatically once the payment succeeds.' : 'هتتحول لصفحة دفع آمنة. حالة الطلب تتأكد تلقائيًا بعد نجاح الدفع.'}</div></div>`;
+    <div class="small" style="margin-top:8px">${LANG === 'en' ? 'You go to a secure payment page. The order is confirmed automatically once the payment succeeds.' : 'سيتم تحويلك إلى صفحة دفع آمنة، وتُؤكَّد حالة الطلب تلقائيًا بعد نجاح الدفع.'}</div></div>`;
   let pay = '';
-  if (amt == null) pay = `<div class="note">سعر طلبك يتأكد من الموقع الرسمي. هنراجع الطلب ونحدد لك المبلغ النهائي هنا في التطبيق، وبعدها تدفع.</div>`;
+  if (amt == null) pay = `<div class="note">يُحدَّد سعر طلبك من الموقع الرسمي. سنراجع الطلب ونحدد لك المبلغ النهائي هنا في التطبيق، ثم تقوم بالدفع.</div>`;
   else if (!paid) pay = `<div class="sec-title" style="margin-top:4px">اختر وسيلة الدفع</div>
     <div class="methods">
       <button class="method ${method === 'bank' ? 'on' : ''}" data-method="bank"><span class="ic">🏦</span>تحويل بنكي</button>
@@ -727,7 +727,7 @@ function vTripCountry(id) {
 }
 function vTrips() {
   const tr = (ar, en) => (LANG === 'en' ? en : ar);
-  return `${topbar(tr('الرحلات الكاملة', 'Full trips'), tr('باقات الرحلات اللي بنوفرها', 'The trips we provide'))}
+  return `${topbar(tr('الرحلات الكاملة', 'Full trips'), tr('باقات الرحلات التي نوفّرها', 'The trips we provide'))}
   <div class="screen">
     <div class="muted" style="font-size:13.5px;font-weight:700;margin:2px 2px 10px">${tr('اختر رحلتك من الدول الموجودة بالأسفل', 'Choose your trip from the countries below.')}</div>
     <div class="trip-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">${TRIP_COUNTRIES.map(c => `<a href="#/trips/${c.id}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:128px;padding:16px 10px;border-radius:18px;background:#0B1F4D;color:#fff;text-decoration:none;box-shadow:0 2px 8px rgba(11,31,77,.18)"><img class="flag" alt="" src="${flagUrl(c.cc)}" style="width:48px;height:34px;object-fit:cover;border-radius:5px" onerror="this.style.visibility='hidden'"><span style="font-weight:800;font-size:15px;text-align:center">${LANG === 'en' ? c.en : c.ar}</span></a>`).join('')}</div>
@@ -831,7 +831,7 @@ function vAbout() {
 function vPrivacy() {
   return `${topbar('سياسة الخصوصية', 'جوميا ترافيل')}<div class="screen">
     <div class="card"><b>سياسة الخصوصية</b><ul class="list" style="margin-top:6px">
-      <li>نجمع فقط البيانات اللي بتدخلها بنفسك في الطلبات: الاسم ورقم الموبايل والبريد الإلكتروني ومستندات السفر اللي بترفعها.</li>
+      <li>نجمع فقط البيانات التي تُدخلها بنفسك في الطلبات: الاسم ورقم الموبايل والبريد الإلكتروني ومستندات السفر التي ترفعها.</li>
       <li>نستخدم البيانات دي لتنفيذ طلبك فقط: التقديم على التأشيرات والدعوات وحجز الطيران والتواصل معك.</li>
       <li>لا نبيع بياناتك ولا نشاركها مع أي طرف ثالث خارج تنفيذ الخدمة (السفارات والجهات الرسمية وشركات الطيران).</li>
       <li>الإحصائيات داخل التطبيق مجهولة تمامًا: رقم عشوائي لكل متصفح بدون أسماء أو أرقام هواتف.</li>
