@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splash preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#20242e;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'Noto Sans Arabic',system-ui,sans-serif}
+  .phone{width:390px;height:844px;position:relative;overflow:hidden;border-radius:38px;box-shadow:0 24px 70px rgba(0,0,0,.55);background:#071644}
+  /* ---- splash ---- */
+  .gsp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#0B3EDF 0%,#0A2FAC 38%,#071644 100%);overflow:hidden}
+  .gsp:before{content:"";position:absolute;inset:-30% -40% auto -40%;height:70%;
+    background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 62%);pointer-events:none}
+  .gsp:after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.055) 0 2px,rgba(255,255,255,0) 2px 26px)}
+  .gsp-logo{position:relative;width:128px;height:128px;border-radius:28px;background:#fff;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 18px 44px rgba(0,0,0,.38);z-index:2}
+  .gsp-logo img{width:112px;height:112px;object-fit:contain;display:block}
+  .gsp-flight{position:relative;width:250px;height:96px;margin:26px 0 4px;z-index:2}
+  .gsp-flight svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .gsp-flag{position:absolute;left:6px;bottom:6px;width:58px;height:58px;border-radius:50%;overflow:hidden;
+    border:3px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.4);background:#E41E20}
+  .gsp-flag img{width:100%;height:100%;object-fit:cover;display:block}
+  .gsp-plane{position:absolute;right:2px;top:2px;width:46px;height:46px;transform:rotate(-18deg);
+    filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
+  .gsp-rule{width:64px;height:3px;border-radius:3px;background:#F5B301;margin:18px 0 18px;z-index:2;
+    box-shadow:0 4px 14px rgba(245,179,1,.45)}
+  .gsp-ar{position:relative;z-index:2;color:#fff;font-family:'Noto Kufi Arabic',sans-serif;font-weight:800;
+    font-size:19px;line-height:1.85;text-align:center;padding:0 30px;max-width:360px;
+    text-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .gsp-en{position:relative;z-index:2;color:rgba(255,255,255,.88);font-weight:600;font-size:13px;
+    line-height:1.7;text-align:center;padding:0 34px;margin-top:10px;max-width:360px;letter-spacing:.2px}
+  .gsp-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:58px;width:132px;height:3px;
+    border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;z-index:2}
+  .gsp-bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px;animation:gspbar 3.1s linear forwards}
+  @keyframes gspbar{to{width:100%}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="gsp" id="gsp">
+    <div class="gsp-logo"><img src="https://www.gomiatravel.net/logo.png" alt="Gomia Travel"></div>
+
+    <div class="gsp-flight">
+      <svg viewBox="0 0 250 96" fill="none" aria-hidden="true">
+        <path d="M34 74 C 96 74, 150 46, 206 22" stroke="rgba(255,255,255,.55)" stroke-width="2"
+              stroke-linecap="round" stroke-dasharray="3 9"/>
+      </svg>
+      <div class="gsp-flag"><img src="https://flagcdn.com/w160/al.png" alt="Albania"></div>
+      <svg class="gsp-plane" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+        <path d="M21.5 11.2 14 6.9V3.4a1.6 1.6 0 0 0-3.2 0v3.5L3.3 11.2a1 1 0 0 0-.5.9v1.3c0 .5.4.8.9.7l7.1-1.9v3.6l-2 1.5c-.2.2-.3.4-.3.6v1c0 .4.4.7.8.6l3.2-.9 3.2.9c.4.1.8-.2.8-.6v-1c0-.2-.1-.4-.3-.6l-2-1.5v-3.6l7.1 1.9c.5.1.9-.2.9-.7v-1.3a1 1 0 0 0-.5-.9Z"/>
+      </svg>
+    </div>
+
+    <div class="gsp-rule"></div>
+    <div class="gsp-ar">شركة جوميا ترافيل للسياحة والسفر بدولة ألبانيا ترحب بكم، خدمتكم شرف لنا</div>
+    <div class="gsp-en">Gomia Travel for Tourism and Travel, Albania, welcomes you. Serving you is our honour.</div>
+
+    <div class="gsp-bar"><i></i></div>
+  </div>
+</div>
+</body>
+</html>
