@@ -103,15 +103,17 @@
   var t0=now(), done=false;
   function out(){
     if(done) return; done=true;
+    try{ window.__gomiaUsable=Math.round(now()); }catch(e){}
     s.classList.add('sp-dim');
-    setTimeout(function(){ s.classList.add('sp-out'); }, 260);
-    setTimeout(function(){ if(s&&s.parentNode) s.parentNode.removeChild(s); }, 640);
+    setTimeout(function(){ s.classList.add('sp-out'); }, 110);
+    setTimeout(function(){ if(s&&s.parentNode) s.parentNode.removeChild(s); }, 400);
   }
   function appReady(){ var a=document.getElementById('app'); return a&&a.children&&a.children.length>0; }
-  function tick(){ if(appReady()||now()-t0>7200) out(); else setTimeout(tick,120); }
-  function start(){ setTimeout(tick, Math.max(0, 5200-(now()-t0))); }
-  if(document.readyState==='complete') start(); else window.addEventListener('load', start);
-  setTimeout(out, 7500);
+  // Leave the splash the moment the first screen has something to show, not before a fixed
+  // delay, and never hold it past five seconds whatever the network is doing.
+  function tick(){ if(appReady()) out(); else setTimeout(tick,80); }
+  tick();
+  setTimeout(out, 5000);
 })();
 </script>
 <!-- /SPLASH -->
@@ -128,7 +130,7 @@ setTimeout(function () {
   if (booted || !sp) return;
   sp.insertAdjacentHTML('beforebegin', '<div class="screen" style="padding:32px;text-align:center;color:#0B4F3F"><div style="font-weight:800;font-size:20px;margin-bottom:8px">\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0648\u0642\u0639</div><div style="color:#6B7F76;margin-bottom:20px">The site did not load. Check your connection and try again.</div><button onclick="location.reload()" style="background:#C9A961;color:#0B4F3F;border:0;padding:12px 22px;border-radius:8px;font:inherit;font-weight:700">\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u00b7 Retry</button></div>');
   sp.remove();
-}, 12000);
+}, 9000);
 </script>
 <script type="module" src="app.js"></script>
 </body>
