@@ -320,7 +320,6 @@ function applyApprovedEntries() {
     if (STATS.stats?.[nat]) for (const k of Object.keys(CATS)) STATS.stats[nat][k] = (STATS.lists[nat][k] || []).length;
   };
   if (CAT.dests.Rwanda && (!CAT.dests.Rwanda.ar || CAT.dests.Rwanda.ar === 'Rwanda')) CAT.dests.Rwanda.ar = 'رواندا';
-  add('مصري','Singapore','سنغافورة','sg');
   add('مصري','Philippines','الفلبين','ph');
   for (const nat of Object.keys(CAT.byNat)) add(nat,'Thailand','تايلاند','th');
 }
