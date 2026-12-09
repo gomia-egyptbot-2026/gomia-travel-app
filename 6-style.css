@@ -228,3 +228,12 @@ html[lang=en] .sbtn,html[lang=en] .cta{font-size:12.5px!important;line-height:1.
 /* hide the browser's English "No file chosen" text next to the picker */
 input[type=file]{color:transparent;max-width:100%}
 input[type=file]::file-selector-button{color:#0A3D31;font-family:inherit;font-weight:700;font-size:12px;border:1px solid #C9DDD3;border-radius:8px;background:#fff;padding:5px 10px;margin-inline-end:8px;cursor:pointer}
+
+/* Six-item bottom bar: long Arabic labels must never collide, and page content must never
+   end up behind the bar. */
+.navbar{height:calc(62px + env(safe-area-inset-bottom));justify-content:space-between;padding-left:2px;padding-right:2px}
+.navitem{flex:1 1 0;min-width:0;padding:5px 1px 4px;gap:2px;font-size:9.5px;line-height:1.18;letter-spacing:0;text-align:center}
+.navitem span{display:block;width:100%;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none}
+.navitem svg{width:20px;height:20px;flex:0 0 auto}
+#app{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+@media (max-width:365px){.navitem{font-size:8.7px}.navbar{height:calc(58px + env(safe-area-inset-bottom))}}
