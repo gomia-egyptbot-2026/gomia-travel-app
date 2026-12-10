@@ -2857,3 +2857,5 @@ document.addEventListener('submit', async e => {
     if (typeof DETAILS === 'object' && DETAILS) Object.keys(DETAILS).forEach(function (k) { fix(DETAILS[k] && DETAILS[k].form); });
   } catch (e) {}
 })();
+/* English wording for the combined employment-proof line. */
+;(function(){var EN='Salary certificate, proof of employment or HR letter',AR='تعريف راتب أو إثبات وظيفة أو HR letter';var f=function(a){if(!Array.isArray(a))return;for(var i=0;i<a.length;i++){var it=a[i];if(Array.isArray(it)&&it[1]===AR&&!it[3])it[3]=EN;}};try{if(typeof ALB==='object'&&ALB)Object.keys(ALB).forEach(function(k){f(ALB[k]&&ALB[k].docs);});if(typeof DETAILS==='object'&&DETAILS)Object.keys(DETAILS).forEach(function(k){f(DETAILS[k]&&DETAILS[k].form);});}catch(e){}})();
