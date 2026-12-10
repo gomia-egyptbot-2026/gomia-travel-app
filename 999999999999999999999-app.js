@@ -3622,3 +3622,31 @@ document.addEventListener('submit', async e => {
     } catch (e) { console.error('madagascar bands', e); }
   };
 })();
+
+/* ===== Trinidad and Montserrat wording, 10 December 2026 =====
+   Both claims were checked against the destinations' own pages before touching them.
+   Trinidad (homelandsecurity.gov.tt, eVisa page): the only fee published is "Multiple Entry Visa
+   800TTD", so the price we show is the multiple-entry eVisa fee and the card must say so.
+   Montserrat (immigration.ms/tourists/guide and /faqs): a combined application and processing fee
+   of US$50, an eVisa valid for travel for one year, usable for multiple entries, and most
+   applications processed within 24 hours. Our 100 is 50 plus our 50, unchanged. */
+;(function () {
+  var _prev12 = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prev12.apply(this, arguments);
+    try {
+      var tt = DETAILS['Trinidad and Tobago'];
+      if (tt) {
+        var addAr = ' الرسم المعروض هو رسم تأشيرة الدخول المتعدد الإلكترونية (800 دولار ترينيداد وتوباغو)، وهي فئة التأشيرة الإلكترونية الوحيدة المنشورة على بوابة الهجرة.';
+        var addEn = ' The fee shown is the multiple-entry eVisa fee (TTD 800), the only eVisa category published by the Immigration Division.';
+        if (tt.note && tt.note.indexOf('فئة التأشيرة الإلكترونية الوحيدة') < 0) tt.note = tt.note + addAr;
+        if (tt.noteEn && tt.noteEn.indexOf('the only eVisa category') < 0) tt.noteEn = tt.noteEn + addEn;
+      }
+      var ms = DETAILS['Montserrat'];
+      if (ms) {
+        ms.note = 'تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة، وتكون صالحة للسفر لمدة سنة من تاريخ الإصدار ويمكن استخدامها لدخول متعدد خلالها. الرسم الرسمي 50 دولارًا أمريكيًا شاملًا رسم التقديم والمعالجة، وتُعالَج معظم الطلبات خلال 24 ساعة. قد تطلب الجهة المختصة مستندات إضافية عبر البريد الإلكتروني عند الحاجة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.';
+        ms.noteEn = 'An e-visa applied for before travel, with the visa sent to your email after approval. It is valid for travel for one year from issue and can be used for multiple entries during that year. The official fee is US$50, covering the application and processing fee, and most applications are processed within 24 hours. The authority may ask for extra documents by email if needed. Ours: submitting the application and following it up. Yours: the documents listed below.';
+      }
+    } catch (e) { console.error('tt ms wording', e); }
+  };
+})();
