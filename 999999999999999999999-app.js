@@ -2899,3 +2899,63 @@ document.addEventListener('submit', async e => {
     return h.replace('<form id="feu">', box + body + '<form id="feu">');
   };
 })();
+/* SEO: per-route title, description, canonical and social tags from seo.json, plus one h1 per screen. */
+;(function () {
+  var BASE = 'https://www.gomiatravel.net';
+  var SEO = null;
+  var HOME = '#/';
+  var keyOf = function () {
+    var h = String((location.hash || window.__gomiaRoute || ''));
+    while (h.length > 1 && h.charAt(h.length - 1) === '/') h = h.slice(0, -1);
+    if (!h || h === '#') h = HOME;
+    return h;
+  };
+  var setMeta = function (attr, name, val) {
+    if (!val) return;
+    var m = document.head.querySelector('meta[' + attr + '="' + name + '"]');
+    if (!m) { m = document.createElement('meta'); m.setAttribute(attr, name); document.head.appendChild(m); }
+    if (m.getAttribute('content') !== val) m.setAttribute('content', val);
+  };
+  var setCanonical = function (href) {
+    var l = document.head.querySelector('link[rel="canonical"]');
+    if (!l) { l = document.createElement('link'); l.rel = 'canonical'; document.head.appendChild(l); }
+    if (l.getAttribute('href') !== href) l.setAttribute('href', href);
+  };
+  var promoteH1 = function () {
+    var app = document.getElementById('app');
+    if (!app || app.querySelector('h1')) return;
+    var cand = app.querySelector('.hdr-title') || app.querySelector('.brandname') || app.querySelector('.sec-title');
+    if (!cand || !cand.parentNode) return;
+    var h1 = document.createElement('h1');
+    h1.className = cand.className;
+    if (cand.getAttribute('style')) h1.setAttribute('style', cand.getAttribute('style'));
+    h1.innerHTML = cand.innerHTML;
+    cand.parentNode.replaceChild(h1, cand);
+  };
+  var apply = function () {
+    promoteH1();
+    if (!SEO) return;
+    var e = SEO[keyOf()] || SEO[HOME];
+    if (!e) return;
+    var en = LANG === 'en';
+    var title = en ? e.t_en : e.t_ar;
+    var desc = en ? e.d_en : e.d_ar;
+    var url = BASE + (e.path || '/');
+    if (title && document.title !== title) document.title = title;
+    setMeta('name', 'description', desc);
+    setMeta('property', 'og:title', title);
+    setMeta('property', 'og:description', desc);
+    setMeta('property', 'og:url', url);
+    setMeta('property', 'og:locale', en ? 'en_US' : 'ar_EG');
+    setMeta('name', 'twitter:title', title);
+    setMeta('name', 'twitter:description', desc);
+    setCanonical(url);
+  };
+  var timer = 0;
+  var schedule = function () { clearTimeout(timer); timer = setTimeout(apply, 90); };
+  fetch('seo.json').then(function (r) { return r.json(); }).then(function (d) { SEO = d; apply(); }).catch(function () {});
+  document.addEventListener('hashchange', schedule);
+  var app = document.getElementById('app');
+  if (app && window.MutationObserver) new MutationObserver(schedule).observe(app, { childList: true });
+  schedule();
+})();
