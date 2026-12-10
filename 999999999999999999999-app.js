@@ -2895,7 +2895,7 @@ document.addEventListener('submit', async e => {
     var body = LANG === 'en'
       ? '<div class="note">' + EN1 + '</div><div class="note">' + EN2 + '</div>'
       : '<div class="note">' + AR1 + '</div><div class="note">' + AR2 + '</div>';
-    h = h.replace(/<div class="note">[sS]*?</div>/, '');
+    var _i = h.indexOf('<div class="note">'); if (_i > -1) { var _j = h.indexOf('</div>', _i); if (_j > -1) h = h.slice(0, _i) + h.slice(_j + 6); }
     return h.replace('<form id="feu">', box + body + '<form id="feu">');
   };
 })();
