@@ -3680,3 +3680,37 @@ document.addEventListener('submit', async e => {
     } catch (e) { console.error('tt ms rows', e); }
   };
 })();
+
+/* ===== Trinidad and Montserrat: row notes rewritten, 10 December 2026 =====
+   The destination page prints the catalog row note (rowOf(nat, en).note), so the wording lives on
+   the row, not in DETAILS. Trinidad: the 14-working-day line is gone, because the Immigration
+   Division publishes no processing time; what stays is the product the price belongs to, the
+   multiple-entry eVisa at TTD 800, the only eVisa category they publish. Montserrat: multiple
+   entries, one year, official US$50, most applications within 24 hours. */
+;(function () {
+  var NATS14 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
+  var TT_AR = 'تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة. الرسم المعروض هو رسم تأشيرة الدخول المتعدد الإلكترونية (800 دولار ترينيداد وتوباغو)، وهي فئة التأشيرة الإلكترونية الوحيدة المنشورة على بوابة الهجرة. تُشترط جواز سفر ساري ستة أشهر على الأقل من تاريخ الوصول، وصورة شخصية رقمية بخلفية بيضاء، وإثبات قدرة مالية، وتعريف راتب أو خطاب من جهة العمل لا يزيد عمره على ثلاثة أشهر. مدة الإقامة تُحدَّد في الموافقة، والقرار النهائي للدخول لدى ضابط الهجرة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.';
+  var TT_EN = 'A multiple-entry eVisa applied for before travel, with the visa sent to your email after approval. The fee shown is the multiple-entry eVisa fee (TTD 800), the only eVisa category published by the Immigration Division. A passport valid for at least six months from arrival, a digital photo on a white background, proof of funds and an employment letter no older than three months are required. The stay is set in the approval, and entry is decided by the immigration officer. Ours: submitting the application and following it up. Yours: the documents listed below.';
+  var MS_AR = 'تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة، وتكون صالحة للسفر لمدة سنة من تاريخ الإصدار ويمكن استخدامها لدخول متعدد خلالها. الرسم الرسمي 50 دولارًا أمريكيًا شاملًا رسم التقديم والمعالجة، وتُعالَج معظم الطلبات خلال 24 ساعة. قد تطلب الجهة المختصة مستندات إضافية عبر البريد الإلكتروني عند الحاجة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.';
+  var MS_EN = 'A multiple-entry e-visa applied for before travel, with the visa sent to your email after approval. It is valid for travel for one year from issue and can be used for multiple entries during that year. The official fee is US$50, covering the application and processing fee, and most applications are processed within 24 hours. The authority may ask for extra documents by email if needed. Ours: submitting the application and following it up. Yours: the documents listed below.';
+  var _prev14 = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prev14.apply(this, arguments);
+    try {
+      NATS14.forEach(function (nat) {
+        var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          if (r.en === 'Trinidad and Tobago') { r.note = TT_AR; r.noteEn = TT_EN; }
+          if (r.en === 'Montserrat') { r.note = MS_AR; r.noteEn = MS_EN; }
+        }
+      });
+      if (DETAILS['Trinidad and Tobago']) {
+        DETAILS['Trinidad and Tobago'].time = 'يُرسَل التأشير بالبريد الإلكتروني بعد الموافقة، ولا تنشر إدارة الهجرة مدة معالجة محددة';
+      }
+      if (DETAILS['Montserrat']) {
+        DETAILS['Montserrat'].time = 'تُعالَج معظم الطلبات خلال 24 ساعة، ويُرسَل التأشير بالبريد الإلكتروني بعد الموافقة';
+      }
+    } catch (e) { console.error('tt ms rows 14', e); }
+  };
+})();
