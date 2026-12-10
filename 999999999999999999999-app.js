@@ -2876,3 +2876,26 @@ document.addEventListener('submit', async e => {
     return p;
   };
 })();
+/* EU appointments: the owner's copy, verbatim, and the flat tourism price (5,000 EGP) on the home card. */
+;(function () {
+  var origHome = vHome;
+  vHome = function () {
+    var h = origHome();
+    var price = '<div style="font-size:11px;font-weight:800;color:#0B4F3F;line-height:1.5">' + (LANG === 'en' ? 'Tourism: EGP 5,000' : 'سياحة: 5,000 جنيه') + '</div>';
+    return h.replace('<span class="sbtn">احجز موعدك</span>', price + '<span class="sbtn">احجز موعدك</span>');
+  };
+  var AR1 = 'موعد تأشيرة السياحة ٥٠٠٠ جنيه مصري، ويتم إرسال رسوم الموعد مع صورة الجواز وموعد السفر التقريبي، وتحديد الدولة المراد حجز الموعد لها، وتحديد مكان التقديم.';
+  var AR2 = 'أما مواعيد تأشيرات العمل فيتم التحديد بعد الاستعلام من المواعيد المتاحة لدى السفارة.';
+  var EN1 = 'A tourist visa appointment costs EGP 5,000. The appointment fee is sent with a copy of the passport, the approximate travel date, the country the appointment is for, and the submission location.';
+  var EN2 = 'Work visa appointments are set only after we check the slots available at the embassy.';
+  var origEU = vEU;
+  vEU = function () {
+    var h = origEU();
+    var box = '<div class="pricebox" style="margin-bottom:10px"><span>' + (LANG === 'en' ? 'Tourism' : 'سياحة') + '</span><b>' + (LANG === 'en' ? 'EGP 5,000' : '5,000 جنيه') + '</b></div>';
+    var body = LANG === 'en'
+      ? '<div class="note">' + EN1 + '</div><div class="note">' + EN2 + '</div>'
+      : '<div class="note">' + AR1 + '</div><div class="note">' + AR2 + '</div>';
+    h = h.replace(/<div class="note">[sS]*?</div>/, '');
+    return h.replace('<form id="feu">', box + body + '<form id="feu">');
+  };
+})();
