@@ -2959,3 +2959,50 @@ document.addEventListener('submit', async e => {
   if (app && window.MutationObserver) new MutationObserver(schedule).observe(app, { childList: true });
   schedule();
 })();
+/* Home page: explainer video block between the exhibitions card and the four squares. */
+;(function () {
+  var VID_SRC = 'https://gomia-video.gomiatraveltirana.workers.dev/gomia-albania-visa-explainer.mp4';
+  var WATCH = 'https://video.gomiatravel.net/';
+  var POSTER = 'video-poster.jpg';
+  var CSS = '.vidcard{margin:0 0 12px}'
+    + '.vidcap{font-size:13px;font-weight:800;color:#0B4F3F;text-align:center;margin:0 0 9px}'
+    + '.vidframe{position:relative;height:min(440px,62vh);aspect-ratio:9/16;width:auto;max-width:100%;margin:0 auto;border-radius:14px;overflow:hidden;background:#0A3D31;box-shadow:0 3px 12px rgba(11,79,63,.16)}'
+    + '.vidframe img,.vidframe video{width:100%;height:100%;object-fit:cover;display:block}'
+    + '.vidplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:rgba(10,61,49,.14);cursor:pointer;padding:0}'
+    + '.vidplay i{width:66px;height:66px;border-radius:50%;background:#C9A961;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.28)}'
+    + '.vidplay i::after{content:"";display:block;width:0;height:0;border-left:21px solid #0A3D31;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:6px}'
+    + '.vidlink{display:inline-block;margin:9px 0 0;font-size:12.5px;font-weight:700;color:#0B4F3F;text-decoration:underline}';
+  var origHome = vHome;
+  vHome = function () {
+    var h = origHome();
+    var cap = LANG === 'en' ? 'Watch how we work' : 'شاهد كيف نعمل';
+    var lnk = LANG === 'en' ? 'Open the video page' : 'شاهد على صفحة الفيديو';
+    var block = '<div class="card vidcard" style="text-align:center"><div class="vidcap">' + cap + '</div>'
+      + '<div class="vidframe"><img src="' + POSTER + '" alt="" loading="lazy" decoding="async">'
+      + '<button class="vidplay" type="button" aria-label="' + cap + '"><i></i></button></div>'
+      + '<a class="vidlink" href="' + WATCH + '" target="_blank" rel="noopener">' + lnk + '</a></div>';
+    return h.replace('<div class="squares">', block + '<div class="squares">');
+  };
+  if (!document.querySelector('style[data-vid]')) {
+    var st = document.createElement('style');
+    st.setAttribute('data-vid', '1');
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.vidplay') : null;
+    if (!b) return;
+    var fr = b.parentNode;
+    var v = document.createElement('video');
+    v.src = VID_SRC;
+    v.controls = true;
+    v.autoplay = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('poster', POSTER);
+    v.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;background:#0A3D31';
+    fr.innerHTML = '';
+    fr.appendChild(v);
+    v.play().catch(function () {});
+  });
+})();
