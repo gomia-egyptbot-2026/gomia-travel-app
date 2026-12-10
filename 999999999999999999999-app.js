@@ -3506,3 +3506,53 @@ document.addEventListener('submit', async e => {
     } catch (e) { console.error('prices 7', e); }
   };
 })();
+
+/* ===== Albania itemised price card, 10 December 2026 =====
+   Owner's documented offer, as the parent set it: invitation USD 50 + application service USD 30
+   (= the USD 80 the visa list already shows), then the government embassy fee on top, which
+   varies by nationality and is non-refundable. The hand-set all-in totals for the three
+   nationalities that have them (117.11, 77.06, 80) are shown unchanged as one number. */
+;(function () {
+  function alLine(l, v, strong) {
+    return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0' +
+      (strong ? ';border-top:1px solid #E6EAF5;margin-top:4px;font-weight:700' : '') + '"><span>' + l + '</span><b>' + v + '</b></div>';
+  }
+  var _vDest8 = vDest;
+  vDest = function (en) {
+    var html = _vDest8.apply(this, arguments);
+    try {
+      if (en !== 'Albania' || typeof html !== 'string') return html;
+      var allIn = retailNatOf('Albania');
+      if (allIn == null) allIn = 80;
+      var nat = (typeof natLabel === 'function') ? natLabel(state.nat) : state.nat;
+      var card;
+      if (LANG === 'en') {
+        card = '<div class="card" style="border:1.5px solid #0B4F3F;background:#fff;margin-top:10px">' +
+          '<div class="sec-title" style="margin-top:0">Price breakdown</div>' +
+          alLine('Albania tourist invitation', '$50') +
+          alLine('E-visa application service', '$30') +
+          alLine('Our services, total', '$80', true) +
+          '<div class="small" style="margin-top:8px">The embassy fee is a government fee paid separately. It varies by nationality: EUR 35 for Egyptian nationals and EUR 20 to 80 for the other nationalities, and it is non-refundable.</div>' +
+          '<div style="margin-top:10px;background:#F6F0E1;border:1px solid #C9A961;border-radius:10px;padding:10px">' +
+          '<div class="small" style="font-weight:700;color:#0A3D31">Your total as ' + nat + ': $' + allIn + '</div>' +
+          '<div class="small">One figure covering our services, with the government embassy fee paid separately. We confirm it before anything is paid.</div></div></div>';
+      } else {
+        card = '<div class="card" style="border:1.5px solid #0B4F3F;background:#fff;margin-top:10px">' +
+          '<div class="sec-title" style="margin-top:0">تفاصيل السعر</div>' +
+          alLine('دعوة ألبانيا السياحية', '$50') +
+          alLine('خدمة تقديم طلب التأشيرة الإلكترونية', '$30') +
+          alLine('إجمالي خدماتنا', '$80', true) +
+          '<div class="small" style="margin-top:8px">رسم السفارة حكومي ويُدفع على حدة، ويختلف بحسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو للجنسيات الأخرى، وهو غير مسترد.</div>' +
+          '<div style="margin-top:10px;background:#F6F0E1;border:1px solid #C9A961;border-radius:10px;padding:10px">' +
+          '<div class="small" style="font-weight:700;color:#0A3D31">الإجمالي لجنسيتك (' + nat + '): $' + allIn + '</div>' +
+          '<div class="small">رقم واحد يشمل خدماتنا كاملة، ورسم السفارة الحكومي يُدفع على حدة. نؤكد المبلغ قبل أي دفع.</div></div></div>';
+      }
+      var replaced = html.replace(/<div class="price-pending">[^<]*<\/div>/, card);
+      if (replaced === html) {
+        var box = '<div class="pricebox"><span>شامل كل الرسوم</span><b>$' + allIn + '</b></div>';
+        replaced = html.replace(/<div class="pricebox">[\s\S]*?<\/div>/, box + card);
+      }
+      return replaced;
+    } catch (e) { console.error('albania card', e); return html; }
+  };
+})();
