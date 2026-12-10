@@ -2840,3 +2840,20 @@ document.addEventListener('submit', async e => {
   const msg = new FormData(e.target).get('msg'); const { error } = await sb.from('chat_messages').insert({ session_id: OCHAT.id, sender: 'o', body: String(msg).slice(0, 1000) });
   if (error) { const rls = /row-level security/i.test(error.message); return toast(rls ? 'انتهت صلاحية الدخول: سجّل الدخول من جديد من صفحة المالك ثم ابعت الرد تاني.' : error.message); } e.target.reset();
 }, true);
+/* Documents step: where employment proof is required, accept a salary certificate, proof of employment or an HR letter. Countries without that requirement are untouched. */
+;(function () {
+  var AR = 'تعريف راتب أو إثبات وظيفة أو HR letter';
+  var EN = 'Salary certificate, proof of employment or HR letter';
+  var SET = { 'تعريف راتب': 1, 'تعريف راتب أو خطاب من جهة العمل': 1, 'خطاب من جهة العمل': 1, 'خطاب من جهة العمل (HR)': 1 };
+  var fix = function (arr) {
+    if (!Array.isArray(arr)) return;
+    for (var i = 0; i < arr.length; i++) {
+      var it = arr[i];
+      if (Array.isArray(it) && typeof it[1] === 'string' && SET[it[1].trim()]) { it[1] = AR; if (it[3]) it[3] = EN; }
+    }
+  };
+  try {
+    if (typeof ALB === 'object' && ALB) Object.keys(ALB).forEach(function (k) { fix(ALB[k] && ALB[k].docs); });
+    if (typeof DETAILS === 'object' && DETAILS) Object.keys(DETAILS).forEach(function (k) { fix(DETAILS[k] && DETAILS[k].form); });
+  } catch (e) {}
+})();
