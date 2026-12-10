@@ -2859,3 +2859,20 @@ document.addEventListener('submit', async e => {
 })();
 /* English wording for the combined employment-proof line. */
 ;(function(){var EN='Salary certificate, proof of employment or HR letter',AR='تعريف راتب أو إثبات وظيفة أو HR letter';var f=function(a){if(!Array.isArray(a))return;for(var i=0;i<a.length;i++){var it=a[i];if(Array.isArray(it)&&it[1]===AR&&!it[3])it[3]=EN;}};try{if(typeof ALB==='object'&&ALB)Object.keys(ALB).forEach(function(k){f(ALB[k]&&ALB[k].docs);});if(typeof DETAILS==='object'&&DETAILS)Object.keys(DETAILS).forEach(function(k){f(DETAILS[k]&&DETAILS[k].form);});}catch(e){}})();
+/* Documents step (authoritative): where employment proof is required, accept a salary certificate, proof of employment or an HR letter. Applied when the step renders, so data merged in after load is covered too. Countries without that requirement are untouched. */
+;(function () {
+  var AR = 'تعريف راتب أو إثبات وظيفة أو HR letter';
+  var EN = 'Salary certificate, proof of employment or HR letter';
+  var MAP = { 'تعريف راتب': 1, 'تعريف راتب أو خطاب من جهة العمل': 1, 'خطاب من جهة العمل': 1, 'خطاب من جهة العمل (HR)': 1 };
+  var orig = productFor;
+  productFor = function (kind, en) {
+    var p = orig(kind, en);
+    if (p && Array.isArray(p.docs)) {
+      for (var i = 0; i < p.docs.length; i++) {
+        var it = p.docs[i];
+        if (Array.isArray(it) && typeof it[1] === 'string' && MAP[it[1].trim()]) { it[1] = AR; it[3] = EN; }
+      }
+    }
+    return p;
+  };
+})();
