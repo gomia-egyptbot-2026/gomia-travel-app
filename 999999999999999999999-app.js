@@ -3650,3 +3650,33 @@ document.addEventListener('submit', async e => {
     } catch (e) { console.error('tt ms wording', e); }
   };
 })();
+
+/* ===== Trinidad and Montserrat card notes, 10 December 2026 (rows, not DETAILS) =====
+   The destination card prints the row note, and DETAILS for these two carries no note at all,
+   so the wording has to land on the catalog rows. Trinidad: name the product the price belongs
+   to (the multiple-entry eVisa at TTD 800, the only category the Immigration Division publishes).
+   Montserrat: multiple entries, one year, US$50 official fee, most applications within 24 hours. */
+;(function () {
+  var NATS13 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
+  var TT_AR = ' الرسم المعروض هو رسم تأشيرة الدخول المتعدد الإلكترونية (800 دولار ترينيداد وتوباغو)، وهي فئة التأشيرة الإلكترونية الوحيدة المنشورة على بوابة الهجرة.';
+  var TT_EN = ' The fee shown is the multiple-entry eVisa fee (TTD 800), the only eVisa category published by the Immigration Division.';
+  var MS_AR = 'تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة، وتكون صالحة للسفر لمدة سنة من تاريخ الإصدار ويمكن استخدامها لدخول متعدد خلالها. الرسم الرسمي 50 دولارًا أمريكيًا شاملًا رسم التقديم والمعالجة، وتُعالَج معظم الطلبات خلال 24 ساعة. قد تطلب الجهة المختصة مستندات إضافية عبر البريد الإلكتروني عند الحاجة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.';
+  var MS_EN = 'An e-visa applied for before travel, with the visa sent to your email after approval. It is valid for travel for one year from issue and can be used for multiple entries during that year. The official fee is US$50, covering the application and processing fee, and most applications are processed within 24 hours. The authority may ask for extra documents by email if needed. Ours: submitting the application and following it up. Yours: the documents listed below.';
+  var _prev13 = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prev13.apply(this, arguments);
+    try {
+      NATS13.forEach(function (nat) {
+        var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          if (r.en === 'Trinidad and Tobago') {
+            if (r.note && r.note.indexOf('فئة التأشيرة الإلكترونية الوحيدة') < 0) r.note = r.note + TT_AR;
+            if (r.noteEn && r.noteEn.indexOf('the only eVisa category') < 0) r.noteEn = r.noteEn + TT_EN;
+          }
+          if (r.en === 'Montserrat') { r.note = MS_AR; r.noteEn = MS_EN; }
+        }
+      });
+    } catch (e) { console.error('tt ms rows', e); }
+  };
+})();
