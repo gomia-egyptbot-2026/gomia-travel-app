@@ -247,6 +247,596 @@
   "Cambodia": {
     "usd": 36,
     "src": "https://recvn.mfaic.gov.kh/ConsularServices",
+    "note": "رسوم التأشيرة الإلكترونية الرسمية 36 دولارًا (30 دولارًا رسم التأشيرة و6 دولارات خدمة المنصة) عبر وزارة الخارجية الكمبودية.",
+    "checked": "2026-12-03",
+    "total": 86
+  },
+  "Seychelles": {
+    "usd": 12,
+    "src": "https://mfa.gov.sc/travelling-to-seychelles/",
+    "note": "تصريح السفر الإلكتروني 10.90 يورو، محول بسعر 0.921906 يورو للدولار بتاريخ 2026-12-03 ومقرب لأعلى",
+    "checked": "2026-12-03"
+  },
+  "Ecuador": {
+    "usd": 80,
+    "src": "https://www.gob.ec/mremh/tramites/concesion-visa-visitante-temporal-turista-90-dias",
+    "note": "طلب 50 + إصدار 30 دولار",
+    "checked": "2026-12-03"
+  },
+  "Anguilla": {
+    "usd": 140,
+    "src": "https://www.gov.ai/service/immigration--labour-visas--travel",
+    "note": "رسم دخول مرة واحدة 140 دولار",
+    "checked": "2026-12-03"
+  },
+  "Armenia": {
+    "usd": 39,
+    "tiers": [
+      {
+        "k": "21",
+        "ar": "تأشيرة 21 يوم",
+        "usd": 8
+      },
+      {
+        "k": "120",
+        "ar": "تأشيرة 120 يوم",
+        "usd": 39
+      }
+    ],
+    "src": "https://www.mfa.am/en/fees",
+    "note": "21 يوم 8 دولار، 120 يوم 39 دولار (رسوم 2026 الرسمية)",
+    "checked": "2026-12-04"
+  },
+  "Botswana": {
+    "usd": 30,
+    "src": "https://gov.bw/visa-applications/visa-application-tourism-visa",
+    "note": "دخول واحد حتى شهر",
+    "checked": "2026-12-03"
+  },
+  "Guyana": {
+    "usd": 25,
+    "src": "https://www.minfor.gov.gy/sites/default/files/2025-04/New_Immigration_Procedures_Visa_Fees_2.pdf",
+    "note": "",
+    "checked": "2026-12-03"
+  },
+  "Liberia": {
+    "usd": 103,
+    "src": "https://www.visaonarrival.lis.gov.lr/",
+    "note": "102.5 دولار مقربة لأعلى",
+    "checked": "2026-12-03"
+  },
+  "Malawi": {
+    "usd": 50,
+    "src": "https://evisa.gov.mw/faq",
+    "note": "دخول واحد",
+    "checked": "2026-12-03"
+  },
+  "Montserrat": {
+    "usd": 50,
+    "src": "https://www.immigration.ms/faqs",
+    "note": "",
+    "checked": "2026-12-03"
+  },
+  "Myanmar": {
+    "usd": 50,
+    "src": "https://evisa.moip.gov.mm/home/visaprocessfee",
+    "note": "تأشيرة سياحة إلكترونية",
+    "checked": "2026-12-03"
+  },
+  "Somalia": {
+    "usd": 50,
+    "src": "https://moi.gov.so/tourism.php",
+    "note": "سياحة 30 يوم",
+    "checked": "2026-12-03"
+  },
+  "Suriname": {
+    "usd": 50,
+    "src": "https://gov.sr",
+    "note": "دخول واحد (ورسم VFS 8 دولار منفصل)",
+    "checked": "2026-12-03"
+  },
+  "Tajikistan": {
+    "usd": 30,
+    "src": "https://consular.tj/en/pages/e-visa/",
+    "note": "دخول واحد",
+    "checked": "2026-12-03"
+  },
+  "Uganda": {
+    "usd": 50,
+    "src": "https://www.immigration.go.ug/services/tourist-visa",
+    "note": "",
+    "checked": "2026-12-03"
+  },
+  "Zimbabwe": {
+    "usd": 30,
+    "src": "https://www.zimimmigration.gov.zw/?page_id=6958",
+    "note": "دخول واحد",
+    "checked": "2026-12-03"
+  },
+  "Zambia": {
+    "usd": 25,
+    "src": "https://www.zambiaimmigration.gov.zm/for-visitors/",
+    "note": "دخول واحد",
+    "checked": "2026-12-03"
+  },
+  "South Africa": {
+    "usd": 36,
+    "src": "https://www.saembassy.org/visas/civic_immigration/consularfees/",
+    "note": "رسم السفارة",
+    "checked": "2026-12-03"
+  },
+  "Democratic Republic of the Congo": {
+    "usd": 300,
+    "src": "https://evisa.gouv.cd",
+    "note": "250 + 50 رسوم إدارية",
+    "checked": "2026-12-03"
+  },
+  "Ethiopia": {
+    "usd": 62,
+    "src": "https://www.evisa.gov.et/information/tourist",
+    "note": "30 يوم (90 يوم 152 دولار)",
+    "checked": "2026-12-03"
+  },
+  "Serbia": {
+    "usd": 98,
+    "src": "https://welcometoserbia.gov.rs/media/stranica-pomoc/visa-c-eng.pdf",
+    "note": "رسوم التأشيرة C يورو 90 (بالدينار حسب سعر البنك الوطني الصربي). محولة 90/0.921906 = 97.62 دولار مقربة لأعلى، سعر open.er-api.com بتاريخ 2026-12-03",
+    "nats": [
+      "مصري"
+    ],
+    "checked": "2026-12-03"
+  },
+  "Moldova": {
+    "usd": 66,
+    "src": "https://www.evisa.gov.md/Info/TaxeViza",
+    "note": "رسوم تأشيرة الإقامة القصيرة (النوع C) يورو 60. محولة 60/0.921906 = 65.08 دولار مقربة لأعلى، سعر open.er-api.com بتاريخ 2026-12-03",
+    "nats": [
+      "مصري"
+    ],
+    "checked": "2026-12-03"
+  },
+  "South Korea": {
+    "usd": 40,
+    "usd_max": 90,
+    "src": "https://overseas.mofa.go.kr/us-en/brd/m_4502/view.do?seq=715889",
+    "note": "رسوم رسمية 40-90 دولار حسب نوع التأشيرة",
+    "checked": "2026-12-04"
+  },
+  "Canada": {
+    "usd": 130,
+    "src": "https://ircc.canada.ca/english/information/fees/fees.asp",
+    "note": "100 + 85 بصمات = 185 دولار كندي، بسعر بنك كندا 1.4266 في 3 ديسمبر 2026",
+    "checked": "2026-12-04"
+  },
+  "Azerbaijan": {
+    "usd": 20,
+    "src": "https://mfa.gov.az/en/category/visa/state-fee",
+    "note": "رسوم الدولة الرسمية لتأشيرة الدخول الواحد 20 دولار (وزارة خارجية أذربيجان)",
+    "checked": "2026-12-04"
+  },
+  "Pakistan": {
+    "usd": 25,
+    "nats": [
+      "مصري"
+    ],
+    "src": "https://www.dgip.gov.pk/visa/fee.php",
+    "note": "رسوم التأشيرة الإلكترونية سياحة دخول واحد للمصريين 25 دولار (المديرية العامة للهجرة والجوازات)",
+    "checked": "2026-12-04"
+  },
+  "Madagascar": {
+    "usd": 59,
+    "tiers": [
+      {
+        "k": "15",
+        "ar": "تأشيرة حتى 15 يوم",
+        "usd": 35
+      },
+      {
+        "k": "30",
+        "ar": "تأشيرة 16-30 يوم",
+        "usd": 41
+      },
+      {
+        "k": "60",
+        "ar": "تأشيرة 31-60 يوم",
+        "usd": 47
+      },
+      {
+        "k": "90",
+        "ar": "تأشيرة 61-90 يوم",
+        "usd": 59
+      }
+    ],
+    "src": "https://evisamada-mg.com/en/info/about",
+    "note": "رسوم التأشيرة الإلكترونية حسب المدة: 35 / 41 / 47 / 59 دولار",
+    "checked": "2026-12-04"
+  },
+  "Afghanistan": {
+    "usd": 132,
+    "src": "https://afghanconsulate.ae/services/applying-for-visa/",
+    "note": "تأشيرة سياحة دخول واحد: رسوم 120 دولار + رسوم خدمة 8 دولار + رسوم معالجة ~4 دولار (قنصلية أفغانستان - دبي، لغير الأمريكيين)",
+    "checked": "2026-12-04"
+  },
+  "Gabon": {
+    "usd": 92,
+    "local": "EUR 85 (70 + 15 رسوم ملف)",
+    "rate": "1 USD = 0.924132 EUR",
+    "rate_src": "https://open.er-api.com/v6/latest/USD",
+    "rate_date": "2026-12-04",
+    "src": "https://evisa.dgdi.ga/",
+    "note": "تأشيرة دخول واحد من شهر إلى 3 أشهر 70 يورو + 15 يورو رسوم معالجة الملف، مقربة لفوق",
+    "checked": "2026-12-04"
+  },
+  "Cameroon": {
+    "usd": 165,
+    "local": "XAF 100,000",
+    "rate": "1 USD = 606.185064 XAF",
+    "rate_src": "https://open.er-api.com/v6/latest/USD",
+    "rate_date": "2026-12-04",
+    "src": "https://www.diplocam.cm/e-visa/",
+    "note": "تأشيرة إقامة قصيرة عادية (6 أشهر) 100,000 فرنك وسط إفريقيا (وزارة العلاقات الخارجية)",
+    "checked": "2026-12-04"
+  },
+  "Equatorial Guinea": {
+    "usd": 75,
+    "src": "https://equatorialguinea-evisa.com/tourist-visa.html",
+    "note": "رسوم التأشيرة 50 دولار + رسوم خدمة VFS 25 دولار",
+    "checked": "2026-12-04"
+  },
+  "Côte d'Ivoire": {
+    "usd": 79,
+    "src": "https://snedai.com/e-visa/",
+    "note": "رسوم رسمية 73 يورو شامل الرسوم البنكية (تأشيرة 3 أشهر متعددة الدخول)، محوّلة بسعر صرف 4 ديسمبر 2026",
+    "checked": "2026-12-04"
+  },
+  "Burkina Faso": {
+    "usd": 55,
+    "src": "https://www.visaburkina.bf/en/entry-visas-to-burkina-faso-the-short-term-visa/",
+    "note": "رسوم رسمية 33,000 فرنك غرب أفريقيا للتأشيرة السياحية دخول واحد (يلزم حجز فندق)، محوّلة بسعر صرف 4 ديسمبر 2026",
+    "checked": "2026-12-04"
+  },
+  "Trinidad and Tobago": {
+    "usd": 119,
+    "src": "https://homelandsecurity.gov.tt/divisions/immigrationdivision/evisa-online/",
+    "note": "رسوم رسمية 800 دولار ترينيداد (دخول متعدد)، محوّلة بسعر صرف 4 ديسمبر 2026",
+    "checked": "2026-12-04"
+  },
+  "Namibia": {
+    "usd": 90,
+    "src": "https://eservices.mhaiss.gov.na/form/FactSheetVisaRequirementstoNamibia.pdf",
+    "note": "رسوم رسمية 1,600 دولار ناميبي (حوالي 90 دولارًا حسب الوثيقة الرسمية)",
+    "checked": "2026-12-04"
+  },
+  "Togo": {
+    "usd": 108,
+    "tiers": [
+      {
+        "k": "15s",
+        "ar": "1 إلى 15 يوم دخول واحد",
+        "usd": 42
+      },
+      {
+        "k": "15m",
+        "ar": "1 إلى 15 يوم دخول متعدد",
+        "usd": 58
+      },
+      {
+        "k": "30",
+        "ar": "16 إلى 30 يوم",
+        "usd": 75
+      },
+      {
+        "k": "90",
+        "ar": "31 إلى 90 يوم",
+        "usd": 108
+      }
+    ],
+    "src": "https://neo.voyage.gouv.tg/about",
+    "note": "رسوم رسمية 25,000 / 35,000 / 45,000 / 65,000 فرنك غرب أفريقيا حسب المدة، محوّلة بسعر صرف 4 ديسمبر 2026",
+    "checked": "2026-12-04"
+  },
+  "Bhutan": {
+    "usd": 40,
+    "src": "https://www.visit.doi.gov.bt/help/faq",
+    "note": "رسوم التأشيرة الرسمية 40 دولارًا للشخص، ورسوم التنمية المستدامة (SDF) الإلزامية منفصلة ويدفعها المسافر (200 دولار للشخص في الليلة، أو 100 دولار بخصم 50% للمدفوعين بالدولار حتى 31 أغسطس 2027)",
+    "checked": "2026-12-04"
+  },
+  "Laos": {
+    "usd": 50,
+    "src": "https://laoevisa.gov.la/fee-calculator",
+    "note": "رسوم التأشيرة الإلكترونية الرسمية للجواز المصري 50 دولارًا للشخص (لا تشمل رسوم البنك)",
+    "checked": "2026-12-04"
+  },
+  "Kyrgyzstan": {
+    "usd": 186,
+    "src": "https://www.evisa.e-gov.kg/step_1.php",
+    "note": "رسوم التأشيرة السياحية الرسمية: دخول واحد 51.50 دولارًا، متعدد الدخول 61.80 دولارًا، ومع المراجعة المستعجلة (يومين عمل) حتى 185.40 دولارًا. السعر المعروض يعتمد على أعلى رسم",
+    "checked": "2026-12-04"
+  },
+  "Fiji": {
+    "usd": 81,
+    "src": "https://www.immigration.gov.fj/application-forms-publications-fees/",
+    "note": "رسوم التأشيرة الرسمية: دخول واحد 93 دولار فيجي، متعدد الدخول 185 دولار فيجي (حوالي 80 دولارًا أمريكيًا). السعر المعروض يعتمد على أعلى رسم",
+    "checked": "2026-12-04"
+  },
+  "Oman": {
+    "usd": 52.02,
+    "total": 102.02,
+    "note": "الرسوم الرسمية + 50 دولار خدمة جوميا (تسعير مؤكد من مراجعة البيانات الرسمية، 6 ديسمبر 2026)",
+    "checked": "2026-12-06"
+  },
+  "Hong Kong": {
+    "usd": 42.12,
+    "total": 92.12,
+    "note": "الرسوم الرسمية + 50 دولار خدمة جوميا (تسعير مؤكد من مراجعة البيانات الرسمية، 6 ديسمبر 2026)",
+    "checked": "2026-12-06"
+  },
+  "Macao": {
+    "usd": 24.79,
+    "total": 74.79,
+    "note": "الرسوم الرسمية + 50 دولار خدمة جوميا (تسعير مؤكد من مراجعة البيانات الرسمية، 6 ديسمبر 2026)",
+    "checked": "2026-12-06"
+  },
+  "Cape Verde": {
+    "usd": 93.38,
+    "total": 143.38,
+    "note": "الرسوم الرسمية + 50 دولار خدمة جوميا (تسعير مؤكد من مراجعة البيانات الرسمية، 6 ديسمبر 2026)",
+    "checked": "2026-12-06"
+  },
+  "Haiti": {
+    "usd": 10,
+    "total": 60,
+    "note": "الرسوم الرسمية + 50 دولار خدمة جوميا (تسعير مؤكد من مراجعة البيانات الرسمية، 6 ديسمبر 2026)",
+    "checked": "2026-12-06"
+  },
+  "Timor-Leste": {
+    "usd": 30,
+    "total": 80,
+    "note": "الرسوم الرسمية + 50 دولار خدمة جوميا (تسعير مؤكد من مراجعة البيانات الرسمية، 6 ديسمبر 2026)",
+    "checked": "2026-12-06"
+  },
+  "Guinea": {
+    "usd": 100,
+    "total": 150,
+    "note": "الرسوم الرسمية + 50 دولار خدمة جوميا (تسعير مؤكد من مراجعة البيانات الرسمية، 6 ديسمبر 2026)",
+    "checked": "2026-12-06"
+  },
+  "Australia": {
+    "usd": 164.55,
+    "total": 214.55,
+    "note": "الرسوم الرسمية + 50 دولار خدمة جوميا (تسعير مؤكد من مراجعة البيانات الرسمية، 6 ديسمبر 2026)",
+    "checked": "2026-12-06"
+  },
+  "Tuvalu": {
+    "usd": 65.82,
+    "total": 115.82,
+    "note": "الرسوم الرسمية + 50 دولار خدمة جوميا (تسعير مؤكد من مراجعة البيانات الرسمية، 6 ديسمبر 2026)",
+    "checked": "2026-12-06"
+  },
+  "Marshall Islands": {
+    "usd": 100,
+    "total": 150,
+    "nats": [
+      "جزائري"
+    ],
+    "note": "رسوم رسمية 100 دولار + 50 خدمة (تأشيرة V-1). بدون رسوم للمصري واللبناني والمغربي (تأشيرة عند الوصول 90 يومًا).",
+    "src": "https://rmiimmigration.org/wp-content/uploads/2026/03/voa-202403.pdf",
+    "checked": "2026-12-06"
+  }
+}
+        "en": "30-day visa - single entry",
+        "usd": 54
+      },
+      {
+        "k": "m30",
+        "ar": "تأشيرة 30 يوم - متعدد الدخول",
+        "en": "30-day visa - multiple entry",
+        "usd": 81
+      },
+      {
+        "k": "m90",
+        "ar": "تأشيرة 90 يوم - متعدد الدخول",
+        "en": "90-day visa - multiple entry",
+        "usd": 108
+      }
+    ],
+    "src": "https://www.evisa.bj/articles/costs-of-entry-visas-to-benin/8c948600-ca08-443e-bac9-33aae6583b54",
+    "note": "البوابة الرسمية: 50 يورو دخول واحد 30 يوم، 75 يورو متعدد 30 يوم، 100 يورو متعدد 90 يوم (بسعر 1.08 دولار لليورو)",
+    "checked": "2026-12-05"
+  },
+  "Burundi": {
+    "usd": 70,
+    "def": "single",
+    "tiers": [
+      {
+        "k": "single",
+        "ar": "تأشيرة دخول - شهر",
+        "en": "Entry visa - one month",
+        "usd": 70
+      },
+      {
+        "k": "multi",
+        "ar": "تأشيرة متعددة الدخول - شهر",
+        "en": "Multiple entry - one month",
+        "usd": 90
+      }
+    ],
+    "src": "https://tourisme.gov.bi/en/visa_/",
+    "note": "الموقع الرسمي للسياحة: دخول 70 دولار شهريا، متعدد الدخول 90 دولار شهريا، عبور 40 دولار",
+    "checked": "2026-12-05"
+  },
+  "Saint Kitts and Nevis": {
+    "usd": 100,
+    "src": "https://www.embassydc.gov.kn/faqs/",
+    "note": "سفارة سانت كيتس ونيفيس: التأشيرة الإلكترونية 100 دولار",
+    "checked": "2026-12-05"
+  },
+  "Qatar": {
+    "usd": 27,
+    "src": "https://visitqatar.com/intl-en/plan-your-trip/visas",
+    "note": "منصة هيا الرسمية: رسم التأشيرة 100 ريال قطري (حوالي 27.5 دولار) للدخول الواحد",
+    "checked": "2026-12-05"
+  },
+  "Bolivia": {
+    "usd": 30,
+    "def": "v2",
+    "tiers": [
+      {
+        "k": "v2",
+        "ar": "تأشيرة سياحية - دخول واحد",
+        "en": "Tourist visa - single entry",
+        "usd": 30
+      },
+      {
+        "k": "v5",
+        "ar": "تأشيرة متعددة الدخول - سنة",
+        "en": "Multiple entry - one year",
+        "usd": 200
+      }
+    ],
+    "src": "https://embajadas.cancilleria.gob.bo/base/arancel-consular/",
+    "note": "التعريفة القنصلية الرسمية: تأشيرة سياحية V-2 بـ30 دولار، وتأشيرة متعددة الدخول سنة V-5 بـ200 دولار",
+    "checked": "2026-12-05"
+  },
+  "Antigua and Barbuda": {
+    "usd": 100,
+    "src": "https://abevisa.com/agEvisa-app/",
+    "note": "البوابة الرسمية للتأشيرة الإلكترونية: 100 دولار للدخول الواحد (تأشيرة زيارة) تظهر في صفحة المراجعة قبل الدفع",
+    "checked": "2026-12-05"
+  },
+  "Nigeria": {
+    "usd": 45,
+    "src": "https://immigration.gov.ng/wp-content/uploads/2026/04/SERVICE-LEVEL-AGREEMENT-2026_.pdf",
+    "note": "قائمة رسوم التأشيرات الرسمية لدائرة الهجرة النيجيرية (اتفاقية مستوى الخدمة، أبريل 2026): لمصر 45 دولار للدخول الواحد أو المتعدد",
+    "checked": "2026-12-05"
+  },
+  "Cuba": {
+    "usd": 81,
+    "src": "http://misiones.cubaminrex.cu/sites/default/files/formularios/editoregipto/services_for_foreigners.pdf",
+    "note": "السفارة الكوبية بالقاهرة: التأشيرة 75 يورو (تقريبا 81 دولار)",
+    "checked": "2026-12-05"
+  },
+  "Angola": {
+    "usd": 40,
+    "src": "https://www.sme.gov.ao/ao/perguntas-frequentes/evisa-english-version/",
+    "note": "الرسم الرسمي 36,600 كوانزا نقدا عند الحدود (حوالي 39.49 دولار، مقرب إلى 40)",
+    "checked": "2026-12-05"
+  },
+  "Djibouti": {
+    "usd": 23,
+    "src": "https://www.evisa.gouv.dj/applicant-api/#/faq",
+    "note": "البوابة الرسمية: تأشيرة الإقامة القصيرة (15 إلى 90 يوم) 23 دولار، والعبور (1 إلى 14 يوم) 12 دولار",
+    "checked": "2026-12-05"
+  },
+  "Sierra Leone": {
+    "usd": 50,
+    "src": "https://www.evisa.sl/#/apply",
+    "note": "نظام التأشيرة الإلكترونية الحكومي: للمصريين دخول واحد 25 دولار، متعدد الدخول 50 دولار. السعر المعروض يعتمد على أعلى رسم",
+    "checked": "2026-12-04"
+  },
+  "Vanuatu": {
+    "usd": 43,
+    "src": "https://immigration.gov.vu/visit/",
+    "note": "رسوم طلب التأشيرة السياحية الرسمية 5,150 فاتو فانواتو (حوالي 42.1 دولار). التأشيرة السياحية للدول غير المعفاة",
+    "checked": "2026-12-04"
+  },
+  "Georgia": {
+    "usd": 20,
+    "src": "https://www.evisa.gov.ge/GeoVisa/en/Home/FAQ",
+    "note": "رسوم رسمية 20 دولار + 2% رسوم خدمة بوابة الدفع",
+    "checked": "2026-12-03"
+  },
+  "Uzbekistan": {
+    "usd": 20,
+    "src": "https://www.uzbekconsulny.org/page/658?language=en",
+    "note": "رسوم قنصلية رسمية 20 دولار (قنصلية أوزبكستان)",
+    "checked": "2026-12-03"
+  },
+  "Kenya": {
+    "usd": 30,
+    "src": "https://evisa.go.ke/eligibility",
+    "note": "Standard eTA دخول واحد",
+    "checked": "2026-12-03"
+  },
+  "Sri Lanka": {
+    "usd": 50,
+    "src": "https://www.eta.gov.lk/slvisa/visainfo/fees.jsp?locale=en_US",
+    "note": "ETA سياحة، الدول غير المعفاة وغير SAARC",
+    "checked": "2026-12-03"
+  },
+  "Tanzania": {
+    "usd": 50,
+    "src": "https://visa.immigration.go.tz/guidelines",
+    "note": "Ordinary Visa 50 USD صالحة حتى 90 يوم",
+    "checked": "2026-12-03"
+  },
+  "Indonesia": {
+    "usd": 28,
+    "local": "IDR 500,000",
+    "rate": "1 USD = 18,428.99 IDR",
+    "rate_src": "https://open.er-api.com/v6/latest/USD",
+    "rate_date": "2026-12-03",
+    "src": "https://evisa.imigrasi.go.id/front/faq/59e5c2c3-525d-485b-928b-ed25079d0fd1",
+    "note": "تأشيرة 30 يوم، محسوبة بالدولار ومقربة لفوق",
+    "checked": "2026-12-03"
+  },
+  "Jordan": {
+    "usd": 57,
+    "local": "JD 40",
+    "rate": "1 USD = 0.709 JOD",
+    "rate_src": "https://open.er-api.com/v6/latest/USD",
+    "rate_date": "2026-12-03",
+    "src": "https://www.mota.gov.jo/En/Pages/Visa_information",
+    "note": "دخول مرة واحدة لشهر عند الوصول، مقربة لفوق",
+    "checked": "2026-12-03"
+  },
+  "Thailand": {
+    "usd": 38,
+    "local": "EGP 2,000",
+    "rate": "1 USD = 54.0027 EGP",
+    "rate_src": "https://open.er-api.com/v6/latest/USD",
+    "rate_date": "2026-12-03",
+    "src": "https://cairo.thaiembassy.org/en/publicservice/68399-tourist-visa-2",
+    "nats": [
+      "مصري"
+    ],
+    "note": "رسوم السفارة التايلاندية بالقاهرة لدخول واحد، للمصريين فقط، مقربة لفوق",
+    "checked": "2026-12-03"
+  },
+  "Nepal": {
+    "usd": 125,
+    "src": "https://www.immigration.gov.np/en/post/visa-fee-and-documents-1",
+    "note": "رسوم رسمية 90 يوم دخول واحد 125 دولار (15 يوم 30، 30 يوم 50)",
+    "checked": "2026-12-03"
+  },
+  "Vietnam": {
+    "usd": 25,
+    "src": "https://english.luatvietnam.vn/circular-no-28-2026-tt-btc-dated-march-27-2026-of-the-ministry-of-finance-providing-the-rates-and-the-collection-and-remittance-of-charges-and-fees-430424-doc1.html",
+    "note": "Circular 28/2026/TT-BTC: تأشيرة دخول واحد 25 دولار (مطابق لإعلان السفارة الأمريكية)",
+    "checked": "2026-12-03"
+  },
+  "Philippines": {
+    "usd": 65,
+    "src": "https://www.philippines-egypt.com/e-visa",
+    "note": "رسوم التأشيرة الإلكترونية دخول واحد 65 دولار (سفارة الفلبين بالقاهرة)",
+    "checked": "2026-12-03"
+  },
+  "Bahamas": {
+    "usd": 160,
+    "src": "https://mofa.gov.bs/evisa-online-services/",
+    "note": "رسوم التأشيرة الرسمية للسياحة (دخول واحد) 160 دولار",
+    "checked": "2026-12-03"
+  },
+  "Colombia": {
+    "usd": 82,
+    "src": "https://www.cancilleria.gov.co/node/32855",
+    "note": "رسوم دراسة الطلب 56 دولار + رسوم التأشيرة 82 دولار (الصفحة الرسمية بتاريخ 08/06/2026)",
+    "checked": "2026-12-05",
+    "total": 132
+  },
+  "Cambodia": {
+    "usd": 36,
+    "src": "https://recvn.mfaic.gov.kh/ConsularServices",
     "note": "رسوم تأشيرة السياحة الرسمية 30 دولار (وزارة الخارجية الكمبودية)",
     "checked": "2026-12-03",
     "total": 86
