@@ -3556,3 +3556,18 @@ document.addEventListener('submit', async e => {
     } catch (e) { console.error('albania card', e); return html; }
   };
 })();
+
+/* ===== Albania: the headline must not claim the embassy fee is included, 10 December 2026 ===== */
+;(function () {
+  var _vDest9 = vDest;
+  vDest = function (en) {
+    var html = _vDest9.apply(this, arguments);
+    try {
+      if (en === 'Albania' && typeof html === 'string') {
+        html = html.replace('<span>شامل كل الرسوم</span>', '<span>إجمالي خدماتنا</span>');
+        html = html.replace('<span>All fees included</span>', '<span>Our services total</span>');
+      }
+    } catch (e) { console.error('albania label', e); }
+    return html;
+  };
+})();
