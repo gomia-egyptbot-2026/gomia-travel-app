@@ -3571,3 +3571,18 @@ document.addEventListener('submit', async e => {
     return html;
   };
 })();
+
+/* ===== Albania card: the app's .card sets white text, so the itemised rows need their own colour ===== */
+;(function () {
+  var _vDest10 = vDest;
+  vDest = function (en) {
+    var html = _vDest10.apply(this, arguments);
+    try {
+      if (en === 'Albania' && typeof html === 'string') {
+        html = html.split('background:#fff;margin-top:10px').join('background:#fff;color:#12255C;margin-top:10px');
+        html = html.split('border-radius:10px;padding:10px').join('border-radius:10px;padding:10px;color:#0A3D31');
+      }
+    } catch (e) { console.error('albania colour', e); }
+    return html;
+  };
+})();
