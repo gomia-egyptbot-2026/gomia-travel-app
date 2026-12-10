@@ -3465,3 +3465,44 @@ document.addEventListener('submit', async e => {
   </div>${nav('visas')}`;
   };
 })();
+
+/* ===== Madagascar two prices + Cambodia fee note, 10 December 2026 =====
+   Owner (via main): 91 for a stay of up to 30 days and 159 for 90 days, both on the card, each
+   line with the stay it belongs to. 91 = official 41 + our 50. 159 = official 109 + our 50.
+   Cambodia: the fee note must read 36 (30 visa + 6 platform fee), matching the 86 total. */
+;(function () {
+  var NATS12 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
+  var _prev7 = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prev7.apply(this, arguments);
+    try {
+      FEES.Madagascar = {
+        usd: 41, total: 91, def: '30',
+        tiers: [
+          { k: '30', ar: 'حتى 30 يومًا', en: 'up to 30 days', usd: 41 },
+          { k: '90', ar: 'حتى 90 يومًا', en: 'up to 90 days', usd: 109 }
+        ],
+        src: 'https://evisamada-mg.com/en/info/about',
+        note: 'الرسم الرسمي 41 دولارًا لتأشيرة حتى 30 يومًا، و109 دولارات لتأشيرة حتى 90 يومًا. سعرنا 91 دولارًا و159 دولارًا على الترتيب، شاملًا كل الرسوم.',
+        checked: '2026-12-10'
+      };
+      NATS12.forEach(function (nat) {
+        var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].en === 'Madagascar') {
+            rows[i].st = 'تأشيرة إلكترونية';
+            rows[i].stay = 'حتى 30 يومًا بـ 91 دولارًا، أو 90 يومًا بـ 159 دولارًا';
+            rows[i].stay_en = 'up to 30 days for $91, or 90 days for $159';
+            rows[i].cond = false;
+          }
+        }
+      });
+      FEES.Cambodia = Object.assign({}, FEES.Cambodia || {}, {
+        usd: 36, total: 86,
+        src: 'https://recvn.mfaic.gov.kh/ConsularServices',
+        note: 'رسوم التأشيرة الإلكترونية الرسمية 36 دولارًا (30 دولارًا رسم التأشيرة و6 دولارات خدمة المنصة) عبر وزارة الخارجية الكمبودية.',
+        checked: '2026-12-10'
+      });
+    } catch (e) { console.error('prices 7', e); }
+  };
+})();
