@@ -2961,7 +2961,7 @@ document.addEventListener('submit', async e => {
 })();
 /* Home page: explainer video block between the exhibitions card and the four squares. */
 ;(function () {
-  var VID_SRC = 'gomia-albania-visa-explainer.mp4';
+  var VID_SRC = 'https://gomia-video.gomiatraveltirana.workers.dev/gomia-albania-visa-explainer.mp4';
   var WATCH = 'https://video.gomiatravel.net/';
   var POSTER = 'video-poster.jpg';
   var CSS = '.vidcard{margin:0 0 12px}'
