@@ -2905,7 +2905,7 @@ document.addEventListener('submit', async e => {
   var SEO = null;
   var HOME = '/';
   var keyOf = function () {
-    var h = String((location.hash || window.__gomiaRoute || '')); if (h.charAt(0) === '#') h = h.slice(1);
+    var h = String((location.hash || window.__gomiaRoute || '')); if (h.charAt(0) === '#') h = h.slice(1); try { h = decodeURIComponent(h); } catch (e) {}
     while (h.length > 1 && h.charAt(h.length - 1) === '/') h = h.slice(0, -1);
     if (!h || h === '#') h = HOME;
     return h;
