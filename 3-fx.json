@@ -1,0 +1,7 @@
+{
+  "usdEgp": 54.29,
+  "eurEgp": 59.1707,
+  "asOf": "2026-12-11",
+  "source": "CIB",
+  "note": "USD and EUR selling rates published by CIB Egypt on 11 December 2026. Update these values in this one file; every EGP line on the site and in the app is computed from them."
+}
