@@ -71,5 +71,9 @@ footer a{color:var(--green2)}
 </article>
 </main>
 <footer>Gomia Travel، Rruga e Barrikadave Nr. 2/3-N2، تيرانا 1054، ألبانيا · <a href="https://wa.me/20106822064">واتساب +20106822064</a> · <a href="mailto:info@gomiatravel.net">info@gomiatravel.net</a> · <a href="/">الصفحة الرئيسية</a></footer>
+<script>/* every number a client reads is shown in Western digits */
+(function(){function w(t){return t.replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(c){var k=c.charCodeAt(0);return String(k>=0x06F0?k-0x06F0:k-0x0660);});}
+function run(){var tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n;while((n=tw.nextNode())){var p=n.parentElement;if(!p)continue;var g=p.tagName;if(g==='SCRIPT'||g==='STYLE'||g==='INPUT'||g==='TEXTAREA')continue;var v=n.nodeValue;if(v&&/[\u0660-\u0669\u06F0-\u06F9]/.test(v))n.nodeValue=w(v);}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();})();</script>
 </body>
 </html>
