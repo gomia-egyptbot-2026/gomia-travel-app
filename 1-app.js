@@ -2382,9 +2382,13 @@ async function vOwnerAgents() {
     const okWhen = a.approved_at ? new Date(a.approved_at).toLocaleString('ar-EG', { numberingSystem: 'latn' }) : '';
     const badge = mode === 'approved'
       ? '<span class="badge b-ok">وكيل معتمد</span>'
-      : '<span class="badge b-warn">طلب جديد</span>';
+      : '<span class="badge b-wip">طلب جديد</span>';
     const row = (k, v, ltr) => v ? `<div><b>${k}:</b> <span${ltr ? ' dir="ltr"' : ''}>${esc(v)}</span></div>` : '';
-    const actions = mode === 'approved' ? '' : `<div style="display:flex;gap:8px;margin-top:12px">
+    const actions = mode === 'approved'
+      ? `<div style="display:flex;gap:8px;margin-top:12px">
+        <button class="ghost" data-reject="${esc(o.id)}" style="flex:1;color:#B42318;border-color:#F3C7C3">إلغاء اعتماد الوكيل</button>
+      </div>`
+      : `<div style="display:flex;gap:8px;margin-top:12px">
         <button class="sbtn" data-approve="${esc(o.id)}" style="flex:1">قبول الطلب</button>
         <button class="ghost" data-reject="${esc(o.id)}" style="flex:1;color:#B42318;border-color:#F3C7C3">إلغاء الطلب</button>
       </div>`;
@@ -2412,7 +2416,7 @@ async function vOwnerAgents() {
 
   return `${topbar('الوكلاء', 'طلبات تسجيل الوكلاء', { back: true })}
   <div class="screen">
-    <div class="note">طلبات التسجيل الجديدة تظهر أولًا، ولكل طلب زر قبول وزر إلغاء. عند القبول ينتقل الوكيل إلى قائمة «وكلاء معتمدون» ويبقى معتمدًا. الطلب الملغى يختفي من القائمتين. روابط المستندات تعمل لمدة 10 دقائق ولا يفتحها إلا المالك بعد تسجيل الدخول.</div>
+    <div class="note">طلبات التسجيل الجديدة تظهر أولًا، ولكل طلب زر قبول وزر إلغاء. عند القبول ينتقل الوكيل إلى قائمة «وكلاء معتمدون» ويبقى معتمدًا. الطلب الملغى أو الملغى اعتماده يختفي من القائمتين. روابط المستندات تعمل لمدة 10 دقائق ولا يفتحها إلا المالك بعد تسجيل الدخول.</div>
     <div class="sec-title" style="margin-top:6px">طلبات جديدة <span class="muted">(${pending.length})</span></div>
     ${pendingCards.length ? pendingCards.join('') : '<div class="card muted" style="text-align:center">لا توجد طلبات جديدة</div>'}
     <div class="sec-title" style="margin-top:18px">وكلاء معتمدون <span class="muted">(${approved.length})</span></div>
@@ -2435,7 +2439,7 @@ document.addEventListener('click', async (e) => {
   }
   const { error } = await sb.from('orders').update(patch).eq('id', id);
   if (error) { el.disabled = false; return toast(error.message); }
-  toast(ap ? 'تم اعتماد الوكيل' : 'تم إلغاء الطلب');
+  toast(ap ? 'تم اعتماد الوكيل' : 'تم إلغاء الطلب وإزالته من القائمة');
   route();
 });
 async function vOwnerOrder(id) {
@@ -2444,6 +2448,7 @@ async function vOwnerOrder(id) {
   const o = orderForDisplay(rawOrder);
   if (error || !o) return `${topbar('الطلب', '', { owner: true })}<div class="screen"><div class="note red">${esc(error?.message || 'غير موجود')}</div></div>`;
   const a = o.applicant || {};
+  const isAgentOrder = !!(a && a.kind === 'agent') || String((rawOrder && rawOrder.visa_kind) || '') === 'agent_registration';
   const docs = await Promise.all((o.docs || []).map(async d => ({ ...d, url: await signed(d.path) })));
   const rurl = o.receipt_path ? await signed(o.receipt_path) : null;
   const isImg = p => /\.(jpe?g|png|webp|gif)$/i.test(p || '');
@@ -2453,17 +2458,17 @@ async function vOwnerOrder(id) {
     ${cancellationNote(o)}<div class="card"><b>بيانات العميل</b>${kv('الاسم', a.name)}${kv('نوع النشاط', a.activity)}${kv('تاريخ السفر', a.travel_from ? a.travel_from + ' ← ' + a.travel_to : '')}${kv('الموبايل', a.phone)}${kv('رقم الطوارئ', a.emergency_phone)}${kv('ملاحظات العميل', a.notes)}${kv('البريد', a.email)}${kv('الجنسية', o.nationality)}${kv('رقم الجواز', a.passport_no)}${kv('تاريخ الميلاد', a.birth)}${kv('موعد السفر', a.travel_date)}${kv('المنتج', a.product_title)}${kv('من', a.from)}${kv('إلى', a.to)}${kv('ذهاب', a.date)}${kv('عودة', a.return)}${kv('مسافرين', a.travelers)}${kv('ملاحظات', a.notes)}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <a class="ghost" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}">واتساب العميل</a>
-      <a class="ghost" style="color:#0B4F3F;border-color:#0B4F3F" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}?text=${encodeURIComponent('تم تقديم طلبك، رقم طلبك: ' + o.code)}">أرسل تأكيد الطلب</a>
-      ${o.payment_status !== 'تمام' ? `<a class="ghost" style="color:#C62828;border-color:#C62828" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}?text=${encodeURIComponent(warnText(o.code))}">إرسال تنبيه ١٢ ساعة</a>` : ''}
+      ${isAgentOrder ? '' : `<a class="ghost" style="color:#0B4F3F;border-color:#0B4F3F" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}?text=${encodeURIComponent('تم تقديم طلبك، رقم طلبك: ' + o.code)}">أرسل تأكيد الطلب</a>`}
+      ${isAgentOrder ? '' : (o.payment_status !== 'تمام' ? `<a class="ghost" style="color:#C62828;border-color:#C62828" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}?text=${encodeURIComponent(warnText(o.code))}">إرسال تنبيه ١٢ ساعة</a>` : '')}
     <div class="card"><b>المستندات</b>${docs.length ? docs.map(d => `<div style="margin-top:8px"><div class="muted">${esc(d.name)}</div>${d.url ? (isImg(d.path) ? `<a href="${d.url}" target="_blank" rel="noopener"><img class="imgprev" src="${d.url}"></a>` : `<a class="ghost" href="${d.url}" target="_blank" rel="noopener">فتح الملف</a>`) : ''}</div>`).join('') : '<div class="muted">لا توجد مستندات</div>'}</div>
-    <div class="card"><b>الدفع</b>${kv('الوسيلة', { bank: 'تحويل بنكي', vodafone: 'فودافون كاش', instapay: 'إنستا باي' }[o.pay_method])}
+    ${isAgentOrder ? '' : `<div class="card"><b>الدفع</b>${kv('الوسيلة', { bank: 'تحويل بنكي', vodafone: 'فودافون كاش', instapay: 'إنستا باي' }[o.pay_method])}
       ${rurl ? (isImg(o.receipt_path) ? `<a href="${rurl}" target="_blank" rel="noopener"><img class="imgprev" src="${rurl}"></a>` : `<a class="ghost" href="${rurl}" target="_blank" rel="noopener">فتح الإيصال</a>`) : '<div class="note">العميل لم يرفع إيصال بعد</div>'}
       <label class="f" style="margin-top:12px"><span>${orderCur(o) === 'egp' ? (LANG === 'en' ? 'Amount in EGP' : 'المبلغ بالجنيه المصري') : orderCur(o) === 'eur' ? (LANG === 'en' ? 'Amount in EUR' : 'المبلغ باليورو') : (LANG === 'en' ? 'Amount in USD' : 'المبلغ بالدولار')} ${a.price_text ? (LANG === 'en' ? '(order at ' + esc(String(a.price_text).replace('جنيه', 'EGP').replace('يورو', 'EUR')) + ')' : '(الطلب بسعر ' + esc(a.price_text) + ')') : (LANG === 'en' ? '(order price is set here)' : '(سعر الطلب يتحدد من هنا)')}</span><input class="in ltr" id="price" type="number" step="0.01" value="${RETAIL_EUR[o.destination_en] != null ? '' : (o.price_usd ?? (orderEgpNum(o) || ''))}" ${RETAIL_EUR[o.destination_en] != null ? 'disabled' : ''}>${orderEgpNum(o) ? usdEq(orderEgpNum(o)) : ''}</label>
       <div class="muted">حالة الدفع</div>${seg('payment_status', o.payment_status)}
-      <div class="small">لا تختار "تم الدفع" إلا بعد التأكد من وصول التحويل.</div></div>
-    <div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
+      <div class="small">لا تختار "تم الدفع" إلا بعد التأكد من وصول التحويل.</div></div>`}
+    ${isAgentOrder ? '' : `<div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
       <label class="f"><span>ملاحظة تظهر للعميل</span><textarea class="in" id="onote" rows="2">${esc(o.owner_note || '')}</textarea></label>
-      <button class="bigbtn" id="osave">حفظ</button></div>
+      <button class="bigbtn" id="osave">حفظ</button></div>`}
     ${o.order_status === 'محذوف' ? `<div class="note">هذا الطلب في أرشيف المحذوفات. العميل لم يتم إخطاره.</div><button class="ghost" id="orestore" style="color:#0B4F3F;border-color:#0B4F3F">استعادة الطلب من الأرشيف</button><button class="ghost" id="odelp" data-paths="${esc(JSON.stringify([...(o.docs||[]).map(d=>d.path),o.receipt_path].filter(Boolean)))}" style="color:#C62828;border-color:#C62828;margin-top:8px">حذف نهائي من الأرشيف</button>` : `<button class="ghost" id="odel" style="color:#C62828;border-color:#C62828">حذف الطلب (نقل إلى أرشيف المحذوفات)</button>`}</div>`;
 }
 
