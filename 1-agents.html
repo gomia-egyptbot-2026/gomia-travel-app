@@ -76,6 +76,15 @@ footer a{color:var(--green2)}
   .agent-card .svc{font-size:13.5px;color:#1B2B26;margin-top:8px;line-height:1.8}
   .agent-card .badge{display:inline-flex;align-items:center;gap:5px;background:#E4F7EC;color:#12804A;font-size:11.5px;font-weight:800;border-radius:10px;padding:4px 11px;margin-top:10px}
 .agent-card .badge svg{flex:0 0 auto}
+.agent-data{display:grid;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid #E3E9E4;font-size:12.5px}
+.agent-data .row{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.agent-data .k{color:#6B7F76;min-width:72px}
+.agent-data .v{color:#0A3D31;font-weight:700;word-break:break-word}
+.acts{display:inline-flex;gap:6px;margin-inline-start:auto}
+.act{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;border:1px solid #CFE0D6;background:#fff;color:#0A3D31;cursor:pointer;padding:0}
+.act:active{background:#E4F7EC}
+.act svg{pointer-events:none}
+.copied{font-size:11px;color:#12804A;font-weight:800;margin-inline-start:6px}
 </style>
 </head>
 <body>
@@ -95,13 +104,8 @@ footer a{color:var(--green2)}
       <span data-ar="الوكلاء المعتمدون" data-en="Approved agents">الوكلاء المعتمدون</span>
     </button>
   </div>
-  <div id="pane-new">
+    <div id="pane-new">
   <div class="panel">
-  <div class="card">
-    <h1 data-ar="بوابة الوكلاء" data-en="Agent Portal">بوابة الوكلاء</h1>
-    <p class="intro" data-ar="نسجّل وكالات السفر التي ترسل لنا عملاء. أرسل بيانات الشركة وترخيص السياحة أو السجل التجاري، وسنراجعها ونرد عليك برقم مرجعي. التسجيل لا يُفعَّل تلقائيًا: نراجع كل طلب ونبلغك بالقرار." data-en="We register travel agencies that send us clients. Send the company details and the tourism licence or commercial registration, we review them and reply with a reference number. Registration is not automatic: we review every application and tell you the decision.">نسجّل وكالات السفر التي ترسل لنا عملاء. أرسل بيانات الشركة وترخيص السياحة أو السجل التجاري، وسنراجعها ونرد عليك برقم مرجعي. التسجيل لا يُفعَّل تلقائيًا: نراجع كل طلب ونبلغك بالقرار.</p>
-    <div class="note" data-ar="المستند الذي ترفعه يُحفظ في مساحة خاصة غير متاحة على الإنترنت. لا يستطيع فتحه غير جوميا ترافيل بعد تسجيل الدخول، والروابط التي تفتحه مؤقتة." data-en="The document you upload is stored in private storage that is not reachable from the internet. Only Gomia Travel can open it after signing in, and the links that open it are temporary.">المستند الذي ترفعه يُحفظ في مساحة خاصة غير متاحة على الإنترنت. لا يستطيع فتحه غير جوميا ترافيل بعد تسجيل الدخول، والروابط التي تفتحه مؤقتة.</div>
-  </div>
 
   <form class="card" id="freg" novalidate>
     <h2 data-ar="بيانات الشركة" data-en="Company details">بيانات الشركة</h2>
@@ -110,6 +114,8 @@ footer a{color:var(--green2)}
 <option value="مصر">مصر</option><option value="السعودية">السعودية</option><option value="الإمارات">الإمارات</option><option value="الكويت">الكويت</option><option value="قطر">قطر</option><option value="البحرين">البحرين</option><option value="عمان">عمان</option><option value="الأردن">الأردن</option><option value="لبنان">لبنان</option><option value="سوريا">سوريا</option><option value="العراق">العراق</option><option value="فلسطين">فلسطين</option><option value="ليبيا">ليبيا</option><option value="تونس">تونس</option><option value="الجزائر">الجزائر</option><option value="المغرب">المغرب</option><option value="السودان">السودان</option><option value="اليمن">اليمن</option><option value="موريتانيا">موريتانيا</option><option value="الصومال">الصومال</option><option value="تركيا">تركيا</option><option value="ألبانيا">ألبانيا</option><option value="كوسوفو">كوسوفو</option><option value="البوسنة والهرسك">البوسنة والهرسك</option><option value="صربيا">صربيا</option><option value="مقدونيا الشمالية">مقدونيا الشمالية</option><option value="الجبل الأسود">الجبل الأسود</option><option value="أخرى">أخرى</option></select></label>
     <label class="f"><span data-ar="اسم الشركة *" data-en="Company name *">اسم الشركة *</span>
       <input class="in" name="company" required autocomplete="organization"></label>
+    <label class="f"><span data-ar="اسم الشركة بالإنجليزية (اختياري)" data-en="Company name in English (optional)">اسم الشركة بالإنجليزية (اختياري)</span>
+      <input class="in ltr" name="company_en" autocomplete="organization"></label>
     <label class="f"><span data-ar="عنوان الشركة *" data-en="Company address *">عنوان الشركة *</span>
       <input class="in" name="address" required autocomplete="street-address"></label>
     <label class="f"><span data-ar="هاتف الشركة *" data-en="Company phone *">هاتف الشركة *</span>
@@ -125,6 +131,8 @@ footer a{color:var(--green2)}
     <h2 data-ar="بيانات المالك" data-en="Owner's details">بيانات المالك</h2>
     <label class="f"><span data-ar="اسم المالك *" data-en="Owner name *">اسم المالك *</span>
       <input class="in" name="owner_name" required autocomplete="name"></label>
+    <label class="f"><span data-ar="اسم المسؤول بالإنجليزية (اختياري)" data-en="Manager name in English (optional)">اسم المسؤول بالإنجليزية (اختياري)</span>
+      <input class="in ltr" name="owner_name_en" autocomplete="name"></label>
     <label class="f"><span data-ar="هاتف المالك" data-en="Owner phone">هاتف المالك</span>
       <input class="in ltr" name="owner_phone" type="tel" inputmode="tel"></label>
     <label class="f"><span data-ar="بريد المالك الإلكتروني" data-en="Owner email">بريد المالك الإلكتروني</span>
@@ -195,10 +203,29 @@ function applyLang() {
   });
   $('#lang').textContent = lang === 'ar' ? 'English' : 'العربية';
 }
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  e.preventDefault();
+  const v = b.getAttribute('data-copy');
+  let ok = false;
+  try { await navigator.clipboard.writeText(v); ok = true; } catch (_) {
+    try { const t = document.createElement('textarea'); t.value = v; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); ok = true; } catch (_) { ok = false; }
+  }
+  const old = b.innerHTML;
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+  const note = document.createElement('span');
+  note.className = 'copied';
+  note.textContent = lang === 'ar' ? 'تم النسخ' : 'Copied';
+  b.parentNode.appendChild(note);
+  setTimeout(() => { b.innerHTML = old; if (note.parentNode) note.parentNode.removeChild(note); }, 1600);
+});
 $('#lang').addEventListener('click', () => {
   lang = lang === 'ar' ? 'en' : 'ar';
   localStorage.setItem(LANG_KEY, lang);
   applyLang();
+  /* the approved list is rendered in the current language: re-render it on switch */
+  if (typeof approvedLoaded !== 'undefined' && approvedLoaded) { approvedLoaded = false; loadApproved(); }
 });
 applyLang();
 
@@ -260,12 +287,40 @@ async function loadApproved() {
       box.innerHTML = '<div class="card muted" style="text-align:center">' + (ar ? 'لا يوجد وكلاء معتمدون بعد.' : 'No approved agents yet.') + '</div>';
       return;
     }
+    const L = (k1, k2) => (ar ? k1 : k2);
+    const EN = {
+      'مصر':'Egypt','السعودية':'Saudi Arabia','الإمارات':'United Arab Emirates','الكويت':'Kuwait','قطر':'Qatar','البحرين':'Bahrain','عمان':'Oman','الأردن':'Jordan','لبنان':'Lebanon','سوريا':'Syria','العراق':'Iraq','فلسطين':'Palestine','ليبيا':'Libya','تونس':'Tunisia','الجزائر':'Algeria','المغرب':'Morocco','السودان':'Sudan','اليمن':'Yemen','موريتانيا':'Mauritania','الصومال':'Somalia','تركيا':'Türkiye','ألبانيا':'Albania','كوسوفو':'Kosovo','البوسنة والهرسك':'Bosnia and Herzegovina','صربيا':'Serbia','مقدونيا الشمالية':'North Macedonia','الجبل الأسود':'Montenegro',
+      'القاهرة':'Cairo','الإسكندرية':'Alexandria','الجيزة':'Giza','الرباط':'Rabat','الدار البيضاء':'Casablanca','مراكش':'Marrakech','تونس العاصمة':'Tunis','الجزائر العاصمة':'Algiers','طرابلس':'Tripoli','بنغازي':'Benghazi','الخرطوم':'Khartoum','بيروت':'Beirut','دمشق':'Damascus','عمان':'Amman','بغداد':'Baghdad','الرياض':'Riyadh','جدة':'Jeddah','مكة المكرمة':'Makkah','المدينة المنورة':'Madinah','دبي':'Dubai','أبو ظبي':'Abu Dhabi','الشارقة':'Sharjah','الدوحة':'Doha','المنامة':'Manama','مسقط':'Muscat','صنعاء':'Sanaa','نواكشوط':'Nouakchott','مقديشو':'Mogadishu','أنقرة':'Ankara','إستانبول':'Istanbul','تيرانا':'Tirana','بريشتينا':'Pristina','سراييفو':'Sarajevo','بلغراد':'Belgrade','سكوبيه':'Skopje','بودغوريتسا':'Podgorica',
+      'تأشيرات سياحية':'Tourist visas','دعوات سياحية ومعارض ومؤتمرات':'Tourist, exhibition and conference invitations','الرخص (التراخيص)':'Licences','حجز الفنادق':'Hotel bookings','حجز الطيران':'Flight bookings','مواعيد السفارات':'Embassy appointments','تأشيرات عمل واستثمار':'Work and investor visas','تأسيس شركات وتأشيرات مستثمر':'Company formation and investor visas','دعوات حجز فنادق':'Invitations and hotel bookings','سفارات':'Embassies','حجز فنادق':'Hotel bookings','تأشيرات':'Visas','أخرى':'Other'
+    };
+    const en = (v) => { const t = String(v || '').trim(); if (!t) return ''; return EN[t] || t; };
     box.innerHTML = rows.map(r => {
       const svc = String(r.services || '').split('|').map(x => x.trim()).filter(Boolean).join(' · ');
-      return '<div class="agent-card"><div class="co">' + esc(r.company) + '</div>' +
-        (r.country ? '<div class="ctry">' + esc(r.country) + '</div>' : '') +
-        (svc ? '<div class="svc">' + esc(svc) + '</div>' : '') +
-        '<span class="badge"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>' + (ar ? 'وكيل معتمد' : 'Approved agent') + '</span></div>';
+      const line = (k, v) => (v ? '<div class="row"><span class="k">' + k + '</span><span class="v">' + esc(v) + '</span></div>' : '');
+      const IC = {
+        call: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg>',
+        wa: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1 2.7 11.4 11.4 0 0 0 4.4 3.9c.6.3 1.1.4 1.5.5a3.5 3.5 0 0 0 1.6-.1 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.4-.3z"/></svg>',
+        mail: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>',
+        copy: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>'
+      };
+      const T = (a, e) => (ar ? a : e);
+      const waNum = (p) => String(p || '').replace(/[^0-9]/g, '').replace(/^0+/, '');
+      const actRow = (k, v, acts) => (v ? '<div class="row"><span class="k">' + k + '</span><span class="v">' + esc(v) + '</span><span class="acts">' + acts + '</span></div>' : '');
+      const coName = ar ? r.company : (r.company_en || r.company);
+      return '<div class="agent-card"><div class="co">' + esc(coName) + '</div>' +
+        '<span class="badge"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>' + (ar ? 'وكيل معتمد' : 'Approved agent') + '</span>' +
+        '<div class="agent-data">' +
+        line(L('المدير المسؤول', 'Responsible manager'), ar ? r.manager : (r.manager_en || r.manager)) +
+        line(L('عنوان الشركة', 'Company address'), ar ? r.address : en(r.address)) +
+        line(L('الدولة', 'Country'), ar ? r.country : en(r.country)) +
+        actRow(L('الهاتف', 'Phone'), r.phone,
+          (r.phone ? '<a class="act" href="tel:' + esc(String(r.phone).replace(/\s+/g, '')) + '" title="' + T('اتصال', 'Call') + '" aria-label="' + T('اتصال', 'Call') + '">' + IC.call + '</a>' +
+                     '<a class="act" href="https://wa.me/' + esc(waNum(r.phone)) + '" target="_blank" rel="noopener" title="' + T('واتساب', 'WhatsApp') + '" aria-label="' + T('واتساب', 'WhatsApp') + '">' + IC.wa + '</a>' : '')) +
+        actRow(L('البريد الإلكتروني', 'Email'), r.email,
+          (r.email ? '<a class="act" href="mailto:' + esc(r.email) + '" title="' + T('إرسال بريد إلكتروني', 'Send email') + '" aria-label="' + T('إرسال بريد إلكتروني', 'Send email') + '">' + IC.mail + '</a>' +
+                      '<button type="button" class="act" data-copy="' + esc(r.email) + '" title="' + T('نسخ البريد الإلكتروني', 'Copy email') + '" aria-label="' + T('نسخ البريد الإلكتروني', 'Copy email') + '">' + IC.copy + '</button>' : '')) +
+        line(L('الخدمات', 'Services'), ar ? svc : svc.split(' · ').map(en).join(' · ')) +
+        '</div></div>';
     }).join('');
   } catch (e) {
     approvedLoaded = false;
@@ -316,6 +371,8 @@ $('#freg').addEventListener('submit', async (e) => {
         kind: 'agent',
         country, company, address, phone, email,
         owner_name, owner_phone, owner_email,
+        company_en: String(fd.get('company_en') || '').trim(),
+        owner_name_en: String(fd.get('owner_name_en') || '').trim(),
         services: svc.join(' | '),
         notes,
         product_title: (ar ? 'تسجيل وكيل - ' : 'Agent registration - ') + company,
