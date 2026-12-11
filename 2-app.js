@@ -1,7 +1,11 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+!function(e,t){"object"==typeof exports&&"object"==typeof module?module.exports=t():"function"==typeof define&&define.amd?define([],t):"object"==typeof exports?exports.supabase=t():e.supabase=t()}(self,(()=>(()=>{"use strict";var e,t,s,r,i={235:(e,t,s)=>{s.r(t),s.d(t,{AuthAdminApi:()=>ie,AuthApiError:()=>T,AuthClient:()=>ne,AuthError:()=>w,AuthImplicitGrantRedirectError:()=>x,AuthInvalidCredentialsError:()=>$,AuthInvalidTokenResponseError:()=>A,AuthPKCEGrantCodeExchangeError:()=>C,AuthRetryableFetchError:()=>R,AuthSessionMissingError:()=>j,AuthUnknownError:()=>E,AuthWeakPasswordError:()=>L,CustomAuthError:()=>O,GoTrueAdminApi:()=>K,GoTrueClient:()=>re,NavigatorLockAcquireTimeoutError:()=>X,isAuthApiError:()=>S,isAuthError:()=>k,isAuthRetryableFetchError:()=>I,isAuthSessionMissingError:()=>P,isAuthWeakPasswordError:()=>U,lockInternals:()=>Y,navigatorLock:()=>Z});const r="2.65.0",i={"X-Client-Info":`gotrue-js/${r}`},n="X-Supabase-Api-Version",o={"2024-01-01":{timestamp:Date.parse("2024-01-01T00:00:00.0Z"),name:"2024-01-01"}},a=()=>"undefined"!=typeof document,c={tested:!1,writable:!1},l=()=>{if(!a())return!1;try{if("object"!=typeof globalThis.localStorage)return!1}catch(e){return!1}if(c.tested)return c.writable;const e=`lswt-${Math.random()}${Math.random()}`;try{globalThis.localStorage.setItem(e,e),globalThis.localStorage.removeItem(e),c.tested=!0,c.writable=!0}catch(e){c.tested=!0,c.writable=!1}return c.writable};function h(e){const t={},s=new URL(e);if(s.hash&&"#"===s.hash[0])try{new URLSearchParams(s.hash.substring(1)).forEach(((e,s)=>{t[s]=e}))}catch(e){}return s.searchParams.forEach(((e,s)=>{t[s]=e})),t}const u=e=>{let t;return t=e||("undefined"==typeof fetch?(...e)=>Promise.resolve().then(s.bind(s,907)).then((({default:t})=>t(...e))):fetch),(...e)=>t(...e)},d=e=>"object"==typeof e&&null!==e&&"status"in e&&"ok"in e&&"json"in e&&"function"==typeof e.json,f=async(e,t,s)=>{await e.setItem(t,JSON.stringify(s))},p=async(e,t)=>{const s=await e.getItem(t);if(!s)return null;try{return JSON.parse(s)}catch(e){return s}},g=async(e,t)=>{await e.removeItem(t)};class y{constructor(){this.promise=new y.promiseConstructor(((e,t)=>{this.resolve=e,this.reject=t}))}}function v(e){const t=e.split(".");if(3!==t.length)throw new Error("JWT is not valid: not a JWT structure");if(!/^([a-z0-9_-]{4})*($|[a-z0-9_-]{3}=?$|[a-z0-9_-]{2}(==)?$)$/i.test(t[1]))throw new Error("JWT is not valid: payload is not in base64url format");const s=t[1];return JSON.parse(function(e){const t="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";let s,r,i,n,o,a,c,l="",h=0;for(e=e.replace("-","+").replace("_","/");h<e.length;)n=t.indexOf(e.charAt(h++)),o=t.indexOf(e.charAt(h++)),a=t.indexOf(e.charAt(h++)),c=t.indexOf(e.charAt(h++)),s=n<<2|o>>4,r=(15&o)<<4|a>>2,i=(3&a)<<6|c,l+=String.fromCharCode(s),64!=a&&0!=r&&(l+=String.fromCharCode(r)),64!=c&&0!=i&&(l+=String.fromCharCode(i));return l}(s))}function m(e){return("0"+e.toString(16)).substr(-2)}async function _(e,t,s=!1){const r=function(){const e=new Uint32Array(56);if("undefined"==typeof crypto){const e="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~",t=e.length;let s="";for(let r=0;r<56;r++)s+=e.charAt(Math.floor(Math.random()*t));return s}return crypto.getRandomValues(e),Array.from(e,m).join("")}();let i=r;s&&(i+="/PASSWORD_RECOVERY"),await f(e,`${t}-code-verifier`,i);const n=await async function(e){if("undefined"==typeof crypto||void 0===crypto.subtle||"undefined"==typeof TextEncoder)return console.warn("WebCrypto API is not supported. Code challenge method will default to use plain instead of sha256."),e;const t=await async function(e){const t=(new TextEncoder).encode(e),s=await crypto.subtle.digest("SHA-256",t),r=new Uint8Array(s);return Array.from(r).map((e=>String.fromCharCode(e))).join("")}(e);return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}(r);return[n,r===n?"plain":"s256"]}y.promiseConstructor=Promise;const b=/^2[0-9]{3}-(0[1-9]|1[0-2])-(0[1-9]|1[0-9]|2[0-9]|3[0-1])$/i;class w extends Error{constructor(e,t,s){super(e),this.__isAuthError=!0,this.name="AuthError",this.status=t,this.code=s}}function k(e){return"object"==typeof e&&null!==e&&"__isAuthError"in e}class T extends w{constructor(e,t,s){super(e,t,s),this.name="AuthApiError",this.status=t,this.code=s}}function S(e){return k(e)&&"AuthApiError"===e.name}class E extends w{constructor(e,t){super(e),this.name="AuthUnknownError",this.originalError=t}}class O extends w{constructor(e,t,s,r){super(e,s,r),this.name=t,this.status=s}}class j extends O{constructor(){super("Auth session missing!","AuthSessionMissingError",400,void 0)}}function P(e){return k(e)&&"AuthSessionMissingError"===e.name}class A extends O{constructor(){super("Auth session or user missing","AuthInvalidTokenResponseError",500,void 0)}}class $ extends O{constructor(e){super(e,"AuthInvalidCredentialsError",400,void 0)}}class x extends O{constructor(e,t=null){super(e,"AuthImplicitGrantRedirectError",500,void 0),this.details=null,this.details=t}toJSON(){return{name:this.name,message:this.message,status:this.status,details:this.details}}}class C extends O{constructor(e,t=null){super(e,"AuthPKCEGrantCodeExchangeError",500,void 0),this.details=null,this.details=t}toJSON(){return{name:this.name,message:this.message,status:this.status,details:this.details}}}class R extends O{constructor(e,t){super(e,"AuthRetryableFetchError",t,void 0)}}function I(e){return k(e)&&"AuthRetryableFetchError"===e.name}class L extends O{constructor(e,t,s){super(e,"AuthWeakPasswordError",t,"weak_password"),this.reasons=s}}function U(e){return k(e)&&"AuthWeakPasswordError"===e.name}const D=e=>e.msg||e.message||e.error_description||e.error||JSON.stringify(e),N=[502,503,504];async function F(e){var t;if(!d(e))throw new R(D(e),0);if(N.includes(e.status))throw new R(D(e),e.status);let s,r;try{s=await e.json()}catch(e){throw new E(D(e),e)}const i=function(e){const t=e.headers.get(n);if(!t)return null;if(!t.match(b))return null;try{return new Date(`${t}T00:00:00.0Z`)}catch(e){return null}}(e);if(i&&i.getTime()>=o["2024-01-01"].timestamp&&"object"==typeof s&&s&&"string"==typeof s.code?r=s.code:"object"==typeof s&&s&&"string"==typeof s.error_code&&(r=s.error_code),r){if("weak_password"===r)throw new L(D(s),e.status,(null===(t=s.weak_password)||void 0===t?void 0:t.reasons)||[]);if("session_not_found"===r)throw new j}else if("object"==typeof s&&s&&"object"==typeof s.weak_password&&s.weak_password&&Array.isArray(s.weak_password.reasons)&&s.weak_password.reasons.length&&s.weak_password.reasons.reduce(((e,t)=>e&&"string"==typeof t),!0))throw new L(D(s),e.status,s.weak_password.reasons);throw new T(D(s),e.status||500,r)}async function M(e,t,s,r){var i;const a=Object.assign({},null==r?void 0:r.headers);a[n]||(a[n]=o["2024-01-01"].name),(null==r?void 0:r.jwt)&&(a.Authorization=`Bearer ${r.jwt}`);const c=null!==(i=null==r?void 0:r.query)&&void 0!==i?i:{};(null==r?void 0:r.redirectTo)&&(c.redirect_to=r.redirectTo);const l=Object.keys(c).length?"?"+new URLSearchParams(c).toString():"",h=await async function(e,t,s,r,i,n){const o=((e,t,s,r)=>{const i={method:e,headers:(null==t?void 0:t.headers)||{}};return"GET"===e?i:(i.headers=Object.assign({"Content-Type":"application/json;charset=UTF-8"},null==t?void 0:t.headers),i.body=JSON.stringify(r),Object.assign(Object.assign({},i),s))})(t,r,{},n);let a;try{a=await e(s,Object.assign({},o))}catch(e){throw console.error(e),new R(D(e),0)}if(a.ok||await F(a),null==r?void 0:r.noResolveJson)return a;try{return await a.json()}catch(e){await F(e)}}(e,t,s+l,{headers:a,noResolveJson:null==r?void 0:r.noResolveJson},0,null==r?void 0:r.body);return(null==r?void 0:r.xform)?null==r?void 0:r.xform(h):{data:Object.assign({},h),error:null}}function B(e){var t;let s=null;var r;return function(e){return e.access_token&&e.refresh_token&&e.expires_in}(e)&&(s=Object.assign({},e),e.expires_at||(s.expires_at=(r=e.expires_in,Math.round(Date.now()/1e3)+r))),{data:{session:s,user:null!==(t=e.user)&&void 0!==t?t:e},error:null}}function q(e){const t=B(e);return!t.error&&e.weak_password&&"object"==typeof e.weak_password&&Array.isArray(e.weak_password.reasons)&&e.weak_password.reasons.length&&e.weak_password.message&&"string"==typeof e.weak_password.message&&e.weak_password.reasons.reduce(((e,t)=>e&&"string"==typeof t),!0)&&(t.data.weak_password=e.weak_password),t}function z(e){var t;return{data:{user:null!==(t=e.user)&&void 0!==t?t:e},error:null}}function H(e){return{data:e,error:null}}function J(e){const{action_link:t,email_otp:s,hashed_token:r,redirect_to:i,verification_type:n}=e,o=function(e,t){var s={};for(var r in e)Object.prototype.hasOwnProperty.call(e,r)&&t.indexOf(r)<0&&(s[r]=e[r]);if(null!=e&&"function"==typeof Object.getOwnPropertySymbols){var i=0;for(r=Object.getOwnPropertySymbols(e);i<r.length;i++)t.indexOf(r[i])<0&&Object.prototype.propertyIsEnumerable.call(e,r[i])&&(s[r[i]]=e[r[i]])}return s}(e,["action_link","email_otp","hashed_token","redirect_to","verification_type"]);return{data:{properties:{action_link:t,email_otp:s,hashed_token:r,redirect_to:i,verification_type:n},user:Object.assign({},o)},error:null}}function G(e){return e}class K{constructor({url:e="",headers:t={},fetch:s}){this.url=e,this.headers=t,this.fetch=u(s),this.mfa={listFactors:this._listFactors.bind(this),deleteFactor:this._deleteFactor.bind(this)}}async signOut(e,t="global"){try{return await M(this.fetch,"POST",`${this.url}/logout?scope=${t}`,{headers:this.headers,jwt:e,noResolveJson:!0}),{data:null,error:null}}catch(e){if(k(e))return{data:null,error:e};throw e}}async inviteUserByEmail(e,t={}){try{return await M(this.fetch,"POST",`${this.url}/invite`,{body:{email:e,data:t.data},headers:this.headers,redirectTo:t.redirectTo,xform:z})}catch(e){if(k(e))return{data:{user:null},error:e};throw e}}async generateLink(e){try{const{options:t}=e,s=function(e,t){var s={};for(var r in e)Object.prototype.hasOwnProperty.call(e,r)&&t.indexOf(r)<0&&(s[r]=e[r]);if(null!=e&&"function"==typeof Object.getOwnPropertySymbols){var i=0;for(r=Object.getOwnPropertySymbols(e);i<r.length;i++)t.indexOf(r[i])<0&&Object.prototype.propertyIsEnumerable.call(e,r[i])&&(s[r[i]]=e[r[i]])}return s}(e,["options"]),r=Object.assign(Object.assign({},s),t);return"newEmail"in s&&(r.new_email=null==s?void 0:s.newEmail,delete r.newEmail),await M(this.fetch,"POST",`${this.url}/admin/generate_link`,{body:r,headers:this.headers,xform:J,redirectTo:null==t?void 0:t.redirectTo})}catch(e){if(k(e))return{data:{properties:null,user:null},error:e};throw e}}async createUser(e){try{return await M(this.fetch,"POST",`${this.url}/admin/users`,{body:e,headers:this.headers,xform:z})}catch(e){if(k(e))return{data:{user:null},error:e};throw e}}async listUsers(e){var t,s,r,i,n,o,a;try{const c={nextPage:null,lastPage:0,total:0},l=await M(this.fetch,"GET",`${this.url}/admin/users`,{headers:this.headers,noResolveJson:!0,query:{page:null!==(s=null===(t=null==e?void 0:e.page)||void 0===t?void 0:t.toString())&&void 0!==s?s:"",per_page:null!==(i=null===(r=null==e?void 0:e.perPage)||void 0===r?void 0:r.toString())&&void 0!==i?i:""},xform:G});if(l.error)throw l.error;const h=await l.json(),u=null!==(n=l.headers.get("x-total-count"))&&void 0!==n?n:0,d=null!==(a=null===(o=l.headers.get("link"))||void 0===o?void 0:o.split(","))&&void 0!==a?a:[];return d.length>0&&(d.forEach((e=>{const t=parseInt(e.split(";")[0].split("=")[1].substring(0,1)),s=JSON.parse(e.split(";")[1].split("=")[1]);c[`${s}Page`]=t})),c.total=parseInt(u)),{data:Object.assign(Object.assign({},h),c),error:null}}catch(e){if(k(e))return{data:{users:[]},error:e};throw e}}async getUserById(e){try{return await M(this.fetch,"GET",`${this.url}/admin/users/${e}`,{headers:this.headers,xform:z})}catch(e){if(k(e))return{data:{user:null},error:e};throw e}}async updateUserById(e,t){try{return await M(this.fetch,"PUT",`${this.url}/admin/users/${e}`,{body:t,headers:this.headers,xform:z})}catch(e){if(k(e))return{data:{user:null},error:e};throw e}}async deleteUser(e,t=!1){try{return await M(this.fetch,"DELETE",`${this.url}/admin/users/${e}`,{headers:this.headers,body:{should_soft_delete:t},xform:z})}catch(e){if(k(e))return{data:{user:null},error:e};throw e}}async _listFactors(e){try{const{data:t,error:s}=await M(this.fetch,"GET",`${this.url}/admin/users/${e.userId}/factors`,{headers:this.headers,xform:e=>({data:{factors:e},error:null})});return{data:t,error:s}}catch(e){if(k(e))return{data:null,error:e};throw e}}async _deleteFactor(e){try{return{data:await M(this.fetch,"DELETE",`${this.url}/admin/users/${e.userId}/factors/${e.id}`,{headers:this.headers}),error:null}}catch(e){if(k(e))return{data:null,error:e};throw e}}}const W={getItem:e=>l()?globalThis.localStorage.getItem(e):null,setItem:(e,t)=>{l()&&globalThis.localStorage.setItem(e,t)},removeItem:e=>{l()&&globalThis.localStorage.removeItem(e)}};function V(e={}){return{getItem:t=>e[t]||null,setItem:(t,s)=>{e[t]=s},removeItem:t=>{delete e[t]}}}const Y={debug:!!(globalThis&&l()&&globalThis.localStorage&&"true"===globalThis.localStorage.getItem("supabase.gotrue-js.locks.debug"))};class Q extends Error{constructor(e){super(e),this.isAcquireTimeout=!0}}class X extends Q{}async function Z(e,t,s){Y.debug&&console.log("@supabase/gotrue-js: navigatorLock: acquire lock",e,t);const r=new globalThis.AbortController;return t>0&&setTimeout((()=>{r.abort(),Y.debug&&console.log("@supabase/gotrue-js: navigatorLock acquire timed out",e)}),t),await globalThis.navigator.locks.request(e,0===t?{mode:"exclusive",ifAvailable:!0}:{mode:"exclusive",signal:r.signal},(async r=>{if(!r){if(0===t)throw Y.debug&&console.log("@supabase/gotrue-js: navigatorLock: not immediately available",e),new X(`Acquiring an exclusive Navigator LockManager lock "${e}" immediately failed`);if(Y.debug)try{const e=await globalThis.navigator.locks.query();console.log("@supabase/gotrue-js: Navigator LockManager state",JSON.stringify(e,null,"  "))}catch(e){console.warn("@supabase/gotrue-js: Error when querying Navigator LockManager state",e)}return console.warn("@supabase/gotrue-js: Navigator LockManager returned a null lock when using #request without ifAvailable set to true, it appears this browser is not following the LockManager spec https://developer.mozilla.org/en-US/docs/Web/API/LockManager/request"),await s()}Y.debug&&console.log("@supabase/gotrue-js: navigatorLock: acquired",e,r.name);try{return await s()}finally{Y.debug&&console.log("@supabase/gotrue-js: navigatorLock: released",e,r.name)}}))}!function(){if("object"!=typeof globalThis)try{Object.defineProperty(Object.prototype,"__magic__",{get:function(){return this},configurable:!0}),__magic__.globalThis=__magic__,delete Object.prototype.__magic__}catch(e){"undefined"!=typeof self&&(self.globalThis=self)}}();const ee={url:"http://localhost:9999",storageKey:"supabase.auth.token",autoRefreshToken:!0,persistSession:!0,detectSessionInUrl:!0,headers:i,flowType:"implicit",debug:!1,hasCustomAuthorizationHeader:!1},te=3e4;async function se(e,t,s){return await s()}class re{constructor(e){var t,s;this.memoryStorage=null,this.stateChangeEmitters=new Map,this.autoRefreshTicker=null,this.visibilityChangedCallback=null,this.refreshingDeferred=null,this.initializePromise=null,this.detectSessionInUrl=!0,this.hasCustomAuthorizationHeader=!1,this.suppressGetSessionWarning=!1,this.lockAcquired=!1,this.pendingInLock=[],this.broadcastChannel=null,this.logger=console.log,this.instanceID=re.nextInstanceID,re.nextInstanceID+=1,this.instanceID>0&&a()&&console.warn("Multiple GoTrueClient instances detected in the same browser context. It is not an error, but this should be avoided as it may produce undefined behavior when used concurrently under the same storage key.");const r=Object.assign(Object.assign({},ee),e);if(this.logDebugMessages=!!r.debug,"function"==typeof r.debug&&(this.logger=r.debug),this.persistSession=r.persistSession,this.storageKey=r.storageKey,this.autoRefreshToken=r.autoRefreshToken,this.admin=new K({url:r.url,headers:r.headers,fetch:r.fetch}),this.url=r.url,this.headers=r.headers,this.fetch=u(r.fetch),this.lock=r.lock||se,this.detectSessionInUrl=r.detectSessionInUrl,this.flowType=r.flowType,this.hasCustomAuthorizationHeader=r.hasCustomAuthorizationHeader,r.lock?this.lock=r.lock:a()&&(null===(t=null===globalThis||void 0===globalThis?void 0:globalThis.navigator)||void 0===t?void 0:t.locks)?this.lock=Z:this.lock=se,this.mfa={verify:this._verify.bind(this),enroll:this._enroll.bind(this),unenroll:this._unenroll.bind(this),challenge:this._challenge.bind(this),listFactors:this._listFactors.bind(this),challengeAndVerify:this._challengeAndVerify.bind(this),getAuthenticatorAssuranceLevel:this._getAuthenticatorAssuranceLevel.bind(this)},this.persistSession?r.storage?this.storage=r.storage:l()?this.storage=W:(this.memoryStorage={},this.storage=V(this.memoryStorage)):(this.memoryStorage={},this.storage=V(this.memoryStorage)),a()&&globalThis.BroadcastChannel&&this.persistSession&&this.storageKey){try{this.broadcastChannel=new globalThis.BroadcastChannel(this.storageKey)}catch(e){console.error("Failed to create a new BroadcastChannel, multi-tab state changes will not be available",e)}null===(s=this.broadcastChannel)||void 0===s||s.addEventListener("message",(async e=>{this._debug("received broadcast notification from other tab or client",e),await this._notifyAllSubscribers(e.data.event,e.data.session,!1)}))}this.initialize()}_debug(...e){return this.logDebugMessages&&this.logger(`GoTrueClient@${this.instanceID} (${r}) ${(new Date).toISOString()}`,...e),this}async initialize(){return this.initializePromise||(this.initializePromise=(async()=>await this._acquireLock(-1,(async()=>await this._initialize())))()),await this.initializePromise}async _initialize(){try{const e=!!a()&&await this._isPKCEFlow();if(this._debug("#_initialize()","begin","is PKCE flow",e),e||this.detectSessionInUrl&&this._isImplicitGrantFlow()){const{data:t,error:s}=await this._getSessionFromURL(e);if(s)return this._debug("#_initialize()","error detecting session from URL",s),"Identity is already linked"===(null==s?void 0:s.message)||"Identity is already linked to another user"===(null==s?void 0:s.message)||await this._removeSession(),{error:s};const{session:r,redirectType:i}=t;return this._debug("#_initialize()","detected session in URL",r,"redirect type",i),await this._saveSession(r),setTimeout((async()=>{"recovery"===i?await this._notifyAllSubscribers("PASSWORD_RECOVERY",r):await this._notifyAllSubscribers("SIGNED_IN",r)}),0),{error:null}}return await this._recoverAndRefresh(),{error:null}}catch(e){return k(e)?{error:e}:{error:new E("Unexpected error during initialization",e)}}finally{await this._handleVisibilityChange(),this._debug("#_initialize()","end")}}async signInAnonymously(e){var t,s,r;try{const i=await M(this.fetch,"POST",`${this.url}/signup`,{headers:this.headers,body:{data:null!==(s=null===(t=null==e?void 0:e.options)||void 0===t?void 0:t.data)&&void 0!==s?s:{},gotrue_meta_security:{captcha_token:null===(r=null==e?void 0:e.options)||void 0===r?void 0:r.captchaToken}},xform:B}),{data:n,error:o}=i;if(o||!n)return{data:{user:null,session:null},error:o};const a=n.session,c=n.user;return n.session&&(await this._saveSession(n.session),await this._notifyAllSubscribers("SIGNED_IN",a)),{data:{user:c,session:a},error:null}}catch(e){if(k(e))return{data:{user:null,session:null},error:e};throw e}}async signUp(e){var t,s,r;try{let i;if("email"in e){const{email:s,password:r,options:n}=e;let o=null,a=null;"pkce"===this.flowType&&([o,a]=await _(this.storage,this.storageKey)),i=await M(this.fetch,"POST",`${this.url}/signup`,{headers:this.headers,redirectTo:null==n?void 0:n.emailRedirectTo,body:{email:s,password:r,data:null!==(t=null==n?void 0:n.data)&&void 0!==t?t:{},gotrue_meta_security:{captcha_token:null==n?void 0:n.captchaToken},code_challenge:o,code_challenge_method:a},xform:B})}else{if(!("phone"in e))throw new $("You must provide either an email or phone number and a password");{const{phone:t,password:n,options:o}=e;i=await M(this.fetch,"POST",`${this.url}/signup`,{headers:this.headers,body:{phone:t,password:n,data:null!==(s=null==o?void 0:o.data)&&void 0!==s?s:{},channel:null!==(r=null==o?void 0:o.channel)&&void 0!==r?r:"sms",gotrue_meta_security:{captcha_token:null==o?void 0:o.captchaToken}},xform:B})}}const{data:n,error:o}=i;if(o||!n)return{data:{user:null,session:null},error:o};const a=n.session,c=n.user;return n.session&&(await this._saveSession(n.session),await this._notifyAllSubscribers("SIGNED_IN",a)),{data:{user:c,session:a},error:null}}catch(e){if(k(e))return{data:{user:null,session:null},error:e};throw e}}async signInWithPassword(e){try{let t;if("email"in e){const{email:s,password:r,options:i}=e;t=await M(this.fetch,"POST",`${this.url}/token?grant_type=password`,{headers:this.headers,body:{email:s,password:r,gotrue_meta_security:{captcha_token:null==i?void 0:i.captchaToken}},xform:q})}else{if(!("phone"in e))throw new $("You must provide either an email or phone number and a password");{const{phone:s,password:r,options:i}=e;t=await M(this.fetch,"POST",`${this.url}/token?grant_type=password`,{headers:this.headers,body:{phone:s,password:r,gotrue_meta_security:{captcha_token:null==i?void 0:i.captchaToken}},xform:q})}}const{data:s,error:r}=t;return r?{data:{user:null,session:null},error:r}:s&&s.session&&s.user?(s.session&&(await this._saveSession(s.session),await this._notifyAllSubscribers("SIGNED_IN",s.session)),{data:Object.assign({user:s.user,session:s.session},s.weak_password?{weakPassword:s.weak_password}:null),error:r}):{data:{user:null,session:null},error:new A}}catch(e){if(k(e))return{data:{user:null,session:null},error:e};throw e}}async signInWithOAuth(e){var t,s,r,i;return await this._handleProviderSignIn(e.provider,{redirectTo:null===(t=e.options)||void 0===t?void 0:t.redirectTo,scopes:null===(s=e.options)||void 0===s?void 0:s.scopes,queryParams:null===(r=e.options)||void 0===r?void 0:r.queryParams,skipBrowserRedirect:null===(i=e.options)||void 0===i?void 0:i.skipBrowserRedirect})}async exchangeCodeForSession(e){return await this.initializePromise,this._acquireLock(-1,(async()=>this._exchangeCodeForSession(e)))}async _exchangeCodeForSession(e){const t=await p(this.storage,`${this.storageKey}-code-verifier`),[s,r]=(null!=t?t:"").split("/");try{const{data:t,error:i}=await M(this.fetch,"POST",`${this.url}/token?grant_type=pkce`,{headers:this.headers,body:{auth_code:e,code_verifier:s},xform:B});if(await g(this.storage,`${this.storageKey}-code-verifier`),i)throw i;return t&&t.session&&t.user?(t.session&&(await this._saveSession(t.session),await this._notifyAllSubscribers("SIGNED_IN",t.session)),{data:Object.assign(Object.assign({},t),{redirectType:null!=r?r:null}),error:i}):{data:{user:null,session:null,redirectType:null},error:new A}}catch(e){if(k(e))return{data:{user:null,session:null,redirectType:null},error:e};throw e}}async signInWithIdToken(e){try{const{options:t,provider:s,token:r,access_token:i,nonce:n}=e,o=await M(this.fetch,"POST",`${this.url}/token?grant_type=id_token`,{headers:this.headers,body:{provider:s,id_token:r,access_token:i,nonce:n,gotrue_meta_security:{captcha_token:null==t?void 0:t.captchaToken}},xform:B}),{data:a,error:c}=o;return c?{data:{user:null,session:null},error:c}:a&&a.session&&a.user?(a.session&&(await this._saveSession(a.session),await this._notifyAllSubscribers("SIGNED_IN",a.session)),{data:a,error:c}):{data:{user:null,session:null},error:new A}}catch(e){if(k(e))return{data:{user:null,session:null},error:e};throw e}}async signInWithOtp(e){var t,s,r,i,n;try{if("email"in e){const{email:r,options:i}=e;let n=null,o=null;"pkce"===this.flowType&&([n,o]=await _(this.storage,this.storageKey));const{error:a}=await M(this.fetch,"POST",`${this.url}/otp`,{headers:this.headers,body:{email:r,data:null!==(t=null==i?void 0:i.data)&&void 0!==t?t:{},create_user:null===(s=null==i?void 0:i.shouldCreateUser)||void 0===s||s,gotrue_meta_security:{captcha_token:null==i?void 0:i.captchaToken},code_challenge:n,code_challenge_method:o},redirectTo:null==i?void 0:i.emailRedirectTo});return{data:{user:null,session:null},error:a}}if("phone"in e){const{phone:t,options:s}=e,{data:o,error:a}=await M(this.fetch,"POST",`${this.url}/otp`,{headers:this.headers,body:{phone:t,data:null!==(r=null==s?void 0:s.data)&&void 0!==r?r:{},create_user:null===(i=null==s?void 0:s.shouldCreateUser)||void 0===i||i,gotrue_meta_security:{captcha_token:null==s?void 0:s.captchaToken},channel:null!==(n=null==s?void 0:s.channel)&&void 0!==n?n:"sms"}});return{data:{user:null,session:null,messageId:null==o?void 0:o.message_id},error:a}}throw new $("You must provide either an email or phone number.")}catch(e){if(k(e))return{data:{user:null,session:null},error:e};throw e}}async verifyOtp(e){var t,s;try{let r,i;"options"in e&&(r=null===(t=e.options)||void 0===t?void 0:t.redirectTo,i=null===(s=e.options)||void 0===s?void 0:s.captchaToken);const{data:n,error:o}=await M(this.fetch,"POST",`${this.url}/verify`,{headers:this.headers,body:Object.assign(Object.assign({},e),{gotrue_meta_security:{captcha_token:i}}),redirectTo:r,xform:B});if(o)throw o;if(!n)throw new Error("An error occurred on token verification.");const a=n.session,c=n.user;return(null==a?void 0:a.access_token)&&(await this._saveSession(a),await this._notifyAllSubscribers("recovery"==e.type?"PASSWORD_RECOVERY":"SIGNED_IN",a)),{data:{user:c,session:a},error:null}}catch(e){if(k(e))return{data:{user:null,session:null},error:e};throw e}}async signInWithSSO(e){var t,s,r;try{let i=null,n=null;return"pkce"===this.flowType&&([i,n]=await _(this.storage,this.storageKey)),await M(this.fetch,"POST",`${this.url}/sso`,{body:Object.assign(Object.assign(Object.assign(Object.assign(Object.assign({},"providerId"in e?{provider_id:e.providerId}:null),"domain"in e?{domain:e.domain}:null),{redirect_to:null!==(s=null===(t=e.options)||void 0===t?void 0:t.redirectTo)&&void 0!==s?s:void 0}),(null===(r=null==e?void 0:e.options)||void 0===r?void 0:r.captchaToken)?{gotrue_meta_security:{captcha_token:e.options.captchaToken}}:null),{skip_http_redirect:!0,code_challenge:i,code_challenge_method:n}),headers:this.headers,xform:H})}catch(e){if(k(e))return{data:null,error:e};throw e}}async reauthenticate(){return await this.initializePromise,await this._acquireLock(-1,(async()=>await this._reauthenticate()))}async _reauthenticate(){try{return await this._useSession((async e=>{const{data:{session:t},error:s}=e;if(s)throw s;if(!t)throw new j;const{error:r}=await M(this.fetch,"GET",`${this.url}/reauthenticate`,{headers:this.headers,jwt:t.access_token});return{data:{user:null,session:null},error:r}}))}catch(e){if(k(e))return{data:{user:null,session:null},error:e};throw e}}async resend(e){try{const t=`${this.url}/resend`;if("email"in e){const{email:s,type:r,options:i}=e,{error:n}=await M(this.fetch,"POST",t,{headers:this.headers,body:{email:s,type:r,gotrue_meta_security:{captcha_token:null==i?void 0:i.captchaToken}},redirectTo:null==i?void 0:i.emailRedirectTo});return{data:{user:null,session:null},error:n}}if("phone"in e){const{phone:s,type:r,options:i}=e,{data:n,error:o}=await M(this.fetch,"POST",t,{headers:this.headers,body:{phone:s,type:r,gotrue_meta_security:{captcha_token:null==i?void 0:i.captchaToken}}});return{data:{user:null,session:null,messageId:null==n?void 0:n.message_id},error:o}}throw new $("You must provide either an email or phone number and a type")}catch(e){if(k(e))return{data:{user:null,session:null},error:e};throw e}}async getSession(){return await this.initializePromise,await this._acquireLock(-1,(async()=>this._useSession((async e=>e))))}async _acquireLock(e,t){this._debug("#_acquireLock","begin",e);try{if(this.lockAcquired){const e=this.pendingInLock.length?this.pendingInLock[this.pendingInLock.length-1]:Promise.resolve(),s=(async()=>(await e,await t()))();return this.pendingInLock.push((async()=>{try{await s}catch(e){}})()),s}return await this.lock(`lock:${this.storageKey}`,e,(async()=>{this._debug("#_acquireLock","lock acquired for storage key",this.storageKey);try{this.lockAcquired=!0;const e=t();for(this.pendingInLock.push((async()=>{try{await e}catch(e){}})()),await e;this.pendingInLock.length;){const e=[...this.pendingInLock];await Promise.all(e),this.pendingInLock.splice(0,e.length)}return await e}finally{this._debug("#_acquireLock","lock released for storage key",this.storageKey),this.lockAcquired=!1}}))}finally{this._debug("#_acquireLock","end")}}async _useSession(e){this._debug("#_useSession","begin");try{const t=await this.__loadSession();return await e(t)}finally{this._debug("#_useSession","end")}}async __loadSession(){this._debug("#__loadSession()","begin"),this.lockAcquired||this._debug("#__loadSession()","used outside of an acquired lock!",(new Error).stack);try{let e=null;const t=await p(this.storage,this.storageKey);if(this._debug("#getSession()","session from storage",t),null!==t&&(this._isValidSession(t)?e=t:(this._debug("#getSession()","session from storage is not valid"),await this._removeSession())),!e)return{data:{session:null},error:null};const s=!!e.expires_at&&e.expires_at<=Date.now()/1e3;if(this._debug("#__loadSession()",`session has${s?"":" not"} expired`,"expires_at",e.expires_at),!s){if(this.storage.isServer){let t=this.suppressGetSessionWarning;e=new Proxy(e,{get:(e,s,r)=>(t||"user"!==s||(console.warn("Using the user object as returned from supabase.auth.getSession() or from some supabase.auth.onAuthStateChange() events could be insecure! This value comes directly from the storage medium (usually cookies on the server) and many not be authentic. Use supabase.auth.getUser() instead which authenticates the data by contacting the Supabase Auth server."),t=!0,this.suppressGetSessionWarning=!0),Reflect.get(e,s,r))})}return{data:{session:e},error:null}}const{session:r,error:i}=await this._callRefreshToken(e.refresh_token);return i?{data:{session:null},error:i}:{data:{session:r},error:null}}finally{this._debug("#__loadSession()","end")}}async getUser(e){return e?await this._getUser(e):(await this.initializePromise,await this._acquireLock(-1,(async()=>await this._getUser())))}async _getUser(e){try{return e?await M(this.fetch,"GET",`${this.url}/user`,{headers:this.headers,jwt:e,xform:z}):await this._useSession((async e=>{var t,s,r;const{data:i,error:n}=e;if(n)throw n;return(null===(t=i.session)||void 0===t?void 0:t.access_token)||this.hasCustomAuthorizationHeader?await M(this.fetch,"GET",`${this.url}/user`,{headers:this.headers,jwt:null!==(r=null===(s=i.session)||void 0===s?void 0:s.access_token)&&void 0!==r?r:void 0,xform:z}):{data:{user:null},error:new j}}))}catch(e){if(k(e))return P(e)&&(await this._removeSession(),await g(this.storage,`${this.storageKey}-code-verifier`),await this._notifyAllSubscribers("SIGNED_OUT",null)),{data:{user:null},error:e};throw e}}async updateUser(e,t={}){return await this.initializePromise,await this._acquireLock(-1,(async()=>await this._updateUser(e,t)))}async _updateUser(e,t={}){try{return await this._useSession((async s=>{const{data:r,error:i}=s;if(i)throw i;if(!r.session)throw new j;const n=r.session;let o=null,a=null;"pkce"===this.flowType&&null!=e.email&&([o,a]=await _(this.storage,this.storageKey));const{data:c,error:l}=await M(this.fetch,"PUT",`${this.url}/user`,{headers:this.headers,redirectTo:null==t?void 0:t.emailRedirectTo,body:Object.assign(Object.assign({},e),{code_challenge:o,code_challenge_method:a}),jwt:n.access_token,xform:z});if(l)throw l;return n.user=c.user,await this._saveSession(n),await this._notifyAllSubscribers("USER_UPDATED",n),{data:{user:n.user},error:null}}))}catch(e){if(k(e))return{data:{user:null},error:e};throw e}}_decodeJWT(e){return v(e)}async setSession(e){return await this.initializePromise,await this._acquireLock(-1,(async()=>await this._setSession(e)))}async _setSession(e){try{if(!e.access_token||!e.refresh_token)throw new j;const t=Date.now()/1e3;let s=t,r=!0,i=null;const n=v(e.access_token);if(n.exp&&(s=n.exp,r=s<=t),r){const{session:t,error:s}=await this._callRefreshToken(e.refresh_token);if(s)return{data:{user:null,session:null},error:s};if(!t)return{data:{user:null,session:null},error:null};i=t}else{const{data:r,error:n}=await this._getUser(e.access_token);if(n)throw n;i={access_token:e.access_token,refresh_token:e.refresh_token,user:r.user,token_type:"bearer",expires_in:s-t,expires_at:s},await this._saveSession(i),await this._notifyAllSubscribers("SIGNED_IN",i)}return{data:{user:i.user,session:i},error:null}}catch(e){if(k(e))return{data:{session:null,user:null},error:e};throw e}}async refreshSession(e){return await this.initializePromise,await this._acquireLock(-1,(async()=>await this._refreshSession(e)))}async _refreshSession(e){try{return await this._useSession((async t=>{var s;if(!e){const{data:r,error:i}=t;if(i)throw i;e=null!==(s=r.session)&&void 0!==s?s:void 0}if(!(null==e?void 0:e.refresh_token))throw new j;const{session:r,error:i}=await this._callRefreshToken(e.refresh_token);return i?{data:{user:null,session:null},error:i}:r?{data:{user:r.user,session:r},error:null}:{data:{user:null,session:null},error:null}}))}catch(e){if(k(e))return{data:{user:null,session:null},error:e};throw e}}async _getSessionFromURL(e){try{if(!a())throw new x("No browser detected.");if("implicit"===this.flowType&&!this._isImplicitGrantFlow())throw new x("Not a valid implicit grant flow url.");if("pkce"==this.flowType&&!e)throw new C("Not a valid PKCE flow url.");const t=h(window.location.href);if(e){if(!t.code)throw new C("No code detected.");const{data:e,error:s}=await this._exchangeCodeForSession(t.code);if(s)throw s;const r=new URL(window.location.href);return r.searchParams.delete("code"),window.history.replaceState(window.history.state,"",r.toString()),{data:{session:e.session,redirectType:null},error:null}}if(t.error||t.error_description||t.error_code)throw new x(t.error_description||"Error in URL with unspecified error_description",{error:t.error||"unspecified_error",code:t.error_code||"unspecified_code"});const{provider_token:s,provider_refresh_token:r,access_token:i,refresh_token:n,expires_in:o,expires_at:c,token_type:l}=t;if(!(i&&o&&n&&l))throw new x("No session defined in URL");const u=Math.round(Date.now()/1e3),d=parseInt(o);let f=u+d;c&&(f=parseInt(c));const p=f-u;1e3*p<=te&&console.warn(`@supabase/gotrue-js: Session as retrieved from URL expires in ${p}s, should have been closer to ${d}s`);const g=f-d;u-g>=120?console.warn("@supabase/gotrue-js: Session as retrieved from URL was issued over 120s ago, URL could be stale",g,f,u):u-g<0&&console.warn("@supabase/gotrue-js: Session as retrieved from URL was issued in the future? Check the device clock for skew",g,f,u);const{data:y,error:v}=await this._getUser(i);if(v)throw v;const m={provider_token:s,provider_refresh_token:r,access_token:i,expires_in:d,expires_at:f,refresh_token:n,token_type:l,user:y.user};return window.location.hash="",this._debug("#_getSessionFromURL()","clearing window.location.hash"),{data:{session:m,redirectType:t.type},error:null}}catch(e){if(k(e))return{data:{session:null,redirectType:null},error:e};throw e}}_isImplicitGrantFlow(){const e=h(window.location.href);return!(!a()||!e.access_token&&!e.error_description)}async _isPKCEFlow(){const e=h(window.location.href),t=await p(this.storage,`${this.storageKey}-code-verifier`);return!(!e.code||!t)}async signOut(e={scope:"global"}){return await this.initializePromise,await this._acquireLock(-1,(async()=>await this._signOut(e)))}async _signOut({scope:e}={scope:"global"}){return await this._useSession((async t=>{var s;const{data:r,error:i}=t;if(i)return{error:i};const n=null===(s=r.session)||void 0===s?void 0:s.access_token;if(n){const{error:t}=await this.admin.signOut(n,e);if(t&&(!S(t)||404!==t.status&&401!==t.status&&403!==t.status))return{error:t}}return"others"!==e&&(await this._removeSession(),await g(this.storage,`${this.storageKey}-code-verifier`),await this._notifyAllSubscribers("SIGNED_OUT",null)),{error:null}}))}onAuthStateChange(e){const t="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,(function(e){const t=16*Math.random()|0;return("x"==e?t:3&t|8).toString(16)})),s={id:t,callback:e,unsubscribe:()=>{this._debug("#unsubscribe()","state change callback with id removed",t),this.stateChangeEmitters.delete(t)}};return this._debug("#onAuthStateChange()","registered callback with id",t),this.stateChangeEmitters.set(t,s),(async()=>{await this.initializePromise,await this._acquireLock(-1,(async()=>{this._emitInitialSession(t)}))})(),{data:{subscription:s}}}async _emitInitialSession(e){return await this._useSession((async t=>{var s,r;try{const{data:{session:r},error:i}=t;if(i)throw i;await(null===(s=this.stateChangeEmitters.get(e))||void 0===s?void 0:s.callback("INITIAL_SESSION",r)),this._debug("INITIAL_SESSION","callback id",e,"session",r)}catch(t){await(null===(r=this.stateChangeEmitters.get(e))||void 0===r?void 0:r.callback("INITIAL_SESSION",null)),this._debug("INITIAL_SESSION","callback id",e,"error",t),console.error(t)}}))}async resetPasswordForEmail(e,t={}){let s=null,r=null;"pkce"===this.flowType&&([s,r]=await _(this.storage,this.storageKey,!0));try{return await M(this.fetch,"POST",`${this.url}/recover`,{body:{email:e,code_challenge:s,code_challenge_method:r,gotrue_meta_security:{captcha_token:t.captchaToken}},headers:this.headers,redirectTo:t.redirectTo})}catch(e){if(k(e))return{data:null,error:e};throw e}}async getUserIdentities(){var e;try{const{data:t,error:s}=await this.getUser();if(s)throw s;return{data:{identities:null!==(e=t.user.identities)&&void 0!==e?e:[]},error:null}}catch(e){if(k(e))return{data:null,error:e};throw e}}async linkIdentity(e){var t;try{const{data:s,error:r}=await this._useSession((async t=>{var s,r,i,n,o;const{data:a,error:c}=t;if(c)throw c;const l=await this._getUrlForProvider(`${this.url}/user/identities/authorize`,e.provider,{redirectTo:null===(s=e.options)||void 0===s?void 0:s.redirectTo,scopes:null===(r=e.options)||void 0===r?void 0:r.scopes,queryParams:null===(i=e.options)||void 0===i?void 0:i.queryParams,skipBrowserRedirect:!0});return await M(this.fetch,"GET",l,{headers:this.headers,jwt:null!==(o=null===(n=a.session)||void 0===n?void 0:n.access_token)&&void 0!==o?o:void 0})}));if(r)throw r;return a()&&!(null===(t=e.options)||void 0===t?void 0:t.skipBrowserRedirect)&&window.location.assign(null==s?void 0:s.url),{data:{provider:e.provider,url:null==s?void 0:s.url},error:null}}catch(t){if(k(t))return{data:{provider:e.provider,url:null},error:t};throw t}}async unlinkIdentity(e){try{return await this._useSession((async t=>{var s,r;const{data:i,error:n}=t;if(n)throw n;return await M(this.fetch,"DELETE",`${this.url}/user/identities/${e.identity_id}`,{headers:this.headers,jwt:null!==(r=null===(s=i.session)||void 0===s?void 0:s.access_token)&&void 0!==r?r:void 0})}))}catch(e){if(k(e))return{data:null,error:e};throw e}}async _refreshAccessToken(e){const t=`#_refreshAccessToken(${e.substring(0,5)}...)`;this._debug(t,"begin");try{const i=Date.now();return await(s=async s=>(s>0&&await async function(e){return await new Promise((t=>{setTimeout((()=>t(null)),e)}))}(200*Math.pow(2,s-1)),this._debug(t,"refreshing attempt",s),await M(this.fetch,"POST",`${this.url}/token?grant_type=refresh_token`,{body:{refresh_token:e},headers:this.headers,xform:B})),r=(e,t)=>{const s=200*Math.pow(2,e);return t&&I(t)&&Date.now()+s-i<te},new Promise(((e,t)=>{(async()=>{for(let i=0;i<1/0;i++)try{const t=await s(i);if(!r(i,null))return void e(t)}catch(e){if(!r(i,e))return void t(e)}})()})))}catch(e){if(this._debug(t,"error",e),k(e))return{data:{session:null,user:null},error:e};throw e}finally{this._debug(t,"end")}var s,r}_isValidSession(e){return"object"==typeof e&&null!==e&&"access_token"in e&&"refresh_token"in e&&"expires_at"in e}async _handleProviderSignIn(e,t){const s=await this._getUrlForProvider(`${this.url}/authorize`,e,{redirectTo:t.redirectTo,scopes:t.scopes,queryParams:t.queryParams});return this._debug("#_handleProviderSignIn()","provider",e,"options",t,"url",s),a()&&!t.skipBrowserRedirect&&window.location.assign(s),{data:{provider:e,url:s},error:null}}async _recoverAndRefresh(){var e;const t="#_recoverAndRefresh()";this._debug(t,"begin");try{const s=await p(this.storage,this.storageKey);if(this._debug(t,"session from storage",s),!this._isValidSession(s))return this._debug(t,"session is not valid"),void(null!==s&&await this._removeSession());const r=Math.round(Date.now()/1e3),i=(null!==(e=s.expires_at)&&void 0!==e?e:1/0)<r+10;if(this._debug(t,`session has${i?"":" not"} expired with margin of 10s`),i){if(this.autoRefreshToken&&s.refresh_token){const{error:e}=await this._callRefreshToken(s.refresh_token);e&&(console.error(e),I(e)||(this._debug(t,"refresh failed with a non-retryable error, removing the session",e),await this._removeSession()))}}else await this._notifyAllSubscribers("SIGNED_IN",s)}catch(e){return this._debug(t,"error",e),void console.error(e)}finally{this._debug(t,"end")}}async _callRefreshToken(e){var t,s;if(!e)throw new j;if(this.refreshingDeferred)return this.refreshingDeferred.promise;const r=`#_callRefreshToken(${e.substring(0,5)}...)`;this._debug(r,"begin");try{this.refreshingDeferred=new y;const{data:t,error:s}=await this._refreshAccessToken(e);if(s)throw s;if(!t.session)throw new j;await this._saveSession(t.session),await this._notifyAllSubscribers("TOKEN_REFRESHED",t.session);const r={session:t.session,error:null};return this.refreshingDeferred.resolve(r),r}catch(e){if(this._debug(r,"error",e),k(e)){const s={session:null,error:e};return I(e)||(await this._removeSession(),await this._notifyAllSubscribers("SIGNED_OUT",null)),null===(t=this.refreshingDeferred)||void 0===t||t.resolve(s),s}throw null===(s=this.refreshingDeferred)||void 0===s||s.reject(e),e}finally{this.refreshingDeferred=null,this._debug(r,"end")}}async _notifyAllSubscribers(e,t,s=!0){const r=`#_notifyAllSubscribers(${e})`;this._debug(r,"begin",t,`broadcast = ${s}`);try{this.broadcastChannel&&s&&this.broadcastChannel.postMessage({event:e,session:t});const r=[],i=Array.from(this.stateChangeEmitters.values()).map((async s=>{try{await s.callback(e,t)}catch(e){r.push(e)}}));if(await Promise.all(i),r.length>0){for(let e=0;e<r.length;e+=1)console.error(r[e]);throw r[0]}}finally{this._debug(r,"end")}}async _saveSession(e){this._debug("#_saveSession()",e),this.suppressGetSessionWarning=!0,await f(this.storage,this.storageKey,e)}async _removeSession(){this._debug("#_removeSession()"),await g(this.storage,this.storageKey)}_removeVisibilityChangedCallback(){this._debug("#_removeVisibilityChangedCallback()");const e=this.visibilityChangedCallback;this.visibilityChangedCallback=null;try{e&&a()&&(null===window||void 0===window?void 0:window.removeEventListener)&&window.removeEventListener("visibilitychange",e)}catch(e){console.error("removing visibilitychange callback failed",e)}}async _startAutoRefresh(){await this._stopAutoRefresh(),this._debug("#_startAutoRefresh()");const e=setInterval((()=>this._autoRefreshTokenTick()),te);this.autoRefreshTicker=e,e&&"object"==typeof e&&"function"==typeof e.unref?e.unref():"undefined"!=typeof Deno&&"function"==typeof Deno.unrefTimer&&Deno.unrefTimer(e),setTimeout((async()=>{await this.initializePromise,await this._autoRefreshTokenTick()}),0)}async _stopAutoRefresh(){this._debug("#_stopAutoRefresh()");const e=this.autoRefreshTicker;this.autoRefreshTicker=null,e&&clearInterval(e)}async startAutoRefresh(){this._removeVisibilityChangedCallback(),await this._startAutoRefresh()}async stopAutoRefresh(){this._removeVisibilityChangedCallback(),await this._stopAutoRefresh()}async _autoRefreshTokenTick(){this._debug("#_autoRefreshTokenTick()","begin");try{await this._acquireLock(0,(async()=>{try{const e=Date.now();try{return await this._useSession((async t=>{const{data:{session:s}}=t;if(!s||!s.refresh_token||!s.expires_at)return void this._debug("#_autoRefreshTokenTick()","no session");const r=Math.floor((1e3*s.expires_at-e)/te);this._debug("#_autoRefreshTokenTick()",`access token expires in ${r} ticks, a tick lasts 30000ms, refresh threshold is 3 ticks`),r<=3&&await this._callRefreshToken(s.refresh_token)}))}catch(e){console.error("Auto refresh tick failed with error. This is likely a transient error.",e)}}finally{this._debug("#_autoRefreshTokenTick()","end")}}))}catch(e){if(!(e.isAcquireTimeout||e instanceof Q))throw e;this._debug("auto refresh token tick lock not available")}}async _handleVisibilityChange(){if(this._debug("#_handleVisibilityChange()"),!a()||!(null===window||void 0===window?void 0:window.addEventListener))return this.autoRefreshToken&&this.startAutoRefresh(),!1;try{this.visibilityChangedCallback=async()=>await this._onVisibilityChanged(!1),null===window||void 0===window||window.addEventListener("visibilitychange",this.visibilityChangedCallback),await this._onVisibilityChanged(!0)}catch(e){console.error("_handleVisibilityChange",e)}}async _onVisibilityChanged(e){const t=`#_onVisibilityChanged(${e})`;this._debug(t,"visibilityState",document.visibilityState),"visible"===document.visibilityState?(this.autoRefreshToken&&this._startAutoRefresh(),e||(await this.initializePromise,await this._acquireLock(-1,(async()=>{"visible"===document.visibilityState?await this._recoverAndRefresh():this._debug(t,"acquired the lock to recover the session, but the browser visibilityState is no longer visible, aborting")})))):"hidden"===document.visibilityState&&this.autoRefreshToken&&this._stopAutoRefresh()}async _getUrlForProvider(e,t,s){const r=[`provider=${encodeURIComponent(t)}`];if((null==s?void 0:s.redirectTo)&&r.push(`redirect_to=${encodeURIComponent(s.redirectTo)}`),(null==s?void 0:s.scopes)&&r.push(`scopes=${encodeURIComponent(s.scopes)}`),"pkce"===this.flowType){const[e,t]=await _(this.storage,this.storageKey),s=new URLSearchParams({code_challenge:`${encodeURIComponent(e)}`,code_challenge_method:`${encodeURIComponent(t)}`});r.push(s.toString())}if(null==s?void 0:s.queryParams){const e=new URLSearchParams(s.queryParams);r.push(e.toString())}return(null==s?void 0:s.skipBrowserRedirect)&&r.push(`skip_http_redirect=${s.skipBrowserRedirect}`),`${e}?${r.join("&")}`}async _unenroll(e){try{return await this._useSession((async t=>{var s;const{data:r,error:i}=t;return i?{data:null,error:i}:await M(this.fetch,"DELETE",`${this.url}/factors/${e.factorId}`,{headers:this.headers,jwt:null===(s=null==r?void 0:r.session)||void 0===s?void 0:s.access_token})}))}catch(e){if(k(e))return{data:null,error:e};throw e}}async _enroll(e){try{return await this._useSession((async t=>{var s,r;const{data:i,error:n}=t;if(n)return{data:null,error:n};const o=Object.assign({friendly_name:e.friendlyName,factor_type:e.factorType},"phone"===e.factorType?{phone:e.phone}:{issuer:e.issuer}),{data:a,error:c}=await M(this.fetch,"POST",`${this.url}/factors`,{body:o,headers:this.headers,jwt:null===(s=null==i?void 0:i.session)||void 0===s?void 0:s.access_token});return c?{data:null,error:c}:("phone"===e.factorType&&delete a.totp,"totp"===e.factorType&&(null===(r=null==a?void 0:a.totp)||void 0===r?void 0:r.qr_code)&&(a.totp.qr_code=`data:image/svg+xml;utf-8,${a.totp.qr_code}`),{data:a,error:null})}))}catch(e){if(k(e))return{data:null,error:e};throw e}}async _verify(e){return this._acquireLock(-1,(async()=>{try{return await this._useSession((async t=>{var s;const{data:r,error:i}=t;if(i)return{data:null,error:i};const{data:n,error:o}=await M(this.fetch,"POST",`${this.url}/factors/${e.factorId}/verify`,{body:{code:e.code,challenge_id:e.challengeId},headers:this.headers,jwt:null===(s=null==r?void 0:r.session)||void 0===s?void 0:s.access_token});return o?{data:null,error:o}:(await this._saveSession(Object.assign({expires_at:Math.round(Date.now()/1e3)+n.expires_in},n)),await this._notifyAllSubscribers("MFA_CHALLENGE_VERIFIED",n),{data:n,error:o})}))}catch(e){if(k(e))return{data:null,error:e};throw e}}))}async _challenge(e){return this._acquireLock(-1,(async()=>{try{return await this._useSession((async t=>{var s;const{data:r,error:i}=t;return i?{data:null,error:i}:await M(this.fetch,"POST",`${this.url}/factors/${e.factorId}/challenge`,{body:{channel:e.channel},headers:this.headers,jwt:null===(s=null==r?void 0:r.session)||void 0===s?void 0:s.access_token})}))}catch(e){if(k(e))return{data:null,error:e};throw e}}))}async _challengeAndVerify(e){const{data:t,error:s}=await this._challenge({factorId:e.factorId});return s?{data:null,error:s}:await this._verify({factorId:e.factorId,challengeId:t.id,code:e.code})}async _listFactors(){const{data:{user:e},error:t}=await this.getUser();if(t)return{data:null,error:t};const s=(null==e?void 0:e.factors)||[],r=s.filter((e=>"totp"===e.factor_type&&"verified"===e.status)),i=s.filter((e=>"phone"===e.factor_type&&"verified"===e.status));return{data:{all:s,totp:r,phone:i},error:null}}async _getAuthenticatorAssuranceLevel(){return this._acquireLock(-1,(async()=>await this._useSession((async e=>{var t,s;const{data:{session:r},error:i}=e;if(i)return{data:null,error:i};if(!r)return{data:{currentLevel:null,nextLevel:null,currentAuthenticationMethods:[]},error:null};const n=this._decodeJWT(r.access_token);let o=null;n.aal&&(o=n.aal);let a=o;return(null!==(s=null===(t=r.user.factors)||void 0===t?void 0:t.filter((e=>"verified"===e.status)))&&void 0!==s?s:[]).length>0&&(a="aal2"),{data:{currentLevel:o,nextLevel:a,currentAuthenticationMethods:n.amr||[]},error:null}}))))}}re.nextInstanceID=0;const ie=K,ne=re},227:(e,t,s)=>{s.r(t),s.d(t,{FunctionRegion:()=>a,FunctionsClient:()=>c,FunctionsError:()=>r,FunctionsFetchError:()=>i,FunctionsHttpError:()=>o,FunctionsRelayError:()=>n});class r extends Error{constructor(e,t="FunctionsError",s){super(e),this.name=t,this.context=s}}class i extends r{constructor(e){super("Failed to send a request to the Edge Function","FunctionsFetchError",e)}}class n extends r{constructor(e){super("Relay Error invoking the Edge Function","FunctionsRelayError",e)}}class o extends r{constructor(e){super("Edge Function returned a non-2xx status code","FunctionsHttpError",e)}}var a;!function(e){e.Any="any",e.ApNortheast1="ap-northeast-1",e.ApNortheast2="ap-northeast-2",e.ApSouth1="ap-south-1",e.ApSoutheast1="ap-southeast-1",e.ApSoutheast2="ap-southeast-2",e.CaCentral1="ca-central-1",e.EuCentral1="eu-central-1",e.EuWest1="eu-west-1",e.EuWest2="eu-west-2",e.EuWest3="eu-west-3",e.SaEast1="sa-east-1",e.UsEast1="us-east-1",e.UsWest1="us-west-1",e.UsWest2="us-west-2"}(a||(a={}));class c{constructor(e,{headers:t={},customFetch:r,region:i=a.Any}={}){this.url=e,this.headers=t,this.region=i,this.fetch=(e=>{let t;return t=e||("undefined"==typeof fetch?(...e)=>Promise.resolve().then(s.bind(s,907)).then((({default:t})=>t(...e))):fetch),(...e)=>t(...e)})(r)}setAuth(e){this.headers.Authorization=`Bearer ${e}`}invoke(e,t={}){var s,r,a,c,l;return r=this,a=void 0,l=function*(){try{const{headers:r,method:a,body:c}=t;let l,h={},{region:u}=t;u||(u=this.region),u&&"any"!==u&&(h["x-region"]=u),c&&(r&&!Object.prototype.hasOwnProperty.call(r,"Content-Type")||!r)&&("undefined"!=typeof Blob&&c instanceof Blob||c instanceof ArrayBuffer?(h["Content-Type"]="application/octet-stream",l=c):"string"==typeof c?(h["Content-Type"]="text/plain",l=c):"undefined"!=typeof FormData&&c instanceof FormData?l=c:(h["Content-Type"]="application/json",l=JSON.stringify(c)));const d=yield this.fetch(`${this.url}/${e}`,{method:a||"POST",headers:Object.assign(Object.assign(Object.assign({},h),this.headers),r),body:l}).catch((e=>{throw new i(e)})),f=d.headers.get("x-relay-error");if(f&&"true"===f)throw new n(d);if(!d.ok)throw new o(d);let p,g=(null!==(s=d.headers.get("Content-Type"))&&void 0!==s?s:"text/plain").split(";")[0].trim();return p="application/json"===g?yield d.json():"application/octet-stream"===g?yield d.blob():"text/event-stream"===g?d:"multipart/form-data"===g?yield d.formData():yield d.text(),{data:p,error:null}}catch(e){return{data:null,error:e}}},new((c=void 0)||(c=Promise))((function(e,t){function s(e){try{n(l.next(e))}catch(e){t(e)}}function i(e){try{n(l.throw(e))}catch(e){t(e)}}function n(t){var r;t.done?e(t.value):(r=t.value,r instanceof c?r:new c((function(e){e(r)}))).then(s,i)}n((l=l.apply(r,a||[])).next())}))}}},907:(e,t,s)=>{s.r(t),s.d(t,{Headers:()=>o,Request:()=>a,Response:()=>c,default:()=>n,fetch:()=>i});var r=function(){if("undefined"!=typeof self)return self;if("undefined"!=typeof window)return window;if(void 0!==s.g)return s.g;throw new Error("unable to locate global object")}();const i=r.fetch,n=r.fetch.bind(r),o=r.Headers,a=r.Request,c=r.Response},660:function(e,t,s){var r=this&&this.__importDefault||function(e){return e&&e.__esModule?e:{default:e}};Object.defineProperty(t,"__esModule",{value:!0});const i=r(s(907)),n=r(s(818));t.default=class{constructor(e){this.shouldThrowOnError=!1,this.method=e.method,this.url=e.url,this.headers=e.headers,this.schema=e.schema,this.body=e.body,this.shouldThrowOnError=e.shouldThrowOnError,this.signal=e.signal,this.isMaybeSingle=e.isMaybeSingle,e.fetch?this.fetch=e.fetch:"undefined"==typeof fetch?this.fetch=i.default:this.fetch=fetch}throwOnError(){return this.shouldThrowOnError=!0,this}setHeader(e,t){return this.headers=Object.assign({},this.headers),this.headers[e]=t,this}then(e,t){void 0===this.schema||(["GET","HEAD"].includes(this.method)?this.headers["Accept-Profile"]=this.schema:this.headers["Content-Profile"]=this.schema),"GET"!==this.method&&"HEAD"!==this.method&&(this.headers["Content-Type"]="application/json");let s=(0,this.fetch)(this.url.toString(),{method:this.method,headers:this.headers,body:JSON.stringify(this.body),signal:this.signal}).then((async e=>{var t,s,r;let i=null,o=null,a=null,c=e.status,l=e.statusText;if(e.ok){if("HEAD"!==this.method){const t=await e.text();""===t||(o="text/csv"===this.headers.Accept||this.headers.Accept&&this.headers.Accept.includes("application/vnd.pgrst.plan+text")?t:JSON.parse(t))}const r=null===(t=this.headers.Prefer)||void 0===t?void 0:t.match(/count=(exact|planned|estimated)/),n=null===(s=e.headers.get("content-range"))||void 0===s?void 0:s.split("/");r&&n&&n.length>1&&(a=parseInt(n[1])),this.isMaybeSingle&&"GET"===this.method&&Array.isArray(o)&&(o.length>1?(i={code:"PGRST116",details:`Results contain ${o.length} rows, application/vnd.pgrst.object+json requires 1 row`,hint:null,message:"JSON object requested, multiple (or no) rows returned"},o=null,a=null,c=406,l="Not Acceptable"):o=1===o.length?o[0]:null)}else{const t=await e.text();try{i=JSON.parse(t),Array.isArray(i)&&404===e.status&&(o=[],i=null,c=200,l="OK")}catch(s){404===e.status&&""===t?(c=204,l="No Content"):i={message:t}}if(i&&this.isMaybeSingle&&(null===(r=null==i?void 0:i.details)||void 0===r?void 0:r.includes("0 rows"))&&(i=null,c=200,l="OK"),i&&this.shouldThrowOnError)throw new n.default(i)}return{error:i,data:o,count:a,status:c,statusText:l}}));return this.shouldThrowOnError||(s=s.catch((e=>{var t,s,r;return{error:{message:`${null!==(t=null==e?void 0:e.name)&&void 0!==t?t:"FetchError"}: ${null==e?void 0:e.message}`,details:`${null!==(s=null==e?void 0:e.stack)&&void 0!==s?s:""}`,hint:"",code:`${null!==(r=null==e?void 0:e.code)&&void 0!==r?r:""}`},data:null,count:null,status:0,statusText:""}}))),s.then(e,t)}}},961:function(e,t,s){var r=this&&this.__importDefault||function(e){return e&&e.__esModule?e:{default:e}};Object.defineProperty(t,"__esModule",{value:!0});const i=r(s(45)),n=r(s(825)),o=s(530);class a{constructor(e,{headers:t={},schema:s,fetch:r}={}){this.url=e,this.headers=Object.assign(Object.assign({},o.DEFAULT_HEADERS),t),this.schemaName=s,this.fetch=r}from(e){const t=new URL(`${this.url}/${e}`);return new i.default(t,{headers:Object.assign({},this.headers),schema:this.schemaName,fetch:this.fetch})}schema(e){return new a(this.url,{headers:this.headers,schema:e,fetch:this.fetch})}rpc(e,t={},{head:s=!1,get:r=!1,count:i}={}){let o;const a=new URL(`${this.url}/rpc/${e}`);let c;s||r?(o=s?"HEAD":"GET",Object.entries(t).filter((([e,t])=>void 0!==t)).map((([e,t])=>[e,Array.isArray(t)?`{${t.join(",")}}`:`${t}`])).forEach((([e,t])=>{a.searchParams.append(e,t)}))):(o="POST",c=t);const l=Object.assign({},this.headers);return i&&(l.Prefer=`count=${i}`),new n.default({method:o,url:a,headers:l,schema:this.schemaName,body:c,fetch:this.fetch,allowEmpty:!1})}}t.default=a},818:(e,t)=>{Object.defineProperty(t,"__esModule",{value:!0});class s extends Error{constructor(e){super(e.message),this.name="PostgrestError",this.details=e.details,this.hint=e.hint,this.code=e.code}}t.default=s},825:function(e,t,s){var r=this&&this.__importDefault||function(e){return e&&e.__esModule?e:{default:e}};Object.defineProperty(t,"__esModule",{value:!0});const i=r(s(261));class n extends i.default{eq(e,t){return this.url.searchParams.append(e,`eq.${t}`),this}neq(e,t){return this.url.searchParams.append(e,`neq.${t}`),this}gt(e,t){return this.url.searchParams.append(e,`gt.${t}`),this}gte(e,t){return this.url.searchParams.append(e,`gte.${t}`),this}lt(e,t){return this.url.searchParams.append(e,`lt.${t}`),this}lte(e,t){return this.url.searchParams.append(e,`lte.${t}`),this}like(e,t){return this.url.searchParams.append(e,`like.${t}`),this}likeAllOf(e,t){return this.url.searchParams.append(e,`like(all).{${t.join(",")}}`),this}likeAnyOf(e,t){return this.url.searchParams.append(e,`like(any).{${t.join(",")}}`),this}ilike(e,t){return this.url.searchParams.append(e,`ilike.${t}`),this}ilikeAllOf(e,t){return this.url.searchParams.append(e,`ilike(all).{${t.join(",")}}`),this}ilikeAnyOf(e,t){return this.url.searchParams.append(e,`ilike(any).{${t.join(",")}}`),this}is(e,t){return this.url.searchParams.append(e,`is.${t}`),this}in(e,t){const s=Array.from(new Set(t)).map((e=>"string"==typeof e&&new RegExp("[,()]").test(e)?`"${e}"`:`${e}`)).join(",");return this.url.searchParams.append(e,`in.(${s})`),this}contains(e,t){return"string"==typeof t?this.url.searchParams.append(e,`cs.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cs.{${t.join(",")}}`):this.url.searchParams.append(e,`cs.${JSON.stringify(t)}`),this}containedBy(e,t){return"string"==typeof t?this.url.searchParams.append(e,`cd.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cd.{${t.join(",")}}`):this.url.searchParams.append(e,`cd.${JSON.stringify(t)}`),this}rangeGt(e,t){return this.url.searchParams.append(e,`sr.${t}`),this}rangeGte(e,t){return this.url.searchParams.append(e,`nxl.${t}`),this}rangeLt(e,t){return this.url.searchParams.append(e,`sl.${t}`),this}rangeLte(e,t){return this.url.searchParams.append(e,`nxr.${t}`),this}rangeAdjacent(e,t){return this.url.searchParams.append(e,`adj.${t}`),this}overlaps(e,t){return"string"==typeof t?this.url.searchParams.append(e,`ov.${t}`):this.url.searchParams.append(e,`ov.{${t.join(",")}}`),this}textSearch(e,t,{config:s,type:r}={}){let i="";"plain"===r?i="pl":"phrase"===r?i="ph":"websearch"===r&&(i="w");const n=void 0===s?"":`(${s})`;return this.url.searchParams.append(e,`${i}fts${n}.${t}`),this}match(e){return Object.entries(e).forEach((([e,t])=>{this.url.searchParams.append(e,`eq.${t}`)})),this}not(e,t,s){return this.url.searchParams.append(e,`not.${t}.${s}`),this}or(e,{foreignTable:t,referencedTable:s=t}={}){const r=s?`${s}.or`:"or";return this.url.searchParams.append(r,`(${e})`),this}filter(e,t,s){return this.url.searchParams.append(e,`${t}.${s}`),this}}t.default=n},45:function(e,t,s){var r=this&&this.__importDefault||function(e){return e&&e.__esModule?e:{default:e}};Object.defineProperty(t,"__esModule",{value:!0});const i=r(s(825));t.default=class{constructor(e,{headers:t={},schema:s,fetch:r}){this.url=e,this.headers=t,this.schema=s,this.fetch=r}select(e,{head:t=!1,count:s}={}){const r=t?"HEAD":"GET";let n=!1;const o=(null!=e?e:"*").split("").map((e=>/\s/.test(e)&&!n?"":('"'===e&&(n=!n),e))).join("");return this.url.searchParams.set("select",o),s&&(this.headers.Prefer=`count=${s}`),new i.default({method:r,url:this.url,headers:this.headers,schema:this.schema,fetch:this.fetch,allowEmpty:!1})}insert(e,{count:t,defaultToNull:s=!0}={}){const r=[];if(this.headers.Prefer&&r.push(this.headers.Prefer),t&&r.push(`count=${t}`),s||r.push("missing=default"),this.headers.Prefer=r.join(","),Array.isArray(e)){const t=e.reduce(((e,t)=>e.concat(Object.keys(t))),[]);if(t.length>0){const e=[...new Set(t)].map((e=>`"${e}"`));this.url.searchParams.set("columns",e.join(","))}}return new i.default({method:"POST",url:this.url,headers:this.headers,schema:this.schema,body:e,fetch:this.fetch,allowEmpty:!1})}upsert(e,{onConflict:t,ignoreDuplicates:s=!1,count:r,defaultToNull:n=!0}={}){const o=[`resolution=${s?"ignore":"merge"}-duplicates`];if(void 0!==t&&this.url.searchParams.set("on_conflict",t),this.headers.Prefer&&o.push(this.headers.Prefer),r&&o.push(`count=${r}`),n||o.push("missing=default"),this.headers.Prefer=o.join(","),Array.isArray(e)){const t=e.reduce(((e,t)=>e.concat(Object.keys(t))),[]);if(t.length>0){const e=[...new Set(t)].map((e=>`"${e}"`));this.url.searchParams.set("columns",e.join(","))}}return new i.default({method:"POST",url:this.url,headers:this.headers,schema:this.schema,body:e,fetch:this.fetch,allowEmpty:!1})}update(e,{count:t}={}){const s=[];return this.headers.Prefer&&s.push(this.headers.Prefer),t&&s.push(`count=${t}`),this.headers.Prefer=s.join(","),new i.default({method:"PATCH",url:this.url,headers:this.headers,schema:this.schema,body:e,fetch:this.fetch,allowEmpty:!1})}delete({count:e}={}){const t=[];return e&&t.push(`count=${e}`),this.headers.Prefer&&t.unshift(this.headers.Prefer),this.headers.Prefer=t.join(","),new i.default({method:"DELETE",url:this.url,headers:this.headers,schema:this.schema,fetch:this.fetch,allowEmpty:!1})}}},261:function(e,t,s){var r=this&&this.__importDefault||function(e){return e&&e.__esModule?e:{default:e}};Object.defineProperty(t,"__esModule",{value:!0});const i=r(s(660));class n extends i.default{select(e){let t=!1;const s=(null!=e?e:"*").split("").map((e=>/\s/.test(e)&&!t?"":('"'===e&&(t=!t),e))).join("");return this.url.searchParams.set("select",s),this.headers.Prefer&&(this.headers.Prefer+=","),this.headers.Prefer+="return=representation",this}order(e,{ascending:t=!0,nullsFirst:s,foreignTable:r,referencedTable:i=r}={}){const n=i?`${i}.order`:"order",o=this.url.searchParams.get(n);return this.url.searchParams.set(n,`${o?`${o},`:""}${e}.${t?"asc":"desc"}${void 0===s?"":s?".nullsfirst":".nullslast"}`),this}limit(e,{foreignTable:t,referencedTable:s=t}={}){const r=void 0===s?"limit":`${s}.limit`;return this.url.searchParams.set(r,`${e}`),this}range(e,t,{foreignTable:s,referencedTable:r=s}={}){const i=void 0===r?"offset":`${r}.offset`,n=void 0===r?"limit":`${r}.limit`;return this.url.searchParams.set(i,`${e}`),this.url.searchParams.set(n,""+(t-e+1)),this}abortSignal(e){return this.signal=e,this}single(){return this.headers.Accept="application/vnd.pgrst.object+json",this}maybeSingle(){return"GET"===this.method?this.headers.Accept="application/json":this.headers.Accept="application/vnd.pgrst.object+json",this.isMaybeSingle=!0,this}csv(){return this.headers.Accept="text/csv",this}geojson(){return this.headers.Accept="application/geo+json",this}explain({analyze:e=!1,verbose:t=!1,settings:s=!1,buffers:r=!1,wal:i=!1,format:n="text"}={}){var o;const a=[e?"analyze":null,t?"verbose":null,s?"settings":null,r?"buffers":null,i?"wal":null].filter(Boolean).join("|"),c=null!==(o=this.headers.Accept)&&void 0!==o?o:"application/json";return this.headers.Accept=`application/vnd.pgrst.plan+${n}; for="${c}"; options=${a};`,this}rollback(){var e;return(null!==(e=this.headers.Prefer)&&void 0!==e?e:"").trim().length>0?this.headers.Prefer+=",tx=rollback":this.headers.Prefer="tx=rollback",this}returns(){return this}}t.default=n},530:(e,t,s)=>{Object.defineProperty(t,"__esModule",{value:!0}),t.DEFAULT_HEADERS=void 0;const r=s(519);t.DEFAULT_HEADERS={"X-Client-Info":`postgrest-js/${r.version}`}},279:function(e,t,s){var r=this&&this.__importDefault||function(e){return e&&e.__esModule?e:{default:e}};Object.defineProperty(t,"__esModule",{value:!0}),t.PostgrestBuilder=t.PostgrestTransformBuilder=t.PostgrestFilterBuilder=t.PostgrestQueryBuilder=t.PostgrestClient=void 0;const i=r(s(961));t.PostgrestClient=i.default;const n=r(s(45));t.PostgrestQueryBuilder=n.default;const o=r(s(825));t.PostgrestFilterBuilder=o.default;const a=r(s(261));t.PostgrestTransformBuilder=a.default;const c=r(s(660));t.PostgrestBuilder=c.default,t.default={PostgrestClient:i.default,PostgrestQueryBuilder:n.default,PostgrestFilterBuilder:o.default,PostgrestTransformBuilder:a.default,PostgrestBuilder:c.default}},519:(e,t)=>{Object.defineProperty(t,"__esModule",{value:!0}),t.version=void 0,t.version="2.45.4"},932:(e,t,s)=>{s.r(t),s.d(t,{REALTIME_CHANNEL_STATES:()=>P,REALTIME_LISTEN_TYPES:()=>E,REALTIME_POSTGRES_CHANGES_LISTEN_EVENT:()=>S,REALTIME_PRESENCE_LISTEN_EVENTS:()=>T,REALTIME_SUBSCRIBE_STATES:()=>O,RealtimeChannel:()=>A,RealtimeClient:()=>C,RealtimePresence:()=>j});const r={"X-Client-Info":"realtime-js/2.10.2"};var i,n,o,a,c,l;!function(e){e[e.connecting=0]="connecting",e[e.open=1]="open",e[e.closing=2]="closing",e[e.closed=3]="closed"}(i||(i={})),function(e){e.closed="closed",e.errored="errored",e.joined="joined",e.joining="joining",e.leaving="leaving"}(n||(n={})),function(e){e.close="phx_close",e.error="phx_error",e.join="phx_join",e.reply="phx_reply",e.leave="phx_leave",e.access_token="access_token"}(o||(o={})),function(e){e.websocket="websocket"}(a||(a={})),function(e){e.Connecting="connecting",e.Open="open",e.Closing="closing",e.Closed="closed"}(c||(c={}));class h{constructor(){this.HEADER_LENGTH=1}decode(e,t){return e.constructor===ArrayBuffer?t(this._binaryDecode(e)):t("string"==typeof e?JSON.parse(e):{})}_binaryDecode(e){const t=new DataView(e),s=new TextDecoder;return this._decodeBroadcast(e,t,s)}_decodeBroadcast(e,t,s){const r=t.getUint8(1),i=t.getUint8(2);let n=this.HEADER_LENGTH+2;const o=s.decode(e.slice(n,n+r));n+=r;const a=s.decode(e.slice(n,n+i));return n+=i,{ref:null,topic:o,event:a,payload:JSON.parse(s.decode(e.slice(n,e.byteLength)))}}}class u{constructor(e,t){this.callback=e,this.timerCalc=t,this.timer=void 0,this.tries=0,this.callback=e,this.timerCalc=t}reset(){this.tries=0,clearTimeout(this.timer)}scheduleTimeout(){clearTimeout(this.timer),this.timer=setTimeout((()=>{this.tries=this.tries+1,this.callback()}),this.timerCalc(this.tries+1))}}!function(e){e.abstime="abstime",e.bool="bool",e.date="date",e.daterange="daterange",e.float4="float4",e.float8="float8",e.int2="int2",e.int4="int4",e.int4range="int4range",e.int8="int8",e.int8range="int8range",e.json="json",e.jsonb="jsonb",e.money="money",e.numeric="numeric",e.oid="oid",e.reltime="reltime",e.text="text",e.time="time",e.timestamp="timestamp",e.timestamptz="timestamptz",e.timetz="timetz",e.tsrange="tsrange",e.tstzrange="tstzrange"}(l||(l={}));const d=(e,t,s={})=>{var r;const i=null!==(r=s.skipTypes)&&void 0!==r?r:[];return Object.keys(t).reduce(((s,r)=>(s[r]=f(r,e,t,i),s)),{})},f=(e,t,s,r)=>{const i=t.find((t=>t.name===e)),n=null==i?void 0:i.type,o=s[e];return n&&!r.includes(n)?p(n,o):g(o)},p=(e,t)=>{if("_"===e.charAt(0)){const s=e.slice(1,e.length);return _(t,s)}switch(e){case l.bool:return y(t);case l.float4:case l.float8:case l.int2:case l.int4:case l.int8:case l.numeric:case l.oid:return v(t);case l.json:case l.jsonb:return m(t);case l.timestamp:return b(t);case l.abstime:case l.date:case l.daterange:case l.int4range:case l.int8range:case l.money:case l.reltime:case l.text:case l.time:case l.timestamptz:case l.timetz:case l.tsrange:case l.tstzrange:default:return g(t)}},g=e=>e,y=e=>{switch(e){case"t":return!0;case"f":return!1;default:return e}},v=e=>{if("string"==typeof e){const t=parseFloat(e);if(!Number.isNaN(t))return t}return e},m=e=>{if("string"==typeof e)try{return JSON.parse(e)}catch(t){return console.log(`JSON parse error: ${t}`),e}return e},_=(e,t)=>{if("string"!=typeof e)return e;const s=e.length-1,r=e[s];if("{"===e[0]&&"}"===r){let r;const i=e.slice(1,s);try{r=JSON.parse("["+i+"]")}catch(e){r=i?i.split(","):[]}return r.map((e=>p(t,e)))}return e},b=e=>"string"==typeof e?e.replace(" ","T"):e,w=e=>{let t=e;return t=t.replace(/^ws/i,"http"),t=t.replace(/(\/socket\/websocket|\/socket|\/websocket)\/?$/i,""),t.replace(/\/+$/,"")};class k{constructor(e,t,s={},r=1e4){this.channel=e,this.event=t,this.payload=s,this.timeout=r,this.sent=!1,this.timeoutTimer=void 0,this.ref="",this.receivedResp=null,this.recHooks=[],this.refEvent=null}resend(e){this.timeout=e,this._cancelRefEvent(),this.ref="",this.refEvent=null,this.receivedResp=null,this.sent=!1,this.send()}send(){this._hasReceived("timeout")||(this.startTimeout(),this.sent=!0,this.channel.socket.push({topic:this.channel.topic,event:this.event,payload:this.payload,ref:this.ref,join_ref:this.channel._joinRef()}))}updatePayload(e){this.payload=Object.assign(Object.assign({},this.payload),e)}receive(e,t){var s;return this._hasReceived(e)&&t(null===(s=this.receivedResp)||void 0===s?void 0:s.response),this.recHooks.push({status:e,callback:t}),this}startTimeout(){this.timeoutTimer||(this.ref=this.channel.socket._makeRef(),this.refEvent=this.channel._replyEventName(this.ref),this.channel._on(this.refEvent,{},(e=>{this._cancelRefEvent(),this._cancelTimeout(),this.receivedResp=e,this._matchReceive(e)})),this.timeoutTimer=setTimeout((()=>{this.trigger("timeout",{})}),this.timeout))}trigger(e,t){this.refEvent&&this.channel._trigger(this.refEvent,{status:e,response:t})}destroy(){this._cancelRefEvent(),this._cancelTimeout()}_cancelRefEvent(){this.refEvent&&this.channel._off(this.refEvent,{})}_cancelTimeout(){clearTimeout(this.timeoutTimer),this.timeoutTimer=void 0}_matchReceive({status:e,response:t}){this.recHooks.filter((t=>t.status===e)).forEach((e=>e.callback(t)))}_hasReceived(e){return this.receivedResp&&this.receivedResp.status===e}}var T,S,E,O;!function(e){e.SYNC="sync",e.JOIN="join",e.LEAVE="leave"}(T||(T={}));class j{constructor(e,t){this.channel=e,this.state={},this.pendingDiffs=[],this.joinRef=null,this.caller={onJoin:()=>{},onLeave:()=>{},onSync:()=>{}};const s=(null==t?void 0:t.events)||{state:"presence_state",diff:"presence_diff"};this.channel._on(s.state,{},(e=>{const{onJoin:t,onLeave:s,onSync:r}=this.caller;this.joinRef=this.channel._joinRef(),this.state=j.syncState(this.state,e,t,s),this.pendingDiffs.forEach((e=>{this.state=j.syncDiff(this.state,e,t,s)})),this.pendingDiffs=[],r()})),this.channel._on(s.diff,{},(e=>{const{onJoin:t,onLeave:s,onSync:r}=this.caller;this.inPendingSyncState()?this.pendingDiffs.push(e):(this.state=j.syncDiff(this.state,e,t,s),r())})),this.onJoin(((e,t,s)=>{this.channel._trigger("presence",{event:"join",key:e,currentPresences:t,newPresences:s})})),this.onLeave(((e,t,s)=>{this.channel._trigger("presence",{event:"leave",key:e,currentPresences:t,leftPresences:s})})),this.onSync((()=>{this.channel._trigger("presence",{event:"sync"})}))}static syncState(e,t,s,r){const i=this.cloneDeep(e),n=this.transformState(t),o={},a={};return this.map(i,((e,t)=>{n[e]||(a[e]=t)})),this.map(n,((e,t)=>{const s=i[e];if(s){const r=t.map((e=>e.presence_ref)),i=s.map((e=>e.presence_ref)),n=t.filter((e=>i.indexOf(e.presence_ref)<0)),c=s.filter((e=>r.indexOf(e.presence_ref)<0));n.length>0&&(o[e]=n),c.length>0&&(a[e]=c)}else o[e]=t})),this.syncDiff(i,{joins:o,leaves:a},s,r)}static syncDiff(e,t,s,r){const{joins:i,leaves:n}={joins:this.transformState(t.joins),leaves:this.transformState(t.leaves)};return s||(s=()=>{}),r||(r=()=>{}),this.map(i,((t,r)=>{var i;const n=null!==(i=e[t])&&void 0!==i?i:[];if(e[t]=this.cloneDeep(r),n.length>0){const s=e[t].map((e=>e.presence_ref)),r=n.filter((e=>s.indexOf(e.presence_ref)<0));e[t].unshift(...r)}s(t,n,r)})),this.map(n,((t,s)=>{let i=e[t];if(!i)return;const n=s.map((e=>e.presence_ref));i=i.filter((e=>n.indexOf(e.presence_ref)<0)),e[t]=i,r(t,i,s),0===i.length&&delete e[t]})),e}static map(e,t){return Object.getOwnPropertyNames(e).map((s=>t(s,e[s])))}static transformState(e){return e=this.cloneDeep(e),Object.getOwnPropertyNames(e).reduce(((t,s)=>{const r=e[s];return t[s]="metas"in r?r.metas.map((e=>(e.presence_ref=e.phx_ref,delete e.phx_ref,delete e.phx_ref_prev,e))):r,t}),{})}static cloneDeep(e){return JSON.parse(JSON.stringify(e))}onJoin(e){this.caller.onJoin=e}onLeave(e){this.caller.onLeave=e}onSync(e){this.caller.onSync=e}inPendingSyncState(){return!this.joinRef||this.joinRef!==this.channel._joinRef()}}!function(e){e.ALL="*",e.INSERT="INSERT",e.UPDATE="UPDATE",e.DELETE="DELETE"}(S||(S={})),function(e){e.BROADCAST="broadcast",e.PRESENCE="presence",e.POSTGRES_CHANGES="postgres_changes"}(E||(E={})),function(e){e.SUBSCRIBED="SUBSCRIBED",e.TIMED_OUT="TIMED_OUT",e.CLOSED="CLOSED",e.CHANNEL_ERROR="CHANNEL_ERROR"}(O||(O={}));const P=n;class A{constructor(e,t={config:{}},s){this.topic=e,this.params=t,this.socket=s,this.bindings={},this.state=n.closed,this.joinedOnce=!1,this.pushBuffer=[],this.subTopic=e.replace(/^realtime:/i,""),this.params.config=Object.assign({broadcast:{ack:!1,self:!1},presence:{key:""},private:!1},t.config),this.timeout=this.socket.timeout,this.joinPush=new k(this,o.join,this.params,this.timeout),this.rejoinTimer=new u((()=>this._rejoinUntilConnected()),this.socket.reconnectAfterMs),this.joinPush.receive("ok",(()=>{this.state=n.joined,this.rejoinTimer.reset(),this.pushBuffer.forEach((e=>e.send())),this.pushBuffer=[]})),this._onClose((()=>{this.rejoinTimer.reset(),this.socket.log("channel",`close ${this.topic} ${this._joinRef()}`),this.state=n.closed,this.socket._remove(this)})),this._onError((e=>{this._isLeaving()||this._isClosed()||(this.socket.log("channel",`error ${this.topic}`,e),this.state=n.errored,this.rejoinTimer.scheduleTimeout())})),this.joinPush.receive("timeout",(()=>{this._isJoining()&&(this.socket.log("channel",`timeout ${this.topic}`,this.joinPush.timeout),this.state=n.errored,this.rejoinTimer.scheduleTimeout())})),this._on(o.reply,{},((e,t)=>{this._trigger(this._replyEventName(t),e)})),this.presence=new j(this),this.broadcastEndpointURL=w(this.socket.endPoint)+"/api/broadcast"}subscribe(e,t=this.timeout){var s,r;if(this.socket.isConnected()||this.socket.connect(),this.joinedOnce)throw"tried to subscribe multiple times. 'subscribe' can only be called a single time per channel instance";{const{config:{broadcast:i,presence:n,private:o}}=this.params;this._onError((t=>e&&e("CHANNEL_ERROR",t))),this._onClose((()=>e&&e("CLOSED")));const a={},c={broadcast:i,presence:n,postgres_changes:null!==(r=null===(s=this.bindings.postgres_changes)||void 0===s?void 0:s.map((e=>e.filter)))&&void 0!==r?r:[],private:o};this.socket.accessToken&&(a.access_token=this.socket.accessToken),this.updateJoinPayload(Object.assign({config:c},a)),this.joinedOnce=!0,this._rejoin(t),this.joinPush.receive("ok",(({postgres_changes:t})=>{var s;if(this.socket.accessToken&&this.socket.setAuth(this.socket.accessToken),void 0!==t){const r=this.bindings.postgres_changes,i=null!==(s=null==r?void 0:r.length)&&void 0!==s?s:0,n=[];for(let s=0;s<i;s++){const i=r[s],{filter:{event:o,schema:a,table:c,filter:l}}=i,h=t&&t[s];if(!h||h.event!==o||h.schema!==a||h.table!==c||h.filter!==l)return this.unsubscribe(),void(e&&e("CHANNEL_ERROR",new Error("mismatch between server and client bindings for postgres changes")));n.push(Object.assign(Object.assign({},i),{id:h.id}))}return this.bindings.postgres_changes=n,void(e&&e("SUBSCRIBED"))}e&&e("SUBSCRIBED")})).receive("error",(t=>{e&&e("CHANNEL_ERROR",new Error(JSON.stringify(Object.values(t).join(", ")||"error")))})).receive("timeout",(()=>{e&&e("TIMED_OUT")}))}return this}presenceState(){return this.presence.state}async track(e,t={}){return await this.send({type:"presence",event:"track",payload:e},t.timeout||this.timeout)}async untrack(e={}){return await this.send({type:"presence",event:"untrack"},e)}on(e,t,s){return this._on(e,t,s)}async send(e,t={}){var s,r;if(this._canPush()||"broadcast"!==e.type)return new Promise((s=>{var r,i,n;const o=this._push(e.type,e,t.timeout||this.timeout);"broadcast"!==e.type||(null===(n=null===(i=null===(r=this.params)||void 0===r?void 0:r.config)||void 0===i?void 0:i.broadcast)||void 0===n?void 0:n.ack)||s("ok"),o.receive("ok",(()=>s("ok"))),o.receive("error",(()=>s("error"))),o.receive("timeout",(()=>s("timed out")))}));{const{event:i,payload:n}=e,o={method:"POST",headers:{Authorization:this.socket.accessToken?`Bearer ${this.socket.accessToken}`:"",apikey:this.socket.apiKey?this.socket.apiKey:"","Content-Type":"application/json"},body:JSON.stringify({messages:[{topic:this.subTopic,event:i,payload:n}]})};try{const e=await this._fetchWithTimeout(this.broadcastEndpointURL,o,null!==(s=t.timeout)&&void 0!==s?s:this.timeout);return await(null===(r=e.body)||void 0===r?void 0:r.cancel()),e.ok?"ok":"error"}catch(e){return"AbortError"===e.name?"timed out":"error"}}}updateJoinPayload(e){this.joinPush.updatePayload(e)}unsubscribe(e=this.timeout){this.state=n.leaving;const t=()=>{this.socket.log("channel",`leave ${this.topic}`),this._trigger(o.close,"leave",this._joinRef())};return this.rejoinTimer.reset(),this.joinPush.destroy(),new Promise((s=>{const r=new k(this,o.leave,{},e);r.receive("ok",(()=>{t(),s("ok")})).receive("timeout",(()=>{t(),s("timed out")})).receive("error",(()=>{s("error")})),r.send(),this._canPush()||r.trigger("ok",{})}))}async _fetchWithTimeout(e,t,s){const r=new AbortController,i=setTimeout((()=>r.abort()),s),n=await this.socket.fetch(e,Object.assign(Object.assign({},t),{signal:r.signal}));return clearTimeout(i),n}_push(e,t,s=this.timeout){if(!this.joinedOnce)throw`tried to push '${e}' to '${this.topic}' before joining. Use channel.subscribe() before pushing events`;let r=new k(this,e,t,s);return this._canPush()?r.send():(r.startTimeout(),this.pushBuffer.push(r)),r}_onMessage(e,t,s){return t}_isMember(e){return this.topic===e}_joinRef(){return this.joinPush.ref}_trigger(e,t,s){var r,i;const n=e.toLocaleLowerCase(),{close:a,error:c,leave:l,join:h}=o;if(s&&[a,c,l,h].indexOf(n)>=0&&s!==this._joinRef())return;let u=this._onMessage(n,t,s);if(t&&!u)throw"channel onMessage callbacks must return the payload, modified or unmodified";["insert","update","delete"].includes(n)?null===(r=this.bindings.postgres_changes)||void 0===r||r.filter((e=>{var t,s,r;return"*"===(null===(t=e.filter)||void 0===t?void 0:t.event)||(null===(r=null===(s=e.filter)||void 0===s?void 0:s.event)||void 0===r?void 0:r.toLocaleLowerCase())===n})).map((e=>e.callback(u,s))):null===(i=this.bindings[n])||void 0===i||i.filter((e=>{var s,r,i,o,a,c;if(["broadcast","presence","postgres_changes"].includes(n)){if("id"in e){const n=e.id,o=null===(s=e.filter)||void 0===s?void 0:s.event;return n&&(null===(r=t.ids)||void 0===r?void 0:r.includes(n))&&("*"===o||(null==o?void 0:o.toLocaleLowerCase())===(null===(i=t.data)||void 0===i?void 0:i.type.toLocaleLowerCase()))}{const s=null===(a=null===(o=null==e?void 0:e.filter)||void 0===o?void 0:o.event)||void 0===a?void 0:a.toLocaleLowerCase();return"*"===s||s===(null===(c=null==t?void 0:t.event)||void 0===c?void 0:c.toLocaleLowerCase())}}return e.type.toLocaleLowerCase()===n})).map((e=>{if("object"==typeof u&&"ids"in u){const e=u.data,{schema:t,table:s,commit_timestamp:r,type:i,errors:n}=e,o={schema:t,table:s,commit_timestamp:r,eventType:i,new:{},old:{},errors:n};u=Object.assign(Object.assign({},o),this._getPayloadRecords(e))}e.callback(u,s)}))}_isClosed(){return this.state===n.closed}_isJoined(){return this.state===n.joined}_isJoining(){return this.state===n.joining}_isLeaving(){return this.state===n.leaving}_replyEventName(e){return`chan_reply_${e}`}_on(e,t,s){const r=e.toLocaleLowerCase(),i={type:r,filter:t,callback:s};return this.bindings[r]?this.bindings[r].push(i):this.bindings[r]=[i],this}_off(e,t){const s=e.toLocaleLowerCase();return this.bindings[s]=this.bindings[s].filter((e=>{var r;return!((null===(r=e.type)||void 0===r?void 0:r.toLocaleLowerCase())===s&&A.isEqual(e.filter,t))})),this}static isEqual(e,t){if(Object.keys(e).length!==Object.keys(t).length)return!1;for(const s in e)if(e[s]!==t[s])return!1;return!0}_rejoinUntilConnected(){this.rejoinTimer.scheduleTimeout(),this.socket.isConnected()&&this._rejoin()}_onClose(e){this._on(o.close,{},e)}_onError(e){this._on(o.error,{},(t=>e(t)))}_canPush(){return this.socket.isConnected()&&this._isJoined()}_rejoin(e=this.timeout){this._isLeaving()||(this.socket._leaveOpenTopic(this.topic),this.state=n.joining,this.joinPush.resend(e))}_getPayloadRecords(e){const t={new:{},old:{}};return"INSERT"!==e.type&&"UPDATE"!==e.type||(t.new=d(e.columns,e.record)),"UPDATE"!==e.type&&"DELETE"!==e.type||(t.old=d(e.columns,e.old_record)),t}}const $=()=>{},x="undefined"!=typeof WebSocket;class C{constructor(e,t){var i;this.accessToken=null,this.apiKey=null,this.channels=[],this.endPoint="",this.httpEndpoint="",this.headers=r,this.params={},this.timeout=1e4,this.heartbeatIntervalMs=3e4,this.heartbeatTimer=void 0,this.pendingHeartbeatRef=null,this.ref=0,this.logger=$,this.conn=null,this.sendBuffer=[],this.serializer=new h,this.stateChangeCallbacks={open:[],close:[],error:[],message:[]},this._resolveFetch=e=>{let t;return t=e||("undefined"==typeof fetch?(...e)=>Promise.resolve().then(s.bind(s,907)).then((({default:t})=>t(...e))):fetch),(...e)=>t(...e)},this.endPoint=`${e}/${a.websocket}`,this.httpEndpoint=w(e),(null==t?void 0:t.transport)?this.transport=t.transport:this.transport=null,(null==t?void 0:t.params)&&(this.params=t.params),(null==t?void 0:t.headers)&&(this.headers=Object.assign(Object.assign({},this.headers),t.headers)),(null==t?void 0:t.timeout)&&(this.timeout=t.timeout),(null==t?void 0:t.logger)&&(this.logger=t.logger),(null==t?void 0:t.heartbeatIntervalMs)&&(this.heartbeatIntervalMs=t.heartbeatIntervalMs);const n=null===(i=null==t?void 0:t.params)||void 0===i?void 0:i.apikey;n&&(this.accessToken=n,this.apiKey=n),this.reconnectAfterMs=(null==t?void 0:t.reconnectAfterMs)?t.reconnectAfterMs:e=>[1e3,2e3,5e3,1e4][e-1]||1e4,this.encode=(null==t?void 0:t.encode)?t.encode:(e,t)=>t(JSON.stringify(e)),this.decode=(null==t?void 0:t.decode)?t.decode:this.serializer.decode.bind(this.serializer),this.reconnectTimer=new u((async()=>{this.disconnect(),this.connect()}),this.reconnectAfterMs),this.fetch=this._resolveFetch(null==t?void 0:t.fetch)}connect(){if(!this.conn)if(this.transport)this.conn=new this.transport(this._endPointURL(),void 0,{headers:this.headers});else{if(x)return this.conn=new WebSocket(this._endPointURL()),void this.setupConnection();this.conn=new R(this._endPointURL(),void 0,{close:()=>{this.conn=null}}),s.e(591).then(s.t.bind(s,591,23)).then((({default:e})=>{this.conn=new e(this._endPointURL(),void 0,{headers:this.headers}),this.setupConnection()}))}}disconnect(e,t){this.conn&&(this.conn.onclose=function(){},e?this.conn.close(e,null!=t?t:""):this.conn.close(),this.conn=null,this.heartbeatTimer&&clearInterval(this.heartbeatTimer),this.reconnectTimer.reset())}getChannels(){return this.channels}async removeChannel(e){const t=await e.unsubscribe();return 0===this.channels.length&&this.disconnect(),t}async removeAllChannels(){const e=await Promise.all(this.channels.map((e=>e.unsubscribe())));return this.disconnect(),e}log(e,t,s){this.logger(e,t,s)}connectionState(){switch(this.conn&&this.conn.readyState){case i.connecting:return c.Connecting;case i.open:return c.Open;case i.closing:return c.Closing;default:return c.Closed}}isConnected(){return this.connectionState()===c.Open}channel(e,t={config:{}}){const s=new A(`realtime:${e}`,t,this);return this.channels.push(s),s}push(e){const{topic:t,event:s,payload:r,ref:i}=e,n=()=>{this.encode(e,(e=>{var t;null===(t=this.conn)||void 0===t||t.send(e)}))};this.log("push",`${t} ${s} (${i})`,r),this.isConnected()?n():this.sendBuffer.push(n)}setAuth(e){this.accessToken=e,this.channels.forEach((t=>{e&&t.updateJoinPayload({access_token:e}),t.joinedOnce&&t._isJoined()&&t._push(o.access_token,{access_token:e})}))}_makeRef(){let e=this.ref+1;return e===this.ref?this.ref=0:this.ref=e,this.ref.toString()}_leaveOpenTopic(e){let t=this.channels.find((t=>t.topic===e&&(t._isJoined()||t._isJoining())));t&&(this.log("transport",`leaving duplicate topic "${e}"`),t.unsubscribe())}_remove(e){this.channels=this.channels.filter((t=>t._joinRef()!==e._joinRef()))}setupConnection(){this.conn&&(this.conn.binaryType="arraybuffer",this.conn.onopen=()=>this._onConnOpen(),this.conn.onerror=e=>this._onConnError(e),this.conn.onmessage=e=>this._onConnMessage(e),this.conn.onclose=e=>this._onConnClose(e))}_endPointURL(){return this._appendParams(this.endPoint,Object.assign({},this.params,{vsn:"1.0.0"}))}_onConnMessage(e){this.decode(e.data,(e=>{let{topic:t,event:s,payload:r,ref:i}=e;(i&&i===this.pendingHeartbeatRef||s===(null==r?void 0:r.type))&&(this.pendingHeartbeatRef=null),this.log("receive",`${r.status||""} ${t} ${s} ${i&&"("+i+")"||""}`,r),this.channels.filter((e=>e._isMember(t))).forEach((e=>e._trigger(s,r,i))),this.stateChangeCallbacks.message.forEach((t=>t(e)))}))}_onConnOpen(){this.log("transport",`connected to ${this._endPointURL()}`),this._flushSendBuffer(),this.reconnectTimer.reset(),this.heartbeatTimer&&clearInterval(this.heartbeatTimer),this.heartbeatTimer=setInterval((()=>this._sendHeartbeat()),this.heartbeatIntervalMs),this.stateChangeCallbacks.open.forEach((e=>e()))}_onConnClose(e){this.log("transport","close",e),this._triggerChanError(),this.heartbeatTimer&&clearInterval(this.heartbeatTimer),this.reconnectTimer.scheduleTimeout(),this.stateChangeCallbacks.close.forEach((t=>t(e)))}_onConnError(e){this.log("transport",e.message),this._triggerChanError(),this.stateChangeCallbacks.error.forEach((t=>t(e)))}_triggerChanError(){this.channels.forEach((e=>e._trigger(o.error)))}_appendParams(e,t){if(0===Object.keys(t).length)return e;const s=e.match(/\?/)?"&":"?";return`${e}${s}${new URLSearchParams(t)}`}_flushSendBuffer(){this.isConnected()&&this.sendBuffer.length>0&&(this.sendBuffer.forEach((e=>e())),this.sendBuffer=[])}_sendHeartbeat(){var e;if(this.isConnected()){if(this.pendingHeartbeatRef)return this.pendingHeartbeatRef=null,this.log("transport","heartbeat timeout. Attempting to re-establish connection"),void(null===(e=this.conn)||void 0===e||e.close(1e3,"hearbeat timeout"));this.pendingHeartbeatRef=this._makeRef(),this.push({topic:"phoenix",event:"heartbeat",payload:{},ref:this.pendingHeartbeatRef}),this.setAuth(this.accessToken)}}}class R{constructor(e,t,s){this.binaryType="arraybuffer",this.onclose=()=>{},this.onerror=()=>{},this.onmessage=()=>{},this.onopen=()=>{},this.readyState=i.connecting,this.send=()=>{},this.url=null,this.url=e,this.close=s.close}}},623:(e,t,s)=>{s.r(t),s.d(t,{StorageApiError:()=>n,StorageClient:()=>S,StorageError:()=>r,StorageUnknownError:()=>o,isStorageError:()=>i});class r extends Error{constructor(e){super(e),this.__isStorageError=!0,this.name="StorageError"}}function i(e){return"object"==typeof e&&null!==e&&"__isStorageError"in e}class n extends r{constructor(e,t){super(e),this.name="StorageApiError",this.status=t}toJSON(){return{name:this.name,message:this.message,status:this.status}}}class o extends r{constructor(e,t){super(e),this.name="StorageUnknownError",this.originalError=t}}const a=e=>{let t;return t=e||("undefined"==typeof fetch?(...e)=>Promise.resolve().then(s.bind(s,907)).then((({default:t})=>t(...e))):fetch),(...e)=>t(...e)},c=e=>{if(Array.isArray(e))return e.map((e=>c(e)));if("function"==typeof e||e!==Object(e))return e;const t={};return Object.entries(e).forEach((([e,s])=>{const r=e.replace(/([-_][a-z])/gi,(e=>e.toUpperCase().replace(/[-_]/g,"")));t[r]=c(s)})),t};var l=function(e,t,s,r){return new(s||(s=Promise))((function(i,n){function o(e){try{c(r.next(e))}catch(e){n(e)}}function a(e){try{c(r.throw(e))}catch(e){n(e)}}function c(e){var t;e.done?i(e.value):(t=e.value,t instanceof s?t:new s((function(e){e(t)}))).then(o,a)}c((r=r.apply(e,t||[])).next())}))};const h=e=>e.msg||e.message||e.error_description||e.error||JSON.stringify(e),u=(e,t,r)=>l(void 0,void 0,void 0,(function*(){const i=yield(a=void 0,c=void 0,l=void 0,u=function*(){return"undefined"==typeof Response?(yield Promise.resolve().then(s.bind(s,907))).Response:Response},new(l||(l=Promise))((function(e,t){function s(e){try{i(u.next(e))}catch(e){t(e)}}function r(e){try{i(u.throw(e))}catch(e){t(e)}}function i(t){var i;t.done?e(t.value):(i=t.value,i instanceof l?i:new l((function(e){e(i)}))).then(s,r)}i((u=u.apply(a,c||[])).next())})));var a,c,l,u;e instanceof i&&!(null==r?void 0:r.noResolveJson)?e.json().then((s=>{t(new n(h(s),e.status||500))})).catch((e=>{t(new o(h(e),e))})):t(new o(h(e),e))})),d=(e,t,s,r)=>{const i={method:e,headers:(null==t?void 0:t.headers)||{}};return"GET"===e?i:(i.headers=Object.assign({"Content-Type":"application/json"},null==t?void 0:t.headers),r&&(i.body=JSON.stringify(r)),Object.assign(Object.assign({},i),s))};function f(e,t,s,r,i,n){return l(this,void 0,void 0,(function*(){return new Promise(((o,a)=>{e(s,d(t,r,i,n)).then((e=>{if(!e.ok)throw e;return(null==r?void 0:r.noResolveJson)?e:e.json()})).then((e=>o(e))).catch((e=>u(e,a,r)))}))}))}function p(e,t,s,r){return l(this,void 0,void 0,(function*(){return f(e,"GET",t,s,r)}))}function g(e,t,s,r,i){return l(this,void 0,void 0,(function*(){return f(e,"POST",t,r,i,s)}))}function y(e,t,s,r,i){return l(this,void 0,void 0,(function*(){return f(e,"DELETE",t,r,i,s)}))}var v=function(e,t,s,r){return new(s||(s=Promise))((function(i,n){function o(e){try{c(r.next(e))}catch(e){n(e)}}function a(e){try{c(r.throw(e))}catch(e){n(e)}}function c(e){var t;e.done?i(e.value):(t=e.value,t instanceof s?t:new s((function(e){e(t)}))).then(o,a)}c((r=r.apply(e,t||[])).next())}))};const m={limit:100,offset:0,sortBy:{column:"name",order:"asc"}},_={cacheControl:"3600",contentType:"text/plain;charset=UTF-8",upsert:!1};class b{constructor(e,t={},s,r){this.url=e,this.headers=t,this.bucketId=s,this.fetch=a(r)}uploadOrUpdate(e,t,s,r){return v(this,void 0,void 0,(function*(){try{let i;const n=Object.assign(Object.assign({},_),r);let o=Object.assign(Object.assign({},this.headers),"POST"===e&&{"x-upsert":String(n.upsert)});const a=n.metadata;"undefined"!=typeof Blob&&s instanceof Blob?(i=new FormData,i.append("cacheControl",n.cacheControl),i.append("",s),a&&i.append("metadata",this.encodeMetadata(a))):"undefined"!=typeof FormData&&s instanceof FormData?(i=s,i.append("cacheControl",n.cacheControl),a&&i.append("metadata",this.encodeMetadata(a))):(i=s,o["cache-control"]=`max-age=${n.cacheControl}`,o["content-type"]=n.contentType,a&&(o["x-metadata"]=this.toBase64(this.encodeMetadata(a)))),(null==r?void 0:r.headers)&&(o=Object.assign(Object.assign({},o),r.headers));const c=this._removeEmptyFolders(t),l=this._getFinalPath(c),h=yield this.fetch(`${this.url}/object/${l}`,Object.assign({method:e,body:i,headers:o},(null==n?void 0:n.duplex)?{duplex:n.duplex}:{})),u=yield h.json();return h.ok?{data:{path:c,id:u.Id,fullPath:u.Key},error:null}:{data:null,error:u}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}upload(e,t,s){return v(this,void 0,void 0,(function*(){return this.uploadOrUpdate("POST",e,t,s)}))}uploadToSignedUrl(e,t,s,r){return v(this,void 0,void 0,(function*(){const n=this._removeEmptyFolders(e),o=this._getFinalPath(n),a=new URL(this.url+`/object/upload/sign/${o}`);a.searchParams.set("token",t);try{let e;const t=Object.assign({upsert:_.upsert},r),i=Object.assign(Object.assign({},this.headers),{"x-upsert":String(t.upsert)});"undefined"!=typeof Blob&&s instanceof Blob?(e=new FormData,e.append("cacheControl",t.cacheControl),e.append("",s)):"undefined"!=typeof FormData&&s instanceof FormData?(e=s,e.append("cacheControl",t.cacheControl)):(e=s,i["cache-control"]=`max-age=${t.cacheControl}`,i["content-type"]=t.contentType);const o=yield this.fetch(a.toString(),{method:"PUT",body:e,headers:i}),c=yield o.json();return o.ok?{data:{path:n,fullPath:c.Key},error:null}:{data:null,error:c}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}createSignedUploadUrl(e,t){return v(this,void 0,void 0,(function*(){try{let s=this._getFinalPath(e);const i=Object.assign({},this.headers);(null==t?void 0:t.upsert)&&(i["x-upsert"]="true");const n=yield g(this.fetch,`${this.url}/object/upload/sign/${s}`,{},{headers:i}),o=new URL(this.url+n.url),a=o.searchParams.get("token");if(!a)throw new r("No token returned by API");return{data:{signedUrl:o.toString(),path:e,token:a},error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}update(e,t,s){return v(this,void 0,void 0,(function*(){return this.uploadOrUpdate("PUT",e,t,s)}))}move(e,t,s){return v(this,void 0,void 0,(function*(){try{return{data:yield g(this.fetch,`${this.url}/object/move`,{bucketId:this.bucketId,sourceKey:e,destinationKey:t,destinationBucket:null==s?void 0:s.destinationBucket},{headers:this.headers}),error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}copy(e,t,s){return v(this,void 0,void 0,(function*(){try{return{data:{path:(yield g(this.fetch,`${this.url}/object/copy`,{bucketId:this.bucketId,sourceKey:e,destinationKey:t,destinationBucket:null==s?void 0:s.destinationBucket},{headers:this.headers})).Key},error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}createSignedUrl(e,t,s){return v(this,void 0,void 0,(function*(){try{let r=this._getFinalPath(e),i=yield g(this.fetch,`${this.url}/object/sign/${r}`,Object.assign({expiresIn:t},(null==s?void 0:s.transform)?{transform:s.transform}:{}),{headers:this.headers});const n=(null==s?void 0:s.download)?`&download=${!0===s.download?"":s.download}`:"";return i={signedUrl:encodeURI(`${this.url}${i.signedURL}${n}`)},{data:i,error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}createSignedUrls(e,t,s){return v(this,void 0,void 0,(function*(){try{const r=yield g(this.fetch,`${this.url}/object/sign/${this.bucketId}`,{expiresIn:t,paths:e},{headers:this.headers}),i=(null==s?void 0:s.download)?`&download=${!0===s.download?"":s.download}`:"";return{data:r.map((e=>Object.assign(Object.assign({},e),{signedUrl:e.signedURL?encodeURI(`${this.url}${e.signedURL}${i}`):null}))),error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}download(e,t){return v(this,void 0,void 0,(function*(){const s=void 0!==(null==t?void 0:t.transform)?"render/image/authenticated":"object",r=this.transformOptsToQueryString((null==t?void 0:t.transform)||{}),n=r?`?${r}`:"";try{const t=this._getFinalPath(e),r=yield p(this.fetch,`${this.url}/${s}/${t}${n}`,{headers:this.headers,noResolveJson:!0});return{data:yield r.blob(),error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}info(e){return v(this,void 0,void 0,(function*(){const t=this._getFinalPath(e);try{const e=yield p(this.fetch,`${this.url}/object/info/${t}`,{headers:this.headers});return{data:c(e),error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}exists(e){return v(this,void 0,void 0,(function*(){const t=this._getFinalPath(e);try{return yield function(e,t,s){return l(this,void 0,void 0,(function*(){return f(e,"HEAD",t,Object.assign(Object.assign({},s),{noResolveJson:!0}),undefined)}))}(this.fetch,`${this.url}/object/${t}`,{headers:this.headers}),{data:!0,error:null}}catch(e){if(i(e)&&e instanceof o){const t=e.originalError;if([400,404].includes(null==t?void 0:t.status))return{data:!1,error:e}}throw e}}))}getPublicUrl(e,t){const s=this._getFinalPath(e),r=[],i=(null==t?void 0:t.download)?`download=${!0===t.download?"":t.download}`:"";""!==i&&r.push(i);const n=void 0!==(null==t?void 0:t.transform)?"render/image":"object",o=this.transformOptsToQueryString((null==t?void 0:t.transform)||{});""!==o&&r.push(o);let a=r.join("&");return""!==a&&(a=`?${a}`),{data:{publicUrl:encodeURI(`${this.url}/${n}/public/${s}${a}`)}}}remove(e){return v(this,void 0,void 0,(function*(){try{return{data:yield y(this.fetch,`${this.url}/object/${this.bucketId}`,{prefixes:e},{headers:this.headers}),error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}list(e,t,s){return v(this,void 0,void 0,(function*(){try{const r=Object.assign(Object.assign(Object.assign({},m),t),{prefix:e||""});return{data:yield g(this.fetch,`${this.url}/object/list/${this.bucketId}`,r,{headers:this.headers},s),error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}encodeMetadata(e){return JSON.stringify(e)}toBase64(e){return"undefined"!=typeof Buffer?Buffer.from(e).toString("base64"):btoa(e)}_getFinalPath(e){return`${this.bucketId}/${e}`}_removeEmptyFolders(e){return e.replace(/^\/|\/$/g,"").replace(/\/+/g,"/")}transformOptsToQueryString(e){const t=[];return e.width&&t.push(`width=${e.width}`),e.height&&t.push(`height=${e.height}`),e.resize&&t.push(`resize=${e.resize}`),e.format&&t.push(`format=${e.format}`),e.quality&&t.push(`quality=${e.quality}`),t.join("&")}}const w={"X-Client-Info":"storage-js/2.7.0"};var k=function(e,t,s,r){return new(s||(s=Promise))((function(i,n){function o(e){try{c(r.next(e))}catch(e){n(e)}}function a(e){try{c(r.throw(e))}catch(e){n(e)}}function c(e){var t;e.done?i(e.value):(t=e.value,t instanceof s?t:new s((function(e){e(t)}))).then(o,a)}c((r=r.apply(e,t||[])).next())}))};class T{constructor(e,t={},s){this.url=e,this.headers=Object.assign(Object.assign({},w),t),this.fetch=a(s)}listBuckets(){return k(this,void 0,void 0,(function*(){try{return{data:yield p(this.fetch,`${this.url}/bucket`,{headers:this.headers}),error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}getBucket(e){return k(this,void 0,void 0,(function*(){try{return{data:yield p(this.fetch,`${this.url}/bucket/${e}`,{headers:this.headers}),error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}createBucket(e,t={public:!1}){return k(this,void 0,void 0,(function*(){try{return{data:yield g(this.fetch,`${this.url}/bucket`,{id:e,name:e,public:t.public,file_size_limit:t.fileSizeLimit,allowed_mime_types:t.allowedMimeTypes},{headers:this.headers}),error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}updateBucket(e,t){return k(this,void 0,void 0,(function*(){try{const s=yield function(e,t,s,r){return l(this,void 0,void 0,(function*(){return f(e,"PUT",t,r,undefined,s)}))}(this.fetch,`${this.url}/bucket/${e}`,{id:e,name:e,public:t.public,file_size_limit:t.fileSizeLimit,allowed_mime_types:t.allowedMimeTypes},{headers:this.headers});return{data:s,error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}emptyBucket(e){return k(this,void 0,void 0,(function*(){try{return{data:yield g(this.fetch,`${this.url}/bucket/${e}/empty`,{},{headers:this.headers}),error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}deleteBucket(e){return k(this,void 0,void 0,(function*(){try{return{data:yield y(this.fetch,`${this.url}/bucket/${e}`,{},{headers:this.headers}),error:null}}catch(e){if(i(e))return{data:null,error:e};throw e}}))}}class S extends T{constructor(e,t={},s){super(e,t,s)}from(e){return new b(this.url,this.headers,e,this.fetch)}}},787:function(e,t,s){var r=this&&this.__awaiter||function(e,t,s,r){return new(s||(s=Promise))((function(i,n){function o(e){try{c(r.next(e))}catch(e){n(e)}}function a(e){try{c(r.throw(e))}catch(e){n(e)}}function c(e){var t;e.done?i(e.value):(t=e.value,t instanceof s?t:new s((function(e){e(t)}))).then(o,a)}c((r=r.apply(e,t||[])).next())}))};Object.defineProperty(t,"__esModule",{value:!0});const i=s(227),n=s(279),o=s(932),a=s(623),c=s(985),l=s(720),h=s(793),u=s(689);t.default=class{constructor(e,t,s){var r,i,o;if(this.supabaseUrl=e,this.supabaseKey=t,!e)throw new Error("supabaseUrl is required.");if(!t)throw new Error("supabaseKey is required.");const a=(0,h.stripTrailingSlash)(e);this.realtimeUrl=`${a}/realtime/v1`.replace(/^http/i,"ws"),this.authUrl=`${a}/auth/v1`,this.storageUrl=`${a}/storage/v1`,this.functionsUrl=`${a}/functions/v1`;const u=`sb-${new URL(this.authUrl).hostname.split(".")[0]}-auth-token`,d={db:c.DEFAULT_DB_OPTIONS,realtime:c.DEFAULT_REALTIME_OPTIONS,auth:Object.assign(Object.assign({},c.DEFAULT_AUTH_OPTIONS),{storageKey:u}),global:c.DEFAULT_GLOBAL_OPTIONS},f=(0,h.applySettingDefaults)(null!=s?s:{},d);this.storageKey=null!==(r=f.auth.storageKey)&&void 0!==r?r:"",this.headers=null!==(i=f.global.headers)&&void 0!==i?i:{},f.accessToken?(this.accessToken=f.accessToken,this.auth=new Proxy({},{get:(e,t)=>{throw new Error(`@supabase/supabase-js: Supabase Client is configured with the accessToken option, accessing supabase.auth.${String(t)} is not possible`)}})):this.auth=this._initSupabaseAuthClient(null!==(o=f.auth)&&void 0!==o?o:{},this.headers,f.global.fetch),this.fetch=(0,l.fetchWithAuth)(t,this._getAccessToken.bind(this),f.global.fetch),this.realtime=this._initRealtimeClient(Object.assign({headers:this.headers},f.realtime)),this.rest=new n.PostgrestClient(`${a}/rest/v1`,{headers:this.headers,schema:f.db.schema,fetch:this.fetch}),f.accessToken||this._listenForAuthEvents()}get functions(){return new i.FunctionsClient(this.functionsUrl,{headers:this.headers,customFetch:this.fetch})}get storage(){return new a.StorageClient(this.storageUrl,this.headers,this.fetch)}from(e){return this.rest.from(e)}schema(e){return this.rest.schema(e)}rpc(e,t={},s={}){return this.rest.rpc(e,t,s)}channel(e,t={config:{}}){return this.realtime.channel(e,t)}getChannels(){return this.realtime.getChannels()}removeChannel(e){return this.realtime.removeChannel(e)}removeAllChannels(){return this.realtime.removeAllChannels()}_getAccessToken(){var e,t;return r(this,void 0,void 0,(function*(){if(this.accessToken)return yield this.accessToken();const{data:s}=yield this.auth.getSession();return null!==(t=null===(e=s.session)||void 0===e?void 0:e.access_token)&&void 0!==t?t:null}))}_initSupabaseAuthClient({autoRefreshToken:e,persistSession:t,detectSessionInUrl:s,storage:r,storageKey:i,flowType:n,lock:o,debug:a},c,l){var h;const d={Authorization:`Bearer ${this.supabaseKey}`,apikey:`${this.supabaseKey}`};return new u.SupabaseAuthClient({url:this.authUrl,headers:Object.assign(Object.assign({},d),c),storageKey:i,autoRefreshToken:e,persistSession:t,detectSessionInUrl:s,storage:r,flowType:n,lock:o,debug:a,fetch:l,hasCustomAuthorizationHeader:null!==(h="Authorization"in this.headers)&&void 0!==h&&h})}_initRealtimeClient(e){return new o.RealtimeClient(this.realtimeUrl,Object.assign(Object.assign({},e),{params:Object.assign({apikey:this.supabaseKey},null==e?void 0:e.params)}))}_listenForAuthEvents(){return this.auth.onAuthStateChange(((e,t)=>{this._handleTokenChanged(e,"CLIENT",null==t?void 0:t.access_token)}))}_handleTokenChanged(e,t,s){"TOKEN_REFRESHED"!==e&&"SIGNED_IN"!==e||this.changedAccessToken===s?"SIGNED_OUT"===e&&(this.realtime.setAuth(this.supabaseKey),"STORAGE"==t&&this.auth.signOut(),this.changedAccessToken=void 0):(this.realtime.setAuth(null!=s?s:null),this.changedAccessToken=s)}}},440:function(e,t,s){var r=this&&this.__createBinding||(Object.create?function(e,t,s,r){void 0===r&&(r=s);var i=Object.getOwnPropertyDescriptor(t,s);i&&!("get"in i?!t.__esModule:i.writable||i.configurable)||(i={enumerable:!0,get:function(){return t[s]}}),Object.defineProperty(e,r,i)}:function(e,t,s,r){void 0===r&&(r=s),e[r]=t[s]}),i=this&&this.__exportStar||function(e,t){for(var s in e)"default"===s||Object.prototype.hasOwnProperty.call(t,s)||r(t,e,s)},n=this&&this.__importDefault||function(e){return e&&e.__esModule?e:{default:e}};Object.defineProperty(t,"__esModule",{value:!0}),t.createClient=t.SupabaseClient=t.FunctionRegion=t.FunctionsError=t.FunctionsRelayError=t.FunctionsFetchError=t.FunctionsHttpError=void 0;const o=n(s(787));i(s(235),t);var a=s(227);Object.defineProperty(t,"FunctionsHttpError",{enumerable:!0,get:function(){return a.FunctionsHttpError}}),Object.defineProperty(t,"FunctionsFetchError",{enumerable:!0,get:function(){return a.FunctionsFetchError}}),Object.defineProperty(t,"FunctionsRelayError",{enumerable:!0,get:function(){return a.FunctionsRelayError}}),Object.defineProperty(t,"FunctionsError",{enumerable:!0,get:function(){return a.FunctionsError}}),Object.defineProperty(t,"FunctionRegion",{enumerable:!0,get:function(){return a.FunctionRegion}}),i(s(932),t);var c=s(787);Object.defineProperty(t,"SupabaseClient",{enumerable:!0,get:function(){return n(c).default}}),t.createClient=(e,t,s)=>new o.default(e,t,s)},689:(e,t,s)=>{Object.defineProperty(t,"__esModule",{value:!0}),t.SupabaseAuthClient=void 0;const r=s(235);class i extends r.AuthClient{constructor(e){super(e)}}t.SupabaseAuthClient=i},985:(e,t,s)=>{Object.defineProperty(t,"__esModule",{value:!0}),t.DEFAULT_REALTIME_OPTIONS=t.DEFAULT_AUTH_OPTIONS=t.DEFAULT_DB_OPTIONS=t.DEFAULT_GLOBAL_OPTIONS=t.DEFAULT_HEADERS=void 0;const r=s(560);let i="";i="undefined"!=typeof Deno?"deno":"undefined"!=typeof document?"web":"undefined"!=typeof navigator&&"ReactNative"===navigator.product?"react-native":"node",t.DEFAULT_HEADERS={"X-Client-Info":`supabase-js-${i}/${r.version}`},t.DEFAULT_GLOBAL_OPTIONS={headers:t.DEFAULT_HEADERS},t.DEFAULT_DB_OPTIONS={schema:"public"},t.DEFAULT_AUTH_OPTIONS={autoRefreshToken:!0,persistSession:!0,detectSessionInUrl:!0,flowType:"implicit"},t.DEFAULT_REALTIME_OPTIONS={}},720:function(e,t,s){var r=this&&this.__createBinding||(Object.create?function(e,t,s,r){void 0===r&&(r=s);var i=Object.getOwnPropertyDescriptor(t,s);i&&!("get"in i?!t.__esModule:i.writable||i.configurable)||(i={enumerable:!0,get:function(){return t[s]}}),Object.defineProperty(e,r,i)}:function(e,t,s,r){void 0===r&&(r=s),e[r]=t[s]}),i=this&&this.__setModuleDefault||(Object.create?function(e,t){Object.defineProperty(e,"default",{enumerable:!0,value:t})}:function(e,t){e.default=t}),n=this&&this.__importStar||function(e){if(e&&e.__esModule)return e;var t={};if(null!=e)for(var s in e)"default"!==s&&Object.prototype.hasOwnProperty.call(e,s)&&r(t,e,s);return i(t,e),t},o=this&&this.__awaiter||function(e,t,s,r){return new(s||(s=Promise))((function(i,n){function o(e){try{c(r.next(e))}catch(e){n(e)}}function a(e){try{c(r.throw(e))}catch(e){n(e)}}function c(e){var t;e.done?i(e.value):(t=e.value,t instanceof s?t:new s((function(e){e(t)}))).then(o,a)}c((r=r.apply(e,t||[])).next())}))};Object.defineProperty(t,"__esModule",{value:!0}),t.fetchWithAuth=t.resolveHeadersConstructor=t.resolveFetch=void 0;const a=n(s(907));t.resolveFetch=e=>{let t;return t=e||("undefined"==typeof fetch?a.default:fetch),(...e)=>t(...e)},t.resolveHeadersConstructor=()=>"undefined"==typeof Headers?a.Headers:Headers,t.fetchWithAuth=(e,s,r)=>{const i=(0,t.resolveFetch)(r),n=(0,t.resolveHeadersConstructor)();return(t,r)=>o(void 0,void 0,void 0,(function*(){var o;const a=null!==(o=yield s())&&void 0!==o?o:e;let c=new n(null==r?void 0:r.headers);return c.has("apikey")||c.set("apikey",e),c.has("Authorization")||c.set("Authorization",`Bearer ${a}`),i(t,Object.assign(Object.assign({},r),{headers:c}))}))}},793:function(e,t){var s=this&&this.__awaiter||function(e,t,s,r){return new(s||(s=Promise))((function(i,n){function o(e){try{c(r.next(e))}catch(e){n(e)}}function a(e){try{c(r.throw(e))}catch(e){n(e)}}function c(e){var t;e.done?i(e.value):(t=e.value,t instanceof s?t:new s((function(e){e(t)}))).then(o,a)}c((r=r.apply(e,t||[])).next())}))};Object.defineProperty(t,"__esModule",{value:!0}),t.applySettingDefaults=t.isBrowser=t.stripTrailingSlash=t.uuid=void 0,t.uuid=function(){return"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,(function(e){var t=16*Math.random()|0;return("x"==e?t:3&t|8).toString(16)}))},t.stripTrailingSlash=function(e){return e.replace(/\/$/,"")},t.isBrowser=()=>"undefined"!=typeof window,t.applySettingDefaults=function(e,t){const{db:r,auth:i,realtime:n,global:o}=e,{db:a,auth:c,realtime:l,global:h}=t,u={db:Object.assign(Object.assign({},a),r),auth:Object.assign(Object.assign({},c),i),realtime:Object.assign(Object.assign({},l),n),global:Object.assign(Object.assign({},h),o),accessToken:()=>s(this,void 0,void 0,(function*(){return""}))};return e.accessToken?u.accessToken=e.accessToken:delete u.accessToken,u}},560:(e,t)=>{Object.defineProperty(t,"__esModule",{value:!0}),t.version=void 0,t.version="2.45.4"}},n={};function o(e){var t=n[e];if(void 0!==t)return t.exports;var s=n[e]={exports:{}};return i[e].call(s.exports,s,s.exports,o),s.exports}return o.m=i,t=Object.getPrototypeOf?e=>Object.getPrototypeOf(e):e=>e.__proto__,o.t=function(s,r){if(1&r&&(s=this(s)),8&r)return s;if("object"==typeof s&&s){if(4&r&&s.__esModule)return s;if(16&r&&"function"==typeof s.then)return s}var i=Object.create(null);o.r(i);var n={};e=e||[null,t({}),t([]),t(t)];for(var a=2&r&&s;"object"==typeof a&&!~e.indexOf(a);a=t(a))Object.getOwnPropertyNames(a).forEach((e=>n[e]=()=>s[e]));return n.default=()=>s,o.d(i,n),i},o.d=(e,t)=>{for(var s in t)o.o(t,s)&&!o.o(e,s)&&Object.defineProperty(e,s,{enumerable:!0,get:t[s]})},o.f={},o.e=e=>Promise.all(Object.keys(o.f).reduce(((t,s)=>(o.f[s](e,t),t)),[])),o.u=e=>e+".supabase.js",o.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(e){if("object"==typeof window)return window}}(),o.o=(e,t)=>Object.prototype.hasOwnProperty.call(e,t),s={},r="supabase:",o.l=(e,t,i,n)=>{if(s[e])s[e].push(t);else{var a,c;if(void 0!==i)for(var l=document.getElementsByTagName("script"),h=0;h<l.length;h++){var u=l[h];if(u.getAttribute("src")==e||u.getAttribute("data-webpack")==r+i){a=u;break}}a||(c=!0,(a=document.createElement("script")).charset="utf-8",a.timeout=120,o.nc&&a.setAttribute("nonce",o.nc),a.setAttribute("data-webpack",r+i),a.src=e),s[e]=[t];var d=(t,r)=>{a.onerror=a.onload=null,clearTimeout(f);var i=s[e];if(delete s[e],a.parentNode&&a.parentNode.removeChild(a),i&&i.forEach((e=>e(r))),t)return t(r)},f=setTimeout(d.bind(null,void 0,{type:"timeout",target:a}),12e4);a.onerror=d.bind(null,a.onerror),a.onload=d.bind(null,a.onload),c&&document.head.appendChild(a)}},o.r=e=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(e,"__esModule",{value:!0})},(()=>{var e;o.g.importScripts&&(e=o.g.location+"");var t=o.g.document;if(!e&&t&&(t.currentScript&&"SCRIPT"===t.currentScript.tagName.toUpperCase()&&(e=t.currentScript.src),!e)){var s=t.getElementsByTagName("script");if(s.length)for(var r=s.length-1;r>-1&&(!e||!/^http(s?):/.test(e));)e=s[r--].src}if(!e)throw new Error("Automatic publicPath is not supported in this browser");e=e.replace(/#.*$/,"").replace(/\?.*$/,"").replace(/\/[^\/]+$/,"/"),o.p=e})(),(()=>{var e={792:0};o.f.j=(t,s)=>{var r=o.o(e,t)?e[t]:void 0;if(0!==r)if(r)s.push(r[2]);else{var i=new Promise(((s,i)=>r=e[t]=[s,i]));s.push(r[2]=i);var n=o.p+o.u(t),a=new Error;o.l(n,(s=>{if(o.o(e,t)&&(0!==(r=e[t])&&(e[t]=void 0),r)){var i=s&&("load"===s.type?"missing":s.type),n=s&&s.target&&s.target.src;a.message="Loading chunk "+t+" failed.\n("+i+": "+n+")",a.name="ChunkLoadError",a.type=i,a.request=n,r[1](a)}}),"chunk-"+t,t)}};var t=(t,s)=>{var r,i,[n,a,c]=s,l=0;if(n.some((t=>0!==e[t]))){for(r in a)o.o(a,r)&&(o.m[r]=a[r]);c&&c(o)}for(t&&t(s);l<n.length;l++)i=n[l],o.o(e,i)&&e[i]&&e[i][0](),e[i]=0},s=self.webpackChunksupabase=self.webpackChunksupabase||[];s.forEach(t.bind(null,0)),s.push=t.bind(null,s.push.bind(s))})(),o(440)})()));
+;
+const { createClient } = window.supabase;
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { I18N_DICT } from './i18n.js';
 
+// Every network call gets a deadline: a stalled request must never freeze the app.
+const withDeadline = (p, ms, fallback) => Promise.race([p, new Promise(r => setTimeout(() => r(fallback), ms))]);
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
 const $app = document.getElementById('app');
 const WA = '201068222064';
@@ -42,6 +46,8 @@ const I = {
   doc: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm2 5h8v2H8zm0 4h8v2H8zm0 4h5v2H8z"/></svg>',
   trips: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 3h5A1.5 1.5 0 0116 4.5V6h3a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h3V4.5A1.5 1.5 0 019.5 3zm.5 3h4V5h-4v1z"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a8 8 0 00-8 8c0 1.6.5 3.1 1.3 4.4L4 20l5.8-1.2c.7.2 1.4.2 2.2.2a8 8 0 100-16z"/></svg>',
+  support: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a8 8 0 00-8 8v4a3 3 0 003 3h2v-6H7v-1a5 5 0 1110 0v1h-2v6h2a3 3 0 003-3v-4a8 8 0 00-8-8z"/></svg>',
+  agents: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zm8 .5a3 3 0 100-6 3 3 0 000 6zM2 20.5C2 17.2 4.7 14.5 8 14.5s6 2.7 6 6v.5H2v-.5zm13.6-5.4c3 .5 5.4 3 5.4 5.9v.5h-6v-.5c0-2.2-.9-4.2-2.4-5.6.9-.2 1.9-.3 3-.3z"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>',
@@ -53,14 +59,48 @@ const I = {
 /* Trinidad and Tobago: real e-visa for the nationalities where it exists (owner request, 2026-12-07).
    The reference tables carry it as an embassy visa, so it never reached the list. The eVisa is issued
    online by the Immigration Division, multiple entry, and is emailed once approved. */
+function applyArmenia() {
+  const AM = 'Armenia', AM_AR = 'أرمينيا', AM_CC = 'am';
+  const NATS = ['مصري','عراقي','لبناني','مغربي','جزائري','ليبي','يمني','سوري','فلسطيني','تونسي','سوداني','بنغلاديش'];
+  const NOTE = "تأشيرة إلكترونية لدخول واحد تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة. تختار مدة الإقامة عند الطلب: حتى 21 يومًا أو حتى 120 يومًا. القرار يصدر عادة خلال 3 أيام عمل. علينا: تقديم الطلب ومتابعته حتى الموافقة. عليك: المستندات المذكورة أدناه.";
+  const NOTE_EN = "A single-entry e-visa applied for before travel; the visa is emailed to you once it is approved. You choose the permitted stay when you apply: up to 21 days or up to 120 days. A decision usually comes within 3 working days. Ours: submitting and following up the application to approval. Yours: the documents listed below.";
+  FEES[AM] = { usd: 8, def: '21', tiers: [
+    { k: '21', ar: '21 يومًا', en: '21 days', usd: 8 },
+    { k: '120', ar: '120 يومًا', en: '120 days', usd: 39 }
+  ] };
+  DETAILS[AM] = {
+    time: 'معالجة الطلب عادة خلال 3 أيام عمل، ويُرسَل التأشير بالبريد الإلكتروني بعد الموافقة',
+    docs: ["صورة ملوّنة واضحة لصفحة بيانات جواز السفر، ساري ستة أشهر على الأقل من تاريخ السفر", "صورة شخصية حديثة ملوّنة بخلفية بيضاء", "تأمين طبي للسفر يغطي مدة الإقامة", "كشف حساب بنكي حديث يثبت القدرة على تغطية تكاليف الرحلة"],
+    docs_en: ["A clear colour scan of the passport bio page, valid for at least six months from the date of travel", "A recent colour passport photograph on a white background", "Travel medical insurance covering the length of stay", "A recent bank statement showing you can cover the cost of the trip"],
+    cond_ar: NOTE,
+    cond_en: NOTE_EN,
+    note: NOTE,
+    noteEn: NOTE_EN,
+    form: [["passport", "صورة الجواز (صفحة البيانات)", true], ["photo", "صورة شخصية حديثة بخلفية بيضاء", true], ["insurance", "تأمين طبي للسفر", true], ["bank", "كشف حساب بنكي", true]]
+  };
+  NATS.forEach(n => {
+    CAT.dests[AM] = Object.assign({}, CAT.dests[AM], { ar: AM_AR, cc: AM_CC, region: 'آسيا' });
+    const rows = CAT.byNat[n] || (CAT.byNat[n] = []);
+    let r = rows.find(x => x.en === AM);
+    if (!r) { r = { en: AM, st: 'تأشيرة إلكترونية', stay: 'حتى 120 يومًا', cond: true }; rows.push(r); }
+    r.st = 'تأشيرة إلكترونية'; r.stay = 'حتى 120 يومًا'; r.stay_en = 'up to 120 days'; r.cond = true; r.note = NOTE; r.noteEn = NOTE_EN;
+    const L = (STATS && STATS.lists && STATS.lists[n]) || null;
+    if (L) {
+      ['voa', 'free', 'eta', 'req'].forEach(k => { if (Array.isArray(L[k])) L[k] = L[k].filter(x => x[0] !== AM); });
+      L.evisa = Array.isArray(L.evisa) ? L.evisa.filter(x => x[0] !== AM) : [];
+      L.evisa.push([AM, AM_AR, AM_CC]);
+      if (STATS.stats && STATS.stats[n]) ['free','voa','eta','evisa','req'].forEach(k => { STATS.stats[n][k] = (L[k] || []).length; });
+    }
+  });
+}
 function applyTrinidad() {
   const TT = 'Trinidad and Tobago', TT_AR = 'ترينيداد وتوباغو', TT_CC = 'tt';
   const NATS = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي'];
-  const NOTE = "تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة. تُشترط جواز سفر ساري ستة أشهر على الأقل من تاريخ الوصول، وصورة شخصية رقمية بخلفية بيضاء، وإثبات قدرة مالية، وتعريف راتب أو خطاب من جهة العمل لا يزيد عمره على ثلاثة أشهر. معالجة الطلب تستغرق عادة نحو أربعة عشر يوم عمل بعد الدفع، ومدة الإقامة تُحدَّد في الموافقة، والقرار النهائي للدخول لدى ضابط الهجرة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.";
-  const NOTE_EN = "A multiple-entry e-visa applied for before travel; the visa is emailed to you once it is approved. You need a passport valid for at least six months from the date of arrival, a digital photograph on a white background, proof of funds, and a job letter no older than three months. Processing usually takes about fourteen working days after payment; the permitted stay is set in the approval, and admission is decided by the immigration officer. Ours: submitting and following up the application. Yours: the documents listed below.";
+  const NOTE = "تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة. تُشترط جواز سفر ساري ستة أشهر على الأقل من تاريخ الوصول، وصورة شخصية رقمية بخلفية بيضاء، وإثبات قدرة مالية، وتعريف راتب أو خطاب من جهة العمل لا يزيد عمره على ثلاثة أشهر. الرسم المعروض هو رسم تأشيرة الدخول المتعدد الإلكترونية (800 دولار ترينيداد وتوباغو)، وهي فئة التأشيرة الإلكترونية الوحيدة المنشورة على بوابة الهجرة، ولا تنشر الإدارة مدة معالجة محددة. مدة الإقامة تُحدَّد في الموافقة، والقرار النهائي للدخول لدى ضابط الهجرة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.";
+  const NOTE_EN = "A multiple-entry e-visa applied for before travel; the visa is emailed to you once it is approved. You need a passport valid for at least six months from the date of arrival, a digital photograph on a white background, proof of funds, and a job letter no older than three months. The fee shown is the multiple-entry eVisa fee (TTD 800), the only eVisa category published by the Immigration Division, and no set processing time is published. The permitted stay is set in the approval, and admission is decided by the immigration officer. Ours: submitting and following up the application. Yours: the documents listed below.";
   RETAIL[TT] = 168;
   DETAILS[TT] = {
-    time: 'معالجة الطلب عادة نحو أربعة عشر يوم عمل بعد الدفع، ويُرسَل التأشير بالبريد الإلكتروني بعد الموافقة',
+    time: 'يُرسَل التأشير بالبريد الإلكتروني بعد الموافقة، ولا تنشر إدارة الهجرة مدة معالجة محددة',
     docs: ["صورة ملوّنة واضحة لصفحة بيانات جواز السفر، ساري ستة أشهر على الأقل من تاريخ الوصول", "صورة شخصية حديثة ملوّنة بخلفية بيضاء", "كشف حساب بنكي حديث يثبت القدرة على تغطية تكاليف الرحلة", "تعريف راتب أو خطاب من جهة العمل لا يزيد عمره على ثلاثة أشهر", "خطاب دعوة أو خطاب شركة يوضح الغرض من الزيارة والعنوان في ترينيداد وتوباغو، إن وُجد", "للرحلة العائلية مع قُصَّر: شهادة الميلاد وشهادة الوصاية أو الحضانة وصورة جواز ولي الأمر", "إثبات الوضع القانوني أو تصريح الإقامة، إن لم تكن مقيماً في بلد جنسيتك"],
     docs_en: ["A clear colour scan of the passport bio page, valid for at least six months from the date of arrival", "A recent colour passport photograph on a white background", "A recent bank statement showing you can cover the cost of the trip", "A job letter or salary certificate no older than three months", "An invitation or company letter stating the purpose of the visit and the address in Trinidad and Tobago, where one applies", "For a family trip with minors: birth certificate, custody or guardianship document, and the guardian's passport page", "Proof of legal status or a residence permit, if you do not live in your country of nationality"],
     cond_ar: NOTE,
@@ -86,14 +126,106 @@ function applyTrinidad() {
   });
 }
 
+
+/* Audit batch 1 (2026-12-08): e-visa entries confirmed against the official portal of each country.
+   Fees stay as the verified official fee; the total is that fee plus MARGIN. */
+function applyEvisaBatch1() {
+  const ALL = ['مصري','يمني','عراقي','سوري','لبناني','فلسطيني','مغربي','تونسي','جزائري','سوداني','ليبي','بنغلاديش'];
+  const add = (D) => {
+    if (D.fee != null) FEES[D.en] = Object.assign({}, FEES[D.en] || {}, { usd: D.fee });
+    DETAILS[D.en] = { time: D.time_ar, docs: D.docs_ar, docs_en: D.docs_en, cond_ar: D.note_ar, cond_en: D.note_en, note: D.note_ar, noteEn: D.note_en, form: D.form };
+    D.nats.forEach(n => {
+      CAT.dests[D.en] = Object.assign({}, CAT.dests[D.en], D.dest);
+      const rows = CAT.byNat[n] || (CAT.byNat[n] = []);
+      let r = rows.find(x => x.en === D.en);
+      if (!r) { r = { en: D.en, st: 'تأشيرة إلكترونية', stay: D.stay_ar, cond: true }; rows.push(r); }
+      r.st = 'تأشيرة إلكترونية'; r.stay = D.stay_ar; r.stay_en = D.stay_en; r.cond = true; r.note = D.note_ar; r.noteEn = D.note_en;
+      const L = (STATS && STATS.lists && STATS.lists[n]) || null;
+      if (L) {
+        ['voa', 'free', 'eta', 'req'].forEach(k => { if (Array.isArray(L[k])) L[k] = L[k].filter(x => x[0] !== D.en); });
+        L.evisa = Array.isArray(L.evisa) ? L.evisa.filter(x => x[0] !== D.en) : [];
+        L.evisa.push([D.en, D.dest.ar, D.dest.cc]);
+        L.evisa.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+        if (STATS.stats && STATS.stats[n]) ['free', 'voa', 'eta', 'evisa', 'req'].forEach(k => { STATS.stats[n][k] = (L[k] || []).length; });
+      }
+    });
+  };
+  add({
+    en: 'Montserrat', nats: ['مصري','يمني','عراقي','سوري','لبناني','فلسطيني','مغربي','تونسي','جزائري','سوداني','ليبي'],
+    dest: { ar: 'مونتسرات', cc: 'ms', region: 'أمريكا الشمالية والكاريبي' },
+    stay_ar: 'حسب الموافقة', stay_en: 'as approved',
+    time_ar: 'تُعالَج الطلبات عادة خلال 24 ساعة، ويُرسَل التأشير بالبريد الإلكتروني بعد الموافقة',
+    docs_ar: ['صورة واضحة لصفحة بيانات جواز السفر، على أن يكون الجواز ساريًا طوال مدة الرحلة'],
+    docs_en: ['A clear copy of the passport bio page, with the passport valid for the whole trip'],
+    note_ar: 'تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة، وتكون صالحة للسفر لمدة سنة من تاريخ الإصدار ويمكن استخدامها لدخول متعدد خلالها. الرسم الرسمي 50 دولارًا أمريكيًا شاملًا رسم التقديم والمعالجة، وتُعالَج معظم الطلبات خلال 24 ساعة. قد تطلب الجهة المختصة مستندات إضافية عبر البريد الإلكتروني عند الحاجة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.',
+    note_en: 'An e-visa applied for before travel, emailed to you once approved. It is valid for travel for one year from the date of issue and can be used for multiple entries during that year. The official fee is US$50, covering the application and processing, and most applications are processed within 24 hours. The authority may ask for extra documents by email where needed. Ours: submitting and following up the application. Yours: the documents listed below.',
+    form: [['passport', 'صورة الجواز (صفحة البيانات)', true]]
+  });
+  add({
+    en: 'Saint Helena', nats: ALL, fee: 0,
+    dest: { ar: 'سانت هيلانة', cc: 'sh', region: 'أفريقيا' },
+    stay_ar: 'حسب الموافقة', stay_en: 'as approved',
+    time_ar: 'يُبتّ في معظم الطلبات خلال 21 يومًا، وقد تستغرق الحالات المعقدة حتى ستة أسابيع',
+    docs_ar: ['صورة شخصية رقمية حديثة', 'صور جميع صفحات جواز السفر الحالي', 'جوازات السفر السابقة', 'شهادة خلو من السوابق الجنائية', 'كشف حساب بنكي أو إثبات دخل يوضح القدرة المالية', 'خطاب من جهة العمل أو الدراسة يوضح الوظيفة أو التخصص', 'تأمين طبي أو تأمين سفر يشمل الإجلاء الطبي', 'إثبات الإقامة القانونية، إن لم تكن مقيمًا في بلد جنسيتك'],
+    docs_en: ['A recent digital photograph', 'Copies of all pages of the current passport', 'Previous passports', 'A police clearance certificate', 'A bank statement or proof of earnings showing sufficient funds', 'A letter from the employer or education provider stating the role or course', 'Medical or travel insurance that includes medical evacuation', 'Proof of legal residence, if you do not live in your country of nationality'],
+    note_ar: 'تأشيرة إلكترونية تُقدَّم قبل السفر، ولا توجد رسوم رسمية على الطلب. القرار النهائي بيد إدارة الهجرة في سانت هيلانة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.',
+    note_en: 'An e-visa applied for before travel. There is no official fee for the application. The final decision rests with the St Helena Immigration Service. Ours: submitting and following up the application. Yours: the documents listed below.',
+    form: [['photo', 'صورة شخصية حديثة', true], ['passport', 'صور جميع صفحات الجواز', true], ['police', 'شهادة خلو من السوابق', true], ['bank', 'كشف حساب بنكي أو إثبات دخل', true], ['job', 'خطاب من جهة العمل أو الدراسة', true], ['insurance', 'تأمين يشمل الإجلاء الطبي', true]]
+  });
+  add({
+    en: 'Afghanistan', nats: ['مصري','يمني','عراقي','سوري','لبناني','فلسطيني','مغربي','تونسي','جزائري','سوداني','ليبي','بنغلاديش'],
+    dest: { ar: 'أفغانستان', cc: 'af', region: 'آسيا' },
+    stay_ar: 'حتى 30 يومًا', stay_en: 'up to 30 days',
+    time_ar: 'المعالجة العادية من أسبوع إلى أربعة أسابيع للطلبات المكتملة',
+    docs_ar: ['صورة واضحة لصفحة بيانات جواز السفر، سارية ستة أشهر على الأقل من تاريخ الدخول', 'صورة شخصية ملوّنة بخلفية بيضاء مقاس 45 × 35 مم', 'صورة بطاقة الهوية الوطنية أو تصريح الإقامة، إن وُجد'],
+    docs_en: ['A clear copy of the passport bio page, valid for at least six months from the date of entry', 'A colour photograph on a white background, 45 x 35 mm', 'A copy of the national ID card or residence permit, if applicable'],
+    note_ar: 'تأشيرة إلكترونية سياحية لدخول واحد، مدة الإقامة فيها حتى 30 يومًا وتُستعمل خلال 90 يومًا من تاريخ الإصدار، والدخول عبر مطار كابل الدولي فقط. تُقبل الطلبات من مقدّمين لا تندرج جنسياتهم ولا بلد إقامتهم ضمن قائمة الدول المقيَّدة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.',
+    note_en: 'A single-entry tourist e-visa with a stay of up to 30 days, to be used within 90 days of issue; entry is only through Kabul International Airport. Applications are accepted when neither the nationality nor the country of residence is on the restricted list. Ours: submitting and following up the application. Yours: the documents listed below.',
+    form: [['passport', 'صورة الجواز (صفحة البيانات)', true], ['photo', 'صورة شخصية ملوّنة بخلفية بيضاء', true], ['id', 'بطاقة الهوية أو تصريح الإقامة', false]]
+  });
+}
+
+
+/* Batch 2 (2026-12-08): Suriname priced on the tourist e-visa (the product we sell), not the entry fee. */
+function applyEvisaBatch2() {
+  const SR = 'Suriname', SR_AR = 'سورينام';
+  const NATS = ['يمني'];
+  const NOTE = "تأشيرة إلكترونية سياحية متعددة الدخول، صلاحتها ثلاثة أشهر من تاريخ الإصدار، ومدة الإقامة فيها حتى 90 يومًا. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.";
+  const NOTE_EN = "A multiple-entry tourist e-visa valid for three months from the date of issue, with a stay of up to 90 days. Ours: submitting and following up the application. Yours: the documents listed below.";
+  FEES[SR] = { usd: 78, src: 'https://suriname.vfsevisa.com/suriname/online/home/visa-fees', note: 'رسوم رسمية: 60 دولارًا للتأشيرة السياحية + 18 دولارًا رسوم خدمة', checked: '2026-12-08' };
+  DETAILS[SR] = {
+    time: 'يُعلن موعد المعالجة عند تقديم الطلب',
+    docs: ['صورة ملوّنة واضحة لصفحة بيانات جواز السفر، ساري ستة أشهر على الأقل من تاريخ السفر', 'صورة شخصية حديثة ملوّنة بخلفية بيضاء', 'كشف حساب بنكي حديث يثبت القدرة على تغطية تكاليف الرحلة'],
+    docs_en: ['A clear colour copy of the passport bio page, valid for at least six months from the date of travel', 'A recent colour passport photograph on a white background', 'A recent bank statement showing you can cover the cost of the trip'],
+    cond_ar: NOTE, cond_en: NOTE_EN, note: NOTE, noteEn: NOTE_EN,
+    form: [['passport', 'صورة الجواز (صفحة البيانات)', true], ['photo', 'صورة شخصية حديثة بخلفية بيضاء', true], ['bank', 'كشف حساب بنكي', true]]
+  };
+  NATS.forEach(n => {
+    CAT.dests[SR] = Object.assign({}, CAT.dests[SR], { ar: SR_AR });
+    const rows = CAT.byNat[n] || (CAT.byNat[n] = []);
+    let r = rows.find(x => x.en === SR);
+    if (!r) { r = { en: SR, st: 'تأشيرة إلكترونية', stay: 'حتى 90 يومًا', cond: true }; rows.push(r); }
+    r.st = 'تأشيرة إلكترونية'; r.stay = 'حتى 90 يومًا'; r.stay_en = 'up to 90 days'; r.cond = true; r.note = NOTE; r.noteEn = NOTE_EN;
+    const L = (STATS && STATS.lists && STATS.lists[n]) || null;
+    if (L) {
+      ['voa', 'free', 'eta', 'req'].forEach(k => { if (Array.isArray(L[k])) L[k] = L[k].filter(x => x[0] !== SR); });
+      L.evisa = Array.isArray(L.evisa) ? L.evisa.filter(x => x[0] !== SR) : [];
+      L.evisa.push([SR, SR_AR, 'sr']);
+      L.evisa.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+      if (STATS.stats && STATS.stats[n]) ['free', 'voa', 'eta', 'evisa', 'req'].forEach(k => { STATS.stats[n][k] = (L[k] || []).length; });
+    }
+  });
+}
+
 async function load() {
   const [c, f, s] = await Promise.all([
-    fetch('catalog.json').then(r => r.json()),
-    fetch('fees.json').then(r => r.json()).catch(() => ({})),
-    fetch('stats.json').then(r => r.json()).catch(() => null),
+    withDeadline(fetch('catalog.json').then(r => r.json()), 9000, null),
+    withDeadline(fetch('fees.json').then(r => r.json()).catch(() => ({})), 9000, {}),
+    withDeadline(fetch('stats.json').then(r => r.json()).catch(() => null), 9000, null),
   ]);
+  if (!c || !c.dests) throw new Error('catalog timeout');
   CAT = c; FEES = f; STATS = s;
-  await loadOV(); applyOV(); applyApprovedEntries(); removeIraq(); normalizeSriLanka(); applyAudit(); applyCorrections(); applyTrinidad();
+  await loadOV(); applyOV(); applyApprovedEntries(); removeIraq(); normalizeSriLanka(); applyAudit(); applyCorrections(); applyTrinidad(); applyArmenia(); applyEvisaBatch1(); applyEvisaBatch2();
   loadFX().then(() => { if (FXR) route(); });
   I18N_ALL = 0;
 }
@@ -159,13 +291,21 @@ function applyAudit() {
   move('مصري', 'Senegal', 'req'); move('فلسطيني', 'Senegal', 'req');
   ['يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني'].forEach(n => move(n, 'Ghana', 'req'));
 
-  const AUDIT_FEE = { Oman: 102.02, 'Hong Kong': 92.12, Macao: 74.79, 'Cape Verde': 143.38, Haiti: 60, 'Timor-Leste': 80, 'DR Congo': 350, Guinea: 150 };
+  const AUDIT_FEE = { Oman: 102.02, 'Hong Kong': 92.12, Macao: 74.79, 'Cape Verde': 143.38, Haiti: 60, 'Timor-Leste': 80, 'DR Congo': 350, Guinea: 150, 'New Zealand': 289 };
   Object.keys(AUDIT_FEE).forEach(en => {
     const nats = Object.keys(STATS.lists || {}).filter(n => !((STATS.lists[n].free || []).some(r => r[0] === en)));
-    FEES[en] = { usd: AUDIT_FEE[en], total: AUDIT_FEE[en], nats };
+    FEES[en] = { usd: AUDIT_FEE[en], total: AUDIT_FEE[en], nats, audit: true };
   });
   // Cape Verde: Morocco pays the airport security tax only.
   RETAIL_NAT['Cape Verde'] = { nats: ['مغربي'], usd: 83.38 };
+  DETAILS['New Zealand'] = {
+    time: 'يُحدَّد موعد المعالجة عند تقديم الطلب، وقد تطلب الهجرة النيوزيلندية مستندات إضافية',
+    docs: ['صورة واضحة لصفحة بيانات جواز السفر، ساري لمدة تغطي الرحلة', 'صورة شخصية حديثة', 'كشف حساب بنكي أو مستندات مالية باسمك تغطي آخر ستة أشهر', 'خطاب من جهة العمل يوضح الموافقة على الإجازة وتاريخ العودة إلى العمل', 'تأشيرة الإقامة أو تصريح الإقامة إذا كنت مقيمًا خارج بلد جنسيتك'],
+    docs_en: ['A clear copy of the passport bio page, valid for the length of the trip', 'A recent personal photograph', 'Bank statements or financial documents in your name covering the last six months', 'A letter from your employer approving your leave and stating your return date', 'Your residence visa or permit if you live outside your country of citizenship'],
+    note: 'تأشيرة زيارة نيوزيلندية تُقدَّم أونلاين فقط. علينا: حجز الطيران والإقامة وتقديم الطلب ومتابعته حتى القرار. عليك: المستندات المذكورة أعلاه.',
+    noteEn: 'A New Zealand visitor visa, applied for online only. Ours: booking the flights and accommodation, submitting the application and following it up to a decision. Yours: the documents listed above.',
+    form: [['passport', 'صورة الجواز (صفحة البيانات)', true], ['photo', 'صورة شخصية حديثة', true], ['bank', 'كشف حساب بنكي (ستة أشهر)', true], ['job', 'خطاب من جهة العمل', true], ['residence', 'تأشيرة الإقامة (إن وجدت)', false]]
+  };
   DETAILS.Ghana = { time: '', docs: [], docs_en: [], note: 'غانا: المصريون معفيون من الرسوم عند الوصول. المغرب وتونس داخل بند الاتحاد الأفريقي: التأشيرة مطلوبة وتُمنح عند الوصول لمدة 60 يومًا. اليمن وسوريا ولبنان وفلسطين تحتاج تأشيرة مسبقة من السفارة.' };
 }
 // Approved service additions, kept separate from the audit snapshot.
@@ -182,12 +322,11 @@ function applyApprovedEntries() {
     if (STATS.stats?.[nat]) for (const k of Object.keys(CATS)) STATS.stats[nat][k] = (STATS.lists[nat][k] || []).length;
   };
   if (CAT.dests.Rwanda && (!CAT.dests.Rwanda.ar || CAT.dests.Rwanda.ar === 'Rwanda')) CAT.dests.Rwanda.ar = 'رواندا';
-  add('مصري','Singapore','سنغافورة','sg');
   add('مصري','Philippines','الفلبين','ph');
   for (const nat of Object.keys(CAT.byNat)) add(nat,'Thailand','تايلاند','th');
 }
 /* ---------- Owner-approved visa data corrections, 2026-12-07 ---------- */
-const CORR = [["Hong Kong","يمني","r"],["Hong Kong","عراقي","r"],["Hong Kong","سوري","r"],["Hong Kong","لبناني","r"],["Hong Kong","فلسطيني","r"],["Hong Kong","سوداني","r"],["Hong Kong","ليبي","r"],["Hong Kong","بنغلاديش","r"],["Haiti","فلسطيني","f"],["Haiti","ليبي","r"],["Gambia","جزائري","r"],["Gambia","سوداني","r"],["Gambia","ليبي","r"],["Kenya","جزائري","f"],["Kenya","سوداني","f"],["Bahrain","مصري","e"],["Bahrain","مغربي","e"],["Bahrain","تونسي","e"],["Bahrain","عراقي","e"],["Jordan","يمني","r"],["Laos","يمني","r"],["Pakistan","فلسطيني","r"],["Pakistan","ليبي","r"],["Mozambique","مصري","t"],["Mozambique","عراقي","t"],["Mozambique","مغربي","t"],["Mozambique","تونسي","t"],["Guinea","مصري","e"],["Guinea","مغربي","e"],["Guinea","تونسي","e"],["Guinea","جزائري","e"],["Singapore","بنغلاديش","r"],["Singapore","جزائري","r"],["Singapore","سوداني","r"],["Singapore","سوري","r"],["Singapore","فلسطيني","r"],["Singapore","لبناني","r"],["Singapore","ليبي","r"],["Singapore","مغربي","r"],["Singapore","يمني","r"],["Oman","لبناني","f"],["Bahamas","مصري","r"],["Bahamas","يمني","r"],["Bahamas","عراقي","r"],["Bahamas","سوري","r"],["Bahamas","لبناني","r"],["Bahamas","فلسطيني","r"],["Bahamas","جزائري","r"],["Bahamas","سوداني","r"],["Bahamas","ليبي","r"],["Bahamas","تونسي","r"],["Saint Kitts and Nevis","يمني","r"],["Saint Kitts and Nevis","عراقي","r"],["Saint Kitts and Nevis","سوري","r"],["Saint Kitts and Nevis","لبناني","r"],["Saint Kitts and Nevis","فلسطيني","r"],["Saint Kitts and Nevis","تونسي","r"],["Saint Kitts and Nevis","جزائري","r"],["Saint Kitts and Nevis","ليبي","r"],["Thailand","بنغلاديش","e"],["Lesotho","يمني","r"],["Lesotho","عراقي","r"],["Lesotho","سوري","r"],["Lesotho","لبناني","r"],["Lesotho","فلسطيني","r"],["Lesotho","جزائري","r"],["Lesotho","سوداني","r"],["Lesotho","ليبي","r"],["Mongolia","فلسطيني","r"],["Sri Lanka","عراقي","t"],["South Korea","يمني","r"],["South Korea","سوري","r"],["South Korea","لبناني","r"],["South Korea","مغربي","r"],["South Korea","تونسي","r"],["South Korea","جزائري","r"],["South Korea","سوداني","r"],["South Korea","ليبي","r"],["South Korea","بنغلاديش","r"],["Madagascar","مصري","e"],["Madagascar","يمني","e"],["Madagascar","عراقي","e"],["Madagascar","مغربي","e"],["Madagascar","تونسي","e"],["Burkina Faso","مصري","e"],["Burkina Faso","تونسي","e"],["Djibouti","فلسطيني","e"],["Uzbekistan","بنغلاديش","r"],["Chad","جزائري","e"],["Chad","سوداني","e"],["Chad","ليبي","e"],["Chad","بنغلاديش","e"],["Taiwan","فلسطيني","r"],["Syria","مصري","r"],["Syria","فلسطيني","r"],["Syria","ليبي","r"],["Syria","بنغلاديش","r"],["Vanuatu","مصري","r"],["Vanuatu","عراقي","r"],["Vanuatu","فلسطيني","r"],["El Salvador","يمني","r"],["El Salvador","سوري","r"],["El Salvador","فلسطيني","r"],["El Salvador","جزائري","r"],["El Salvador","ليبي","r"],["El Salvador","بنغلاديش","r"],["El Salvador","لبناني","r"],["El Salvador","سوداني","r"],["Nicaragua","مغربي","r"],["Nicaragua","بنغلاديش","r"],["Nicaragua","ليبي","r"],["Nicaragua","سوداني","r"],["Solomon Islands","جزائري","e"],["Solomon Islands","سوداني","e"],["Solomon Islands","ليبي","e"],["Solomon Islands","بنغلاديش","e"],["Angola","سوداني","e"],["Angola","ليبي","e"],["Angola","بنغلاديش","e"],["Philippines","سوداني","e"],["Venezuela","مصري","r"],["Venezuela","يمني","r"],["Venezuela","عراقي","r"],["Venezuela","مغربي","r"],["Venezuela","تونسي","r"],["Guyana","مصري","v"],["Guyana","فلسطيني","v"],["Guyana","مغربي","v"],["Guyana","تونسي","v"],["Guyana","جزائري","v"],["Guyana","سوداني","v"],["Guyana","ليبي","v"],["Guyana","بنغلاديش","v"],["Bolivia","مصري","r"],["Bolivia","يمني","r"],["Bolivia","مغربي","r"],["Bolivia","تونسي","r"],["Bolivia","عراقي","r"],["Bolivia","سوداني","r"],["Paraguay","فلسطيني","r"],["Kazakhstan","فلسطيني","r"],["Liberia","مصري","v"],["Liberia","يمني","v"],["Liberia","فلسطيني","v"],["Liberia","تونسي","v"],["Liberia","جزائري","v"],["Liberia","سوداني","v"],["Liberia","ليبي","v"],["Liberia","بنغلاديش","v"],["Armenia","سوداني","e"],["Armenia","ليبي","e"],["Armenia","بنغلاديش","e"],["Azerbaijan","مصري","r"],["New Zealand","يمني","r"],["South Africa","مصري","r"],["South Africa","مغربي","r"],["South Africa","جزائري","r"]];
+const CORR = [["New Zealand","مصري","e"],["New Zealand","يمني","e"],["New Zealand","سوري","e"],["New Zealand","عراقي","e"],["New Zealand","فلسطيني","e"],["New Zealand","لبناني","e"],["New Zealand","أردني","e"],["New Zealand","مغربي","e"],["New Zealand","جزائري","e"],["New Zealand","ليبي","e"],["New Zealand","تونسي","e"],["New Zealand","سوداني","e"],["Hong Kong","يمني","r"],["Hong Kong","عراقي","r"],["Hong Kong","سوري","r"],["Hong Kong","لبناني","r"],["Hong Kong","فلسطيني","r"],["Hong Kong","سوداني","r"],["Hong Kong","ليبي","r"],["Hong Kong","بنغلاديش","r"],["Haiti","فلسطيني","f"],["Haiti","ليبي","r"],["Gambia","جزائري","r"],["Gambia","سوداني","r"],["Gambia","ليبي","r"],["Kenya","جزائري","f"],["Kenya","سوداني","f"],["Bahrain","مصري","e"],["Bahrain","مغربي","e"],["Bahrain","تونسي","e"],["Bahrain","عراقي","e"],["Jordan","يمني","r"],["Laos","يمني","r"],["Pakistan","فلسطيني","r"],["Pakistan","ليبي","r"],["Mozambique","مصري","t"],["Mozambique","عراقي","t"],["Mozambique","مغربي","t"],["Mozambique","تونسي","t"],["Guinea","مصري","e"],["Guinea","مغربي","e"],["Guinea","تونسي","e"],["Guinea","جزائري","e"],["Singapore","بنغلاديش","r"],["Singapore","جزائري","r"],["Singapore","سوداني","r"],["Singapore","سوري","r"],["Singapore","فلسطيني","r"],["Singapore","لبناني","r"],["Singapore","ليبي","r"],["Singapore","مغربي","r"],["Singapore","يمني","r"],["Oman","لبناني","f"],["Bahamas","مصري","r"],["Bahamas","يمني","r"],["Bahamas","عراقي","r"],["Bahamas","سوري","r"],["Bahamas","لبناني","r"],["Bahamas","فلسطيني","r"],["Bahamas","جزائري","r"],["Bahamas","سوداني","r"],["Bahamas","ليبي","r"],["Bahamas","تونسي","r"],["Saint Kitts and Nevis","يمني","r"],["Saint Kitts and Nevis","عراقي","r"],["Saint Kitts and Nevis","سوري","r"],["Saint Kitts and Nevis","لبناني","r"],["Saint Kitts and Nevis","فلسطيني","r"],["Saint Kitts and Nevis","تونسي","r"],["Saint Kitts and Nevis","جزائري","r"],["Saint Kitts and Nevis","ليبي","r"],["Thailand","بنغلاديش","e"],["Lesotho","يمني","r"],["Lesotho","عراقي","r"],["Lesotho","سوري","r"],["Lesotho","لبناني","r"],["Lesotho","فلسطيني","r"],["Lesotho","جزائري","r"],["Lesotho","سوداني","r"],["Lesotho","ليبي","r"],["Mongolia","فلسطيني","r"],["Sri Lanka","عراقي","t"],["South Korea","يمني","r"],["South Korea","سوري","r"],["South Korea","لبناني","r"],["South Korea","مغربي","r"],["South Korea","تونسي","r"],["South Korea","جزائري","r"],["South Korea","سوداني","r"],["South Korea","ليبي","r"],["South Korea","بنغلاديش","r"],["Madagascar","مصري","e"],["Madagascar","يمني","e"],["Madagascar","عراقي","e"],["Madagascar","مغربي","e"],["Madagascar","تونسي","e"],["Burkina Faso","مصري","e"],["Burkina Faso","تونسي","e"],["Djibouti","فلسطيني","e"],["Uzbekistan","بنغلاديش","r"],["Chad","جزائري","e"],["Chad","سوداني","e"],["Chad","ليبي","e"],["Chad","بنغلاديش","e"],["Taiwan","فلسطيني","r"],["Syria","مصري","r"],["Syria","فلسطيني","r"],["Syria","ليبي","r"],["Syria","بنغلاديش","r"],["Vanuatu","مصري","r"],["Vanuatu","عراقي","r"],["Vanuatu","فلسطيني","r"],["El Salvador","يمني","r"],["El Salvador","سوري","r"],["El Salvador","فلسطيني","r"],["El Salvador","جزائري","r"],["El Salvador","ليبي","r"],["El Salvador","بنغلاديش","r"],["El Salvador","لبناني","r"],["El Salvador","سوداني","r"],["Nicaragua","مغربي","r"],["Nicaragua","بنغلاديش","r"],["Nicaragua","ليبي","r"],["Nicaragua","سوداني","r"],["Solomon Islands","جزائري","e"],["Solomon Islands","سوداني","e"],["Solomon Islands","ليبي","e"],["Solomon Islands","بنغلاديش","e"],["Angola","سوداني","e"],["Angola","ليبي","e"],["Angola","بنغلاديش","e"],["Philippines","سوداني","e"],["Venezuela","مصري","r"],["Venezuela","يمني","r"],["Venezuela","عراقي","r"],["Venezuela","مغربي","r"],["Venezuela","تونسي","r"],["Guyana","مصري","v"],["Guyana","فلسطيني","v"],["Guyana","مغربي","v"],["Guyana","تونسي","v"],["Guyana","جزائري","v"],["Guyana","سوداني","v"],["Guyana","ليبي","v"],["Guyana","بنغلاديش","v"],["Bolivia","مصري","r"],["Bolivia","يمني","r"],["Bolivia","مغربي","r"],["Bolivia","تونسي","r"],["Bolivia","عراقي","r"],["Bolivia","سوداني","r"],["Paraguay","فلسطيني","r"],["Kazakhstan","فلسطيني","r"],["Liberia","مصري","v"],["Liberia","يمني","v"],["Liberia","فلسطيني","v"],["Liberia","تونسي","v"],["Liberia","جزائري","v"],["Liberia","سوداني","v"],["Liberia","ليبي","v"],["Liberia","بنغلاديش","v"],["Armenia","سوداني","e"],["Armenia","ليبي","e"],["Armenia","بنغلاديش","e"],["Azerbaijan","مصري","r"],["New Zealand","يمني","e"],["South Africa","مصري","r"],["South Africa","مغربي","r"],["South Africa","جزائري","r"],["Cambodia","عراقي","e"],["Thailand","عراقي","e"],["Thailand","يمني","e"],["New Zealand","عراقي","e"]];
 const CORR_NOTE = [["Bahamas","مصري","e","تأشيرة إلكترونية (EEV) تُقدَّم أونلاين قبل السفر مع المستندات المطلوبة (خطاب عمل أو سجل تجاري، كشف حساب، صحيفة الحالة الجنائية)، وتُطلب أيضًا لمن يصل بالباخرة من الولايات المتحدة.","E-visa (EEV), applied for online before travel, with the required documents (employment letter or commercial registration, bank statement, police record). Also required for arrivals by cruise from the United States.",true],["Bahamas","يمني","e","تأشيرة إلكترونية (EEV) تُقدَّم أونلاين قبل السفر مع المستندات المطلوبة (خطاب عمل أو سجل تجاري، كشف حساب، صحيفة الحالة الجنائية)، وتُطلب أيضًا لمن يصل بالباخرة من الولايات المتحدة.","E-visa (EEV), applied for online before travel, with the required documents (employment letter or commercial registration, bank statement, police record). Also required for arrivals by cruise from the United States.",true],["Bahamas","عراقي","e","تأشيرة إلكترونية (EEV) تُقدَّم أونلاين قبل السفر مع المستندات المطلوبة (خطاب عمل أو سجل تجاري، كشف حساب، صحيفة الحالة الجنائية)، وتُطلب أيضًا لمن يصل بالباخرة من الولايات المتحدة.","E-visa (EEV), applied for online before travel, with the required documents (employment letter or commercial registration, bank statement, police record). Also required for arrivals by cruise from the United States.",true],["Bahamas","سوري","e","تأشيرة إلكترونية (EEV) تُقدَّم أونلاين قبل السفر مع المستندات المطلوبة (خطاب عمل أو سجل تجاري، كشف حساب، صحيفة الحالة الجنائية)، وتُطلب أيضًا لمن يصل بالباخرة من الولايات المتحدة.","E-visa (EEV), applied for online before travel, with the required documents (employment letter or commercial registration, bank statement, police record). Also required for arrivals by cruise from the United States.",true],["Bahamas","لبناني","e","تأشيرة إلكترونية (EEV) تُقدَّم أونلاين قبل السفر مع المستندات المطلوبة (خطاب عمل أو سجل تجاري، كشف حساب، صحيفة الحالة الجنائية)، وتُطلب أيضًا لمن يصل بالباخرة من الولايات المتحدة.","E-visa (EEV), applied for online before travel, with the required documents (employment letter or commercial registration, bank statement, police record). Also required for arrivals by cruise from the United States.",true],["Bahamas","فلسطيني","e","تأشيرة إلكترونية (EEV) تُقدَّم أونلاين قبل السفر مع المستندات المطلوبة (خطاب عمل أو سجل تجاري، كشف حساب، صحيفة الحالة الجنائية)، وتُطلب أيضًا لمن يصل بالباخرة من الولايات المتحدة.","E-visa (EEV), applied for online before travel, with the required documents (employment letter or commercial registration, bank statement, police record). Also required for arrivals by cruise from the United States.",true],["Bahamas","جزائري","e","تأشيرة إلكترونية (EEV) تُقدَّم أونلاين قبل السفر مع المستندات المطلوبة (خطاب عمل أو سجل تجاري، كشف حساب، صحيفة الحالة الجنائية)، وتُطلب أيضًا لمن يصل بالباخرة من الولايات المتحدة.","E-visa (EEV), applied for online before travel, with the required documents (employment letter or commercial registration, bank statement, police record). Also required for arrivals by cruise from the United States.",true],["Bahamas","سوداني","e","تأشيرة إلكترونية (EEV) تُقدَّم أونلاين قبل السفر مع المستندات المطلوبة (خطاب عمل أو سجل تجاري، كشف حساب، صحيفة الحالة الجنائية)، وتُطلب أيضًا لمن يصل بالباخرة من الولايات المتحدة.","E-visa (EEV), applied for online before travel, with the required documents (employment letter or commercial registration, bank statement, police record). Also required for arrivals by cruise from the United States.",true],["Bahamas","ليبي","e","تأشيرة إلكترونية (EEV) تُقدَّم أونلاين قبل السفر مع المستندات المطلوبة (خطاب عمل أو سجل تجاري، كشف حساب، صحيفة الحالة الجنائية)، وتُطلب أيضًا لمن يصل بالباخرة من الولايات المتحدة.","E-visa (EEV), applied for online before travel, with the required documents (employment letter or commercial registration, bank statement, police record). Also required for arrivals by cruise from the United States.",true],["Bahamas","تونسي","e","تأشيرة إلكترونية (EEV) تُقدَّم أونلاين قبل السفر مع المستندات المطلوبة (خطاب عمل أو سجل تجاري، كشف حساب، صحيفة الحالة الجنائية)، وتُطلب أيضًا لمن يصل بالباخرة من الولايات المتحدة.","E-visa (EEV), applied for online before travel, with the required documents (employment letter or commercial registration, bank statement, police record). Also required for arrivals by cruise from the United States.",true],["Singapore","يمني","e","تأشيرة إلكترونية تُقدَّم أونلاين قبل السفر عن طريق مُقدِّم محلي في سنغافورة (Local Contact) لديه حساب Singpass، أو عبر وكيل تأشيرات معتمد؛ لا تُقدَّم الطلبات في منافذ الهجرة أو عند الوصول.","E-visa, applied for online before travel through a local contact in Singapore holding a Singpass account, or through an authorised visa agent. Applications are not accepted at immigration checkpoints or on arrival.",true],["Singapore","سوري","e","تأشيرة إلكترونية تُقدَّم أونلاين قبل السفر عن طريق مُقدِّم محلي في سنغافورة (Local Contact) لديه حساب Singpass، أو عبر وكيل تأشيرات معتمد؛ لا تُقدَّم الطلبات في منافذ الهجرة أو عند الوصول.","E-visa, applied for online before travel through a local contact in Singapore holding a Singpass account, or through an authorised visa agent. Applications are not accepted at immigration checkpoints or on arrival.",true],["Singapore","لبناني","e","تأشيرة إلكترونية تُقدَّم أونلاين قبل السفر عن طريق مُقدِّم محلي في سنغافورة (Local Contact) لديه حساب Singpass، أو عبر وكيل تأشيرات معتمد؛ لا تُقدَّم الطلبات في منافذ الهجرة أو عند الوصول.","E-visa, applied for online before travel through a local contact in Singapore holding a Singpass account, or through an authorised visa agent. Applications are not accepted at immigration checkpoints or on arrival.",true],["Singapore","فلسطيني","e","تأشيرة إلكترونية تُقدَّم أونلاين قبل السفر عن طريق مُقدِّم محلي في سنغافورة (Local Contact) لديه حساب Singpass، أو عبر وكيل تأشيرات معتمد؛ لا تُقدَّم الطلبات في منافذ الهجرة أو عند الوصول.","E-visa, applied for online before travel through a local contact in Singapore holding a Singpass account, or through an authorised visa agent. Applications are not accepted at immigration checkpoints or on arrival.",true],["Singapore","مغربي","e","تأشيرة إلكترونية تُقدَّم أونلاين قبل السفر عن طريق مُقدِّم محلي في سنغافورة (Local Contact) لديه حساب Singpass، أو عبر وكيل تأشيرات معتمد؛ لا تُقدَّم الطلبات في منافذ الهجرة أو عند الوصول.","E-visa, applied for online before travel through a local contact in Singapore holding a Singpass account, or through an authorised visa agent. Applications are not accepted at immigration checkpoints or on arrival.",true],["Singapore","جزائري","e","تأشيرة إلكترونية تُقدَّم أونلاين قبل السفر عن طريق مُقدِّم محلي في سنغافورة (Local Contact) لديه حساب Singpass، أو عبر وكيل تأشيرات معتمد؛ لا تُقدَّم الطلبات في منافذ الهجرة أو عند الوصول.","E-visa, applied for online before travel through a local contact in Singapore holding a Singpass account, or through an authorised visa agent. Applications are not accepted at immigration checkpoints or on arrival.",true],["Singapore","سوداني","e","تأشيرة إلكترونية تُقدَّم أونلاين قبل السفر عن طريق مُقدِّم محلي في سنغافورة (Local Contact) لديه حساب Singpass، أو عبر وكيل تأشيرات معتمد؛ لا تُقدَّم الطلبات في منافذ الهجرة أو عند الوصول.","E-visa, applied for online before travel through a local contact in Singapore holding a Singpass account, or through an authorised visa agent. Applications are not accepted at immigration checkpoints or on arrival.",true],["Singapore","ليبي","e","تأشيرة إلكترونية تُقدَّم أونلاين قبل السفر عن طريق مُقدِّم محلي في سنغافورة (Local Contact) لديه حساب Singpass، أو عبر وكيل تأشيرات معتمد؛ لا تُقدَّم الطلبات في منافذ الهجرة أو عند الوصول.","E-visa, applied for online before travel through a local contact in Singapore holding a Singpass account, or through an authorised visa agent. Applications are not accepted at immigration checkpoints or on arrival.",true],["Singapore","بنغلاديش","e","تأشيرة إلكترونية تُقدَّم أونلاين قبل السفر عن طريق مُقدِّم محلي في سنغافورة (Local Contact) لديه حساب Singpass، أو عبر وكيل تأشيرات معتمد؛ لا تُقدَّم الطلبات في منافذ الهجرة أو عند الوصول.","E-visa, applied for online before travel through a local contact in Singapore holding a Singpass account, or through an authorised visa agent. Applications are not accepted at immigration checkpoints or on arrival.",true],["Singapore","مصري","e","تأشيرة إلكترونية تُقدَّم أونلاين قبل السفر عن طريق مُقدِّم محلي في سنغافورة أو وكيل معتمد.","E-visa, applied for online before travel through a local contact in Singapore or an authorised agent.",true],["South Korea","مغربي","f","بدون تأشيرة لمدة 90 يومًا، مع تصريح K-ETA الإلكتروني الإلزامي الذي يُقدَّم أونلاين قبل السفر.","Visa-free for 90 days, with a mandatory K-ETA electronic travel authorisation applied for online before travel.",true],["South Korea","تونسي","f","بدون تأشيرة لمدة 30 يومًا، مع تصريح K-ETA الإلكتروني الإلزامي الذي يُقدَّم أونلاين قبل السفر.","Visa-free for 30 days, with a mandatory K-ETA electronic travel authorisation applied for online before travel.",true],["South Korea","يمني","r","تأشيرة سياحية من السفارة أو القنصلية الكورية قبل السفر؛ لا يوجد مسار تأشيرة إلكترونية للأفراد.","Tourist visa from the Korean embassy or consulate before travel; there is no e-visa route for individual travellers.",true],["South Korea","سوري","r","تأشيرة سياحية من السفارة أو القنصلية الكورية قبل السفر؛ لا يوجد مسار تأشيرة إلكترونية للأفراد.","Tourist visa from the Korean embassy or consulate before travel; there is no e-visa route for individual travellers.",true],["South Korea","لبناني","r","تأشيرة سياحية من السفارة أو القنصلية الكورية قبل السفر؛ لا يوجد مسار تأشيرة إلكترونية للأفراد.","Tourist visa from the Korean embassy or consulate before travel; there is no e-visa route for individual travellers.",true],["South Korea","جزائري","r","تأشيرة سياحية من السفارة أو القنصلية الكورية قبل السفر؛ لا يوجد مسار تأشيرة إلكترونية للأفراد.","Tourist visa from the Korean embassy or consulate before travel; there is no e-visa route for individual travellers.",true],["South Korea","سوداني","r","تأشيرة سياحية من السفارة أو القنصلية الكورية قبل السفر؛ لا يوجد مسار تأشيرة إلكترونية للأفراد.","Tourist visa from the Korean embassy or consulate before travel; there is no e-visa route for individual travellers.",true],["South Korea","ليبي","r","تأشيرة سياحية من السفارة أو القنصلية الكورية قبل السفر؛ لا يوجد مسار تأشيرة إلكترونية للأفراد.","Tourist visa from the Korean embassy or consulate before travel; there is no e-visa route for individual travellers.",true],["South Korea","بنغلاديش","r","تأشيرة سياحية من السفارة أو القنصلية الكورية قبل السفر؛ لا يوجد مسار تأشيرة إلكترونية للأفراد.","Tourist visa from the Korean embassy or consulate before travel; there is no e-visa route for individual travellers.",true],["Turkey","يمني","e","تأشيرة إلكترونية (30 يومًا، دخول واحد) فقط لحاملي تأشيرة أو إقامة سارية من شنغن أو أمريكا أو بريطانيا أو أيرلندا؛ بدونها يلزم استخراج التأشيرة من السفارة. لا يوجد إعفاء بحسب العمر.","E-visa (30 days, single entry) only for holders of a valid Schengen, US, UK or Ireland visa or residence permit; without one, the visa must be obtained from the embassy.",true],["Turkey","فلسطيني","e","تأشيرة إلكترونية (30 يومًا، دخول واحد) فقط لحاملي تأشيرة أو إقامة سارية من شنغن أو أمريكا أو بريطانيا أو أيرلندا؛ بدونها يلزم استخراج التأشيرة من السفارة. لا يوجد إعفاء بحسب العمر.","E-visa (30 days, single entry) only for holders of a valid Schengen, US, UK or Ireland visa or residence permit; without one, the visa must be obtained from the embassy.",true],["Turkey","جزائري","r","إعفاء من التأشيرة لمن هم تحت 15 أو فوق 50 سنة (90 يومًا خلال أي 180 يومًا)؛ من 15 إلى 50 سنة يلزمهم تأشيرة مسبقة، ويحق لمن أعمارهم 15-18 أو 35-50 الحصول على تأشيرة إلكترونية إذا كانوا يحملون تأشيرة أو إقامة سارية من شنغن أو أمريكا أو بريطانيا أو أيرلندا.","Visa-free for under-15s and over-50s (90 days in any 180); ages 15 to 50 need a visa in advance, and those aged 15-18 or 35-50 may obtain an e-visa if they hold a valid Schengen, US, UK or Ireland visa or residence permit.",true],["Turkey","ليبي","r","إعفاء من التأشيرة لمن هم تحت 16 أو فوق 45 سنة (90 يومًا خلال أي 180 يومًا)؛ من 16 إلى 45 سنة يلزمهم تأشيرة مسبقة، ويحق لهم تأشيرة إلكترونية إذا كانوا يحملون تأشيرة أو إقامة سارية من شنغن أو أمريكا أو بريطانيا أو أيرلندا.","Visa-free for under-16s and over-45s (90 days in any 180); ages 16 to 45 need a visa in advance, and they may obtain an e-visa if they hold a valid Schengen, US, UK or Ireland visa or residence permit.",true],["Turkey","سوداني","r","تأشيرة مسبقة إلزامية لجميع أنواع الجوازات العادية والخدمة والخاصة؛ لا يوجد مسار تأشيرة إلكترونية.","A visa in advance is mandatory for ordinary, service and special passports; there is no e-visa route.",true],["Turkey","بنغلاديش","r","تأشيرة مسبقة؛ التأشيرة الإلكترونية متاحة فقط لحاملي تأشيرة أو إقامة سارية من شنغن أو أمريكا أو بريطانيا أو أيرلندا.","Visa in advance; the e-visa is available only to holders of a valid Schengen, US, UK or Ireland visa or residence permit.",true],["Turkey","مصري","e","تأشيرة إلكترونية بدون شرط لمن هم تحت 15 أو فوق 45 سنة؛ ومن 15 إلى 45 سنة تأشيرة إلكترونية (30 يومًا، دخول واحد) بشرط حيازة تأشيرة أو إقامة سارية من شنغن أو أمريكا أو بريطانيا أو أيرلندا والسفر على الخطوط التركية أو AJet أو بيغاسوس أو مصر للطيران أو إير كايرو.","E-visa without further conditions for under-15s and over-45s; ages 15 to 45 get a 30-day single-entry e-visa only with a valid Schengen, US, UK or Ireland visa or residence permit and travel on Turkish Airlines, AJet, Pegasus, EgyptAir or Air Cairo.",true],["South Africa","تونسي","f","بدون تأشيرة لمدة 90 يومًا لحاملي الجواز العادي.","Visa-free for 90 days on an ordinary passport.",true]];
 
 function applyCorrections() {
@@ -209,8 +348,9 @@ function applyCorrections() {
     if (cond) b.cond = true;
     if (STATS.stats && STATS.stats[nat]) BK.forEach(x => { STATS.stats[nat][x] = (L[x] || []).length; });
   };
-  CORR.forEach(c => put(c[1], c[0], KL[c[2]]));
-  CORR_NOTE.forEach(c => put(c[1], c[0], KL[c[2]], c[3], c[4], c[5]));
+  const REMOVED_DEST = {Singapore:1, Togo:1, Libya:1, Syria:1};
+  CORR.filter(c => !REMOVED_DEST[c[0]]).forEach(c => put(c[1], c[0], KL[c[2]]));
+  CORR_NOTE.filter(c => !REMOVED_DEST[c[0]]).forEach(c => put(c[1], c[0], KL[c[2]], c[3], c[4], c[5]));
     // Egypt: short conditions on the destination rows (owner request, 2026-12-07)
   const EGY_SHORT = {"Armenia":{"ar":"تأشيرة إلكترونية مطلوبة مسبقًا بلا دعوة، لمدة تصل إلى 120 يومًا قابلة للتمديد 60 يومًا.","en":"E-visa required in advance with no invitation, for up to 120 days, extendable by 60."},"Azerbaijan":{"ar":"مصر ليست في قائمة الجنسيات المؤهلة للتأشيرة الإلكترونية؛ التأشيرة من السفارة قبل السفر.","en":"Egypt is not on the e-visa eligibility list; the visa is obtained from the embassy before travel."},"Cambodia":{"ar":"تأشيرة إلكترونية قبل السفر أو عند الوصول، وإقامة 30 يومًا.","en":"E-visa before travel or visa on arrival, 30-day stay."},"Cameroon":{"ar":"تأشيرة إلكترونية قبل السفر، سارية ستة أشهر، والرسوم غير قابلة للاسترداد.","en":"E-visa before travel, valid six months, fee non-refundable."},"Democratic Republic of the Congo":{"ar":"تأشيرة إلكترونية قبل السفر، تُستخدم خلال 3 أشهر، وتصريح 7 أيام عند الوصول برسم منفصل.","en":"E-visa before travel, used within three months, then a 7-day permit at arrival against a separate fee."},"Djibouti":{"ar":"تأشيرة إلكترونية قبل السفر، وإقامة تصل إلى 90 يومًا حسب النوع.","en":"E-visa before travel, stay up to 90 days by visa type."},"Ecuador":{"ar":"تأشيرة سياحية 90 يومًا تُطلب إلكترونيًا قبل السفر، مع صحيفة جنائية مصدقة.","en":"90-day tourist visa applied for online before travel, with an apostilled police record."},"Laos":{"ar":"تأشيرة إلكترونية قبل السفر أو عند الوصول، وإقامة 30 يومًا، والدخول بمنافذ محددة.","en":"E-visa before travel or visa on arrival, 30-day stay, entry through designated ports."},"Montenegro":{"ar":"تأشيرة مسبقًا من بعثة مونتينيجرو، أو دخول 30 يومًا لمن يحمل تأشيرة أو إقامة شنغن/أمريكا/بريطانيا/أيرلندا.","en":"Visa in advance from a Montenegrin mission, or 30 days for holders of a valid Schengen/US/UK/Irish visa or residence permit."},"Morocco":{"ar":"المصري يقدم من سفارة المغرب في القاهرة؛ التأشيرة الإلكترونية لقوائم جنسيات وإقامات محددة فقط.","en":"Egyptians apply at the Moroccan embassy in Cairo; the e-visa covers listed nationalities and residencies only."},"Nepal":{"ar":"تأشيرة إلكترونية قبل السفر أو عند الوصول، وإقامة تصل إلى 90 يومًا.","en":"E-visa before travel or visa on arrival, stay up to 90 days."},"Nigeria":{"ar":"تأشيرة إلكترونية قبل السفر، جواز ساري 6 أشهر، والمستندات حسب نوع التأشيرة.","en":"E-visa before travel, passport valid six months, documents by visa category."},"Thailand":{"ar":"تأشيرة إلكترونية سياحية قبل السفر، صلاحية 3 أشهر وإقامة حتى 60 يومًا، وإثبات مالي 20,000 بات.","en":"Tourist e-visa before travel, valid three months, stay up to 60 days, financial evidence of THB 20,000."}};
   Object.keys(CAT.byNat || {}).forEach(n => { if (n !== 'مصري') return; Object.entries(EGY_SHORT).forEach(([k, v]) => { const r = (CAT.byNat[n] || []).find(x => x.en === k); if (r) { r.note = v.ar; r.noteEn = v.en; r.cond = true; } }); });
@@ -225,7 +365,7 @@ const natCat = en => { const L = (STATS && STATS.lists && STATS.lists[state.nat]
 const DEST_AR = { Palestine: 'الأراضي الفلسطينية', Burundi: 'بوروندي' };
 const destInfo = en => (CAT && CAT.dests && CAT.dests[en]) || { ar: DEST_AR[en] || en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
-const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
+const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.audit) { const L = STATS && STATS.lists ? STATS.lists[state.nat] : null; if (L && (L.free || []).some(r => r[0] === en)) return null; return f; } if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
 const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 };
 const RETAIL_NAT = {
   India: [{ nats: ['مغربي', 'فلسطيني'], usd: 75 }],
@@ -255,17 +395,17 @@ const ALB = {
     docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية 47×36 مم', true], ['bank', 'كشف حساب بنكي آخر 12 شهر', true], ['salary', 'تعريف راتب', true], ['biz', 'سجل تجاري + بطاقة ضريبية (لأصحاب الأعمال)', false], ['student', 'شهادة قيد (للطلاب)', false]], travel: true,
   },
   tr45: { id: 'tr45', title: 'تأشيرة تركيا الإلكترونية (للمصريين فوق 45 سنة)', egp: 3000, tag: 'للمصريين', cc: 'tr', dest_en: 'Turkey', dest_ar: 'تركيا', sub: 'فوق 45 سنة (وتحت 15) من غير تأشيرة داعمة. من 15 لـ 45 سنة لازم تأشيرة شنجن/أمريكا/بريطانيا/أيرلندا سارية أو إقامة.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية', true]], travel: false },
-  bh14: { id: 'bh14', title: 'تأشيرة البحرين 14 يوم', egp: 4500, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب: صورة الجواز وصورة شخصية والإيميل', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية', true], ['bank', 'كشف حساب بنكي إذا كان متوفراً (لمدة ثلاثة أو ستة أشهر)', false]], travel: false },
-  bh3m: { id: 'bh3m', title: 'تأشيرة البحرين 3 شهور', egp: 7500, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب: صورة الجواز وصورة شخصية والإيميل', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية', true], ['bank', 'كشف حساب بنكي إذا كان متوفراً (لمدة ثلاثة أو ستة أشهر)', false]], travel: false },
-  bh1y: { id: 'bh1y', title: 'تأشيرة البحرين سنة', egp: 10000, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب: صورة الجواز وصورة شخصية والإيميل', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية', true], ['bank', 'كشف حساب بنكي إذا كان متوفراً (لمدة ثلاثة أو ستة أشهر)', false]], travel: false },
+  bh14: { id: 'bh14', title: 'تأشيرة البحرين 14 يوم', egp: 4500, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب منك: صورة الجواز وصورة شخصية وكشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا. علينا: حجز الفندق وتذكرة العودة وتقديم الطلب.', docs: [['passport', 'صورة الجواز', true, 'Copy of your passport'], ['photo', 'صورة شخصية', true, 'Personal photo'], ['bank', 'كشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا (٣٠٠ إلى ٥٠٠ دينار بحريني شهريًا أو ما يعادلها)', true, 'A three-month bank statement in English showing a regular income (BD 300 to 500 a month, or the equivalent)']], sub_en: 'You provide: a copy of your passport, a personal photo, and a three-month bank statement in English showing a regular income. We provide: the hotel reservation, the return ticket, and the application.', travel: false },
+  bh3m: { id: 'bh3m', title: 'تأشيرة البحرين 3 شهور', egp: 7500, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب منك: صورة الجواز وصورة شخصية وكشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا. علينا: حجز الفندق وتذكرة العودة وتقديم الطلب.', docs: [['passport', 'صورة الجواز', true, 'Copy of your passport'], ['photo', 'صورة شخصية', true, 'Personal photo'], ['bank', 'كشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا (٣٠٠ إلى ٥٠٠ دينار بحريني شهريًا أو ما يعادلها)', true, 'A three-month bank statement in English showing a regular income (BD 300 to 500 a month, or the equivalent)']], sub_en: 'You provide: a copy of your passport, a personal photo, and a three-month bank statement in English showing a regular income. We provide: the hotel reservation, the return ticket, and the application.', travel: false },
+  bh1y: { id: 'bh1y', title: 'تأشيرة البحرين سنة', egp: 10000, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب منك: صورة الجواز وصورة شخصية وكشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا. علينا: حجز الفندق وتذكرة العودة وتقديم الطلب.', docs: [['passport', 'صورة الجواز', true, 'Copy of your passport'], ['photo', 'صورة شخصية', true, 'Personal photo'], ['bank', 'كشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا (٣٠٠ إلى ٥٠٠ دينار بحريني شهريًا أو ما يعادلها)', true, 'A three-month bank statement in English showing a regular income (BD 300 to 500 a month, or the equivalent)']], sub_en: 'You provide: a copy of your passport, a personal photo, and a three-month bank statement in English showing a regular income. We provide: the hotel reservation, the return ticket, and the application.', travel: false },
   qa: { id: 'qa', title: 'تأشيرة قطر (هيّا)', usd: 77, tag: 'قطر', cc: 'qa', dest_en: 'Qatar', dest_ar: 'قطر', sub: 'تأشيرة سياحية إلكترونية عبر هيّا، دخول واحد وإقامة 30 يومًا. المعالجة عادة خلال أسبوع تقريبًا أو أقل. عليك: جواز ساري 3 أشهر وصورة شخصية رقمية. علينا: حجز الفندق وتفاصيل السفر.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية رقمية', true]], travel: false },
   inves: { id: 'inves', title: 'تأشيرة ألبانيا المستثمر', eur: 5000, sub: 'تأسيس شركة وتصريح إقامة', docs: [['passport', 'صورة جواز السفر', true], ['poa', 'التوكيل الخاص بتأسيس الشركة موثقًا من الجهات الحكومية المختصة', true]], travel: false },
 };
-const FXN = '<div class="fxn" style="font-size:10.5px;color:#6B7899;font-weight:400;margin-top:2px;line-height:1.5">أو ما يعادلها بعملة بلدك بسعر صرف اليوم</div>';
+const FXN = '<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:400;margin-top:2px;line-height:1.5">أو ما يعادلها بعملة بلدك بسعر صرف اليوم</div>';
 const fx = x => (/\$/.test(String(x ?? '')) ? FXN : '');
 // Approximate USD equivalent for EGP-priced products, from an hourly cached free rate.
 let FXR = null;
-const loadFX = async () => { try { const c = JSON.parse(localStorage.getItem('gm_fx') || 'null'); if (c && c.usd && c.eur && Date.now() - c.ts < 36e5) { FXR = c; return; } const j = await (await fetch('https://open.er-api.com/v6/latest/EGP')).json(); const usd = j && j.rates && j.rates.USD, eur = j && j.rates && j.rates.EUR; if (usd) { FXR = { usd, eur, ts: Date.now() }; localStorage.setItem('gm_fx', JSON.stringify(FXR)); } } catch { } };
+const loadFX = async () => { try { const j = await withDeadline((await fetch('fx.json', { cache: 'no-store' })).json(), 4000, null); if (j && j.usdEgp) { const usd = 1 / j.usdEgp, eur = j.eurEgp ? 1 / j.eurEgp : 1 / j.usdEgp; FXR = { usd, eur, ts: Date.now(), asOf: j.asOf }; localStorage.setItem('gm_fx', JSON.stringify(FXR)); } } catch { } };
 const usdTxt = egp => { if (!FXR || !FXR.usd || !egp) return ''; const v = Math.round(egp * FXR.usd).toLocaleString('en'); return LANG === 'en' ? 'USD ' + v + ' (approx.)' : v + ' دولار (تقريبي)'; };
 const usdEq = egp => { const t = usdTxt(egp); return t ? `<div class="muted" style="font-size:11px;font-weight:600">≈ ${t}</div>` : ''; };
 // Price in its own currency, plus the approximate equivalent in the client's currency (EGP).
@@ -279,7 +419,7 @@ const curLine = p => {
   if (!l) return '';
   return LANG === 'en' ? '≈ EGP ' + l.toLocaleString('en') + " in your country's currency (approx.)" : '≈ ' + l.toLocaleString('en') + ' جنيه بعملة بلدك (تقريبي)';
 };
-const priceText = p => (p.egp ? `${p.egp.toLocaleString('en')} جنيه` : p.usd ? `$${p.usd}` : p.eur ? `€${p.eur.toLocaleString('en')}` : '');
+const priceText = p => (p.egp ? (LANG === 'en' ? 'EGP ' + p.egp.toLocaleString('en') : `${p.egp.toLocaleString('en')} جنيه`) : p.usd ? `$${p.usd}` : p.eur ? `€${p.eur.toLocaleString('en')}` : '');
 
 /* ---------- layout ---------- */
 function topbar(title, sub, { back = true, owner = false } = {}) {
@@ -291,7 +431,8 @@ function topbar(title, sub, { back = true, owner = false } = {}) {
 }
 function nav(active) {
   const it = (h, k, ic, t) => `<a class="navitem ${active === k ? 'active' : ''}" href="${h}">${I[ic]}<span>${t}</span></a>`;
-  return `<div class="navbar">${it('#/', 'home', 'home', 'الرئيسية')}${it('#/visas', 'visas', 'doc', 'التأشيرات')}${it('#/flights', 'flights', 'plane', 'الطيران')}${it('#/orders', 'orders', 'search', 'قسم الطلبات')}${it('#/about', 'about', 'info', 'نبذة عننا')}${it('#/support', 'support', 'chat', 'الدعم')}</div>`;
+  const L = (a, e) => LANG === 'en' ? e : a;
+  return `<div class="navbar">${it('#/', 'home', 'home', L('الرئيسية', 'Home'))}${it('#/visas', 'visas', 'doc', L('التأشيرات', 'Visas'))}${it('#/flights', 'flights', 'plane', L('الطيران', 'Flights'))}${it('#/orders', 'orders', 'search', L('الطلبات', 'Orders'))}${it('#/about', 'about', 'info', L('عننا', 'About us'))}${it('#/agents', 'agents', 'agents', L('الوكلاء', 'Agents'))}${it('#/support', 'support', 'support', L('الدعم', 'Support'))}</div>`;
 }
 const NAT_LABEL = {'مصري':['جنسية مصرية','Egyptian nationality'],'يمني':['جنسية يمنية','Yemeni nationality'],'عراقي':['جنسية عراقية','Iraqi nationality'],'سوري':['جنسية سورية','Syrian nationality'],'لبناني':['جنسية لبنانية','Lebanese nationality'],'فلسطيني':['جنسية فلسطينية','Palestinian nationality'],'مغربي':['جنسية مغربية','Moroccan nationality'],'تونسي':['جنسية تونسية','Tunisian nationality']};
 const NAT_CC = { 'مصري': 'eg', 'يمني': 'ye', 'عراقي': 'iq', 'سوري': 'sy', 'لبناني': 'lb', 'فلسطيني': 'ps', 'مغربي': 'ma', 'تونسي': 'tn' };
@@ -307,25 +448,25 @@ function destCard(d) {
   const info = destInfo(d.en), t = totalOf(d.en);
   return `<a class="item" href="#/dest/${encodeURIComponent(d.en)}">
     ${flagImg(info.cc)}
-    <div class="info"><div class="dname">${esc(info.ar)} <span style="font-size:10.5px;color:#6B7899;font-weight:600">${esc(d.en)}</span>${d.cond ? '<span class="tag warn">بشروط</span>' : ''}${d.en === 'Serbia' ? '<span class="tag warn">لجنسيات محددة</span>' : ''}${d.en === 'Philippines' && state.nat === 'مصري' ? '<span class="tag">جديد</span>' : ''}</div>
-    <div class="muted">${esc(d.st)}${d.stay ? ' · ' + esc(d.stay) : ''}</div></div>
+    <div class="info"><div class="dname">${esc(info.ar)} <span style="font-size:10.5px;color:#6B7F76;font-weight:600">${esc(d.en)}</span>${d.cond ? '<span class="tag warn">بشروط</span>' : ''}${d.en === 'Serbia' ? '<span class="tag warn">لجنسيات محددة</span>' : ''}${d.en === 'Philippines' && state.nat === 'مصري' ? '<span class="tag">جديد</span>' : ''}</div>
+    <div class="muted">${esc(d.st)}${d.stay ? ' · ' + esc(LANG === 'en' ? (d.stay_en || d.stayEn || d.stay) : d.stay) : ''}</div></div>
     <div style="text-align:left">${t != null ? `<div class="price">${priceStr(d.en)}</div>${fx(priceStr(d.en))}` : `<div class="price-pending">يتأكد السعر قبل الدفع</div>`}</div></a>`;
 }
 function investorCard() {
   const p = ALB.inves;
-  return `<div class="card" style="border:1.5px solid #0B3EDF;background:#fff">
-    <a href="#/investor" style="display:block;text-decoration:none;color:inherit"><div class="drow">${flagImg('al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${p.sub}</div></div></div>
+  return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
+    <a href="#/investor" style="display:block;text-decoration:none;color:inherit"><div class="drow">${flagImg('al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${LANG === 'en' && p.sub_en ? p.sub_en : p.sub}</div></div></div>
     <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${fx(priceText(p))}</div><span class="sbtn">التفاصيل</span></div></a></div>`;
 }
 function poaCard() {
   return `<div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Power of attorney for company formation' : 'التوكيل الخاص بتأسيس الشركة'}</div>
-      <a class="bigbtn" href="poa-ar.pdf" download style="margin-bottom:8px;background:#071644;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>${LANG === 'en' ? 'Tap to download the power of attorney form in Arabic' : 'اضغط لتحميل نموذج التوكيل الخاص بتأسيس الشركة'}</span></a>
-      <a class="bigbtn" href="poa-en.pdf" download style="background:#071644;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>${LANG === 'en' ? 'Tap to download the form in English' : 'اضغط لتحميل النموذج باللغة الإنجليزية'}</span></a>
+      <a class="bigbtn" href="poa-ar.pdf" download style="margin-bottom:8px;background:#0A3D31;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A961" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>${LANG === 'en' ? 'Tap to download the power of attorney form in Arabic' : 'اضغط لتحميل نموذج التوكيل الخاص بتأسيس الشركة'}</span></a>
+      <a class="bigbtn" href="poa-en.pdf" download style="background:#0A3D31;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A961" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>${LANG === 'en' ? 'Tap to download the form in English' : 'اضغط لتحميل النموذج باللغة الإنجليزية'}</span></a>
       <div class="sec-title" style="margin-top:14px">${LANG === 'en' ? 'Steps for authenticating the power of attorney' : 'خطوات توثيق التوكيل'}</div>
       <ol class="steps">${LANG === 'en'
         ? '<li><b>١</b>The power of attorney is executed before the competent government authority (notary public / real estate registry) in the client\'s country.</li><li><b>٢</b>It is then authenticated by the Ministry of Foreign Affairs in the client\'s country.</li><li><b>٣</b>It is then authenticated by the Albanian embassy in the client\'s country of residence.</li><li><b>٤</b>It is then sent to us.</li>'
         : '<li><b>١</b>يُحرَّر التوكيل أمام الجهة الحكومية المختصة (التوثيق / الشهر العقاري) في بلد العميل.</li><li><b>٢</b>ثم يُوثَّق من وزارة الخارجية في بلد العميل.</li><li><b>٣</b>ثم يُوثَّق من السفارة الألبانية في بلد إقامة العميل.</li><li><b>٤</b>ثم يُرسَل إلينا.</li>'}</ol>
-      <div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-top:12px">${LANG === 'en' ? 'If there is no Albanian embassy in your country of residence, please let us know and we will complete the remaining authentication procedures.' : 'ملاحظة: إذا لم تكن هناك سفارة ألبانية في بلد إقامتك، يُرجى إبلاغنا بذلك وسنُكمل باقي إجراءات التوثيق.'}</div></div>
+      <div class="note" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700;margin-top:12px">${LANG === 'en' ? 'If there is no Albanian embassy in your country of residence, please let us know and we will complete the remaining authentication procedures.' : 'ملاحظة: إذا لم تكن هناك سفارة ألبانية في بلد إقامتك، يُرجى إبلاغنا بذلك وسنُكمل باقي إجراءات التوثيق.'}</div></div>
   `;
 }
 function vInvestor() {
@@ -345,15 +486,15 @@ function vInvestor() {
   </div>${nav('visas')}`;
 }
 function albaniaCard(p) {
-  return `<div class="card" style="border:1.5px solid #0B3EDF;background:#fff">
-    <div class="drow">${flagImg(p.cc || 'al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${p.sub}</div></div></div>
-    <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${(p.usd || p.eur) && curLine(p) ? `<div class="fxn" style="font-size:10.5px;color:#6B7899;font-weight:400;margin-top:2px;line-height:1.5">${curLine(p)}</div>` : fx(priceText(p))}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div></div>`;
+  return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
+    <div class="drow">${flagImg(p.cc || 'al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${LANG === 'en' && p.sub_en ? p.sub_en : p.sub}</div></div></div>
+    <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${(p.usd || p.eur) && curLine(p) ? `<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:400;margin-top:2px;line-height:1.5">${curLine(p)}</div>` : fx(priceText(p))}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div></div>`;
 }
 
 function bahrainCard(noHead) {
   const r = ['bh14', 'bh3m', 'bh1y'].map(k => ALB[k]);
-  return `<div class="card" style="border:1.5px solid #0B3EDF;background:#fff">
-    ${noHead ? '' : `<div class="drow">${flagImg('bh')}<div class="info"><div class="dname">تأشيرة البحرين</div><div class="muted">المطلوب: صورة الجواز وصورة شخصية والإيميل</div></div></div>`}
+  return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
+    ${noHead ? '' : `<div class="drow">${flagImg('bh')}<div class="info"><div class="dname">تأشيرة البحرين</div><div class="muted">${LANG === 'en' ? 'You provide: a copy of your passport, a personal photo, and a three-month bank statement in English showing a regular income. We provide: the hotel reservation, the return ticket, and the application.' : 'المطلوب منك: صورة الجواز وصورة شخصية وكشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا. علينا: حجز الفندق وتذكرة العودة وتقديم الطلب.'}</div></div></div>`}
     ${r.map(p => `<div class="orow" style="margin-top:10px"><div><div style="font-weight:700;font-size:13px">${p.title.replace('تأشيرة البحرين ', '')}</div><div class="price">${priceText(p)}</div>${fx(priceText(p))}${usdEq(p.egp)}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div>`).join('')}</div>`;
 }
 
@@ -363,13 +504,13 @@ function whereHref(en) { return en === 'Albania' ? '#/albania' : '#/dest/' + enc
 function vWhere() {
   const nm = en => en === 'Albania' ? { ar: 'ألبانيا', cc: 'al' } : destInfo(en);
   const rest = Object.keys((CAT && CAT.dests) || {}).filter(en => !WHERE_FIRST.includes(en)).sort((a, b) => destInfo(a).ar.localeCompare(destInfo(b).ar, 'ar'));
-  const row = en => { const i = nm(en); return `<a class="item" href="${whereHref(en)}">${flagImg(i.cc)}<div class="info"><div class="dname">${esc(i.ar)} <span style="font-size:10.5px;color:#6B7899;font-weight:600">${esc(en)}</span></div></div></a>`; };
-  return `${topbar('قول لنا عايز تسافر فين؟', 'اختر الدولة')}<div class="screen"><div class="card"><div class="items">${WHERE_FIRST.concat(rest).map(row).join('')}</div></div></div>${nav('home')}`;
+  const row = en => { const i = nm(en); return `<a class="item" href="${whereHref(en)}">${flagImg(i.cc)}<div class="info"><div class="dname">${esc(i.ar)} <span style="font-size:10.5px;color:#6B7F76;font-weight:600">${esc(en)}</span></div></div></a>`; };
+  return `${topbar('إلى أين ترغب في السفر؟', 'اختر الدولة')}<div class="screen"><div class="card"><div class="items">${WHERE_FIRST.concat(rest).map(row).join('')}</div></div></div>${nav('home')}`;
 }
 
 function homeDestCard(en) {
   const i = destInfo(en), t = totalOf(en);
-  return `<div class="card" style="border:1.5px solid #0B3EDF;background:#fff">
+  return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
     <div class="drow">${flagImg(i.cc)}<div class="info"><div class="dname">تأشيرة ${esc(i.ar)}</div><div class="muted">${esc(en)}</div></div></div>${en === 'Serbia' ? '<div style="margin-top:8px"><span class="tag warn">لجنسيات محددة</span></div>' : ''}
     <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? priceStr(en) : 'السعر يتأكد قبل الدفع'}</div><a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div></div>`;
 }
@@ -380,15 +521,17 @@ function vHome() {
 
     <div class="hdr-sub"><span class="hdr-pill">للتأشيرات السياحية والدعوات وحجز الطيران والفنادق</span></div></div>`}
   <div class="screen">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><a class="hero" href="#/apply/inv" style="margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1.5px solid #0B3EDF;color:#12224A"><img src="${flagUrl('al')}" alt="" style="width:54px;height:36px;object-fit:cover;border-radius:4px"><div style="font-size:11.5px;font-weight:700;line-height:1.5;color:#12224A">دعوات ألبانيا للتقديم على التأشيرة السياحية</div><span class="cta">اضغط لطلب دعوة</span></a>
-    <a class="card" href="#/eu" style="margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;border:1.5px solid #0B3EDF;background:#fff">${euFlag(54)}<div class="dname" style="font-size:13.5px;line-height:1.5">حجز مواعيد الاتحاد الأوروبي</div><span class="sbtn">احجز موعدك</span></a></div>
-    <a class="card" href="#/exh" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;border:1.5px solid #0B3EDF;background:#fff;margin:0 auto 12px;width:82%"><svg viewBox="0 0 64 64" width="54" height="54" aria-label="globe"><circle cx="32" cy="32" r="26" fill="#fff" stroke="#0B3EDF" stroke-width="2.6"/><g fill="none" stroke="#0B3EDF" stroke-opacity=".55" stroke-width="1.6"><ellipse cx="32" cy="32" rx="11" ry="26"/><path d="M6 32h52M9.5 20h45M9.5 44h45"/></g><path d="M44 12l14-5-5 14-3-5-5-2z" fill="#FFCC00" stroke="#0B3EDF" stroke-width="1.2" stroke-linejoin="round"/></svg><div class="dname" style="font-size:14px;line-height:1.6">دعوات معارض ومؤتمرات لدول الاتحاد الأوروبي وجميع دول العالم</div><span class="sbtn">اضغط لطلب دعوة</span></a>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><a class="hero" href="#/apply/inv" style="margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1.5px solid #0B4F3F;color:#133F35"><img src="${flagUrl('al')}" alt="" style="width:54px;height:36px;object-fit:cover;border-radius:4px"><div style="font-size:11.5px;font-weight:700;line-height:1.5;color:#133F35">دعوات ألبانيا للتقديم على التأشيرة السياحية</div><div style="font-size:15px;font-weight:800;line-height:1.4;color:#0B4F3F">$50</div><span class="cta">اضغط لطلب دعوة</span></a>
+    <a class="card" href="#/eu" style="margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;border:1.5px solid #0B4F3F;background:#fff">${euFlag(54)}<div class="dname" style="font-size:13.5px;line-height:1.5">حجز مواعيد الاتحاد الأوروبي</div><span class="sbtn">احجز موعدك</span></a></div>
+    <a class="card" href="#/exh" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;border:1.5px solid #0B4F3F;background:#fff;margin:0 auto 12px;width:82%"><svg viewBox="0 0 64 64" width="54" height="54" aria-label="globe"><circle cx="32" cy="32" r="26" fill="#fff" stroke="#0B4F3F" stroke-width="2.6"/><g fill="none" stroke="#0B4F3F" stroke-opacity=".55" stroke-width="1.6"><ellipse cx="32" cy="32" rx="11" ry="26"/><path d="M6 32h52M9.5 20h45M9.5 44h45"/></g><path d="M44 12l14-5-5 14-3-5-5-2z" fill="#FFCC00" stroke="#0B4F3F" stroke-width="1.2" stroke-linejoin="round"/></svg><div class="dname" style="font-size:14px;line-height:1.6">دعوات معارض ومؤتمرات لدول الاتحاد الأوروبي وجميع دول العالم</div><div style="font-size:13px;font-weight:800;line-height:1.5;color:#0B4F3F">${LANG === 'en' ? 'USD 100 to 200' : 'من 100 لـ 200 دولار'}</div><div style="font-size:11.5px;font-weight:700;line-height:1.5;color:#0B4F3F">${LANG === 'en' ? 'EGP 5,429 to 10,858' : 'من 5,429 لـ 10,858 جنيه'}</div><span class="sbtn">اضغط لطلب دعوة</span></a>
     <div class="squares">
       <a class="sq" href="#/visas">${I.doc}<span>قسم التأشيرات</span></a>
       <a class="sq" href="#/flights">${I.plane}<span>قسم حجز الطيران</span></a>
       <a class="sq" href="#/trips">${I.trips}<span>${LANG === 'en' ? 'Full Trips Section' : 'قسم الرحلات الكاملة'}</span></a>
+      <a class="sq" href="#/agents">${I.agents}<span>${LANG === 'en' ? 'Agents' : 'الوكلاء'}</span></a>
+      <a class="sq" href="#" data-chat="1">${I.support}<span>${ctr('خدمة العملاء', 'Customer Service')}</span></a>
     </div>
-    <a class="card" href="#/where" style="display:block;text-align:center;border:1.5px solid #0B3EDF;padding:11px 14px;margin:0 0 12px"><div class="dname" style="font-size:16px;line-height:1.5">${LANG === 'en' ? 'Travel, you are not a tree' : 'سافر انت لست شجرة'} <span>😄</span></div></a>
+    <a class="card" href="#/where" style="display:block;text-align:center;border:1.5px solid #0B4F3F;padding:11px 14px;margin:0 0 12px"><div class="dname" style="font-size:16px;line-height:1.5">${LANG === 'en' ? 'Travel, you are not a tree' : 'سافر انت لست شجرة'} <span>😄</span></div></a>
     <div class="sec-title">التأشيرات المتاحة</div>
     ${albaniaCard(ALB.tour)}${investorCard()}${['Serbia', 'Moldova', 'Montenegro'].map(homeDestCard).join('')}${state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}${bahrainCard()}${albaniaCard(ALB.qa)}
   </div>${nav('home')}`;
@@ -398,7 +541,7 @@ function vAlbania() {
   return `${topbar('دعوات ألبانيا سياحة', 'جوميا ترافيل · تيرانا')}
   <div class="screen">
     <div class="dest-hero"><h2>دعوة ألبانيا السياحية</h2><p>دعوة رسمية من شركة جوميا ترافيل المسجلة في تيرانا، ترفع فيها صورة الجواز وتحدد موعد السفر.</p>
-      <div class="pricebox"><span>سعر الدعوة</span><b>${priceText(ALB.inv)}</b>${curLine(ALB.inv) ? `<div class="fxn" style="font-size:10.5px;color:#6B7899;font-weight:400;margin-top:2px;line-height:1.5">${curLine(ALB.inv)}</div>` : ''}</div></div>
+      <div class="pricebox"><span>سعر الدعوة</span><b>${priceText(ALB.inv)}</b>${curLine(ALB.inv) ? `<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:400;margin-top:2px;line-height:1.5">${curLine(ALB.inv)}</div>` : ''}</div></div>
     <a class="bigbtn" href="#/apply/inv" style="margin-bottom:14px">اطلب الدعوة الآن</a>
     <div class="card"><div class="sec-title" style="margin-top:0">خطوات الطلب</div><ol class="steps">
       <li><b>١</b>املأ بياناتك وارفع صورة الجواز وحدد موعد السفر</li><li><b>٢</b>ادفع بتحويل بنكي أو فودافون كاش أو إنستا باي وارفع إيصال التحويل</li><li><b>٣</b>جوميا تراجع الدفع وتؤكد طلبك، وتتابع الحالة من التطبيق</li></ol></div>
@@ -428,7 +571,7 @@ function visaRow(r, online, k) {
   const paid = k === 'evisa' || k === 'eta';
   const pr = paid ? (en === 'Albania' ? '$80' : priceStr(en)) : null;
   const canApply = paid && (online.has(en) || en === 'Albania' || totalOf(en) != null);
-  return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;direction:${LANG === 'en' ? 'ltr' : 'rtl'};box-sizing:border-box;width:100%;background:#fff;border:1px solid #E4E9F5;border-radius:12px;padding:8px 8px;margin-bottom:7px"><a href="${en === 'Albania' ? '#/albania' : '#/dest/' + encodeURIComponent(en)}" style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;direction:${LANG === 'en' ? 'ltr' : 'rtl'};color:inherit;text-decoration:none">${cc ? flagImg(cc) : ''}<div class="info" style="min-width:0"><div class="dname" style="line-height:1.25">${esc(LANG === 'en' ? en : ar)}</div>${LANG === 'en' ? '' : `<div style="font-size:10px;color:#6B7899;font-weight:600;line-height:1.2">${esc(en)}</div>`}${pr ? `<div style="font-size:11.5px;font-weight:800;color:#0B3EDF;margin-top:2px">${pr}</div>${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}` : ''}</div></a>${canApply ? `<a href="${en === 'Albania' ? '#/albania' : '#/apply/dest/' + encodeURIComponent(en)}" style="flex:0 0 100px;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B3EDF;border-radius:9px;padding:5px 3px;margin:0 2px;color:#0B3EDF;font-size:10px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;background:#F7F9FF"><span style="flex:0 0 auto;font-size:12px">${LANG === 'en' ? '&larr;' : '&rarr;'}</span><span style="flex:1;min-width:0">${LANG === 'en' ? 'Apply for this visa here' : 'قدم لطلب التأشيرة من هنا'}</span></a>` : ''}${_note ? `<div style="flex:1 0 100%;font-size:10.5px;line-height:1.55;color:#6B7899;margin-top:3px;direction:${LANG === 'en' ? 'ltr' : 'rtl'}">${esc(_note)}</div>` : ''}</div>`;
+  return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;direction:${LANG === 'en' ? 'ltr' : 'rtl'};box-sizing:border-box;width:100%;background:#fff;border:1px solid #E4EFE9;border-radius:12px;padding:8px 8px;margin-bottom:7px"><a href="${en === 'Albania' ? '#/albania' : '#/dest/' + encodeURIComponent(en)}" style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;direction:${LANG === 'en' ? 'ltr' : 'rtl'};color:inherit;text-decoration:none">${cc ? flagImg(cc) : ''}<div class="info" style="min-width:0"><div class="dname" style="line-height:1.25">${esc(LANG === 'en' ? en : ar)}</div>${LANG === 'en' ? '' : `<div style="font-size:10px;color:#6B7F76;font-weight:600;line-height:1.2">${esc(en)}</div>`}${pr ? `<div style="font-size:11.5px;font-weight:800;color:#0B4F3F;margin-top:2px">${pr}</div>${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}` : ''}</div></a>${canApply ? `<a href="${en === 'Albania' ? '#/albania' : '#/apply/dest/' + encodeURIComponent(en)}" style="flex:0 0 100px;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B4F3F;border-radius:9px;padding:5px 3px;margin:0 2px;color:#0B4F3F;font-size:10px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;background:#F4FAF6"><span style="flex:0 0 auto;font-size:12px">${LANG === 'en' ? '&larr;' : '&rarr;'}</span><span style="flex:1;min-width:0">${LANG === 'en' ? 'Apply for this visa here' : 'قدم لطلب التأشيرة من هنا'}</span></a>` : ''}${_note ? `<div style="flex:1 0 100%;font-size:10.5px;line-height:1.55;color:#6B7F76;margin-top:3px;direction:${LANG === 'en' ? 'ltr' : 'rtl'}">${esc(_note)}</div>` : ''}</div>`;
 }
 function vCat() { return vVisas(); }
 function vVisas() {
@@ -445,7 +588,7 @@ function vVisas() {
   <div class="screen">${natChips()}
     <div class="search">${I.search}<input id="q" placeholder="ابحث عن دولة" value="${esc(state.q)}" autocomplete="off"></div>
     ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
-    ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D6DEEE;margin:18px 0 2px"></div>' : ''}
+    ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
       <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
       <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>`).join('')}
     <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
@@ -1599,7 +1742,7 @@ function vDest(en) {
     return `${topbar(ttl3, 'المتطلبات حسب الجنسية')}
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(inf3.cc)}<h2>${esc(ttl3)}</h2></div>
     <div class="pricebox"><span>${LANG === 'en' ? 'Applied for at the embassy' : 'تُطلب من السفارة'}</span><b>${LANG === 'en' ? 'No fixed price' : 'بدون سعر ثابت'}</b></div>
-    <div class="note">${LANG === 'en' ? 'This visa is applied for at the embassy for your nationality. We can help with an official invitation where one is available, and we confirm the requirements and the price before anything is paid.' : 'التأشيرة دي بتتطلب من السفارة لجنسيتك. نقدر نساعدك بدعوة رسمية لو متاحة، وبنأكد المتطلبات والسعر قبل أي دفع.'}</div></div>
+    <div class="note">${LANG === 'en' ? 'This visa is applied for at the embassy for your nationality. We can help with an official invitation where one is available, and we confirm the requirements and the price before anything is paid.' : 'تُطلب هذه التأشيرة من السفارة لجنسيتك. نستطيع مساعدتك بدعوة رسمية إن كانت متاحة، ونؤكد المتطلبات والسعر قبل أي دفع.'}</div></div>
   <div class="card"><div class="small">${LANG === 'en' ? 'The airline and the border officer confirm the conditions at travel time.' : 'الشروط تُؤكدها شركة الطيران وضابط الحدود وقت السفر.'}</div></div>
   </div>${nav('visas')}`;
   }
@@ -1618,16 +1761,20 @@ function vDest(en) {
   const dDocs = (DETAILS[en] && LANG === 'en' && DETAILS[en].docs_en) ? DETAILS[en].docs_en : (DETAILS[en] ? DETAILS[en].docs : []);
   const d = destList().find(x => x.en === en) || { en, st: 'تأشيرة إلكترونية', stay: '' };
   const info = destInfo(en), t = totalOf(en), ke = en === 'Kenya' && state.nat === 'مصري';
+  const tlist = tiersOf(en);
+  const selT = tlist ? ((draft.en === en && draft.data.tier) ? (tlist.find(x => x.k === draft.data.tier) || defTier(en) || tlist[0]) : (defTier(en) || tlist[0])) : null;
+  const shownPrice = selT ? ('$' + (selT.usd + MARGIN)) : priceStr(en);
   return `${topbar('تأشيرة ' + esc(info.ar), 'المتطلبات حسب الجنسية')}
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(info.cc)}<h2>تأشيرة ${esc(info.ar)}</h2></div>
 
-    ${ke ? `<div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${t != null ? `<div class="pricebox"><span>${ke ? "للإقامة أكثر من 60 يومًا فقط، شامل كل الرسوم" : 'شامل كل الرسوم'}</span><b>${priceStr(en)}</b></div>${fx(priceStr(en))}${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}${RETAIL_EUR[en] != null ? `<div class="fxn" style="font-size:10.5px;color:#6B7899;font-weight:400;margin-top:2px;line-height:1.5">${curLine({ eur: RETAIL_EUR[en] }) || (LANG === 'en' ? 'Or the equivalent in your currency at today\'s rate' : 'أو ما يعادلها بعملة بلدك بسعر صرف اليوم')}</div>` : ''}` : en === 'Bahrain' ? '' : (ZERO_FEE[en] && ZERO_FEE[en].includes(state.nat) ? `<div class="pricebox"><span>${LANG === 'en' ? 'No visa fee applies for your nationality' : 'لا توجد رسوم تأشيرة لهذه الجنسية'}</span></div>` : `<div class="pricebox"><span>يتأكد السعر قبل الدفع</span></div>`)}</div>
+    ${ke ? `<div class="note" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${t != null ? `<div class="pricebox"><span>${ke ? "للإقامة أكثر من 60 يومًا فقط، شامل كل الرسوم" : 'شامل كل الرسوم'}</span><b>${shownPrice}</b></div>${fx(shownPrice)}${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}${RETAIL_EUR[en] != null ? `<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:400;margin-top:2px;line-height:1.5">${curLine({ eur: RETAIL_EUR[en] }) || (LANG === 'en' ? 'Or the equivalent in your currency at today\'s rate' : 'أو ما يعادلها بعملة بلدك بسعر صرف اليوم')}</div>` : ''}` : en === 'Bahrain' ? '' : (ZERO_FEE[en] && ZERO_FEE[en].includes(state.nat) ? `<div class="pricebox"><span>${LANG === 'en' ? 'No visa fee applies for your nationality' : 'لا توجد رسوم تأشيرة لهذه الجنسية'}</span></div>` : `<div class="pricebox"><span>يتأكد السعر قبل الدفع</span></div>`)}</div>
+    ${tlist ? `<div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Visa duration' : 'مدة التأشيرة'}</div>${tlist.map(x => `<button type="button" data-tier="${x.k}" data-dest="${esc(en)}" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;margin:7px 0;border-radius:12px;border:2px solid ${selT && selT.k === x.k ? '#C9A961' : '#E3EFE8'};background:${selT && selT.k === x.k ? '#F6F0E1' : '#fff'};font:inherit;font-weight:700;color:#0A3D31;cursor:pointer"><span>${esc(tierName(x))}</span><span style="color:#0B4F3F">$${x.usd + MARGIN}</span></button>`).join('')}</div>` : ''}
     ${en === 'Bahrain' ? bahrainCard(1) : ''}
     ${DETAILS[en] && (DETAILS[en].cond_ar || DETAILS[en].cond_en) ? `<div class="note">${esc(stripUrl(LANG === 'en' ? (DETAILS[en].cond_en || DETAILS[en].cond_ar) : (DETAILS[en].cond_ar || DETAILS[en].cond_en)))}</div>` : ''}
     ${DETAILS[en] && !dDocs.length && !['Bhutan','Mauritania','Ghana'].includes(en) ? '' : DETAILS[en] ? `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div>${dDocs.length ? `<ul class="list">${dDocs.map(x => `<li>${esc(stripUrl(x))}</li>`).join('')}</ul>` : ''}${['Bhutan','Mauritania','Ghana'].includes(en) ? `<div class="small">${esc(stripUrl(DETAILS[en].note))}</div>` : ''}</div>` : `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div><ul class="list"><li>صورة جواز السفر (صفحة البيانات)</li><li>صورة شخصية حديثة بخلفية بيضاء</li></ul><div class="small">قد تُطلب مستندات إضافية حسب الوجهة، وسنبلغك بها بعد مراجعة طلبك.</div></div>`}
     ${['Singapore','Philippines','Thailand'].includes(en) ? `<div class="note">${en === 'Singapore' ? (LANG==='en'?'Filed through an authorised visa agent. Processing: 3-5 working days.':'يتم التقديم من خلال وكيل تأشيرات معتمد. المعالجة: 3-5 أيام عمل.') : en === 'Philippines' ? (LANG==='en'?'E-visa for Egyptian and Sudanese nationals through the Cairo mission, including permanent residents in Egypt. Other nationalities retain their current route. Single entry. Processing: 7-12 working days.':'تأشيرة إلكترونية للمصريين والسودانيين من خلال بعثة القاهرة، بما في ذلك المقيمون إقامة دائمة في مصر. باقي الجنسيات حسب مسارها الحالي. دخول واحد. المعالجة: 7-12 يوم عمل.') : (LANG==='en'?'Single-entry tourist e-visa, stay up to 60 days. Available through Cairo to Egyptian, Sudanese, Djibouti and Eritrean nationals, and other nationalities holding Egyptian residency. Proof of Egyptian residency is required for other nationalities.':'تأشيرة سياحية إلكترونية لدخول واحد وإقامة حتى 60 يومًا. متاحة من خلال القاهرة للمصريين والسودانيين وجيبوتي وإريتريا، وللجنسيات الأخرى الحاملة لإقامة مصرية. إثبات الإقامة المصرية مطلوب للجنسيات الأخرى.')}</div>` : ''}
     ${en === 'Turkey' && state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}${en === 'Morocco' ? `<div class="note">${LANG === 'en' ? "The Morocco e-visa is open only to a fixed list of nationalities, and to residents holding a valid residence permit in the EU, USA, Canada, UK, Japan, Norway, New Zealand, UAE or Switzerland. An Egyptian resident in Egypt applies at the Moroccan embassy in Cairo. A trade-fair registration opens the event e-visa track (fee shown at payment)." : "التأشيرة الإلكترونية للمغرب متاحة لقائمة جنسيات محددة فقط، وللمقيمين إقامة سارية في الاتحاد الأوروبي أو أمريكا أو كندا أو بريطانيا أو اليابان أو النرويج أو نيوزيلندا أو الإمارات أو سويسرا. المصري المقيم في مصر يقدم من سفارة المغرب في القاهرة. تسجيلك في معرض تجاري يفتح لك مسار تأشيرة المعرض الإلكترونية (الرسوم تظهر عند الدفع)."}</div>` : ''}
-    ${d.stay ? `<div class="muted" style="font-size:11.5px;font-weight:600;margin:9px 2px 12px">${LANG === 'en' ? 'Stay: ' + esc(d.stay).replace('يوم','days') : 'مدة الإقامة: ' + esc(d.stay)}</div>` : ''}
+    ${d.stay ? `<div class="muted" style="font-size:11.5px;font-weight:600;margin:9px 2px 12px">${LANG === 'en' ? 'Stay: ' + esc(d.stay_en || d.stayEn || d.stay) : 'مدة الإقامة: ' + esc(d.stay)}</div>` : ''}
     ${en === 'Serbia' ? `<div class="note">${LANG === 'en' ? 'Tourist visa only; work is not permitted. Approval or refusal is the embassy\'s decision alone, with no guarantee of a visa.' : 'تأشيرة سياحية فقط، والعمل غير مسموح بها. الموافقة أو الرفض قرار السفارة وحدها، ولا يوجد أي ضمان للحصول على التأشيرة.'}</div>` : ''}
     ${en === 'Bahrain' ? '' : `<a class="bigbtn" href="#/apply/dest/${encodeURIComponent(en)}"${ke ? ' onclick="return window.keConfirm()"' : ''}>${ke ? "قدم الآن (لأكثر من 60 يومًا فقط)" : 'قدم الآن'}</a>`}
   </div>${nav('visas')}`;
@@ -1680,8 +1827,8 @@ function vExh() {
     <div class="note">${travelHint()}</div>
     <label class="f"><span>${tr('رقم الواتساب (تُرسل إليه الدعوة) *', 'WhatsApp number (the invitation is sent here) *')}</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
     <label class="f"><span>${tr('البريد الإلكتروني (تُرسل إليه الدعوة) *', 'Email (the invitation is sent here) *')}</span><input class="in ltr" name="email" type="email" required></label>
-    <div class="pricebox" style="margin-bottom:10px"><span>${tr('السعر', 'Price')}</span><b>$${EXH_USD}</b></div>${FXN}
-    <div class="note">${tr('بعد الإرسال هتدفع، وبنجهز لك الدعوة ونبعتها لك.', 'After submitting you pay, then we prepare the invitation and send it to you.')}</div>
+    <div class="pricebox" style="margin-bottom:10px"><span>${tr('السعر', 'Price')}</span><b>${tr('يتأكد بعد التواصل', 'Confirmed after we contact you')}</b></div>${FXN}
+    <div class="note">${tr('المدى الاسترشادي من 100 لـ 200 دولار. بعد الإرسال نتواصل معك، ونراجع المواعيد المتاحة، ونؤكد السعر النهائي قبل أي دفع.', 'The indicative range is USD 100 to 200. After you submit we contact you, check the available appointments and confirm the final price before anything is paid.')}</div>
     <button class="bigbtn" type="submit" id="send">${tr('إرسال الطلب', 'Submit request')}</button></form></div>${nav('home')}`;
 }
 
@@ -1695,8 +1842,9 @@ function productFor(kind, en) {
 }
 function vApply(kind, en) {
   const key = kind + '|' + (en || '');
+  const keepTier = (tiersOf(en) || []).some(x => x.k === draft.data.tier) ? draft.data.tier : undefined;
   draft.kind = kind; draft.en = en;
-  if (draft.key !== key) { Object.assign(draft, { key, step: 1, data: { nationality: state.nat }, files: {} }); }
+  if (draft.key !== key) { Object.assign(draft, { key, step: 1, data: { nationality: state.nat, tier: keepTier }, files: {} }); }
   const p = productFor(kind, en);
   const bar = kind === 'inv' ? '' : `<div class="steps-bar"><div class="${draft.step >= 1 ? 'on' : ''}">١ بياناتك</div><div class="${draft.step >= 2 ? 'on' : ''}">٢ المستندات</div><div class="">٣ دفع وتتبع</div></div>`;
   const d = draft.data;
@@ -1719,7 +1867,7 @@ function vApply(kind, en) {
       ${kind === 'inves' ? `<label class="f"><span>نوع النشاط *</span><textarea class="in" name="activity" rows="3" required>${esc(d.activity)}</textarea></label><div class="note">يمكنك كتابة حتى 3 أنشطة (كل نشاط في سطر)</div>` : ''}
       <button class="bigbtn" type="submit">التالي</button></form>`;
   } else {
-    body = `<form id="f2">${p.docs.map(([k, t, req]) => `<div class="upl"><div class="t"><span>${t}</span><span class="req ${req ? '' : 'opt'}">${req ? 'مطلوب' : 'اختياري'}</span></div>
+    body = `<form id="f2">${p.docs.map(([k, t, req, te]) => `<div class="upl"><div class="t"><span>${LANG === 'en' && te ? te : t}</span><span class="req ${req ? '' : 'opt'}">${req ? 'مطلوب' : 'اختياري'}</span></div>
       <input type="file" data-k="${k}" accept="image/*,application/pdf" ${k === 'passport' || k === 'photo' ? '' : ''}>
       <div class="ok" id="ok-${k}">${draft.files[k] ? '✓ ' + esc(draft.files[k].name) : ''}</div></div>`).join('')}
       <div class="small" style="margin-bottom:10px">الصور تُضغط تلقائيًا قبل الرفع. الملفات الأخرى بحد أقصى 8 ميجا.</div>
@@ -1727,7 +1875,7 @@ function vApply(kind, en) {
       <button class="ghost" type="button" id="prev" style="margin-top:10px">رجوع للبيانات</button></form>`;
   }
   return `${topbar(p.title, p.ptext ? 'السعر: <bdi>' + p.ptext + '</bdi>' + (p.egp ? ' · ' + usdTxt(p.egp) : '') + (curLine(p) ? ' · ' + curLine(p) : '') + (kind === 'tour' ? ' (دعوة + تقديم)' : kind === 'inv' ? ' · مدة الإصدار: يوم عمل واحد' : '') : 'السعر يتأكد قبل الدفع')}
-  <div class="screen">${bar}${kind === 'tour' ? `<div class="note">${LANG === 'en' ? 'The official embassy fee is paid separately and varies by nationality: EUR 35 for Egyptian nationals, EUR 20 to 80 for other nationalities. Processing takes 15 to 30 business days after payment.' : 'رسوم السفارة الرسمية تُدفع بشكل منفصل وتختلف حسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو لغيرهم. ومدة دراسة التأشيرة الإلكترونية من 15 إلى 30 يوم عمل بعد الدفع.'}</div>` : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${kind === 'dest' && en === 'Kenya' && state.nat === 'مصري' ? `<div class="note" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${body}</div>${nav('visas')}`;
+  <div class="screen">${bar}${kind === 'tour' ? `<div class="note">${LANG === 'en' ? 'The official embassy fee is paid separately and varies by nationality: EUR 35 for Egyptian nationals, EUR 20 to 80 for other nationalities. Processing takes 15 to 30 business days after payment.' : 'رسوم السفارة الرسمية تُدفع بشكل منفصل وتختلف حسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو لغيرهم. ومدة دراسة التأشيرة الإلكترونية من 15 إلى 30 يوم عمل بعد الدفع.'}</div>` : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${kind === 'dest' && en === 'Kenya' && state.nat === 'مصري' ? `<div class="note" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${body}</div>${nav('visas')}`;
 }
 
 async function compress(file) {
@@ -1759,8 +1907,10 @@ function saveLocal(code, phone) {
 
 /* ----- payment ----- */
 const EXPIRY_REASON = 'تم إلغاء الطلب لعدم تكملة الأوراق وسداد الرسوم';
-const WARN_AR = 'لم يكتمل سداد الطلب ولم تكتمل أوراق الطلب. برجاء إتمام الأوراق وسداد رسوم التأشيرة. في حالة عدم السداد وإتمام باقي الأوراق سيتم إلغاء طلبك خلال 24 ساعة من تاريخ التقديم، ويمكنك تقديم طلب مرة أخرى حين إتمام باقي الأوراق.';
-const WARN_EN = 'Your request (…) has not been paid and its documents are not complete. Please complete the documents and pay the visa fee. If payment and documents are not completed, your request will be cancelled within 24 hours of submission, and you can submit a new request once the documents are complete.';
+const EXPIRY_HOURS = 72;
+const WARN_HOURS = 36;
+const WARN_AR = 'لم يكتمل سداد الطلب ولم تكتمل أوراق الطلب. برجاء إتمام الأوراق وسداد رسوم التأشيرة. في حالة عدم السداد وإتمام باقي الأوراق سيتم إلغاء طلبك خلال 72 ساعة من تاريخ التقديم، ويمكنك تقديم طلب مرة أخرى حين إتمام باقي الأوراق.';
+const WARN_EN = 'Your request (…) has not been paid and its documents are not complete. Please complete the documents and pay the visa fee. If payment and documents are not completed, your request will be cancelled within 72 hours of submission, and you can submit a new request once the documents are complete.';
 const warnText = code => (LANG === 'en' ? WARN_EN : WARN_AR).replace('(…)', '(' + code + ')');
 function orderHasPaymentEvidence(o) {
   return o.payment_status === 'تمام' || o.order_status === 'تمام' || !!o.receipt_path || !!o.has_receipt || !!o.paid_at || !!o.payment_reference;
@@ -1768,8 +1918,8 @@ function orderHasPaymentEvidence(o) {
 const hoursOld = o => { const c = Date.parse(o.created_at); return Number.isFinite(c) ? (Date.now() - c) / 3600000 : 0; };
 const orderArchived = o => o.order_status === 'محذوف';
 const orderOpenUnpaid = o => !orderArchived(o) && !orderHasPaymentEvidence(o) && o.order_status !== 'مرفوض';
-function orderExpired(o) { return orderOpenUnpaid(o) && hoursOld(o) >= 24; }
-function orderWarn12(o) { const h = hoursOld(o); return orderOpenUnpaid(o) && h >= 12 && h < 24; }
+function orderExpired(o) { return orderOpenUnpaid(o) && hoursOld(o) >= EXPIRY_HOURS; }
+function orderWarn12(o) { const h = hoursOld(o); return orderOpenUnpaid(o) && h >= WARN_HOURS && h < EXPIRY_HOURS; }
 function orderForDisplay(o) {
   if (!o) return o;
   if (orderExpired(o)) return { ...o, order_status: 'محذوف', owner_note: o.owner_note || EXPIRY_REASON, expired_unpaid: true };
@@ -1780,8 +1930,8 @@ function cancellationNote(o) {
   const cancelled = o.expired_unpaid || (o.order_status === 'محذوف' && o.owner_note === EXPIRY_REASON);
   return cancelled ? `<div class="note" data-order-cancelled="true">${LANG === 'en' ? 'The request was cancelled because the documents were not completed and the fees were not paid.' : EXPIRY_REASON}</div>` : '';
 }
-const WARN_MSG_AR = 'تحذير ١٢ ساعة — طلبك رقم (CODE) في انتظار سداد رسوم الطلب. أمامك ١٢ ساعة، ثم يتم إلغاء الطلب تلقائيًا.';
-const WARN_MSG_EN = '12-hour warning: your request (CODE) is waiting for the order fee. You have 12 hours left; after that the request is cancelled automatically.';
+const WARN_MSG_AR = 'تحذير ٣٦ ساعة — طلبك رقم (CODE) في انتظار سداد رسوم الطلب. أمامك ٣٦ ساعة، ثم يتم إلغاء الطلب تلقائيًا.';
+const WARN_MSG_EN = '36-hour warning: your request (CODE) is waiting for the order fee. You have 36 hours left; after that the request is cancelled automatically.';
 const CANCEL_MSG_AR = 'تم إلغاء طلبك رقم (CODE) لعدم السداد. بإمكانك التقديم مرة أخرى عند انتهائك من إتمام أوراق التقديم للطلب المطلوب.';
 const CANCEL_MSG_EN = 'Your request (CODE) was cancelled because it was not paid. You can apply again once you finish completing the documents for the requested application.';
 const lifecycleMsg = (kind, code) => {
@@ -1812,7 +1962,7 @@ async function orderNotify(o, kind) {
   } catch (e) { return false; }
 }
 function warningNote(o) {
-  return o.expired_warning ? `<div class="note" data-order-warning="true" style="border:2px solid #F5B301;background:#FFF8E1;color:#071644;font-weight:700">${esc(warnText(o.code))}</div>` : '';
+  return o.expired_warning ? `<div class="note" data-order-warning="true" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700">${esc(warnText(o.code))}</div>` : '';
 }
 
 async function vPay(code) {
@@ -1822,15 +1972,38 @@ async function vPay(code) {
   if (error || !o) return `${topbar('الدفع', '')}<div class="screen"><div class="card">تعذر تحميل الطلب.</div></div>${nav('orders')}`;
   return payView(o, phone);
 }
+function orderCur(o) {
+  const s = String((o.applicant && o.applicant.price_text) || '');
+  if (/EUR|€|يورو/.test(s)) return 'eur';
+  if (/جنيه|EGP/.test(s)) return 'egp';
+  if (RETAIL_EUR[o.destination_en] != null) return 'eur';
+  return 'usd';
+}
 function amountOf(o) {
   const saved = o.applicant?.price_text;
   if (saved && /EUR|€/.test(saved)) return saved;
   if (RETAIL_EUR[o.destination_en] != null && !orderHasPaymentEvidence(o)) return RETAIL_EUR[o.destination_en] + ' EUR';
-  if (o.price_usd != null) return '$' + Number(o.price_usd);
+  if (o.price_usd != null) {
+    const c = orderCur(o), n = Number(o.price_usd);
+    return c === 'egp' ? n.toLocaleString('en') + ' جنيه' : c === 'eur' ? '€' + n.toLocaleString('en') : '$' + n.toLocaleString('en');
+  }
   return o.applicant?.price_text || null;
+}
+function orderEgpNum(o) {
+  if (orderCur(o) !== 'egp') return 0;
+  const t = String((o.applicant && o.applicant.price_text) || '').replace(/,/g, '').replace(/[^\d.]/g, '');
+  const n = Number(t) || Number(o.price_usd) || 0;
+  return n > 0 ? n : 0;
 }
 function payView(o, phone) {
   o = orderForDisplay(o);
+  if (o && o.applicant && o.applicant.kind === 'agent') {
+    const st = o.order_status || 'تحت الإجراء';
+    const msgA = st === 'مقبول' ? 'تم قبول تسجيل الشركة كوكيل. سنبلغك بخطوات التفعيل على البريد الإلكتروني المسجل.'
+      : st === 'مرفوض' ? 'الطلب مرفوض. إذا كان هناك مستند ناقص أو بيانات تحتاج تصحيحًا، تواصل معنا على واتساب.'
+      : 'طلبك تحت المراجعة عند جوميا ترافيل. هنرد عليك على البريد أو الواتساب بالقرار.';
+    return `${topbar('طلب تسجيل وكيل', esc((o.applicant.company || '')), { back: false })}<div class="screen"><div class="card"><div class="orow"><b>حالة الطلب</b><span class="badge b-${stCls(st)}">${esc(st)}</span></div><div class="muted" style="margin-top:8px;line-height:1.8">${msgA}</div><div class="muted" style="margin-top:6px;font-size:12px">رقم الطلب: ${esc(o.code)}</div><a class="sbtn" style="display:inline-block;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${WA}">كلمنا على واتساب</a></div></div>${nav('orders')}`;
+  }
   if (o.order_status === 'محذوف') return `${topbar('طلب ' + o.code, esc(o.destination_ar || ''), {back:false})}<div class="screen"><div class="card"><b>${LANG==='en'?'Cancelled':'ملغي'}</b>${cancellationNote(o)}<div class="muted">${esc(o.code)}</div></div><a class="ghost" href="#/orders">${LANG==='en'?'Customer history':'سجل العميل'}</a></div>${nav('orders')}`;
 
   const amt = amountOf(o);
@@ -1890,9 +2063,9 @@ function vTripCountry(id) {
   const has = d.packages && d.packages.length;
   return `${topbar(tr('رحلات ' + name, name + ' trips'), tr('الرحلات الكاملة', 'Full trips'))}
   <div class="screen">
-    <div class="card" style="display:flex;align-items:center;gap:12px;background:#0B1F4D;color:#fff"><img class="flag" alt="" src="${flagUrl(c.cc)}" style="width:52px;height:37px;object-fit:cover;border-radius:5px" onerror="this.style.visibility='hidden'"><div style="font-weight:800;font-size:18px">${name}</div></div>
+    <div class="card" style="display:flex;align-items:center;gap:12px;background:#0B3B30;color:#fff"><img class="flag" alt="" src="${flagUrl(c.cc)}" style="width:52px;height:37px;object-fit:cover;border-radius:5px" onerror="this.style.visibility='hidden'"><div style="font-weight:800;font-size:18px">${name}</div></div>
     ${has ? '' : `<div class="card" style="text-align:center;padding:28px 14px"><div class="muted" style="font-size:14px;line-height:1.8">${tr('باقات ' + name + ' هتظهر هنا', name + ' packages will appear here')}</div></div>`}
-    <a class="card" href="#/trips" style="display:block;width:100%;box-sizing:border-box;text-align:center;font-weight:700;color:#0B3EDF">${tr('رجوع للرحلات الكاملة', 'Back to full trips')}</a>
+    <a class="card" href="#/trips" style="display:block;width:100%;box-sizing:border-box;text-align:center;font-weight:700;color:#0B4F3F">${tr('رجوع للرحلات الكاملة', 'Back to full trips')}</a>
   </div>${nav('trips')}`;
 }
 function vTrips() {
@@ -1900,7 +2073,7 @@ function vTrips() {
   return `${topbar(tr('الرحلات الكاملة', 'Full trips'), tr('باقات الرحلات التي نوفّرها', 'The trips we provide'))}
   <div class="screen">
     <div class="muted" style="font-size:13.5px;font-weight:700;margin:2px 2px 10px">${tr('اختر رحلتك من الدول الموجودة بالأسفل', 'Choose your trip from the countries below.')}</div>
-    <div class="trip-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">${TRIP_COUNTRIES.map(c => `<a href="#/trips/${c.id}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:128px;padding:16px 10px;border-radius:18px;background:#0B1F4D;color:#fff;text-decoration:none;box-shadow:0 2px 8px rgba(11,31,77,.18)"><img class="flag" alt="" src="${flagUrl(c.cc)}" style="width:48px;height:34px;object-fit:cover;border-radius:5px" onerror="this.style.visibility='hidden'"><span style="font-weight:800;font-size:15px;text-align:center">${LANG === 'en' ? c.en : c.ar}</span></a>`).join('')}</div>
+    <div class="trip-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">${TRIP_COUNTRIES.map(c => `<a href="#/trips/${c.id}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:128px;padding:16px 10px;border-radius:18px;background:#0B3B30;color:#fff;text-decoration:none;box-shadow:0 2px 8px rgba(11,31,77,.18)"><img class="flag" alt="" src="${flagUrl(c.cc)}" style="width:48px;height:34px;object-fit:cover;border-radius:5px" onerror="this.style.visibility='hidden'"><span style="font-weight:800;font-size:15px;text-align:center">${LANG === 'en' ? c.en : c.ar}</span></a>`).join('')}</div>
   </div>${nav('trips')}`;
 }
 function vTrack() {
@@ -1943,7 +2116,7 @@ async function loadFlightPrices() {
   const dur = m => Math.floor(m / 60) + 'س ' + (m % 60) + 'د';
   box.innerHTML = (near ? '<div class="muted" style="margin:4px 0 8px">أقرب أسعار متاحة حول تاريخك (الأسعار تقريبية وتتأكد عند الحجز)</div>' : '') + rows.map(r => {
     const href = FL_SITE[r.airline] || ('https://www.aviasales.com' + r.link);
-    return `<a class="card" style="display:block" target="_blank" rel="noopener" href="${href}"><div class="orow"><div><div class="dname">${esc(FL_NAMES[r.airline] || r.airline)}</div><div class="muted">${fmtd(r.departure_at)} · ${r.transfers ? r.transfers + ' توقف' : 'مباشرة'} · ${dur(r.duration_to || r.duration)}</div></div><div style="text-align:left"><b style="color:#0B3EDF;font-size:16px">${Number(r.price).toLocaleString('en-US')} ج.م</b><div class="muted">احجز</div></div></div></a>`;
+    return `<a class="card" style="display:block" target="_blank" rel="noopener" href="${href}"><div class="orow"><div><div class="dname">${esc(FL_NAMES[r.airline] || r.airline)}</div><div class="muted">${fmtd(r.departure_at)} · ${r.transfers ? r.transfers + ' توقف' : 'مباشرة'} · ${dur(r.duration_to || r.duration)}</div></div><div style="text-align:left"><b style="color:#0B4F3F;font-size:16px">${Number(r.price).toLocaleString('en-US')} ج.م</b><div class="muted">احجز</div></div></div></a>`;
   }).join('');
 }
 function vFlights() {
@@ -1972,7 +2145,7 @@ function vFlights() {
     <div class="chips">${FL_AIR.map(a => `<a class="chip" target="_blank" rel="noopener" href="${a[1]}">${a[0]}</a>`).join('')}</div>
     <div class="muted" style="margin-top:10px;text-align:center">الأسعار تظهر على مواقع المقارنة وقت البحث، والحجز والدفع يتم على موقع شركة الطيران نفسها وليس داخل التطبيق.</div>`;
   }
-  return `${topbar('حجز طيران', 'قارن الأسعار واحجز من موقع شركة الطيران', { back: false })}<div class="screen"><div class="card" style="border:1.5px solid #0B3EDF"><b>اطلب حجز طيران</b><div class="muted" style="margin:4px 0 8px">املأ البيانات وسيصل طلبك إلى فريق الحجز على واتساب</div><form id="fbook">
+  return `${topbar('حجز طيران', 'قارن الأسعار واحجز من موقع شركة الطيران', { back: false })}<div class="screen"><div class="card" style="border:1.5px solid #0B4F3F"><b>اطلب حجز طيران</b><div class="muted" style="margin:4px 0 8px">املأ البيانات وسيصل طلبك إلى فريق الحجز على واتساب</div><form id="fbook">
     <label class="f"><span>مطار المغادرة *</span><input class="in" name="bfrom" list="fl-from" required value="القاهرة" placeholder="القاهرة"></label>
     <label class="f"><span>مطار الوصول *</span><input class="in" name="bto" list="fl-to" required placeholder="اختر الدولة أو اكتبها"></label>
     <label class="f"><span>تاريخ الذهاب *</span><input class="in" type="date" name="date" required></label>
@@ -1985,7 +2158,7 @@ function vFlights() {
 
 /* ----- about ----- */
 function vAbout() {
-  return `${topbar('نبذة عننا', 'جوميا ترافيل', { back: false })}<div class="screen">
+  return `${topbar('تفاصيل عننا', 'جوميا ترافيل', { back: false })}<div class="screen">
     <div class="card"><b>نبذة عن الشركة</b><ul class="list" style="margin-top:6px">
       <li>جوميا ترافيل تأسست عام 2021 (مسجلة رسميًا في أغسطس 2021)</li>
       <li>المقر الرئيسي: تيرانا، ألبانيا - Rruga e Barrikadave, Nr.2/3-N2</li>
@@ -2002,7 +2175,7 @@ function vPrivacy() {
   return `${topbar('سياسة الخصوصية', 'جوميا ترافيل')}<div class="screen">
     <div class="card"><b>سياسة الخصوصية</b><ul class="list" style="margin-top:6px">
       <li>نجمع فقط البيانات التي تُدخلها بنفسك في الطلبات: الاسم ورقم الموبايل والبريد الإلكتروني ومستندات السفر التي ترفعها.</li>
-      <li>نستخدم البيانات دي لتنفيذ طلبك فقط: التقديم على التأشيرات والدعوات وحجز الطيران والتواصل معك.</li>
+      <li>نستخدم هذه البيانات لتنفيذ طلبك فقط: التقديم على التأشيرات والدعوات وحجز الطيران والتواصل معك.</li>
       <li>لا نبيع بياناتك ولا نشاركها مع أي طرف ثالث خارج تنفيذ الخدمة (السفارات والجهات الرسمية وشركات الطيران).</li>
       <li>الإحصائيات داخل التطبيق مجهولة تمامًا: رقم عشوائي لكل متصفح بدون أسماء أو أرقام هواتف.</li>
       <li>إيصالات الدفع تُستخدم فقط للتحقق من التحويل.</li>
@@ -2014,7 +2187,7 @@ function vPrivacy() {
 
 function contactBtns(msg) {
   const wa = 'https://wa.me/' + WA + (msg ? '?text=' + encodeURIComponent(msg) : '');
-  return `<div class="cbtns"><a class="wabtn" href="${wa}" target="_blank" rel="noopener">تواصل معنا على واتساب</a><a class="wabtn" style="background:#F5B301;color:#071644;margin-top:8px" href="mailto:info@gomiatravel.net">تواصل معنا عبر البريد</a><a class="wabtn" style="background:#071644;color:#fff;margin-top:8px;cursor:pointer" href="#" data-chat="1">دردشة مباشرة</a></div>`;
+  return `<div class="cbtns"><a class="wabtn" href="${wa}" target="_blank" rel="noopener">تواصل معنا على واتساب</a><a class="wabtn" style="background:#C9A961;color:#0A3D31;margin-top:8px" href="mailto:info@gomiatravel.net">تواصل معنا عبر البريد</a><a class="wabtn" style="background:#0A3D31;color:#fff;margin-top:8px;cursor:pointer" href="#" data-chat="1">${ctr('خدمة العملاء', 'Customer Service')}</a></div>`;
 }
 
 /* ----- support ----- */
@@ -2041,7 +2214,8 @@ function vStats() {
 
 /* ---------- owner ---------- */
 let OWNER_RETURN = '';
-async function ownerSession() { const { data } = await sb.auth.getSession(); return data.session; }
+const OWNER_EMAIL = 'gomiatraveltirana@gmail.com';
+async function ownerSession() { try { const { data } = await sb.auth.getSession(); const u = data && data.session && data.session.user; if (!u || !u.email || String(u.email).toLowerCase() !== OWNER_EMAIL) return null; return data.session; } catch { return null; } }
 async function vOwnerLogin(err) {
   return `${topbar('دخول المالك', 'لوحة التحكم', { back: true })}<div class="screen"><form id="flogin">
     <label class="f"><span>البريد الإلكتروني *</span><input class="in ltr" name="email" type="email" required autocomplete="username"></label>
@@ -2068,7 +2242,7 @@ function applyOV() {
   });
 }
 async function loadOV() {
-  try { const { data } = await sb.from('site_overrides').select('key,value'); OV = {}; (data || []).forEach(r => { OV[r.key] = r.value; }); } catch { OV = {}; }
+  try { const res = await withDeadline(sb.from('site_overrides').select('key,value'), 3500, null); const data = res && res.data; OV = {}; (data || []).forEach(r => { OV[r.key] = r.value; }); } catch { OV = {}; }
 }
 async function ovSave(key, value) {
   const { error } = await sb.from('site_overrides').upsert({ key, value, updated_at: new Date().toISOString() });
@@ -2158,11 +2332,14 @@ async function vOwnerList() {
   for (const current of (rawData || [])) {
     if (orderArchived(current) || orderHasPaymentEvidence(current) || current.order_status === 'مرفوض') continue;
     const h = hoursOld(current);
-    if (h >= 24) {
-      await orderNotify(current, 'cancel');
-      const { error: delErr } = await sb.from('orders').delete().eq('id', current.id);
-      if (delErr) expiryFailures.push(current.code); else gone.add(current.id);
-    } else if (h >= 12) {
+    /* an order the owner has touched is never auto-cancelled: a note, a payment request or a reminder protects it */
+    const ownerTouched = !!String(current.owner_note || '').trim() || !!(current.payment_requested_at || current.reminder_sent_at || current.owner_touched_at);
+    if (ownerTouched) continue;
+    if (h >= EXPIRY_HOURS) {
+      /* archive, never delete: the row stays in the database and can be restored from the owner panel */
+      const { error: archErr } = await sb.from('orders').update({ order_status: 'محذوف', owner_note: EXPIRY_REASON, updated_at: new Date().toISOString() }).eq('id', current.id);
+      if (archErr) expiryFailures.push(current.code);
+    } else if (h >= WARN_HOURS) {
       await orderNotify(current, 'warn');
     }
   }
@@ -2173,15 +2350,98 @@ async function vOwnerList() {
   const rows = act.filter(o => f === 'all' || (f === 'verify' ? o.receipt_path && o.payment_status === 'تحت الإجراء' : (f === 'warn' ? !!o.expired_warning : (o.order_status === f && !o.expired_warning))));
   return `${topbar('الطلبات', '', { owner: true })}<div class="screen">
     <div class="chips">${[['all', 'الكل'], ['verify', 'إيصال للتحقق'], ['تحت الإجراء', 'تحت الإجراء'], ['تمام', 'تم الدفع'], ['مرفوض', 'مرفوض'], ['warn', 'تحذير ١٢ ساعة']].map(([k, t]) => `<button class="chip ${f === k ? 'on' : ''}" data-of="${k}">${t}</button>`).join('')}</div>
-    <div class="card"><b>تصفح التطبيق كمالك</b><div class="chips" style="margin-top:8px"><a class="chip" href="#/">الرئيسية</a><a class="chip" href="#/visas">التأشيرات</a><a class="chip" href="#/albania">ألبانيا</a><a class="chip" href="#/flights">الطيران</a><a class="chip" href="#/stats">الإحصائيات</a><a class="chip" href="#/support">الدعم</a><a class="chip" href="#/track">تتبع طلب</a></div></div>
-    <a class="card" style="display:block;font-weight:800" href="#/owner/chats">💬 الدردشة المباشرة</a>
+    
+    <a class="card" style="display:block;font-weight:800" href="#/owner/chats">💬 ${LANG==='en'?'Direct chat':'الدردشة المباشرة'}</a>
     <a class="card" style="display:block;font-weight:800" href="#/owner/site">⚙️ تعديل الموقع: الدول والأسعار والصور</a>
     ${expiryFailures.length ? `<div class="note red">${LANG==='en'?'Cancellation could not be saved for: ':'تعذر حفظ إلغاء الطلبات: '}${expiryFailures.map(esc).join(', ')}</div>` : ''}
     ${rows.map(o => { const unpaid24 = false; return `<a class="card" style="display:block" href="#/owner/order/${o.id}"><div class="orow"><div><div class="dname">${esc(o.applicant?.name || '—')} · ${esc(o.destination_ar || 'طيران')}</div><div class="muted">${o.code} · ${new Date(o.created_at).toLocaleString('ar-EG')}</div></div><span class="badge b-${stCls(o.order_status)}">${esc(SL(o.order_status))}</span></div>
       <div class="muted" style="margin-top:6px">${o.type === 'flight' ? 'طلب طيران · ' : ''}الدفع: <b>${esc(o.payment_status)}</b>${o.receipt_path ? ' · إيصال مرفوع' : ' · بدون إيصال'}</div>${cancellationNote(o)}${warningNote(o)}</a>`; }).join('') || '<div class="card muted" style="text-align:center">لا توجد طلبات</div>'}
+    <a class="sbtn" href="#/owner/agents" style="display:block;text-align:center;margin-bottom:8px">طلبات الوكلاء</a>
     <button class="ghost" data-logout>تسجيل الخروج</button></div>`;
 }
 async function signed(path) { const { data } = await sb.storage.from('docs').createSignedUrl(path, 600); return data?.signedUrl; }
+async function vOwnerAgents() {
+  const s = await ownerSession(); if (!s) { OWNER_RETURN = location.hash; return vOwnerLogin(); }
+  const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
+  if (error) return `${topbar('طلبات الوكلاء', 'لوحة التحكم', { back: true })}<div class="screen"><div class="card">تعذر التحميل: ${esc(error.message)}</div></div>`;
+  const agents = (data || []).filter(o => o && o.applicant && o.applicant.kind === 'agent');
+  const stOf = o => String(o.order_status || '').trim();
+  const pending = agents.filter(o => stOf(o) !== 'مقبول' && stOf(o) !== 'مرفوض');
+  const approved = agents.filter(o => stOf(o) === 'مقبول');
+
+  async function card(o, mode) {
+    const a = o.applicant || {};
+    const docs = Array.isArray(o.docs) ? o.docs : [];
+    const links = [];
+    for (const d of docs) {
+      if (!d || !d.path) continue;
+      const u = await signed(d.path);
+      links.push(`<a class="sbtn" style="display:inline-block;margin:4px 4px 0 0;padding:6px 10px;font-size:12px" target="_blank" rel="noopener" href="${esc(u || '#')}">${esc(d.name || 'مستند')}</a>`);
+    }
+    const when = o.created_at ? new Date(o.created_at).toLocaleString('ar-EG', { numberingSystem: 'latn' }) : '';
+    const okWhen = a.approved_at ? new Date(a.approved_at).toLocaleString('ar-EG', { numberingSystem: 'latn' }) : '';
+    const badge = mode === 'approved'
+      ? '<span class="badge b-ok">وكيل معتمد</span>'
+      : '<span class="badge b-warn">طلب جديد</span>';
+    const row = (k, v, ltr) => v ? `<div><b>${k}:</b> <span${ltr ? ' dir="ltr"' : ''}>${esc(v)}</span></div>` : '';
+    const actions = mode === 'approved'
+      ? `<div style="display:flex;gap:8px;margin-top:12px">
+        <button class="ghost" data-reject="${esc(o.id)}" style="flex:1;color:#B42318;border-color:#F3C7C3">إلغاء اعتماد الوكيل</button>
+      </div>`
+      : `<div style="display:flex;gap:8px;margin-top:12px">
+        <button class="sbtn" data-approve="${esc(o.id)}" style="flex:1">قبول الطلب</button>
+        <button class="ghost" data-reject="${esc(o.id)}" style="flex:1;color:#B42318;border-color:#F3C7C3">إلغاء الطلب</button>
+      </div>`;
+    return `<div class="card"><div class="orow"><div><div class="dname">${esc(a.company || '—')}</div><div class="muted">${esc(o.code || '')} · ${esc(when)}</div></div>${badge}</div>
+      <div class="small" style="margin-top:8px;line-height:1.95">
+        ${row('المسؤول', a.owner_name || a.name || '')}
+        ${row('هاتف المسؤول', a.owner_phone || '', true)}
+        ${row('بريد المسؤول', a.owner_email || '', true)}
+        ${row('الدولة', a.country || '')}
+        ${row('العنوان', a.address || '')}
+        ${row('هاتف الشركة', a.phone || '', true)}
+        ${row('بريد الشركة', a.email || '', true)}
+        ${row('الخدمات', a.services || '')}
+        ${row('ملاحظات', a.notes || '')}
+        ${okWhen ? `<div><b>تاريخ الاعتماد:</b> ${esc(okWhen)}</div>` : ''}
+      </div>
+      <div style="margin-top:8px">${links.join('') || '<span class="muted">لا مستندات</span>'}</div>
+      ${actions}</div>`;
+  }
+
+  const pendingCards = [];
+  for (const o of pending) pendingCards.push(await card(o, 'pending'));
+  const approvedCards = [];
+  for (const o of approved) approvedCards.push(await card(o, 'approved'));
+
+  return `${topbar('الوكلاء', 'طلبات تسجيل الوكلاء', { back: true })}
+  <div class="screen">
+    <div class="note">طلبات التسجيل الجديدة تظهر أولًا، ولكل طلب زر قبول وزر إلغاء. عند القبول ينتقل الوكيل إلى قائمة «وكلاء معتمدون» ويبقى معتمدًا. الطلب الملغى أو الملغى اعتماده يختفي من القائمتين. روابط المستندات تعمل لمدة 10 دقائق ولا يفتحها إلا المالك بعد تسجيل الدخول.</div>
+    <div class="sec-title" style="margin-top:6px">طلبات جديدة <span class="muted">(${pending.length})</span></div>
+    ${pendingCards.length ? pendingCards.join('') : '<div class="card muted" style="text-align:center">لا توجد طلبات جديدة</div>'}
+    <div class="sec-title" style="margin-top:18px">وكلاء معتمدون <span class="muted">(${approved.length})</span></div>
+    ${approvedCards.length ? approvedCards.join('') : '<div class="card muted" style="text-align:center">لا يوجد وكلاء معتمدون بعد</div>'}
+  </div>`;
+}
+
+document.addEventListener('click', async (e) => {
+  const ap = e.target.closest('[data-approve]'), rj = e.target.closest('[data-reject]');
+  if (!ap && !rj) return;
+  e.preventDefault();
+  const el = ap || rj, id = el.getAttribute(ap ? 'data-approve' : 'data-reject');
+  el.disabled = true;
+  const now = new Date().toISOString();
+  let patch = { order_status: ap ? 'مقبول' : 'مرفوض', updated_at: now };
+  if (ap) {
+    const { data: row } = await sb.from('orders').select('applicant').eq('id', id).single();
+    const a = (row && row.applicant) || {};
+    patch.applicant = Object.assign({}, a, { approved: true, approved_at: now });
+  }
+  const { error } = await sb.from('orders').update(patch).eq('id', id);
+  if (error) { el.disabled = false; return toast(error.message); }
+  toast(ap ? 'تم اعتماد الوكيل' : 'تم إلغاء الطلب وإزالته من القائمة');
+  route();
+});
 async function vOwnerOrder(id) {
   const s = await ownerSession(); if (!s) return vOwnerLogin();
   const { data: rawOrder, error } = await sb.from('orders').select('*').eq('id', id).single();
@@ -2197,18 +2457,18 @@ async function vOwnerOrder(id) {
     ${cancellationNote(o)}<div class="card"><b>بيانات العميل</b>${kv('الاسم', a.name)}${kv('نوع النشاط', a.activity)}${kv('تاريخ السفر', a.travel_from ? a.travel_from + ' ← ' + a.travel_to : '')}${kv('الموبايل', a.phone)}${kv('رقم الطوارئ', a.emergency_phone)}${kv('ملاحظات العميل', a.notes)}${kv('البريد', a.email)}${kv('الجنسية', o.nationality)}${kv('رقم الجواز', a.passport_no)}${kv('تاريخ الميلاد', a.birth)}${kv('موعد السفر', a.travel_date)}${kv('المنتج', a.product_title)}${kv('من', a.from)}${kv('إلى', a.to)}${kv('ذهاب', a.date)}${kv('عودة', a.return)}${kv('مسافرين', a.travelers)}${kv('ملاحظات', a.notes)}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <a class="ghost" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}">واتساب العميل</a>
-      <a class="ghost" style="color:#0B3EDF;border-color:#0B3EDF" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}?text=${encodeURIComponent('تم تقديم طلبك، رقم طلبك: ' + o.code)}">أرسل تأكيد الطلب</a>
+      <a class="ghost" style="color:#0B4F3F;border-color:#0B4F3F" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}?text=${encodeURIComponent('تم تقديم طلبك، رقم طلبك: ' + o.code)}">أرسل تأكيد الطلب</a>
       ${o.payment_status !== 'تمام' ? `<a class="ghost" style="color:#C62828;border-color:#C62828" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}?text=${encodeURIComponent(warnText(o.code))}">إرسال تنبيه ١٢ ساعة</a>` : ''}
     <div class="card"><b>المستندات</b>${docs.length ? docs.map(d => `<div style="margin-top:8px"><div class="muted">${esc(d.name)}</div>${d.url ? (isImg(d.path) ? `<a href="${d.url}" target="_blank" rel="noopener"><img class="imgprev" src="${d.url}"></a>` : `<a class="ghost" href="${d.url}" target="_blank" rel="noopener">فتح الملف</a>`) : ''}</div>`).join('') : '<div class="muted">لا توجد مستندات</div>'}</div>
     <div class="card"><b>الدفع</b>${kv('الوسيلة', { bank: 'تحويل بنكي', vodafone: 'فودافون كاش', instapay: 'إنستا باي' }[o.pay_method])}
       ${rurl ? (isImg(o.receipt_path) ? `<a href="${rurl}" target="_blank" rel="noopener"><img class="imgprev" src="${rurl}"></a>` : `<a class="ghost" href="${rurl}" target="_blank" rel="noopener">فتح الإيصال</a>`) : '<div class="note">العميل لم يرفع إيصال بعد</div>'}
-      <label class="f" style="margin-top:12px"><span>${RETAIL_EUR[o.destination_en] != null ? 'المبلغ باليورو' : 'المبلغ بالدولار'} ${a.price_text ? '(الطلب بسعر ' + esc(a.price_text) + ')' : '(سعر الطلب يتحدد من هنا)'}</span><input class="in ltr" id="price" type="number" step="0.01" value="${RETAIL_EUR[o.destination_en] != null ? '' : (o.price_usd ?? '')}" ${RETAIL_EUR[o.destination_en] != null ? 'disabled' : ''}></label>
+      <label class="f" style="margin-top:12px"><span>${orderCur(o) === 'egp' ? (LANG === 'en' ? 'Amount in EGP' : 'المبلغ بالجنيه المصري') : orderCur(o) === 'eur' ? (LANG === 'en' ? 'Amount in EUR' : 'المبلغ باليورو') : (LANG === 'en' ? 'Amount in USD' : 'المبلغ بالدولار')} ${a.price_text ? (LANG === 'en' ? '(order at ' + esc(String(a.price_text).replace('جنيه', 'EGP').replace('يورو', 'EUR')) + ')' : '(الطلب بسعر ' + esc(a.price_text) + ')') : (LANG === 'en' ? '(order price is set here)' : '(سعر الطلب يتحدد من هنا)')}</span><input class="in ltr" id="price" type="number" step="0.01" value="${RETAIL_EUR[o.destination_en] != null ? '' : (o.price_usd ?? (orderEgpNum(o) || ''))}" ${RETAIL_EUR[o.destination_en] != null ? 'disabled' : ''}>${orderEgpNum(o) ? usdEq(orderEgpNum(o)) : ''}</label>
       <div class="muted">حالة الدفع</div>${seg('payment_status', o.payment_status)}
       <div class="small">لا تختار "تم الدفع" إلا بعد التأكد من وصول التحويل.</div></div>
     <div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
       <label class="f"><span>ملاحظة تظهر للعميل</span><textarea class="in" id="onote" rows="2">${esc(o.owner_note || '')}</textarea></label>
       <button class="bigbtn" id="osave">حفظ</button></div>
-    ${o.order_status === 'محذوف' ? `<div class="note">هذا الطلب في أرشيف المحذوفات. العميل لم يتم إخطاره.</div><button class="ghost" id="orestore" style="color:#0B3EDF;border-color:#0B3EDF">استعادة الطلب من الأرشيف</button><button class="ghost" id="odelp" data-paths="${esc(JSON.stringify([...(o.docs||[]).map(d=>d.path),o.receipt_path].filter(Boolean)))}" style="color:#C62828;border-color:#C62828;margin-top:8px">حذف نهائي من الأرشيف</button>` : `<button class="ghost" id="odel" style="color:#C62828;border-color:#C62828">حذف الطلب (نقل إلى أرشيف المحذوفات)</button>`}</div>`;
+    ${o.order_status === 'محذوف' ? `<div class="note">هذا الطلب في أرشيف المحذوفات. العميل لم يتم إخطاره.</div><button class="ghost" id="orestore" style="color:#0B4F3F;border-color:#0B4F3F">استعادة الطلب من الأرشيف</button><button class="ghost" id="odelp" data-paths="${esc(JSON.stringify([...(o.docs||[]).map(d=>d.path),o.receipt_path].filter(Boolean)))}" style="color:#C62828;border-color:#C62828;margin-top:8px">حذف نهائي من الأرشيف</button>` : `<button class="ghost" id="odel" style="color:#C62828;border-color:#C62828">حذف الطلب (نقل إلى أرشيف المحذوفات)</button>`}</div>`;
 }
 
 /* ---------- anonymous visit counter (random id, no personal data) ---------- */
@@ -2246,6 +2506,8 @@ async function visitStats() {
 /* I18N START */
 
 let LANG = ls.get('gm_lang') || 'ar';
+// One-time switch to Arabic as the default everywhere; after this the language toggle decides.
+try { if (!ls.get('gm_lang_ar_default')) { LANG = 'ar'; ls.set('gm_lang', 'ar'); ls.set('gm_lang_ar_default', '1'); } } catch { }
 let I18N_DYN = {}, I18N_ALL = null, I18N_KEYS = [];
 function i18nRebuild() {
   I18N_DYN = {};
@@ -2299,7 +2561,7 @@ function i18nInit() {
   b.id = 'langbtn'; b.type = 'button'; b.dir = 'ltr';
   b.textContent = 'لغة عربي / English';
   b.setAttribute('style', 'position:static!important;inset:auto!important;display:block;width:max-content;margin:6px auto 0;padding:3px 11px!important;font-size:10.5px!important;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);box-shadow:none;opacity:1!important;font-weight:700');
-  b.addEventListener('click', () => { LANG = LANG === 'ar' ? 'en' : 'ar'; ls.set('gm_lang', LANG); route(); });
+  b.addEventListener('click', () => { LANG = LANG === 'ar' ? 'en' : 'ar'; ls.set('gm_lang', LANG); route(); const _ab = document.getElementById('gm-a2hs'); if (_ab) { _ab.remove(); try { gmShowA2HS(); } catch (e) { } } });
   LANGBTN = b;
   document.body.appendChild(b);
   mountLang();
@@ -2364,6 +2626,8 @@ async function route() {
     else if (a === 'cat') html = vCat(b);
     else if (a === 'owner' && !b) html = (await ownerSession()) ? await vOwnerList() : await vOwnerLogin();
     else if (a === 'owner' && b === 'orders') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerList(); }
+    else if (a === 'agents') { location.replace('/ar-agents.html'); return; }
+    else if (a === 'owner' && b === 'agents') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerAgents(); }
     else if (a === 'owner' && b === 'chats') { const s0 = await ownerSession(); if (!s0) { OWNER_RETURN = location.hash; html = await vOwnerLogin(); } else { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerChats(); } }
     else if (a === 'owner' && b === 'chat') { const s1 = await ownerSession(); if (!s1) { OWNER_RETURN = location.hash; html = await vOwnerLogin(); } else { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerChat(c); } }
     else if (a === 'owner' && b === 'site') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerSite(); }
@@ -2374,16 +2638,17 @@ async function route() {
   $app.innerHTML = html;
   if (OV.images && OV.images.logo) $app.querySelectorAll('img[src="logo.png"]').forEach(i => { i.src = OV.images.logo; });
   applyLang();
-  if (a !== 'owner') { try { const sess = await ownerSession(); if (sess && my === rendering) $app.insertAdjacentHTML('afterbegin', '<a href="#/owner/orders" style="display:block;background:#0B3EDF;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px;position:sticky;top:0;z-index:50">لوحة المالك · العودة للطلبات</a>'); } catch { } }
+  if (a !== 'owner') { try { const sess = await ownerSession(); if (sess && my === rendering) $app.insertAdjacentHTML('afterbegin', '<a href="#/owner/orders" style="display:block;background:#0B4F3F;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px;position:sticky;top:0;z-index:50">لوحة المالك · العودة للطلبات</a>'); } catch { } }
   if (!['visas', 'dest'].includes(a) || true) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
 
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-nat],[data-copy],[data-method],[data-logout],[data-of],.seg button,#osave,#odel,#odelp,#orestore,#subrcpt,#paycard,#prev');
+  const t = e.target.closest('[data-nat],[data-copy],[data-method],[data-tier],[data-logout],[data-of],.seg button,#osave,#odel,#odelp,#orestore,#subrcpt,#paycard,#prev');
   if (!t) return;
   if (t.dataset.nat) { state.nat = t.dataset.nat; ls.set('gm_nat', state.nat); route(); }
+  else if (t.dataset.tier) { draft.data.tier = t.dataset.tier; if (t.dataset.dest) draft.en = t.dataset.dest; route(); }
   else if (t.dataset.copy) { try { await navigator.clipboard.writeText(t.dataset.copy); toast('تم النسخ'); } catch { toast(t.dataset.copy); } }
   else if (t.dataset.method) { state.method = t.dataset.method; route(); }
   else if (t.dataset.logout !== undefined) { await sb.auth.signOut(); location.hash = '#/owner'; route(); }
@@ -2518,12 +2783,14 @@ document.addEventListener('submit', async e => {
     try {
       const folder = 'orders/' + rid();
       const docs = [{ name: 'صورة الجواز', path: await upload(file, folder, 'passport') }];
-      const payload = { type: 'visa', destination_en: 'Invitation: ' + fd.country, destination_ar: 'دعوة ' + fd.etype + ' - ' + fd.country, nationality: state.nat, visa_kind: 'exh_inv', price_usd: EXH_USD,
-        applicant: { name: '', phone: fd.phone, emergency_phone: fd.emergency_phone || '', email: fd.email || '', notes: 'الدولة: ' + fd.country + ' | النوع: ' + fd.etype + ' | تاريخ السفر: ' + fd.travel_from + ' ← ' + fd.travel_to, travel_from: fd.travel_from, travel_to: fd.travel_to, product_title: 'دعوة ' + fd.etype + ' - ' + fd.country, price_text: '$' + EXH_USD }, docs };
+      const payload = { type: 'visa', destination_en: 'Invitation: ' + fd.country, destination_ar: 'دعوة ' + fd.etype + ' - ' + fd.country, nationality: state.nat, visa_kind: 'exh_inv', price_usd: '',
+        applicant: { name: '', phone: fd.phone, emergency_phone: fd.emergency_phone || '', email: fd.email || '', notes: 'الدولة: ' + fd.country + ' | النوع: ' + fd.etype + ' | تاريخ السفر: ' + fd.travel_from + ' ← ' + fd.travel_to, travel_from: fd.travel_from, travel_to: fd.travel_to, product_title: 'دعوة ' + fd.etype + ' - ' + fd.country, price_text: '' }, docs };
       const { data, error } = await sb.rpc('create_order', { p: payload });
       if (error) throw new Error(error.message);
       saveLocal(data.code, fd.phone); delete draft.files.exhpass;
-      location.hash = '#/pay/' + data.code;
+      const scr = f.closest('.screen') || f.parentElement;
+      scr.innerHTML = `<div class="card" style="text-align:center"><div class="dname" style="font-size:16px;line-height:1.6">${en ? 'Request received' : 'تم استلام طلبك'}</div><div class="muted" style="margin-top:8px;line-height:1.8">${en ? 'We will contact you on WhatsApp with the available appointments and the final price before anything is paid.' : 'هنتواصل معاك على واتساب بالمواعيد المتاحة والسعر النهائي قبل أي دفع.'}</div><div class="muted" style="margin-top:6px;font-size:12px">${en ? 'Reference: ' : 'رقم الطلب: '}${esc(data.code)}</div><a class="sbtn" style="display:inline-block;margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${WA}">${en ? 'Message us on WhatsApp' : 'كلمنا على واتساب'}</a></div>`;
+      window.scrollTo(0, 0);
     } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = en ? 'Submit request' : 'إرسال الطلب'; }
   } else if (f.id === 'ftrack') {
     const { data } = await sb.rpc('get_order', { p_code: fd.code, p_phone: fd.phone });
@@ -2548,13 +2815,31 @@ document.addEventListener('submit', async e => {
 });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+/* Install banner: we take over Chrome's automatic prompt so the banner is ours, in Arabic, and dismissible. */
+let GM_A2HS = null;
+function gmShowA2HS() {
+  if (document.getElementById('gm-a2hs') || ls.get('gm_a2hs_hide') === '1') return;
+  const bar = document.createElement('div');
+  const _a2en = (typeof LANG !== 'undefined' && LANG === 'en');
+  bar.id = 'gm-a2hs'; bar.dir = _a2en ? 'ltr' : 'rtl';
+  bar.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:78px;z-index:9999;background:#0B4F3F;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.28);font-family:inherit;font-size:13px');
+  bar.innerHTML = '<span style="flex:1;line-height:1.45">' + (_a2en ? 'Install the Gomia Travel app on your phone for faster access' : 'ثبّت تطبيق جوميا ترافيل على جهازك للوصول الأسرع') + '</span>'
+    + '<button id="gm-a2hs-yes" style="background:#C9A961;color:#0B4F3F;border:0;border-radius:9px;padding:8px 12px;font-weight:800;font-family:inherit;font-size:13px">' + (_a2en ? 'Install' : 'تثبيت') + '</button>'
+    + '<button id="gm-a2hs-no" aria-label="' + (_a2en ? 'Close' : 'إغلاق') + '" style="background:transparent;color:#fff;border:0;font-size:20px;line-height:1;padding:2px 6px">\u00d7</button>';
+  document.body.appendChild(bar);
+  document.getElementById('gm-a2hs-no').onclick = () => { ls.set('gm_a2hs_hide', '1'); bar.remove(); };
+  document.getElementById('gm-a2hs-yes').onclick = () => { bar.remove(); try { if (GM_A2HS) { GM_A2HS.prompt(); GM_A2HS = null; } } catch { } };
+}
+window.addEventListener('beforeinstallprompt', (e) => { try { e.preventDefault(); } catch { } GM_A2HS = e; gmShowA2HS(); });
+window.addEventListener('appinstalled', () => { const b = document.getElementById('gm-a2hs'); if (b) b.remove(); });
+
 (async () => {
   const m = location.href.match(/[#&?]access_token=([^&]+)[^]*?refresh_token=([^&]+)/); const isRec = /type=recovery/.test(location.href);
   if (m && isRec) {
     try { const { error } = await sb.auth.setSession({ access_token: decodeURIComponent(m[1]), refresh_token: decodeURIComponent(m[2]) }); if (!error) { recoveryMode = true; history.replaceState(null, '', location.pathname + '#/owner'); } } catch (e) { }
   }
 })().then(() => { try { route(); } catch (e) { } });
-i18nInit(); LOAD_P = load(); LOAD_P.then(() => { DATA_READY = true; i18nRebuild(); route(); }).catch(e => { DATA_READY = true; $app.innerHTML = `<div class="screen"><div class="note red">تعذر تحميل البيانات: ${esc(e.message)}</div></div>`; });
+i18nInit(); LOAD_P = load(); LOAD_P.then(() => { DATA_READY = true; i18nRebuild(); route(); }).catch(e => { DATA_READY = true; const sp = document.getElementById('splash'); if (sp) sp.remove(); $app.innerHTML = `<div class="screen"><div class="note red">تعذر تحميل البيانات: ${esc(e.message)}<div style="margin-top:16px"><button onclick="location.reload()" style="background:#C9A961;color:#0B4F3F;border:0;padding:12px 20px;border-radius:8px;font:inherit;font-weight:700">إعادة المحاولة · Retry</button></div></div></div>`; });
 
 document.addEventListener('input', e => {
   const n = e.target && e.target.name;
@@ -2570,22 +2855,18 @@ const CHAT = { open: false, timer: null, last: 0, sid: null, tok: null };
 try { const cs = JSON.parse(localStorage.getItem('gomia_chat') || 'null'); if (cs) { CHAT.sid = cs.sid; CHAT.tok = cs.tok; } } catch (_) {}
 const chatTime = t => { try { return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } };
 function chatMsgsHtml(list, mine) {
-  return list.map(m => `<div style="display:flex;justify-content:${m.sender === mine ? 'flex-end' : 'flex-start'};margin:4px 0"><div data-notr="1" style="max-width:80%;padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;${m.sender === mine ? 'background:#071644;color:#fff' : 'background:#EEF1FA;color:#071644'}">${esc(m.body)}<div style="font-size:10px;opacity:.6;margin-top:2px">${chatTime(m.at || m.created_at)}</div></div></div>`).join('');
+  return list.map(m => `<div style="display:flex;justify-content:${m.sender === mine ? 'flex-end' : 'flex-start'};margin:4px 0"><div data-notr="1" style="max-width:80%;padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;${m.sender === mine ? 'background:#0A3D31;color:#fff' : 'background:#EDF4EF;color:#0A3D31'}">${esc(m.body)}<div style="font-size:10px;opacity:.6;margin-top:2px">${chatTime(m.at || m.created_at)}</div></div></div>`).join('');
 }
 function chatMount() {
-  let b = document.getElementById('chatfab');
-  if (!b) {
-    b = document.createElement('button'); b.id = 'chatfab'; b.type = 'button'; b.setAttribute('data-chat', '1');
-    b.style.cssText = 'position:fixed;right:14px;left:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));top:auto;max-width:calc(100vw - 28px);white-space:nowrap;box-sizing:border-box;z-index:60;background:#F5B301;color:#071644;border:0;border-radius:18px;padding:5px 8px;font-weight:800;font-size:11px;font-family:inherit;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;align-items:center;gap:4px;cursor:pointer';
-    document.body.appendChild(b);
+  /* Live chat opens only from the support section. The floating button was removed at the owner's request. */
+  const b = document.getElementById('chatfab'); if (b) b.remove();
+  if (!document.getElementById('chatbox')) {
     const p = document.createElement('div'); p.id = 'chatbox';
-    p.style.cssText = 'position:fixed;right:8px;bottom:calc(124px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 16px));height:min(440px,62vh);z-index:61;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;flex-direction:column;overflow:hidden;color:#071644';
+    p.style.cssText = 'position:fixed;right:8px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 16px));height:min(440px,62vh);z-index:61;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;flex-direction:column;overflow:hidden;color:#0A3D31';
     document.body.appendChild(p);
   }
-  const own = location.hash.startsWith('#/owner');
-  b.style.display = own ? 'none' : 'flex';
-  b.innerHTML = '<span style="font-size:12px">💬</span><span>' + ctr('دردشة مباشرة', 'Live chat') + '</span>';
-  if (own) { CHAT.open = false; document.getElementById('chatbox').style.display = 'none'; clearInterval(CHAT.timer); }
+  const box = document.getElementById('chatbox');
+  if (box) box.style.display = CHAT.open ? 'flex' : 'none';
 }
 function chatToggle(force) {
   CHAT.open = force === undefined ? !CHAT.open : force;
@@ -2596,11 +2877,11 @@ function chatToggle(force) {
 }
 function chatRender() {
   const p = document.getElementById('chatbox'); if (!p) return;
-  const head = `<div style="background:#071644;color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-weight:800;font-size:15px">${ctr('دردشة مباشرة', 'Live chat')}</div><div style="font-size:12px;color:#8FE0A8"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ECC71;margin-inline-end:5px"></span>${ctr('نحن متاحون الآن', 'We are available now')}</div></div><button type="button" data-chatclose="1" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">×</button></div>`;
+  const head = `<div style="background:#0A3D31;color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-weight:800;font-size:15px">${ctr('خدمة العملاء', 'Customer Service')}</div><div style="font-size:12px;color:#8FE0A8"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ECC71;margin-inline-end:5px"></span>${ctr('نحن متاحون الآن', 'We are available now')}</div></div><button type="button" data-chatclose="1" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">×</button></div>`;
   if (!CHAT.sid) {
     p.innerHTML = head + `<form id="chatstart" style="padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto"><div style="font-size:13px">${ctr('اكتب رسالتك وهنرد عليك في أقرب وقت.', 'Write your message and we will reply as soon as possible.')}</div><input class="in" name="name" placeholder="${ctr('الاسم', 'Name')}" maxlength="60" required><input class="in ltr" name="phone" type="tel" placeholder="${ctr('رقم الواتساب (اختياري)', 'WhatsApp number (optional)')}" maxlength="30"><textarea class="in" name="msg" rows="3" placeholder="${ctr('رسالتك', 'Your message')}" maxlength="1000" required></textarea><button class="bigbtn" type="submit">${ctr('ابدأ الدردشة', 'Start chat')}</button></form>`;
   } else {
-    p.innerHTML = head + `<div id="chatlist" style="flex:1;overflow:auto;padding:8px 10px"></div><form id="chatsend" style="display:flex;gap:6px;padding:8px;border-top:1px solid #E3E7F3"><input class="in" name="msg" placeholder="${ctr('اكتب رسالة', 'Type a message')}" maxlength="1000" autocomplete="off" required style="flex:1"><button class="bigbtn" type="submit" style="width:auto;padding:0 14px;margin:0">${ctr('إرسال', 'Send')}</button></form>`;
+    p.innerHTML = head + `<div id="chatlist" style="flex:1;overflow:auto;padding:8px 10px"></div><form id="chatsend" style="display:flex;gap:6px;padding:8px;border-top:1px solid #E3EFE8"><input class="in" name="msg" placeholder="${ctr('اكتب رسالة', 'Type a message')}" maxlength="1000" autocomplete="off" required style="flex:1"><button class="bigbtn" type="submit" style="width:auto;padding:0 14px;margin:0">${ctr('إرسال', 'Send')}</button></form>`;
   }
 }
 async function chatPoll() {
@@ -2663,3 +2944,1084 @@ document.addEventListener('submit', async e => {
   const msg = new FormData(e.target).get('msg'); const { error } = await sb.from('chat_messages').insert({ session_id: OCHAT.id, sender: 'o', body: String(msg).slice(0, 1000) });
   if (error) { const rls = /row-level security/i.test(error.message); return toast(rls ? 'انتهت صلاحية الدخول: سجّل الدخول من جديد من صفحة المالك ثم ابعت الرد تاني.' : error.message); } e.target.reset();
 }, true);
+/* Documents step: where employment proof is required, accept a salary certificate, proof of employment or an HR letter. Countries without that requirement are untouched. */
+;(function () {
+  var AR = 'تعريف راتب أو إثبات وظيفة أو HR letter';
+  var EN = 'Salary certificate, proof of employment or HR letter';
+  var SET = { 'تعريف راتب': 1, 'تعريف راتب أو خطاب من جهة العمل': 1, 'خطاب من جهة العمل': 1, 'خطاب من جهة العمل (HR)': 1 };
+  var fix = function (arr) {
+    if (!Array.isArray(arr)) return;
+    for (var i = 0; i < arr.length; i++) {
+      var it = arr[i];
+      if (Array.isArray(it) && typeof it[1] === 'string' && SET[it[1].trim()]) { it[1] = AR; if (it[3]) it[3] = EN; }
+    }
+  };
+  try {
+    if (typeof ALB === 'object' && ALB) Object.keys(ALB).forEach(function (k) { fix(ALB[k] && ALB[k].docs); });
+    if (typeof DETAILS === 'object' && DETAILS) Object.keys(DETAILS).forEach(function (k) { fix(DETAILS[k] && DETAILS[k].form); });
+  } catch (e) {}
+})();
+/* English wording for the combined employment-proof line. */
+;(function(){var EN='Salary certificate, proof of employment or HR letter',AR='تعريف راتب أو إثبات وظيفة أو HR letter';var f=function(a){if(!Array.isArray(a))return;for(var i=0;i<a.length;i++){var it=a[i];if(Array.isArray(it)&&it[1]===AR&&!it[3])it[3]=EN;}};try{if(typeof ALB==='object'&&ALB)Object.keys(ALB).forEach(function(k){f(ALB[k]&&ALB[k].docs);});if(typeof DETAILS==='object'&&DETAILS)Object.keys(DETAILS).forEach(function(k){f(DETAILS[k]&&DETAILS[k].form);});}catch(e){}})();
+/* Documents step (authoritative): where employment proof is required, accept a salary certificate, proof of employment or an HR letter. Applied when the step renders, so data merged in after load is covered too. Countries without that requirement are untouched. */
+;(function () {
+  var AR = 'تعريف راتب أو إثبات وظيفة أو HR letter';
+  var EN = 'Salary certificate, proof of employment or HR letter';
+  var MAP = { 'تعريف راتب': 1, 'تعريف راتب أو خطاب من جهة العمل': 1, 'خطاب من جهة العمل': 1, 'خطاب من جهة العمل (HR)': 1 };
+  var orig = productFor;
+  productFor = function (kind, en) {
+    var p = orig(kind, en);
+    if (p && Array.isArray(p.docs)) {
+      for (var i = 0; i < p.docs.length; i++) {
+        var it = p.docs[i];
+        if (Array.isArray(it) && typeof it[1] === 'string' && MAP[it[1].trim()]) { it[1] = AR; it[3] = EN; }
+      }
+    }
+    return p;
+  };
+})();
+/* EU appointments: the owner's copy, verbatim, and the flat tourism price (5,000 EGP) on the home card. */
+;(function () {
+  var origHome = vHome;
+  vHome = function () {
+    var h = origHome();
+    var price = '<div style="font-size:11px;font-weight:800;color:#0B4F3F;line-height:1.5">' + (LANG === 'en' ? 'Tourism: EGP 3,500 to 5,000' : 'سياحة: من 3,500 لـ 5,000 جنيه') + '</div>';
+    return h.replace('<span class="sbtn">احجز موعدك</span>', price + '<span class="sbtn">احجز موعدك</span>');
+  };
+  var AR1 = 'موعد تأشيرة السياحة من 3,500 لـ 5,000 جنيه مصري، ويتم إرسال رسوم الموعد مع صورة الجواز وموعد السفر التقريبي، وتحديد الدولة المراد حجز الموعد لها، وتحديد مكان التقديم.';
+  var AR2 = 'أما مواعيد تأشيرات العمل فيتم التحديد بعد الاستعلام من المواعيد المتاحة لدى السفارة.';
+  var EN1 = 'A tourist visa appointment costs EGP 3,500 to 5,000. The appointment fee is sent with a copy of the passport, the approximate travel date, the country the appointment is for, and the submission location.';
+  var EN2 = 'Work visa appointments are set only after we check the slots available at the embassy.';
+  var origEU = vEU;
+  vEU = function () {
+    var h = origEU();
+    var box = '<div class="pricebox" style="margin-bottom:10px"><span>' + (LANG === 'en' ? 'Tourism' : 'سياحة') + '</span><b>' + (LANG === 'en' ? 'EGP 3,500 to 5,000' : 'من 3,500 لـ 5,000 جنيه') + '</b></div>';
+    var body = LANG === 'en'
+      ? '<div class="note">' + EN1 + '</div><div class="note">' + EN2 + '</div>'
+      : '<div class="note">' + AR1 + '</div><div class="note">' + AR2 + '</div>';
+    var _i = h.indexOf('<div class="note">'); if (_i > -1) { var _j = h.indexOf('</div>', _i); if (_j > -1) h = h.slice(0, _i) + h.slice(_j + 6); }
+    return h.replace('<form id="feu">', box + body + '<form id="feu">');
+  };
+})();
+/* SEO: per-route title, description, canonical and social tags from seo.json, plus one h1 per screen. */
+;(function () {
+  var BASE = 'https://www.gomiatravel.net';
+  var SEO = null;
+  var HOME = '/';
+  var keyOf = function () {
+    var h = String((location.hash || window.__gomiaRoute || '')); if (h.charAt(0) === '#') h = h.slice(1); try { h = decodeURIComponent(h); } catch (e) {}
+    while (h.length > 1 && h.charAt(h.length - 1) === '/') h = h.slice(0, -1);
+    if (!h || h === '#') h = HOME;
+    return h;
+  };
+  var setMeta = function (attr, name, val) {
+    if (!val) return;
+    var m = document.head.querySelector('meta[' + attr + '="' + name + '"]');
+    if (!m) { m = document.createElement('meta'); m.setAttribute(attr, name); document.head.appendChild(m); }
+    if (m.getAttribute('content') !== val) m.setAttribute('content', val);
+  };
+  var setCanonical = function (href) {
+    var l = document.head.querySelector('link[rel="canonical"]');
+    if (!l) { l = document.createElement('link'); l.rel = 'canonical'; document.head.appendChild(l); }
+    if (l.getAttribute('href') !== href) l.setAttribute('href', href);
+  };
+  var promoteH1 = function () {
+    var app = document.getElementById('app');
+    if (!app || app.querySelector('h1')) return;
+    var cand = app.querySelector('.hdr-title') || app.querySelector('.brandname') || app.querySelector('.sec-title');
+    if (!cand || !cand.parentNode) return;
+    var h1 = document.createElement('h1');
+    h1.className = cand.className;
+    if (cand.getAttribute('style')) h1.setAttribute('style', cand.getAttribute('style'));
+    h1.innerHTML = cand.innerHTML;
+    cand.parentNode.replaceChild(h1, cand);
+  };
+  var apply = function () {
+    promoteH1();
+    if (!SEO) return;
+    var e = SEO[keyOf()] || SEO[HOME];
+    if (!e) return;
+    var en = LANG === 'en';
+    var title = en ? e.t_en : e.t_ar;
+    var desc = en ? e.d_en : e.d_ar;
+    var url = BASE + (e.path || '/');
+    if (title && document.title !== title) document.title = title;
+    setMeta('name', 'description', desc);
+    setMeta('property', 'og:title', title);
+    setMeta('property', 'og:description', desc);
+    setMeta('property', 'og:url', url);
+    setMeta('property', 'og:locale', en ? 'en_US' : 'ar_EG');
+    setMeta('name', 'twitter:title', title);
+    setMeta('name', 'twitter:description', desc);
+    setCanonical(url);
+  };
+  var timer = 0;
+  var schedule = function () { clearTimeout(timer); timer = setTimeout(apply, 90); };
+  fetch('seo.json').then(function (r) { return r.json(); }).then(function (d) { SEO = d; apply(); }).catch(function () {});
+  document.addEventListener('hashchange', schedule);
+  var app = document.getElementById('app');
+  if (app && window.MutationObserver) new MutationObserver(schedule).observe(app, { childList: true });
+  schedule();
+})();
+/* ===== Verified catalogue rows, official sources checked 10 December 2026 =====
+   Albania: MFA visa-regime table of 18.09.2024 plus the official e-visa portal.
+   United Kingdom: gov.uk visitor visa national list.
+   Turkey: Turkish MFA country-by-country visa information.
+   Armenia: MFA who-needs-a-visa and invitation-only lists.
+   Loaded as an override that runs at the end of the existing chain, so it wins over
+   the earlier patches (applyArmenia in particular) without editing them. */
+;(function () {
+  var _prevBatch2 = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prevBatch2.apply(this, arguments);
+    try { applyVerifiedRows(); } catch (e) { console.error('verified rows', e); }
+  };
+
+  function setDest(en, ar, cc, region) {
+    CAT.dests[en] = Object.assign({}, CAT.dests[en], { ar: ar, cc: cc, region: region });
+  }
+  function setRow(nat, en, st, stay, stayEn, cond, noteAr, noteEn) {
+    var rows = CAT.byNat[nat] || (CAT.byNat[nat] = []);
+    var r = null;
+    for (var i = 0; i < rows.length; i++) { if (rows[i].en === en) { r = rows[i]; break; } }
+    if (!r) { r = { en: en }; rows.push(r); }
+    r.st = st; r.stay = stay || ''; if (stayEn) { r.stay_en = stayEn; } r.cond = !!cond;
+    if (noteAr) { r.note = noteAr; }
+    if (noteEn) { r.noteEn = noteEn; }
+  }
+  function moveTo(nat, en, ar, cc, to) {
+    var L = (STATS && STATS.lists) ? STATS.lists[nat] : null;
+    if (!L) { return; }
+    ['free', 'voa', 'eta', 'evisa', 'req'].forEach(function (k) {
+      if (Array.isArray(L[k])) { L[k] = L[k].filter(function (x) { return x[0] !== en; }); }
+    });
+    if (!Array.isArray(L[to])) { L[to] = []; }
+    L[to].push([en, ar, cc]);
+    if (STATS.stats && STATS.stats[nat]) {
+      ['free', 'voa', 'eta', 'evisa', 'req'].forEach(function (k) { STATS.stats[nat][k] = (L[k] || []).length; });
+    }
+  }
+  function condText(en, arFn, enFn) {
+    var base = DETAILS[en] || (DETAILS[en] = {});
+    Object.defineProperty(base, 'cond_ar', { get: arFn, configurable: true });
+    Object.defineProperty(base, 'cond_en', { get: enFn, configurable: true });
+  }
+
+  /* Arabic labels for every destination that has no catalogue entry, taken from the
+     Arabic name already carried in the nationality lists. */
+  function fillArabicNames() {
+    Object.keys((STATS && STATS.lists) || {}).forEach(function (nat) {
+      ['free', 'voa', 'eta', 'evisa', 'req'].forEach(function (k) {
+        ((STATS.lists[nat] || {})[k] || []).forEach(function (r) {
+          var en = r[0], ar = r[1];
+          if (!en || !ar) { return; }
+          if (CAT.dests[en]) { return; }
+          if (!DEST_AR[en]) { DEST_AR[en] = ar; }
+        });
+      });
+    });
+    DEST_AR['United Kingdom'] = 'المملكة المتحدة';
+    DEST_AR['Albania'] = 'ألبانيا';
+  }
+
+  function applyVerifiedRows() {
+    fillArabicNames();
+
+    /* --- Albania: short-stay (C) visa for all twelve nationalities --- */
+    setDest('Albania', 'ألبانيا', 'al', 'أوروبا');
+    var AL_MISSION_AR = {"مصري": "القاهرة", "يمني": "الرياض وأبوظبي", "عراقي": "أنقرة وإستنبول", "سوري": "القاهرة وإستنبول", "لبناني": "القاهرة وإستنبول", "فلسطيني": "أنقرة وإستنبول والقاهرة", "مغربي": "بوخارست وباريس", "تونسي": "القاهرة وإستنبول", "جزائري": "باريس", "سوداني": "القاهرة", "ليبي": "القاهرة وإستنبول", "بنغلاديش": "بكين"};
+    var AL_MISSION_EN = {"مصري": "Cairo", "يمني": "Riyadh and Abu Dhabi", "عراقي": "Ankara and Istanbul", "سوري": "Cairo and Istanbul", "لبناني": "Cairo and Istanbul", "فلسطيني": "Ankara, Istanbul and Cairo", "مغربي": "Bucharest and Paris", "تونسي": "Cairo and Istanbul", "جزائري": "Paris", "سوداني": "Cairo", "ليبي": "Cairo and Istanbul", "بنغلاديش": "Beijing"};
+    var AL_COND_AR = "تأشيرة قصيرة المدة (C) مطلوبة لجميع الجنسيات الاثنتي عشرة على الجواز العادي، والتقديم من بعثة ألبانيا المختصة بجنسيتك: {m}. تقييم الطلب يستغرق خمسة عشر يوم عمل على الأقل وقد يصل إلى ثلاثين يوم عمل، والرسوم غير قابلة للاسترداد. لا تُطلب التأشيرة من حاملي تأشيرة شنغن متعددة الدخول سارية ومستخدمة من قبل، أو تأشيرة أمريكا أو بريطانيا متعددة الدخول سارية، أو تصريح إقامة ساري في شنغن أو أمريكا أو بريطانيا، ولا من حاملي إقامة إماراتية لمدة عشر سنوات سارية لمدة سنة على الأقل من تاريخ الدخول. القرار للجهة المختصة وحدها، ولا يوجد ضمان للحصول على التأشيرة.";
+    var AL_COND_EN = "A short-stay (C) visa is required for all twelve nationalities on an ordinary passport, applied for through the Albanian mission that covers your nationality: {m}. Assessment takes at least fifteen working days and can reach thirty, and the fee is non-refundable. The visa is not required from holders of a valid, previously used multiple-entry Schengen visa, a valid multiple-entry US or UK visa, or a valid residence permit in the Schengen area, the US or the UK, nor from holders of a ten-year UAE residence permit valid for at least one year from entry. The decision rests with the authority alone, with no guarantee of a visa.";
+    var AL_NOTE_AR = "تأشيرة قصيرة المدة (C) مطلوبة على الجواز العادي. التقديم من بعثة ألبانيا في {m}.";
+    var AL_NOTE_EN = "A short-stay (C) visa is required on an ordinary passport. Apply through the Albanian mission in {m}.";
+    var AL_DOCS = ["صورة ملوّنة واضحة لصفحة بيانات جواز السفر", "صورة شخصية حديثة بخلفية بيضاء مقاس 47 × 36 مم"];
+    var AL_DOCS_EN = ["A clear colour scan of the passport bio page", "A recent personal photograph on a white background, 47 x 36 mm"];
+    var AL_NATS = ["مصري", "يمني", "عراقي", "سوري", "لبناني", "فلسطيني", "مغربي", "تونسي", "جزائري", "سوداني", "ليبي", "بنغلاديش"];
+    AL_NATS.forEach(function (nat) {
+      var mAr = AL_MISSION_AR[nat] || 'القاهرة', mEn = AL_MISSION_EN[nat] || 'Cairo';
+      setRow(nat, 'Albania', 'تأشيرة قصيرة المدة (C)', '', '', false,
+        AL_NOTE_AR.replace('{m}', mAr), AL_NOTE_EN.replace('{m}', mEn));
+    });
+    condText('Albania',
+      function () { return AL_COND_AR.replace('{m}', AL_MISSION_AR[state.nat] || 'القاهرة'); },
+      function () { return AL_COND_EN.replace('{m}', AL_MISSION_EN[state.nat] || 'Cairo'); });
+    DETAILS['Albania'] = DETAILS['Albania'] || {};
+    DETAILS['Albania'].docs = AL_DOCS;
+    DETAILS['Albania'].docs_en = AL_DOCS_EN;
+    DETAILS['Albania'].time = 'تقييم الطلب يستغرق خمسة عشر يوم عمل على الأقل وقد يصل إلى ثلاثين يوم عمل';
+
+    /* --- United Kingdom: visitor visa for all twelve --- */
+    setDest('United Kingdom', 'المملكة المتحدة', 'gb', 'أوروبا');
+    var UK_AR = "تأشيرة الزيارة مطلوبة لجميع الجنسيات الاثنتي عشرة، وكلها على قائمة الجنسيات المُلزمة بتأشيرة الزيارة في قواعد الهجرة البريطانية. نتأكد من الرسوم والمستندات قبل أي دفع، والقرار للجهة المختصة وحدها.", UK_EN = "A visitor visa is required for all twelve nationalities, every one of them on the visitor visa national list in the UK immigration rules. We confirm the fees and the documents before anything is paid, and the decision rests with the authority alone.";
+    ["مصري", "يمني", "عراقي", "سوري", "لبناني", "فلسطيني", "مغربي", "تونسي", "جزائري", "سوداني", "ليبي", "بنغلاديش"].forEach(function (nat) {
+      setRow(nat, 'United Kingdom', 'تأشيرة زيارة مطلوبة', '', '', false, UK_AR, UK_EN);
+    });
+    condText('United Kingdom', function () { return UK_AR; }, function () { return UK_EN; });
+
+    /* --- Turkey: the rule differs by nationality --- */
+    var TR = {"مصري": {"st": "تأشيرة مطلوبة", "stay": "", "cond": true, "ar": "تأشيرة مطلوبة. التأشيرة الإلكترونية متاحة لمن هم تحت 15 أو فوق 45 دون شروط إضافية، ولمن هم بين 15 و45 ممن يحملون تأشيرة أو تصريح إقامة ساريًا من شنغن أو أمريكا أو بريطانيا أو أيرلندا ويسافرون على الخطوط التركية أو AJet أو بيغاسوس أو مصر للطيران أو إير كايرو: ثلاثون يومًا بدخول واحد.", "en": "Visa required. An e-visa is available to those under 15 or over 45 with no extra condition, and to those aged 15-45 holding a valid Schengen, US, UK or Irish visa or residence permit and flying Turkish Airlines, AJet, Pegasus, Egypt Air or Air Cairo: thirty days, single entry."}, "يمني": {"st": "تأشيرة مطلوبة", "stay": "", "cond": true, "ar": "تأشيرة مطلوبة. التأشيرة الإلكترونية متاحة فقط لحاملي تأشيرة أو تصريح إقامة ساريًا من شنغن أو أمريكا أو بريطانيا أو أيرلندا: شهر واحد بدخول واحد.", "en": "Visa required. The e-visa is available only to holders of a valid Schengen, US, UK or Irish visa or residence permit: one month, single entry."}, "عراقي": {"st": "تأشيرة مطلوبة", "stay": "", "cond": true, "ar": "بدون تأشيرة لمن هم تحت 15 أو فوق 50، وتأشيرة مطلوبة بين 15 و50. التأشيرة الإلكترونية متاحة فقط لحاملي تأشيرة أو تصريح إقامة ساريًا من شنغن أو أمريكا أو بريطانيا أو أيرلندا.", "en": "Visa-free under 15 or over 50; visa required between 15 and 50. The e-visa is available only to holders of a valid Schengen, US, UK or Irish visa or residence permit."}, "سوري": {"st": "تأشيرة مطلوبة", "stay": "", "cond": false, "ar": "تأشيرة مطلوبة، ولا يوجد مسار تأشيرة إلكترونية.", "en": "Visa required; there is no e-visa route."}, "لبناني": {"st": "بدون تأشيرة", "stay": "90 يوم", "cond": false, "ar": "بدون تأشيرة للسياحة حتى 90 يومًا خلال ستة أشهر.", "en": "Visa-free for tourism up to 90 days within six months."}, "فلسطيني": {"st": "تأشيرة مطلوبة", "stay": "", "cond": true, "ar": "تأشيرة مطلوبة. التأشيرة الإلكترونية متاحة فقط لحاملي تأشيرة أو تصريح إقامة ساريًا من شنغن أو أمريكا أو بريطانيا أو أيرلندا: ثلاثون يومًا.", "en": "Visa required. The e-visa is available only to holders of a valid Schengen, US, UK or Irish visa or residence permit: thirty days."}, "مغربي": {"st": "بدون تأشيرة", "stay": "90 يوم", "cond": false, "ar": "بدون تأشيرة حتى 90 يومًا.", "en": "Visa-free up to 90 days."}, "تونسي": {"st": "بدون تأشيرة", "stay": "90 يوم", "cond": false, "ar": "بدون تأشيرة حتى 90 يومًا.", "en": "Visa-free up to 90 days."}, "جزائري": {"st": "تأشيرة مطلوبة", "stay": "", "cond": true, "ar": "بدون تأشيرة لمن هم تحت 15 أو فوق 50، وتأشيرة مطلوبة بين 15 و50. التأشيرة الإلكترونية متاحة لمن هم بين 15 و18 أو بين 35 و50 ممن يحملون تأشيرة أو تصريح إقامة ساريًا من شنغن أو أمريكا أو بريطانيا أو أيرلندا.", "en": "Visa-free under 15 or over 50; visa required between 15 and 50. The e-visa is available to those aged 15-18 or 35-50 holding a valid Schengen, US, UK or Irish visa or residence permit."}, "سوداني": {"st": "تأشيرة مطلوبة", "stay": "", "cond": false, "ar": "تأشيرة مطلوبة.", "en": "Visa required."}, "ليبي": {"st": "تأشيرة مطلوبة", "stay": "", "cond": true, "ar": "بدون تأشيرة لمن هم تحت 16 أو فوق 45، وتأشيرة مطلوبة بين 16 و45. التأشيرة الإلكترونية متاحة لحاملي تأشيرة أو تصريح إقامة ساريًا من شنغن أو أمريكا أو بريطانيا أو أيرلندا.", "en": "Visa-free under 16 or over 45; visa required between 16 and 45. The e-visa is available to holders of a valid Schengen, US, UK or Irish visa or residence permit."}, "بنغلاديش": {"st": "تأشيرة مطلوبة", "stay": "", "cond": true, "ar": "تأشيرة مطلوبة. التأشيرة الإلكترونية متاحة فقط لحاملي تأشيرة أو تصريح إقامة ساريًا من شنغن أو أمريكا أو بريطانيا أو أيرلندا.", "en": "Visa required. The e-visa is available only to holders of a valid Schengen, US, UK or Irish visa or residence permit."}};
+    ["مصري", "يمني", "عراقي", "سوري", "لبناني", "فلسطيني", "مغربي", "تونسي", "جزائري", "سوداني", "ليبي", "بنغلاديش"].forEach(function (nat) {
+      var t = TR[nat];
+      if (!t) { return; }
+      setRow(nat, 'Turkey', t.st, t.stay, '', t.cond, t.ar, t.en);
+    });
+    condText('Turkey',
+      function () { var t = TR[state.nat]; return t ? t.ar : ''; },
+      function () { var t = TR[state.nat]; return t ? t.en : ''; });
+    DETAILS['Turkey'] = DETAILS['Turkey'] || {};
+    if (!DETAILS['Turkey'].docs) { DETAILS['Turkey'].docs = ["صورة ملوّنة واضحة لصفحة بيانات جواز السفر", "صورة شخصية حديثة بخلفية بيضاء"]; }
+    if (!DETAILS['Turkey'].docs_en) { DETAILS['Turkey'].docs_en = ["A clear colour scan of the passport bio page", "A recent personal photograph on a white background"]; }
+
+    /* --- Armenia: six nationalities apply at the embassy only, with an invitation --- */
+    var AM_AR = "التقديم من سفارة أرمينيا فقط، وبدعوة رسمية. لا يوجد مسار تأشيرة إلكترونية لهذه الجنسية.", AM_EN = "Application at the Armenian embassy only, and with an official invitation. There is no e-visa route for this nationality.", AM_SIX = ["بنغلاديش", "ليبي", "فلسطيني", "سوداني", "سوري", "يمني"];
+    AM_SIX.forEach(function (nat) {
+      setRow(nat, 'Armenia', 'تأشيرة من السفارة بدعوة رسمية', '', '', true, AM_AR, AM_EN);
+      moveTo(nat, 'Armenia', 'أرمينيا', 'am', 'req');
+    });
+
+  }
+})();
+/* ===== Verified catalogue rows, second round, official sources read 10 December 2026 =====
+   Schengen: Regulation (EU) 2018/1806 Annex I. UAE: mofa.gov.ae country list.
+   Montenegro: Uredba o viznom rezimu, 26.10.2026, Art. 1, 4 and 5.
+   Kosovo: ambasadat.net/visas. Saudi Arabia: visa.visitsaudi.com plus the Visit Saudi FAQ.
+   Qatar: portal.moi.gov.qa on-arrival lists, Hayya FAQ, Qatar Tourism.
+   Egypt: moi.gov.eg pages plus the visa2egypt.gov.qa FAQ. No Iraq e-visa row: two official
+   pages disagree, so the conflict is left open rather than published. */
+;(function () {
+  var _prevVerified = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prevVerified.apply(this, arguments);
+    try { applyVerifiedRows2(); } catch (e) { console.error('verified rows 2', e); }
+  };
+
+  function setDest(en, ar, cc, region) {
+    CAT.dests[en] = Object.assign({}, CAT.dests[en], { ar: ar, cc: cc, region: region });
+  }
+  function setRow(nat, en, st, stay, cond, noteAr, noteEn) {
+    var rows = CAT.byNat[nat] || (CAT.byNat[nat] = []);
+    var r = null;
+    for (var i = 0; i < rows.length; i++) { if (rows[i].en === en) { r = rows[i]; break; } }
+    if (!r) { r = { en: en }; rows.push(r); }
+    r.st = st; r.stay = stay || ''; r.cond = !!cond;
+    if (noteAr) { r.note = noteAr; }
+    if (noteEn) { r.noteEn = noteEn; }
+  }
+  function moveTo(nat, en, ar, cc, to) {
+    var L = (STATS && STATS.lists) ? STATS.lists[nat] : null;
+    if (!L) { return; }
+    ['free', 'voa', 'eta', 'evisa', 'req'].forEach(function (k) {
+      if (Array.isArray(L[k])) { L[k] = L[k].filter(function (x) { return x[0] !== en; }); }
+    });
+    if (!Array.isArray(L[to])) { L[to] = []; }
+    L[to].push([en, ar, cc]);
+    if (STATS.stats && STATS.stats[nat]) {
+      ['free', 'voa', 'eta', 'evisa', 'req'].forEach(function (k) { STATS.stats[nat][k] = (L[k] || []).length; });
+    }
+  }
+  function allNats(fn) { ["مصري", "يمني", "عراقي", "سوري", "لبناني", "فلسطيني", "مغربي", "تونسي", "جزائري", "سوداني", "ليبي", "بنغلاديش"].forEach(fn); }
+
+  function applyVerifiedRows2() {
+
+    setDest("Schengen", "منطقة شنغن", "eu", "أوروبا");
+    var N_Schengen = "تأشيرة شنغن مطلوبة: جميع الجنسيات الاثنتي عشرة مدرجة في الملحق الأول من لائحة الاتحاد الأوروبي، ولم يُقرأ أي إعفاء بتأشيرة أو إقامة أخرى على المصدر الرسمي.", E_Schengen = "A Schengen visa is required: all twelve nationalities appear in Annex I of the EU regulation, and no exemption on another visa or residence permit was found on the official source.";
+    allNats(function (nat) {
+      setRow(nat, "Schengen", "تأشيرة شنغن مطلوبة", '', false, N_Schengen, E_Schengen);
+      moveTo(nat, "Schengen", "منطقة شنغن", "eu", 'req');
+    });
+
+    setDest("United Arab Emirates", "الإمارات العربية المتحدة", "ae", "آسيا");
+    var N_UnitedArabEmirates = "تأشيرة مطلوبة لجميع الجنسيات الاثنتي عشرة على الجواز العادي.", E_UnitedArabEmirates = "A visa is required for all twelve nationalities on an ordinary passport.";
+    allNats(function (nat) {
+      setRow(nat, "United Arab Emirates", "تأشيرة مطلوبة", '', false, N_UnitedArabEmirates, E_UnitedArabEmirates);
+      moveTo(nat, "United Arab Emirates", "الإمارات العربية المتحدة", "ae", 'req');
+    });
+
+    setDest("Montenegro", "الجبل الأسود", "me", "أوروبا");
+    var N_Montenegro = "تأشيرة مطلوبة. ويُسمح بالدخول والإقامة حتى 30 يومًا بدون تأشيرة جبل الأسود لحاملي تأشيرة سارية من شنغن أو أستراليا أو اليابان أو كندا أو نيوزيلندا أو أيرلندا أو أمريكا أو بريطانيا، أو تصريح إقامة في إحدى تلك الدول، أو حتى انتهاء صلاحية تلك التأشيرة إن كان أقرب.", E_Montenegro = "A visa is required. Holders of a valid Schengen, Australian, Japanese, Canadian, New Zealand, Irish, US or UK visa, or a residence permit in one of those countries, may enter and stay up to 30 days without a Montenegrin visa, or until that visa or permit expires if sooner.";
+    allNats(function (nat) {
+      setRow(nat, "Montenegro", "تأشيرة مطلوبة", '', false, N_Montenegro, E_Montenegro);
+      moveTo(nat, "Montenegro", "الجبل الأسود", "me", 'req');
+    });
+
+    setDest("Kosovo", "كوسوفو", "xk", "أوروبا");
+    var N_Kosovo = "تأشيرة مطلوبة. وإعفاء 15 يومًا لحاملي تصريح إقامة بيومتري ساري من دولة شنغن، أو تأشيرة شنغن متعددة الدخول سارية. رسوم التأشيرة الرسمية 40 يورو، والتقديم شخصيًا في بعثة كوسوفو في موعد لا يسبق ثلاثة أشهر من السفر. المستندات: الغرض من الإقامة، والإقامة، ووسائل تغطية الإقامة والعودة، والتأمين الصحي، وصورة، وجواز ساري ثلاثة أشهر بعد المغادرة.", E_Kosovo = "A visa is required. Holders of a valid biometric residence permit from a Schengen state, or a valid multi-entry Schengen visa, are exempt for entry, transit and stay up to 15 days. The official visa fee is EUR 40, applied for in person at a Kosovo mission no earlier than three months before travel. Papers: purpose of stay, accommodation, means for the stay and return, health insurance, a photo, and a travel document valid three months beyond departure.";
+    allNats(function (nat) {
+      setRow(nat, "Kosovo", "تأشيرة مطلوبة", '', false, N_Kosovo, E_Kosovo);
+      moveTo(nat, "Kosovo", "كوسوفو", "xk", 'req');
+    });
+
+    setDest("Saudi Arabia", "المملكة العربية السعودية", "sa", "آسيا");
+    var N_SaudiArabia = "تأشيرة مطلوبة: لا توجد جنسية من الاثنتي عشرة على قائمة التأشيرة الإلكترونية السعودية. وتأشيرة عند الوصول متاحة لحاملي تأشيرة سياحية أو تجارية سارية من أمريكا أو بريطانيا أو منطقة شنغن، وللمقيمين إقامة دائمة في بريطانيا أو أمريكا أو الاتحاد الأوروبي. الرسوم والمستندات لم تُنشر رسميًا بعد، ونتأكد منها قبل أي دفع.", E_SaudiArabia = "A visa is required: none of the twelve nationalities is on the Saudi eVisa list. A visa on arrival is available to holders of a valid US, UK or Schengen tourist or business visa, and to UK, US or EU permanent residents. The fee and the papers are not published officially yet; we confirm them before anything is paid.";
+    allNats(function (nat) {
+      setRow(nat, "Saudi Arabia", "تأشيرة مطلوبة", '', false, N_SaudiArabia, E_SaudiArabia);
+      moveTo(nat, "Saudi Arabia", "المملكة العربية السعودية", "sa", 'req');
+    });
+
+    setDest('Qatar', 'قطر', 'qa', 'آسيا');
+    var QA_OTHER_AR = "تأشيرة حيا مطلوبة. ومسار التأشيرة مع موافقة إلكترونية (A3) متاح لحاملي تأشيرة أو إقامة سارية من أمريكا أو بريطانيا أو كندا أو شنغن أو أستراليا أو نيوزيلندا، ويجب أن تكون سارية عند إصدار التأشيرة. وللمقيمين في دول الخليج مسار تأشيرة المقيم الخليجي (A2). وشرط حجز فندق عبر Discover Qatar مطلوب لهذه الجنسية قبل السفر، وهو شرط إضافي ولا يعني الحصول على تأشيرة عند الوصول.", QA_OTHER_EN = "A Hayya visa is required. The visa with ETA route (A3) is open to holders of a valid US, UK, Canadian, Schengen, Australian or New Zealand visa or residency, and that visa must still be valid when the e-visa is issued. GCC residents have the GCC Resident Visa route (A2). A hotel booking through Discover Qatar is required for this nationality before travel; it is an extra condition and does not mean a visa on arrival.", QA_LB_AR = "بدون تأشيرة مسبقة: تأشيرة وصول مجانية لمدة 30 يومًا قابلة للتمديد، ولبنان على قائمة الوصول المجاني.", QA_LB_EN = "No advance visa: a free visa on arrival for 30 days, extendable; Lebanon is on the free on-arrival list.";
+    allNats(function (nat) {
+      if (nat === 'لبناني') {
+        setRow(nat, 'Qatar', 'بدون تأشيرة', '30 يوم', false, QA_LB_AR, QA_LB_EN);
+        moveTo(nat, 'Qatar', 'قطر', 'qa', 'free');
+      } else {
+        setRow(nat, 'Qatar', 'تأشيرة مطلوبة', '', true, QA_OTHER_AR, QA_OTHER_EN);
+        moveTo(nat, 'Qatar', 'قطر', 'qa', 'req');
+      }
+    });
+
+    setDest('Egypt', 'مصر', 'eg', 'أفريقيا');
+    var EG = {"مصري": {"st": "بدون تأشيرة", "stay": "", "free": true, "ar": "أنت مصري: لا تحتاج تأشيرة لدخول مصر.", "en": "You are Egyptian: no visa is needed to enter Egypt."}, "يمني": {"st": "تأشيرة مسبقة", "ar": "تأشيرة مسبقة. استثناءات مكتوبة: من هم تحت 16 أو فوق 50 قد يحصلون على تأشيرة عند الوصول، وأبناء الأم المصرية، وأزواج المصريين، والطلاب الدارسون في مصر، والمقيمون في الأردن بإقامة ستة أشهر على الأقل. ومن حاملي تأشيرة متعددة الدخول سارية ومستخدمة من قبل من أستراليا أو نيوزيلندا أو كندا أو اليابان أو بريطانيا أو أمريكا أو منطقة شنغن، أو تصريح إقامة في إحدى تلك الدول أو في دولة خليجية ساري ستة أشهر على الأقل، يدخل بتأشيرة عند الوصول مع تذكرة عودة.", "en": "Advance visa. Written exceptions: under 16 or over 50 may get a visa on arrival, children of an Egyptian mother, spouses of Egyptians, students studying in Egypt, and Yemeni residents of Jordan with at least six months' residence. Holders of a valid, previously used multiple-entry visa from Australia, New Zealand, Canada, Japan, the UK, the US or the Schengen area, or a residence permit in one of those countries or in a GCC state valid at least six months, get a visa on arrival with a return ticket."}, "سوري": {"st": "تأشيرة مسبقة", "ar": "تأشيرة مسبقة، ولا استثناءات مكتوبة لهذه الجنسية. وهذه الجنسية مستثناة من قاعدة التأشيرة عند الوصول.", "en": "Advance visa, with no exceptions written for this nationality. This nationality is excluded from the visa-on-arrival rule."}, "سوداني": {"st": "تأشيرة مسبقة", "ar": "تأشيرة مسبقة، ولا استثناءات مكتوبة لهذه الجنسية. وهذه الجنسية مستثناة من قاعدة التأشيرة عند الوصول.", "en": "Advance visa, with no exceptions written for this nationality. This nationality is excluded from the visa-on-arrival rule."}, "فلسطيني": {"st": "تأشيرة مسبقة", "ar": "تأشيرة مسبقة. استثناء مكتوب: من هم تحت 18 أو فوق 40 قد يحصلون على تأشيرة عند الوصول. وهذه الجنسية مستثناة من قاعدة التأشيرة عند الوصول.", "en": "Advance visa. Written exception: under 18 or over 40 may get a visa on arrival. This nationality is excluded from the visa-on-arrival rule."}, "لبناني": {"st": "تأشيرة مسبقة", "ar": "تأشيرة مسبقة. استثناءات: من هم تحت 16 أو فوق 50، وأزواج المصريين، والطلاب الدارسون في مصر. ومن حاملي تأشيرة متعددة الدخول سارية ومستخدمة من قبل من أستراليا أو نيوزيلندا أو كندا أو اليابان أو بريطانيا أو أمريكا أو منطقة شنغن، أو تصريح إقامة في إحدى تلك الدول أو في دولة خليجية ساري ستة أشهر على الأقل، يدخل بتأشيرة عند الوصول مع تذكرة عودة.", "en": "Advance visa. Exceptions: under 16 or over 50, spouses of Egyptians, and students studying in Egypt. Holders of a valid, previously used multiple-entry visa from Australia, New Zealand, Canada, Japan, the UK, the US or the Schengen area, or a residence permit in one of those countries or in a GCC state valid at least six months, get a visa on arrival with a return ticket."}, "عراقي": {"st": "تأشيرة مسبقة", "ar": "تأشيرة مسبقة. استثناء مكتوب: من هم تحت 16 أو فوق 60. لا نعرض مسار تأشيرة إلكترونية للعراق حتى يُحسم تعارض بين صفحتين رسميتين. ومن حاملي تأشيرة متعددة الدخول سارية ومستخدمة من قبل من أستراليا أو نيوزيلندا أو كندا أو اليابان أو بريطانيا أو أمريكا أو منطقة شنغن، أو تصريح إقامة في إحدى تلك الدول أو في دولة خليجية ساري ستة أشهر على الأقل، يدخل بتأشيرة عند الوصول مع تذكرة عودة.", "en": "Advance visa. Written exception: under 16 or over 60. We show no e-visa route for Iraq until a conflict between two official pages is settled. Holders of a valid, previously used multiple-entry visa from Australia, New Zealand, Canada, Japan, the UK, the US or the Schengen area, or a residence permit in one of those countries or in a GCC state valid at least six months, get a visa on arrival with a return ticket."}, "مغربي": {"st": "تأشيرة مسبقة", "ar": "تأشيرة مسبقة. استثناءات: من هم تحت 14، والمتزوجون من مواطني دول الخليج بإثبات، وأزواج المصريين. ومن حاملي تأشيرة متعددة الدخول سارية ومستخدمة من قبل من أستراليا أو نيوزيلندا أو كندا أو اليابان أو بريطانيا أو أمريكا أو منطقة شنغن، أو تصريح إقامة في إحدى تلك الدول أو في دولة خليجية ساري ستة أشهر على الأقل، يدخل بتأشيرة عند الوصول مع تذكرة عودة.", "en": "Advance visa. Exceptions: under 14, those married to GCC nationals with proof, and spouses of Egyptians. Holders of a valid, previously used multiple-entry visa from Australia, New Zealand, Canada, Japan, the UK, the US or the Schengen area, or a residence permit in one of those countries or in a GCC state valid at least six months, get a visa on arrival with a return ticket."}, "تونسي": {"st": "تأشيرة مسبقة", "ar": "تأشيرة مسبقة. استثناءات: من هم تحت 14، والمتزوجون من مواطني دول الخليج بإثبات، وأزواج المصريين. ومن حاملي تأشيرة متعددة الدخول سارية ومستخدمة من قبل من أستراليا أو نيوزيلندا أو كندا أو اليابان أو بريطانيا أو أمريكا أو منطقة شنغن، أو تصريح إقامة في إحدى تلك الدول أو في دولة خليجية ساري ستة أشهر على الأقل، يدخل بتأشيرة عند الوصول مع تذكرة عودة.", "en": "Advance visa. Exceptions: under 14, those married to GCC nationals with proof, and spouses of Egyptians. Holders of a valid, previously used multiple-entry visa from Australia, New Zealand, Canada, Japan, the UK, the US or the Schengen area, or a residence permit in one of those countries or in a GCC state valid at least six months, get a visa on arrival with a return ticket."}, "جزائري": {"st": "تأشيرة مسبقة", "ar": "تأشيرة مسبقة. استثناءات: من هم تحت 14، والمتزوجون من مواطني دول الخليج بإثبات، وأزواج المصريين. ومن حاملي تأشيرة متعددة الدخول سارية ومستخدمة من قبل من أستراليا أو نيوزيلندا أو كندا أو اليابان أو بريطانيا أو أمريكا أو منطقة شنغن، أو تصريح إقامة في إحدى تلك الدول أو في دولة خليجية ساري ستة أشهر على الأقل، يدخل بتأشيرة عند الوصول مع تذكرة عودة.", "en": "Advance visa. Exceptions: under 14, those married to GCC nationals with proof, and spouses of Egyptians. Holders of a valid, previously used multiple-entry visa from Australia, New Zealand, Canada, Japan, the UK, the US or the Schengen area, or a residence permit in one of those countries or in a GCC state valid at least six months, get a visa on arrival with a return ticket."}, "بنغلاديش": {"st": "تأشيرة مسبقة", "ar": "تأشيرة مسبقة. استثناء مكتوب: موظفو المنظمات الدولية وأسرهم، وأطقم شركات الطيران والسفن والنقل البري. ومن حاملي تأشيرة متعددة الدخول سارية ومستخدمة من قبل من أستراليا أو نيوزيلندا أو كندا أو اليابان أو بريطانيا أو أمريكا أو منطقة شنغن، أو تصريح إقامة في إحدى تلك الدول أو في دولة خليجية ساري ستة أشهر على الأقل، يدخل بتأشيرة عند الوصول مع تذكرة عودة.", "en": "Advance visa. Written exception: staff of international organisations and their families, and airline, ship and road-transport crews. Holders of a valid, previously used multiple-entry visa from Australia, New Zealand, Canada, Japan, the UK, the US or the Schengen area, or a residence permit in one of those countries or in a GCC state valid at least six months, get a visa on arrival with a return ticket."}};
+    allNats(function (nat) {
+      var e = EG[nat];
+      if (!e) { return; }
+      setRow(nat, 'Egypt', e.st, '', false, e.ar, e.en);
+      moveTo(nat, 'Egypt', 'مصر', 'eg', e.free ? 'free' : 'req');
+    });
+
+  }
+})();
+/* ===== Verified rows, third pass, 10 December 2026: placement into the list that renders,
+   and the visa-holder note on each destination page.
+   The visa list renders the e-visa and ETA buckets only (LIST_PAID_ONLY, owner request
+   2026-12-07), so a row placed in 'req' never appears there. Qatar and the UAE were e-visa
+   rows before the second pass moved them to 'req', which is why they left the list. This pass
+   puts them back in the e-visa bucket, and renders one separate "visa required" section
+   holding only the destinations verified in this round, so the embassy rows are findable
+   without turning the page back into a list of every embassy visa in the catalogue. */
+;(function () {
+  var NATS12 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
+  var REQ_SHOWN = ['Schengen', 'Montenegro', 'Kosovo', 'Saudi Arabia', 'Egypt'];
+  var BUCKETS = ['free', 'voa', 'eta', 'evisa', 'req'];
+
+  function rowOf(nat, en) {
+    var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
+    for (var i = 0; i < rows.length; i++) { if (rows[i].en === en) { return rows[i]; } }
+    return null;
+  }
+  function moveTo(nat, en, ar, cc, to) {
+    var L = (STATS && STATS.lists) ? STATS.lists[nat] : null;
+    if (!L) { return; }
+    BUCKETS.forEach(function (k) {
+      if (Array.isArray(L[k])) { L[k] = L[k].filter(function (x) { return x[0] !== en; }); }
+    });
+    if (!Array.isArray(L[to])) { L[to] = []; }
+    L[to].push([en, ar, cc]);
+    if (STATS.stats && STATS.stats[nat]) {
+      BUCKETS.forEach(function (k) { STATS.stats[nat][k] = (L[k] || []).length; });
+    }
+  }
+  function fixPlacement() {
+    NATS12.forEach(function (nat) {
+      moveTo(nat, 'Qatar', 'قطر', 'qa', nat === 'لبناني' ? 'free' : 'evisa');
+      var q = rowOf(nat, 'Qatar');
+      if (q) { q.st = nat === 'لبناني' ? 'بدون تأشيرة' : 'تأشيرة إلكترونية'; }
+      moveTo(nat, 'United Arab Emirates', 'الإمارات العربية المتحدة', 'ae', 'evisa');
+      var u = rowOf(nat, 'United Arab Emirates');
+      if (u) { u.st = 'تأشيرة إلكترونية'; }
+      moveTo(nat, 'Egypt', 'مصر', 'eg', nat === 'مصري' ? 'free' : 'req');
+    });
+  }
+
+  var _prevBatch = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prevBatch.apply(this, arguments);
+    try { fixPlacement(); } catch (e) { console.error('verified placement 3', e); }
+  };
+
+  /* ---- destination pages: the note on the two e-visa pages that render DETAILS ---- */
+  var QA_AR = "تأشيرة حيا مطلوبة. ومسار التأشيرة مع موافقة إلكترونية (A3) متاح لحاملي تأشيرة أو إقامة سارية من أمريكا أو بريطانيا أو كندا أو شنغن أو أستراليا أو نيوزيلندا، ويجب أن تكون سارية عند إصدار التأشيرة. وللمقيمين في دول الخليج مسار تأشيرة المقيم الخليجي (A2). وشرط حجز فندق عبر Discover Qatar مطلوب لهذه الجنسية قبل السفر، وهو شرط إضافي ولا يعني الحصول على تأشيرة عند الوصول.";
+  var QA_EN = "A Hayya visa is required. The visa with ETA route (A3) is open to holders of a valid US, UK, Canadian, Schengen, Australian or New Zealand visa or residency, and that visa must still be valid when the e-visa is issued. GCC residents have the GCC Resident Visa route (A2). A hotel booking through Discover Qatar is required for this nationality before travel; it is an extra condition and does not mean a visa on arrival.";
+  var AE_AR = "تأشيرة مطلوبة لجميع الجنسيات الاثنتي عشرة على الجواز العادي، ويُقدَّم الطلب إلكترونيًا قبل السفر.";
+  var AE_EN = "A visa is required for all twelve nationalities on an ordinary passport, applied for online before travel.";
+  try {
+    DETAILS['Qatar'] = Object.assign({}, DETAILS['Qatar'] || {}, { cond_ar: QA_AR, cond_en: QA_EN });
+    DETAILS['United Arab Emirates'] = Object.assign({}, DETAILS['United Arab Emirates'] || {}, { cond_ar: AE_AR, cond_en: AE_EN });
+  } catch (e) { console.error('verified page notes 3', e); }
+
+  /* ---- destination page for an embassy visa: show that nationality's own note ---- */
+  var _vDestOrig = vDest;
+  vDest = function (en) {
+    var html = _vDestOrig.apply(this, arguments);
+    try {
+      if (html && (html.indexOf('تُطلب من السفارة') !== -1 || html.indexOf('Applied for at the embassy') !== -1)) {
+        var row = rowOf(state.nat, en);
+        var note = row ? (LANG === 'en' ? (row.noteEn || row.note) : (row.note || row.noteEn)) : '';
+        if (note) { html = html.replace('<div class="note">', '<div class="note">' + esc(note) + '<br><br>'); }
+      }
+    } catch (e) { console.error('verified page note 3', e); }
+    return html;
+  };
+
+  /* ---- the visa list: one extra section for the verified embassy rows ---- */
+  vVisas = function () {
+    const raw = state.q.trim();
+    const q = raw.toLowerCase();
+    const lists = STATS?.lists?.[state.nat] || {};
+    const online = new Set(destList().map(d => d.en));
+    const rowsOf = k => (k === 'evisa'
+      ? [...(lists.evisa || []).map(r => ({ r, k: 'evisa' })), ...(lists.eta || []).map(r => ({ r, k: 'eta' }))]
+      : (lists[k] || []).map(r => ({ r, k })));
+    const rowsIn = k => { const all = rowsOf(k); return k === 'req' ? all.filter(x => REQ_SHOWN.indexOf(x.r[0]) !== -1) : all; };
+    const groups = LIST_CATS.concat(['req']).map(k => ({ k, rows: rowsIn(k).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
+    const total = groups.reduce((n, g) => n + g.rows.length, 0);
+    return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
+  <div class="screen">${natChips()}
+    <div class="search">${I.search}<input id="q" placeholder="ابحث عن دولة" value="${esc(state.q)}" autocomplete="off"></div>
+    ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
+    ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
+      <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
+      <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>${g.k === 'req' ? `<div class="small" style="margin:2px 2px 6px;line-height:1.65">${LANG === 'en' ? 'These visas are applied for at the embassy or the visa centre. No fixed price, and we confirm the papers and the price before anything is paid.' : 'هذه التأشيرات تُطلب من السفارة أو مركز التأشيرات. الرسوم الرسمية تختلف بحسب الجنسية، ونؤكد المستندات والسعر قبل أي دفع.'}</div>` : ''}`).join('')}
+    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
+  </div>${nav('visas')}`;
+  };
+})();
+/* ===== Verified rows, fourth pass, 10 December 2026: the destination page for an embassy visa.
+   vDest sends every destination in the 'req' bucket back to the visa list, so an embassy visa
+   never had a page of its own and the per-nationality note had nowhere to show. This pass gives
+   the verified embassy destinations a real page: the flag, the heading, the note for the chosen
+   nationality, and a way to ask about it. */
+;(function () {
+  var EMBASSY = ['Schengen', 'Montenegro', 'Kosovo', 'Saudi Arabia', 'Egypt'];
+
+  function rowOf2(nat, en) {
+    var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
+    for (var i = 0; i < rows.length; i++) { if (rows[i].en === en) { return rows[i]; } }
+    return null;
+  }
+
+  var _vDest3 = vDest;
+  vDest = function (en) {
+    var html = _vDest3.apply(this, arguments);
+    try {
+      if (EMBASSY.indexOf(en) !== -1 && typeof html === 'string' && html.indexOf('ابحث عن دولة') !== -1) {
+        var info = (CAT && CAT.dests && CAT.dests[en]) || { ar: en, cc: '' };
+        var row = rowOf2(state.nat, en);
+        var note = row ? (LANG === 'en' ? (row.noteEn || row.note) : (row.note || row.noteEn)) : '';
+        var title = LANG === 'en' ? ('Visa for ' + en) : ('تأشيرة ' + info.ar);
+        html = topbar(title, LANG === 'en' ? 'Requirements by nationality' : 'المتطلبات حسب الجنسية') + `
+  <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(info.cc)}<h2>${esc(title)}</h2></div>
+    <div class="pricebox"><span>${LANG === 'en' ? 'Applied for at the embassy' : 'تُطلب من السفارة'}</span><b>${LANG === 'en' ? 'No fixed price' : 'بدون سعر ثابت'}</b></div>
+    ${note ? `<div class="note">${esc(note)}</div>` : ''}</div>
+  <div class="card"><div class="small">${LANG === 'en' ? 'This visa is applied for at the embassy or the visa centre before travel. We check your requirements and confirm the papers and the fee before anything is paid.' : 'تُطلب هذه التأشيرة من السفارة أو مركز التأشيرات قبل السفر. نراجع متطلباتك، ونؤكد لك المستندات والرسوم قبل أي دفع.'}</div></div>
+  <a class="bigbtn" href="#/support">${LANG === 'en' ? 'Ask about this visa' : 'اسأل عن هذه التأشيرة'}</a>
+  <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'The embassy and the airline confirm the conditions at travel time.' : 'الشروط تُؤكدها السفارة وشركة الطيران وقت السفر.'}</div>
+  </div>${nav('visas')}`;
+      }
+    } catch (e) { console.error('verified page 4', e); }
+    return html;
+  };
+})();
+/* ===== Verified prices, 10 December 2026: Madagascar, Cambodia, Azerbaijan =====
+   Owner's answers: Madagascar a single 91 price instead of a range, Cambodia an e-visa at 86 for
+   Egyptians instead of a visa on arrival, Azerbaijan at 70. Each total is the official fee plus
+   our 50: Madagascar 41 for a 16-30 day e-visa, Cambodia 36 for the official e-visa, Azerbaijan
+   20 single-entry state fee, which the ministry's own fee table lists for Egypt. */
+;(function () {
+  var NATS12 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
+  var REQ6 = ['Schengen', 'Montenegro', 'Kosovo', 'Saudi Arabia', 'Egypt', 'Azerbaijan'];
+  var BUCKETS = ['free', 'voa', 'eta', 'evisa', 'req'];
+
+  function rowOf(nat, en) {
+    var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
+    for (var i = 0; i < rows.length; i++) { if (rows[i].en === en) { return rows[i]; } }
+    return null;
+  }
+  function moveTo(nat, en, ar, cc, to) {
+    var L = (STATS && STATS.lists) ? STATS.lists[nat] : null;
+    if (!L) { return; }
+    BUCKETS.forEach(function (k) {
+      if (Array.isArray(L[k])) { L[k] = L[k].filter(function (x) { return x[0] !== en; }); }
+    });
+    if (!Array.isArray(L[to])) { L[to] = []; }
+    L[to].push([en, ar, cc]);
+    if (STATS.stats && STATS.stats[nat]) {
+      BUCKETS.forEach(function (k) { STATS.stats[nat][k] = (L[k] || []).length; });
+    }
+  }
+  function fixPrices() {
+    FEES.Madagascar = {
+      usd: 41, total: 91,
+      src: 'https://evisamada-mg.com/en/info/about',
+      note: 'رسوم التأشيرة الإلكترونية الرسمية 41 دولارًا لتأشيرة 16-30 يومًا، وهي المدة التي نقدمها.',
+      checked: '2026-12-10'
+    };
+    FEES.Cambodia = Object.assign({}, FEES.Cambodia || {}, {
+      usd: 36, total: 86,
+      src: 'https://recvn.mfaic.gov.kh/ConsularServices',
+      note: 'رسوم التأشيرة الإلكترونية الرسمية 36 دولارًا (30 دولارًا رسم التأشيرة و6 دولارات خدمة المنصة) عبر وزارة الخارجية الكمبودية.',
+      checked: '2026-12-10'
+    });
+    FEES.Azerbaijan = Object.assign({}, FEES.Azerbaijan || {}, {
+      usd: 20, total: 70,
+      src: 'https://mfa.gov.az/en/category/visa/state-fee',
+      note: 'رسوم الدولة الرسمية لتأشيرة الدخول الواحد 20 دولارًا لجنسية مصر، وهي غير مستردة حسب وزارة خارجية أذربيجان. التأشيرة تُطلب من السفارة.',
+      checked: '2026-12-10'
+    });
+    NATS12.forEach(function (nat) {
+      moveTo(nat, 'Madagascar', 'مدغشقر', 'mg', 'evisa');
+      var m = rowOf(nat, 'Madagascar');
+      if (m) { m.st = 'تأشيرة إلكترونية'; }
+    });
+    moveTo('مصري', 'Cambodia', 'كمبوديا', 'kh', 'evisa');
+    var c = rowOf('مصري', 'Cambodia');
+    if (c) { c.st = 'تأشيرة إلكترونية'; }
+  }
+
+  var _prevBatch5 = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prevBatch5.apply(this, arguments);
+    try { fixPrices(); } catch (e) { console.error('verified prices', e); }
+  };
+
+  /* ---- destination page: an embassy visa that now has a known price ---- */
+  var _vDest5 = vDest;
+  vDest = function (en) {
+    var html = _vDest5.apply(this, arguments);
+    try {
+      if (REQ6.indexOf(en) !== -1 && typeof html === 'string' && html.indexOf('ابحث عن دولة') !== -1) {
+        var info = (CAT && CAT.dests && CAT.dests[en]) || { ar: en, cc: '' };
+        var row = rowOf(state.nat, en);
+        var note = row ? (LANG === 'en' ? (row.noteEn || row.note) : (row.note || row.noteEn)) : '';
+        var pr = priceStr(en);
+        var title = LANG === 'en' ? ('Visa for ' + en) : ('تأشيرة ' + info.ar);
+        html = topbar(title, LANG === 'en' ? 'Requirements by nationality' : 'المتطلبات حسب الجنسية') + `
+  <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(info.cc)}<h2>${esc(title)}</h2></div>
+    <div class="pricebox"><span>${pr ? (LANG === 'en' ? 'All fees included' : 'شامل كل الرسوم') : (LANG === 'en' ? 'Applied for at the embassy' : 'تُطلب من السفارة')}</span><b>${pr ? esc(pr) : (LANG === 'en' ? 'No fixed price' : 'بدون سعر ثابت')}</b></div>
+    ${note ? `<div class="note">${esc(note)}</div>` : ''}</div>
+  <div class="card"><div class="small">${LANG === 'en' ? 'This visa is applied for at the embassy or the visa centre before travel. We check your requirements and confirm the papers and the fee before anything is paid.' : 'تُطلب هذه التأشيرة من السفارة أو مركز التأشيرات قبل السفر. نراجع متطلباتك، ونؤكد لك المستندات والرسوم قبل أي دفع.'}</div></div>
+  <a class="bigbtn" href="#/support">${LANG === 'en' ? 'Ask about this visa' : 'اسأل عن هذه التأشيرة'}</a>
+  <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'The embassy and the airline confirm the conditions at travel time.' : 'الشروط تُؤكدها السفارة وشركة الطيران وقت السفر.'}</div>
+  </div>${nav('visas')}`;
+      }
+    } catch (e) { console.error('verified page 5', e); }
+    return html;
+  };
+
+  /* ---- the visa list: the embassy section now carries the sixth destination ---- */
+  vVisas = function () {
+    const raw = state.q.trim();
+    const q = raw.toLowerCase();
+    const lists = STATS?.lists?.[state.nat] || {};
+    const online = new Set(destList().map(d => d.en));
+    const rowsOf = k => (k === 'evisa'
+      ? [...(lists.evisa || []).map(r => ({ r, k: 'evisa' })), ...(lists.eta || []).map(r => ({ r, k: 'eta' }))]
+      : (lists[k] || []).map(r => ({ r, k })));
+    const rowsIn = k => { const all = rowsOf(k); return k === 'req' ? all.filter(x => REQ6.indexOf(x.r[0]) !== -1) : all; };
+    const groups = LIST_CATS.concat(['req']).map(k => ({ k, rows: rowsIn(k).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
+    const total = groups.reduce((n, g) => n + g.rows.length, 0);
+    return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
+  <div class="screen">${natChips()}
+    <div class="search">${I.search}<input id="q" placeholder="ابحث عن دولة" value="${esc(state.q)}" autocomplete="off"></div>
+    ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
+    ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
+      <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
+      <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>${g.k === 'req' ? `<div class="small" style="margin:2px 2px 6px;line-height:1.65">${LANG === 'en' ? 'These visas are applied for at the embassy or the visa centre. No fixed price, and we confirm the papers and the price before anything is paid.' : 'هذه التأشيرات تُطلب من السفارة أو مركز التأشيرات. الرسوم الرسمية تختلف بحسب الجنسية، ونؤكد المستندات والسعر قبل أي دفع.'}</div>` : ''}`).join('')}
+    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
+  </div>${nav('visas')}`;
+  };
+})();
+
+/* ===== Madagascar two prices + Cambodia fee note, 10 December 2026 =====
+   Owner (via main): 91 for a stay of up to 30 days and 159 for 90 days, both on the card, each
+   line with the stay it belongs to. 91 = official 41 + our 50. 159 = official 109 + our 50.
+   Cambodia: the fee note must read 36 (30 visa + 6 platform fee), matching the 86 total. */
+;(function () {
+  var NATS12 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
+  var _prev7 = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prev7.apply(this, arguments);
+    try {
+      FEES.Madagascar = {
+        usd: 41, total: 91, def: '30',
+        tiers: [
+          { k: '30', ar: 'حتى 30 يومًا', en: 'up to 30 days', usd: 41 },
+          { k: '90', ar: 'حتى 90 يومًا', en: 'up to 90 days', usd: 109 }
+        ],
+        src: 'https://evisamada-mg.com/en/info/about',
+        note: 'الرسم الرسمي 41 دولارًا لتأشيرة حتى 30 يومًا، و109 دولارات لتأشيرة حتى 90 يومًا. سعرنا 91 دولارًا و159 دولارًا على الترتيب، شاملًا كل الرسوم.',
+        checked: '2026-12-10'
+      };
+      NATS12.forEach(function (nat) {
+        var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].en === 'Madagascar') {
+            rows[i].st = 'تأشيرة إلكترونية';
+            rows[i].stay = 'حتى 30 يومًا بـ 91 دولارًا، أو 90 يومًا بـ 159 دولارًا';
+            rows[i].stay_en = 'up to 30 days for $91, or 90 days for $159';
+            rows[i].cond = false;
+          }
+        }
+      });
+      FEES.Cambodia = Object.assign({}, FEES.Cambodia || {}, {
+        usd: 36, total: 86,
+        src: 'https://recvn.mfaic.gov.kh/ConsularServices',
+        note: 'رسوم التأشيرة الإلكترونية الرسمية 36 دولارًا (30 دولارًا رسم التأشيرة و6 دولارات خدمة المنصة) عبر وزارة الخارجية الكمبودية.',
+        checked: '2026-12-10'
+      });
+    } catch (e) { console.error('prices 7', e); }
+  };
+})();
+
+/* ===== Albania itemised price card, 10 December 2026 =====
+   Owner's documented offer, as the parent set it: invitation USD 50 + application service USD 30
+   (= the USD 80 the visa list already shows), then the government embassy fee on top, which
+   varies by nationality and is non-refundable. The hand-set all-in totals for the three
+   nationalities that have them (117.11, 77.06, 80) are shown unchanged as one number. */
+;(function () {
+  function alLine(l, v, strong) {
+    return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0' +
+      (strong ? ';border-top:1px solid #E6EAF5;margin-top:4px;font-weight:700' : '') + '"><span>' + l + '</span><b>' + v + '</b></div>';
+  }
+  var _vDest8 = vDest;
+  vDest = function (en) {
+    var html = _vDest8.apply(this, arguments);
+    try {
+      if (en !== 'Albania' || typeof html !== 'string') return html;
+      var allIn = retailNatOf('Albania');
+      if (allIn == null) allIn = 80;
+      var nat = (typeof natLabel === 'function') ? natLabel(state.nat) : state.nat;
+      var card;
+      if (LANG === 'en') {
+        card = '<div class="card" style="border:1.5px solid #0B4F3F;background:#fff;margin-top:10px">' +
+          '<div class="sec-title" style="margin-top:0">Price breakdown</div>' +
+          alLine('Albania tourist invitation', '$50') +
+          alLine('E-visa application service', '$30') +
+          alLine('Our services, total', '$80', true) +
+          '<div class="small" style="margin-top:8px">The embassy fee is a government fee paid separately. It varies by nationality: EUR 35 for Egyptian nationals and EUR 20 to 80 for the other nationalities, and it is non-refundable.</div>' +
+          '<div style="margin-top:10px;background:#F6F0E1;border:1px solid #C9A961;border-radius:10px;padding:10px">' +
+          '<div class="small" style="font-weight:700;color:#0A3D31">Your total as ' + nat + ': $' + allIn + '</div>' +
+          '<div class="small">One figure covering our services, with the government embassy fee paid separately. We confirm it before anything is paid.</div></div></div>';
+      } else {
+        card = '<div class="card" style="border:1.5px solid #0B4F3F;background:#fff;margin-top:10px">' +
+          '<div class="sec-title" style="margin-top:0">تفاصيل السعر</div>' +
+          alLine('دعوة ألبانيا السياحية', '$50') +
+          alLine('خدمة تقديم طلب التأشيرة الإلكترونية', '$30') +
+          alLine('إجمالي خدماتنا', '$80', true) +
+          '<div class="small" style="margin-top:8px">رسم السفارة حكومي ويُدفع على حدة، ويختلف بحسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو للجنسيات الأخرى، وهو غير مسترد.</div>' +
+          '<div style="margin-top:10px;background:#F6F0E1;border:1px solid #C9A961;border-radius:10px;padding:10px">' +
+          '<div class="small" style="font-weight:700;color:#0A3D31">الإجمالي لجنسيتك (' + nat + '): $' + allIn + '</div>' +
+          '<div class="small">رقم واحد يشمل خدماتنا كاملة، ورسم السفارة الحكومي يُدفع على حدة. نؤكد المبلغ قبل أي دفع.</div></div></div>';
+      }
+      var replaced = html.replace(/<div class="price-pending">[^<]*<\/div>/, card);
+      if (replaced === html) {
+        var box = '<div class="pricebox"><span>شامل كل الرسوم</span><b>$' + allIn + '</b></div>';
+        replaced = html.replace(/<div class="pricebox">[\s\S]*?<\/div>/, box + card);
+      }
+      return replaced;
+    } catch (e) { console.error('albania card', e); return html; }
+  };
+})();
+
+/* ===== Albania: the headline must not claim the embassy fee is included, 10 December 2026 ===== */
+;(function () {
+  var _vDest9 = vDest;
+  vDest = function (en) {
+    var html = _vDest9.apply(this, arguments);
+    try {
+      if (en === 'Albania' && typeof html === 'string') {
+        html = html.replace('<span>شامل كل الرسوم</span>', '<span>إجمالي خدماتنا</span>');
+        html = html.replace('<span>All fees included</span>', '<span>Our services total</span>');
+      }
+    } catch (e) { console.error('albania label', e); }
+    return html;
+  };
+})();
+
+/* ===== Albania card: the app's .card sets white text, so the itemised rows need their own colour ===== */
+;(function () {
+  var _vDest10 = vDest;
+  vDest = function (en) {
+    var html = _vDest10.apply(this, arguments);
+    try {
+      if (en === 'Albania' && typeof html === 'string') {
+        html = html.split('background:#fff;margin-top:10px').join('background:#fff;color:#12255C;margin-top:10px');
+        html = html.split('border-radius:10px;padding:10px').join('border-radius:10px;padding:10px;color:#0A3D31');
+      }
+    } catch (e) { console.error('albania colour', e); }
+    return html;
+  };
+})();
+
+/* ===== Madagascar corrected against the portal's own bands, 10 December 2026 =====
+   evisamada-mg.com: 16-30 days 41 USD, 31-60 days 47 USD; any traveller may apply online for a
+   stay of less than 60 days; a longer stay is extended in Madagascar's Immigration office, which
+   we do not sell. So two lines only: 91 for up to 30 days and 97 for 31 to 60 days, no 90-day
+   option and no 109 or 159 figure anywhere. */
+;(function () {
+  var NATS12 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
+  var _prev11 = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prev11.apply(this, arguments);
+    try {
+      FEES.Madagascar = {
+        usd: 41, total: 91, def: '30',
+        tiers: [
+          { k: '30', ar: 'حتى 30 يومًا', en: 'up to 30 days', usd: 41 },
+          { k: '60', ar: 'من 31 إلى 60 يومًا', en: '31 to 60 days', usd: 47 }
+        ],
+        src: 'https://evisamada-mg.com/en/info/about',
+        note: 'الرسم الرسمي 41 دولارًا لإقامة حتى 30 يومًا، و47 دولارًا لإقامة من 31 إلى 60 يومًا. تأشيرة سياحية إلكترونية بدخول واحد، تُصدر خلال 72 ساعة من التحقق، وأي إقامة تتجاوز 60 يومًا تُمدد داخل مدغشقر ولا نبيعها.',
+        checked: '2026-12-10'
+      };
+      NATS12.forEach(function (nat) {
+        var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].en === 'Madagascar') {
+            rows[i].st = 'تأشيرة إلكترونية';
+            rows[i].stay = 'حتى 30 يومًا بـ 91 دولارًا، أو من 31 إلى 60 يومًا بـ 97 دولارًا';
+            rows[i].stay_en = 'up to 30 days for $91, or 31 to 60 days for $97';
+            rows[i].cond = false;
+          }
+        }
+      });
+    } catch (e) { console.error('madagascar bands', e); }
+  };
+})();
+
+/* ===== Trinidad and Montserrat wording, 10 December 2026 =====
+   Both claims were checked against the destinations' own pages before touching them.
+   Trinidad (homelandsecurity.gov.tt, eVisa page): the only fee published is "Multiple Entry Visa
+   800TTD", so the price we show is the multiple-entry eVisa fee and the card must say so.
+   Montserrat (immigration.ms/tourists/guide and /faqs): a combined application and processing fee
+   of US$50, an eVisa valid for travel for one year, usable for multiple entries, and most
+   applications processed within 24 hours. Our 100 is 50 plus our 50, unchanged. */
+;(function () {
+  var _prev12 = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prev12.apply(this, arguments);
+    try {
+      var tt = DETAILS['Trinidad and Tobago'];
+      if (tt) {
+        var addAr = ' الرسم المعروض هو رسم تأشيرة الدخول المتعدد الإلكترونية (800 دولار ترينيداد وتوباغو)، وهي فئة التأشيرة الإلكترونية الوحيدة المنشورة على بوابة الهجرة.';
+        var addEn = ' The fee shown is the multiple-entry eVisa fee (TTD 800), the only eVisa category published by the Immigration Division.';
+        if (tt.note && tt.note.indexOf('فئة التأشيرة الإلكترونية الوحيدة') < 0) tt.note = tt.note + addAr;
+        if (tt.noteEn && tt.noteEn.indexOf('the only eVisa category') < 0) tt.noteEn = tt.noteEn + addEn;
+      }
+      var ms = DETAILS['Montserrat'];
+      if (ms) {
+        ms.note = 'تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة، وتكون صالحة للسفر لمدة سنة من تاريخ الإصدار ويمكن استخدامها لدخول متعدد خلالها. الرسم الرسمي 50 دولارًا أمريكيًا شاملًا رسم التقديم والمعالجة، وتُعالَج معظم الطلبات خلال 24 ساعة. قد تطلب الجهة المختصة مستندات إضافية عبر البريد الإلكتروني عند الحاجة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.';
+        ms.noteEn = 'An e-visa applied for before travel, with the visa sent to your email after approval. It is valid for travel for one year from issue and can be used for multiple entries during that year. The official fee is US$50, covering the application and processing fee, and most applications are processed within 24 hours. The authority may ask for extra documents by email if needed. Ours: submitting the application and following it up. Yours: the documents listed below.';
+      }
+    } catch (e) { console.error('tt ms wording', e); }
+  };
+})();
+
+/* ===== Trinidad and Montserrat card notes, 10 December 2026 (rows, not DETAILS) =====
+   The destination card prints the row note, and DETAILS for these two carries no note at all,
+   so the wording has to land on the catalog rows. Trinidad: name the product the price belongs
+   to (the multiple-entry eVisa at TTD 800, the only category the Immigration Division publishes).
+   Montserrat: multiple entries, one year, US$50 official fee, most applications within 24 hours. */
+;(function () {
+  var NATS13 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
+  var TT_AR = ' الرسم المعروض هو رسم تأشيرة الدخول المتعدد الإلكترونية (800 دولار ترينيداد وتوباغو)، وهي فئة التأشيرة الإلكترونية الوحيدة المنشورة على بوابة الهجرة.';
+  var TT_EN = ' The fee shown is the multiple-entry eVisa fee (TTD 800), the only eVisa category published by the Immigration Division.';
+  var MS_AR = 'تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة، وتكون صالحة للسفر لمدة سنة من تاريخ الإصدار ويمكن استخدامها لدخول متعدد خلالها. الرسم الرسمي 50 دولارًا أمريكيًا شاملًا رسم التقديم والمعالجة، وتُعالَج معظم الطلبات خلال 24 ساعة. قد تطلب الجهة المختصة مستندات إضافية عبر البريد الإلكتروني عند الحاجة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.';
+  var MS_EN = 'An e-visa applied for before travel, with the visa sent to your email after approval. It is valid for travel for one year from issue and can be used for multiple entries during that year. The official fee is US$50, covering the application and processing fee, and most applications are processed within 24 hours. The authority may ask for extra documents by email if needed. Ours: submitting the application and following it up. Yours: the documents listed below.';
+  var _prev13 = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prev13.apply(this, arguments);
+    try {
+      NATS13.forEach(function (nat) {
+        var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          if (r.en === 'Trinidad and Tobago') {
+            if (r.note && r.note.indexOf('فئة التأشيرة الإلكترونية الوحيدة') < 0) r.note = r.note + TT_AR;
+            if (r.noteEn && r.noteEn.indexOf('the only eVisa category') < 0) r.noteEn = r.noteEn + TT_EN;
+          }
+          if (r.en === 'Montserrat') { r.note = MS_AR; r.noteEn = MS_EN; }
+        }
+      });
+    } catch (e) { console.error('tt ms rows', e); }
+  };
+})();
+
+/* ===== Trinidad and Montserrat: row notes rewritten, 10 December 2026 =====
+   The destination page prints the catalog row note (rowOf(nat, en).note), so the wording lives on
+   the row, not in DETAILS. Trinidad: the 14-working-day line is gone, because the Immigration
+   Division publishes no processing time; what stays is the product the price belongs to, the
+   multiple-entry eVisa at TTD 800, the only eVisa category they publish. Montserrat: multiple
+   entries, one year, official US$50, most applications within 24 hours. */
+;(function () {
+  var NATS14 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
+  var TT_AR = 'تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة. الرسم المعروض هو رسم تأشيرة الدخول المتعدد الإلكترونية (800 دولار ترينيداد وتوباغو)، وهي فئة التأشيرة الإلكترونية الوحيدة المنشورة على بوابة الهجرة. تُشترط جواز سفر ساري ستة أشهر على الأقل من تاريخ الوصول، وصورة شخصية رقمية بخلفية بيضاء، وإثبات قدرة مالية، وتعريف راتب أو خطاب من جهة العمل لا يزيد عمره على ثلاثة أشهر. مدة الإقامة تُحدَّد في الموافقة، والقرار النهائي للدخول لدى ضابط الهجرة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.';
+  var TT_EN = 'A multiple-entry eVisa applied for before travel, with the visa sent to your email after approval. The fee shown is the multiple-entry eVisa fee (TTD 800), the only eVisa category published by the Immigration Division. A passport valid for at least six months from arrival, a digital photo on a white background, proof of funds and an employment letter no older than three months are required. The stay is set in the approval, and entry is decided by the immigration officer. Ours: submitting the application and following it up. Yours: the documents listed below.';
+  var MS_AR = 'تأشيرة إلكترونية متعددة الدخول تُقدَّم قبل السفر، ويُرسَل التأشير إلى بريدك الإلكتروني بعد الموافقة، وتكون صالحة للسفر لمدة سنة من تاريخ الإصدار ويمكن استخدامها لدخول متعدد خلالها. الرسم الرسمي 50 دولارًا أمريكيًا شاملًا رسم التقديم والمعالجة، وتُعالَج معظم الطلبات خلال 24 ساعة. قد تطلب الجهة المختصة مستندات إضافية عبر البريد الإلكتروني عند الحاجة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.';
+  var MS_EN = 'A multiple-entry e-visa applied for before travel, with the visa sent to your email after approval. It is valid for travel for one year from issue and can be used for multiple entries during that year. The official fee is US$50, covering the application and processing fee, and most applications are processed within 24 hours. The authority may ask for extra documents by email if needed. Ours: submitting the application and following it up. Yours: the documents listed below.';
+  var _prev14 = applyEvisaBatch2;
+  applyEvisaBatch2 = function () {
+    _prev14.apply(this, arguments);
+    try {
+      NATS14.forEach(function (nat) {
+        var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          if (r.en === 'Trinidad and Tobago') { r.note = TT_AR; r.noteEn = TT_EN; }
+          if (r.en === 'Montserrat') { r.note = MS_AR; r.noteEn = MS_EN; }
+        }
+      });
+      if (DETAILS['Trinidad and Tobago']) {
+        DETAILS['Trinidad and Tobago'].time = 'يُرسَل التأشير بالبريد الإلكتروني بعد الموافقة، ولا تنشر إدارة الهجرة مدة معالجة محددة';
+      }
+      if (DETAILS['Montserrat']) {
+        DETAILS['Montserrat'].time = 'تُعالَج معظم الطلبات خلال 24 ساعة، ويُرسَل التأشير بالبريد الإلكتروني بعد الموافقة';
+      }
+    } catch (e) { console.error('tt ms rows 14', e); }
+  };
+})();
+
+/* ===== EGP under every dollar price, 11 December 2026 =====
+   Owner's request: under each price shown in dollars, show the Egyptian pound equivalent on the
+   line below it, in the same card and the same type scale, changing nothing else in the layout.
+   The rate is NOT baked in here: it lives in fx.json (one value, one place to update), which is
+   the USD selling rate published by CIB. Every EGP line and the rate note carry the date the
+   rate was taken, so a stale figure cannot be read as today's. */
+;(function () {
+  var FX = { usdEgp: 54.29, asOf: '2026-12-11', source: 'CIB' };
+  var USD = /\$\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
+  var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B4F3F;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
+    + '[data-egp-old]{display:none!important}'
+    + '#app{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}'
+    + 'body:has(#gm-a2hs) #app{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}'
+    + '.egpnote{margin:10px 2px 4px;font-size:10.5px;font-weight:600;color:#6B7F76;text-align:center;line-height:1.6}';
+  function injectStyle() {
+    if (document.querySelector('style[data-egp]')) return;
+    var st = document.createElement('style');
+    st.setAttribute('data-egp', '1');
+    st.textContent = STYLE;
+    document.head.appendChild(st);
+  }
+  function fmtEgp(usd) {
+    return Math.round(usd * FX.usdEgp).toLocaleString('en-US');
+  }
+  function label(list) {
+    if (LANG === 'en') {
+      return list.length > 1 ? ('≈ EGP ' + fmtEgp(list[0]) + ' - ' + fmtEgp(list[list.length - 1]))
+                             : ('≈ EGP ' + fmtEgp(list[0]));
+    }
+    return list.length > 1 ? ('≈ ' + fmtEgp(list[0]) + ' إلى ' + fmtEgp(list[list.length - 1]) + ' جنيه')
+                           : ('≈ ' + fmtEgp(list[0]) + ' جنيه');
+  }
+  function noteText() {
+    var d = FX.asOf.split('-');
+    var monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var mi = parseInt(d[1], 10) - 1;
+    if (LANG === 'en') {
+      return 'EGP prices use the USD selling rate of ' + FX.source + ': 1 USD = ' + FX.usdEgp + ' EGP (' + parseInt(d[2], 10) + ' ' + monthsEn[mi] + ' ' + d[0] + ')';
+    }
+    return 'أسعار الجنيه محسوبة بسعر بيع الدولار لدى ' + (FX.source === 'CIB' ? 'بنك CIB' : FX.source) + ': 1 دولار = ' + FX.usdEgp + ' جنيه (' + parseInt(d[2], 10) + ' ' + monthsAr[mi] + ' ' + d[0] + ')';
+  }
+  /* Every number a client reads is shown in Western digits, whatever the source string used. */
+  function westDigits(t) {
+    return t.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (c) {
+      var k = c.charCodeAt(0);
+      return String(k >= 0x06F0 ? k - 0x06F0 : k - 0x0660);
+    });
+  }
+  function normaliseDigits() {
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var n, changed = 0;
+    while ((n = walker.nextNode())) {
+      var p = n.parentElement;
+      if (!p) continue;
+      var tag = p.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'INPUT' || tag === 'TEXTAREA') continue;
+      var v = n.nodeValue;
+      if (!v || !/[\u0660-\u0669\u06F0-\u06F9]/.test(v)) continue;
+      var w = westDigits(v);
+      if (w !== v) { n.nodeValue = w; changed++; }
+    }
+    return changed;
+  }
+  function run() {
+    var root = document.getElementById('app');
+    if (!root) return;
+    injectStyle();
+    normaliseDigits();
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var hits = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent) continue;
+      var tag = parent.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'OPTION' || tag === 'INPUT' || tag === 'TEXTAREA') continue;
+      if (parent.getAttribute('data-egp') === '1' || parent.closest('[data-egp="1"]')) continue;
+      var txt = node.nodeValue || '';
+      if (txt.indexOf('$') < 0) continue;
+      var list = [], m;
+      USD.lastIndex = 0;
+      while ((m = USD.exec(txt))) {
+        var v = parseFloat(m[1].replace(/,/g, ''));
+        if (v > 0 && isFinite(v)) list.push(v);
+      }
+      if (!list.length) continue;
+      hits.push([parent, list]);
+    }
+    hits.forEach(function (h) {
+      var parent = h[0];
+      var span = document.createElement('span');
+      span.className = 'egpunder';
+      span.textContent = label(h[1]);
+      parent.appendChild(document.createElement('br'));
+      parent.appendChild(span);
+      parent.setAttribute('data-egp', '1');
+    });
+    if (hits.length && !root.querySelector('.egpnote')) {
+      var holder = root.querySelector('.screen') || root;
+      var note = document.createElement('div');
+      note.className = 'egpnote';
+      note.textContent = noteText();
+      holder.appendChild(note);
+    }
+  }
+  var timer = 0;
+  function schedule() { clearTimeout(timer); timer = setTimeout(run, 90); }
+  injectStyle();
+  (typeof normaliseDigits === 'function' ? normaliseDigits() : 0);
+  run();
+  document.addEventListener('hashchange', schedule);
+  if (window.MutationObserver) new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true });
+  try {
+    fetch('fx.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.usdEgp) { FX = { usdEgp: Number(d.usdEgp), asOf: d.asOf || FX.asOf, source: d.source || FX.source }; schedule(); }
+    }).catch(function () {});
+  } catch (e) { console.error('fx load', e); }
+})();
+
+/* ===== EGP under every price, 11 December 2026 =====
+   Owner's request: under each price shown in dollars (and in euros), show the Egyptian pound
+   equivalent on the line below it, in the same card and the same type scale, changing nothing
+   else in the layout. The rate is NOT baked in here: it lives in fx.json (one value, one place
+   to update), taken from the USD/EUR selling rate published by CIB. Every EGP line and the rate
+   note carry the date the rate was taken, so a stale figure cannot be read as today's.
+   The older "in your country's currency" approximation line is removed: it is the same figure
+   this line now gives, and two different EGP numbers on one card invite doubt. */
+;(function () {
+  var FX = { usdEgp: 54.29, eurEgp: 59.1707, asOf: '2026-12-11', source: 'CIB' };
+  var USD = /\$\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
+  var EUR1 = /€\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
+  var EUR2 = /([0-9][0-9,]*(?:\.[0-9]+)?)\s?EUR\b/g;
+  var EGP = /([0-9][0-9,]{2,})\s*جنيه/g;
+  var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B4F3F;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
+    + '.egpnote{margin:10px 2px 4px;font-size:10.5px;font-weight:600;color:#6B7F76;text-align:center;line-height:1.6}';
+  function injectStyle() {
+    if (document.querySelector('style[data-egp]')) return;
+    var st = document.createElement('style');
+    st.setAttribute('data-egp', '1');
+    st.textContent = STYLE;
+    document.head.appendChild(st);
+  }
+  function fmtEgp(v, rate) {
+    return Math.round(v * rate).toLocaleString('en-US');
+  }
+  function range(vals, rate) {
+    if (vals.length > 1) {
+      return LANG === 'en'
+        ? ('= EGP ' + fmtEgp(vals[0], rate) + ' - ' + fmtEgp(vals[vals.length - 1], rate))
+        : ('ما يعادل ' + fmtEgp(vals[0], rate) + ' إلى ' + fmtEgp(vals[vals.length - 1], rate) + ' جنيه');
+    }
+    return LANG === 'en' ? ('= EGP ' + fmtEgp(vals[0], rate)) : ('ما يعادل ' + fmtEgp(vals[0], rate) + ' جنيه');
+  }
+  function noteText() {
+    var d = FX.asOf.split('-');
+    var monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var mi = parseInt(d[1], 10) - 1;
+    var bank = FX.source === 'CIB' ? 'بنك CIB' : FX.source;
+    if (LANG === 'en') {
+      return 'EGP prices use the ' + FX.source + ' selling rate: 1 USD = ' + FX.usdEgp + ' EGP, 1 EUR = ' + FX.eurEgp + ' EGP (' + parseInt(d[2], 10) + ' ' + monthsEn[mi] + ' ' + d[0] + ')';
+    }
+    return 'أسعار الجنيه محسوبة بسعر بيع ' + bank + ': الدولار = ' + FX.usdEgp + ' جنيه، اليورو = ' + FX.eurEgp + ' جنيه (' + parseInt(d[2], 10) + ' ' + monthsAr[mi] + ' ' + d[0] + ')';
+  }
+  function pick(re, txt) {
+    var out = [], m;
+    re.lastIndex = 0;
+    while ((m = re.exec(txt))) {
+      var v = parseFloat(m[1].replace(/,/g, ''));
+      if (v > 0 && isFinite(v)) out.push(v);
+    }
+    return out;
+  }
+  function run() {
+    var root = document.getElementById('app');
+    if (!root) return;
+    injectStyle();
+    (typeof normaliseDigits === 'function' ? normaliseDigits() : 0);
+    /* the old free-market approximation line is superseded by the bank-rate line */
+    var old = root.querySelectorAll('.fxn, .muted');
+    for (var oi = 0; oi < old.length; oi++) {
+      var ot = old[oi].textContent || '';
+      if (ot.indexOf('بلدك') >= 0 || ot.indexOf("in your country's currency") >= 0) old[oi].setAttribute('data-egp-old', '1');
+    }
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var hits = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent) continue;
+      var tag = parent.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'OPTION' || tag === 'INPUT' || tag === 'TEXTAREA') continue;
+      if (parent.getAttribute('data-egp') === '1' || parent.closest('[data-egp="1"]')) continue;
+      if (parent.closest('[data-egp-old="1"]')) continue;
+      var txt = node.nodeValue || '';
+      if (txt.indexOf('$') < 0 && txt.indexOf('€') < 0 && txt.indexOf('EUR') < 0 && txt.indexOf('جنيه') < 0) continue;
+      var usd = pick(USD, txt), eur = pick(EUR1, txt).concat(pick(EUR2, txt));
+      if (!usd.length && !eur.length) {
+        /* the mirror case: a price that is already in pounds gets its dollar equivalent */
+        var egp = pick(EGP, txt);
+        if (egp.length) {
+          var nxt = parent.nextElementSibling, prv = parent.previousElementSibling;
+          var hasUsd = (nxt && (nxt.textContent || '').indexOf('دولار') >= 0) || (prv && (prv.textContent || '').indexOf('دولار') >= 0);
+          if (!hasUsd && !parent.closest('[data-egp]')) hits.push([parent, [], [], egp]);
+        }
+        continue;
+      }
+      hits.push([parent, usd, eur, []]);
+    }
+    hits.forEach(function (h) {
+      var parent = h[0];
+      var parts = [];
+      if (h[1].length) parts.push(range(h[1], FX.usdEgp));
+      if (h[2].length) parts.push(range(h[2], FX.eurEgp));
+      if (h[3] && h[3].length) {
+        var vals = h[3].map(function (v) { return Math.round(v / FX.usdEgp); });
+        var body = vals.length > 1 ? (vals[0] + ' إلى ' + vals[vals.length - 1]) : String(vals[0]);
+        var bodyEn = vals.length > 1 ? (vals[0] + ' - ' + vals[vals.length - 1]) : String(vals[0]);
+        parts.push(LANG === 'en' ? ('≈ USD ' + bodyEn + ' (approx.)') : ('≈ ' + body + ' دولار (تقريبي)'));
+      }
+      var span = document.createElement('span');
+      span.className = 'egpunder';
+      span.textContent = parts.join(' · ');
+      parent.appendChild(document.createElement('br'));
+      parent.appendChild(span);
+      parent.setAttribute('data-egp', '1');
+    });
+    if (hits.length && !root.querySelector('.egpnote')) {
+      var holder = root.querySelector('.screen') || root;
+      var note = document.createElement('div');
+      note.className = 'egpnote';
+      note.textContent = noteText();
+      holder.appendChild(note);
+    }
+  }
+  var timer = 0;
+  function schedule() { clearTimeout(timer); timer = setTimeout(run, 90); }
+  injectStyle();
+  run();
+  document.addEventListener('hashchange', schedule);
+  if (window.MutationObserver) new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true });
+  try {
+    fetch('fx.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.usdEgp) {
+        FX = { usdEgp: Number(d.usdEgp), eurEgp: Number(d.eurEgp || FX.eurEgp), asOf: d.asOf || FX.asOf, source: d.source || FX.source };
+        var nt = document.querySelector('.egpnote');
+        if (nt) nt.textContent = noteText();
+        schedule();
+      }
+    }).catch(function () {});
+  } catch (e) { console.error('fx load', e); }
+})();
