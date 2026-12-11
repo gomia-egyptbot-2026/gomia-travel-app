@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/ar/albania-visa", "destination": "/ar-albania-visa.html" },
+    { "source": "/ar/albania-visa/", "destination": "/ar-albania-visa.html" },
+    { "source": "/ar/invitation-letter", "destination": "/ar-invitation-letter.html" },
+    { "source": "/ar/invitation-letter/", "destination": "/ar-invitation-letter.html" },
+    { "source": "/ar/company-formation", "destination": "/ar-company-formation.html" },
+    { "source": "/ar/company-formation/", "destination": "/ar-company-formation.html" }
+  ]
+}
