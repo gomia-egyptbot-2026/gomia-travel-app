@@ -1,14 +1,1 @@
-{
-  "rewrites": [
-    { "source": "/agents", "destination": "/agents.html" },
-    { "source": "/agents/", "destination": "/agents.html" },
-    { "source": "/ar/agents", "destination": "/agents.html" },
-    { "source": "/ar/agents/", "destination": "/agents.html" },
-    { "source": "/ar/albania-visa", "destination": "/ar-albania-visa.html" },
-    { "source": "/ar/albania-visa/", "destination": "/ar-albania-visa.html" },
-    { "source": "/ar/invitation-letter", "destination": "/ar-invitation-letter.html" },
-    { "source": "/ar/invitation-letter/", "destination": "/ar-invitation-letter.html" },
-    { "source": "/ar/company-formation", "destination": "/ar-company-formation.html" },
-    { "source": "/ar/company-formation/", "destination": "/ar-company-formation.html" }
-  ]
-}
+{"rewrites":[{"source":"/agents","destination":"/agents.html"},{"source":"/agents/","destination":"/agents.html"},{"source":"/ar/agents","destination":"/agents.html"},{"source":"/ar/agents/","destination":"/agents.html"},{"source":"/ar/albania-visa","destination":"/ar-albania-visa.html"},{"source":"/ar/albania-visa/","destination":"/ar-albania-visa.html"},{"source":"/ar/invitation-letter","destination":"/ar-invitation-letter.html"},{"source":"/ar/invitation-letter/","destination":"/ar-invitation-letter.html"},{"source":"/ar/company-formation","destination":"/ar-company-formation.html"},{"source":"/ar/company-formation/","destination":"/ar-company-formation.html"},{"source":"/:lang(ar|en|tr)/:slug","destination":"/:lang-:slug.html"},{"source":"/:lang(ar|en|tr)/:slug/","destination":"/:lang-:slug.html"}]}
