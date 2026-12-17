@@ -1,0 +1,9 @@
+# Gomia Travel — https://www.gomiatravel.net
+User-agent: *
+Allow: /
+
+# Owner console and payment pages are not content; keep them out of search results.
+Disallow: /owner
+Disallow: /pay/
+
+Sitemap: https://www.gomiatravel.net/sitemap.xml
