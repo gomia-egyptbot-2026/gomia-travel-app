@@ -2580,7 +2580,7 @@ async function visitStats() {
 
 /* I18N START */
 
-let LANG = ls.get('gm_lang') || 'ar';
+let LANG = (function(){ try { const d=(document.documentElement.getAttribute('lang')||'').slice(0,2); const r=document.documentElement.getAttribute('dir'); if (d==='ar' || r==='rtl') return 'ar'; } catch(e){} return ls.get('gm_lang') || 'ar'; })();
 // One-time switch to Arabic as the default everywhere; after this the language toggle decides.
 try { if (!ls.get('gm_lang_ar_default')) { LANG = 'ar'; ls.set('gm_lang', 'ar'); ls.set('gm_lang_ar_default', '1'); } } catch { }
 let I18N_DYN = {}, I18N_ALL = null, I18N_KEYS = [];
