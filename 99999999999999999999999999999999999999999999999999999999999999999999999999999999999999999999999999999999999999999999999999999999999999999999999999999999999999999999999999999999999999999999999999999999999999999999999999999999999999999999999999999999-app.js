@@ -566,6 +566,7 @@ const CAT_LABEL = { evisa: ['تأشيرة إلكترونية', 'E-visa'], eta: [
 const catLabel = k => (CAT_LABEL[k] || [CATS[k] || k, CATS[k] || k])[LANG === 'en' ? 1 : 0];
 function visaRow(r, online, k) {
   const en = r[0], ar = r[1], cc = r[2];
+  if (en === 'Afghanistan' || en === 'United Arab Emirates') return '';
   const _cr = ((CAT.byNat || {})[state.nat] || []).find(x => x.en === en);
   const _note = _cr ? (LANG === 'en' ? (_cr.noteEn || _cr.note) : _cr.note) : '';
   const paid = k === 'evisa' || k === 'eta';
