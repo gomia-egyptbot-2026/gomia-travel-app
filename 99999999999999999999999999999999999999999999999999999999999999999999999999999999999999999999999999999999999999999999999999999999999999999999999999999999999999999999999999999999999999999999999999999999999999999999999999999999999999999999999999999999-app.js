@@ -564,10 +564,10 @@ const LIST_PAID_ONLY = true;
 const LIST_CATS = LIST_PAID_ONLY ? CAT_ORDER.filter(k => k === 'evisa') : CAT_ORDER;
 const CAT_LABEL = { evisa: ['تأشيرة إلكترونية', 'E-visa'], eta: ['تصريح ETA', 'ETA permit'], voa: ['عند الوصول', 'Visa on arrival'], free: ['بدون تأشيرة', 'Visa-free'], req: ['تتطلب تأشيرة', 'Visa required'] };
 const catLabel = k => (CAT_LABEL[k] || [CATS[k] || k, CATS[k] || k])[LANG === 'en' ? 1 : 0];
-const VISIBLE_ROW = x => !(x.r[0] === 'Afghanistan' || x.r[0] === 'United Arab Emirates' || x.r[0] === 'Iran');
+const VISIBLE_ROW = x => !(x.r[0] === 'Afghanistan' || x.r[0] === 'United Arab Emirates' || x.r[0] === 'Iran' || x.r[0] === 'Mozambique' || x.r[0] === 'El Salvador' || x.r[0] === 'Venezuela');
 function visaRow(r, online, k) {
   const en = r[0], ar = r[1], cc = r[2];
-  if (en === 'Afghanistan' || en === 'United Arab Emirates' || en === 'Iran') return '';
+  if (en === 'Afghanistan' || en === 'United Arab Emirates' || en === 'Iran' || en === 'Mozambique' || en === 'El Salvador' || en === 'Venezuela') return '';
   const _cr = ((CAT.byNat || {})[state.nat] || []).find(x => x.en === en);
   const _note = _cr ? (LANG === 'en' ? (_cr.noteEn || _cr.note) : _cr.note) : '';
   const paid = k === 'evisa' || k === 'eta';
