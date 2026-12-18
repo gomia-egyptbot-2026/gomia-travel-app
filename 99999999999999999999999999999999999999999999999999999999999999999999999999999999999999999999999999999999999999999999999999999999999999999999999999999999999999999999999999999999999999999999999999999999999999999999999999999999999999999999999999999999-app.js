@@ -3303,13 +3303,9 @@ document.addEventListener('submit', async e => {
       setRow(nat, "Schengen", "تأشيرة شنغن مطلوبة", '', false, N_Schengen, E_Schengen);
       moveTo(nat, "Schengen", "منطقة شنغن", "eu", 'req');
     });
-
-    setDest("United Arab Emirates", "الإمارات العربية المتحدة", "ae", "آسيا");
     var N_UnitedArabEmirates = "تأشيرة مطلوبة لجميع الجنسيات الاثنتي عشرة على الجواز العادي.", E_UnitedArabEmirates = "A visa is required for all twelve nationalities on an ordinary passport.";
     allNats(function (nat) {
-      setRow(nat, "United Arab Emirates", "تأشيرة مطلوبة", '', false, N_UnitedArabEmirates, E_UnitedArabEmirates);
-      moveTo(nat, "United Arab Emirates", "الإمارات العربية المتحدة", "ae", 'req');
-    });
+      });
 
     setDest("Montenegro", "الجبل الأسود", "me", "أوروبا");
     var N_Montenegro = "تأشيرة مطلوبة. ويُسمح بالدخول والإقامة حتى 30 يومًا بدون تأشيرة جبل الأسود لحاملي تأشيرة سارية من شنغن أو أستراليا أو اليابان أو كندا أو نيوزيلندا أو أيرلندا أو أمريكا أو بريطانيا، أو تصريح إقامة في إحدى تلك الدول، أو حتى انتهاء صلاحية تلك التأشيرة إن كان أقرب.", E_Montenegro = "A visa is required. Holders of a valid Schengen, Australian, Japanese, Canadian, New Zealand, Irish, US or UK visa, or a residence permit in one of those countries, may enter and stay up to 30 days without a Montenegrin visa, or until that visa or permit expires if sooner.";
@@ -3390,7 +3386,6 @@ document.addEventListener('submit', async e => {
       moveTo(nat, 'Qatar', 'قطر', 'qa', nat === 'لبناني' ? 'free' : 'evisa');
       var q = rowOf(nat, 'Qatar');
       if (q) { q.st = nat === 'لبناني' ? 'بدون تأشيرة' : 'تأشيرة إلكترونية'; }
-      moveTo(nat, 'United Arab Emirates', 'الإمارات العربية المتحدة', 'ae', 'evisa');
       var u = rowOf(nat, 'United Arab Emirates');
       if (u) { u.st = 'تأشيرة إلكترونية'; }
       moveTo(nat, 'Egypt', 'مصر', 'eg', nat === 'مصري' ? 'free' : 'req');
