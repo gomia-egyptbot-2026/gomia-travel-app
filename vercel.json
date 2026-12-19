@@ -1,25 +1,114 @@
 {
   "trailingSlash": false,
   "redirects": [
-    { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/ar", "destination": "/ar/albania-visa", "permanent": true },
-    { "source": "/en", "destination": "/en/albania-visa", "permanent": true },
-    { "source": "/tr/albania-visa", "destination": "/tr/arnavutluk-vizesi", "permanent": true },
-    { "source": "/fr/albania-visa", "destination": "/fr/visa-albanie-tchad", "permanent": true },
-    { "source": "/en/company-formation", "destination": "/en/albania-visa", "permanent": true }
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/ar",
+      "destination": "/ar/albania-visa",
+      "permanent": true
+    },
+    {
+      "source": "/en",
+      "destination": "/en/albania-visa",
+      "permanent": true
+    },
+    {
+      "source": "/tr/albania-visa",
+      "destination": "/tr/arnavutluk-vizesi",
+      "permanent": true
+    },
+    {
+      "source": "/fr/albania-visa",
+      "destination": "/fr/visa-albanie-tchad",
+      "permanent": true
+    },
+    {
+      "source": "/en/company-formation",
+      "destination": "/en/albania-visa",
+      "permanent": true
+    },
+    {
+      "source": "/albania-visa-egypt",
+      "destination": "/ar/albania-visa-egypt",
+      "permanent": true
+    },
+    {
+      "source": "/prices",
+      "destination": "/ar/prices",
+      "permanent": true
+    },
+    {
+      "source": "/albania-visa",
+      "destination": "/ar/albania-visa",
+      "permanent": true
+    },
+    {
+      "source": "/invitation-letter",
+      "destination": "/ar/invitation-letter",
+      "permanent": true
+    },
+    {
+      "source": "/albania-evisa-steps",
+      "destination": "/ar/albania-evisa-steps",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/agents", "destination": "/agents.html" },
-    { "source": "/agents/", "destination": "/agents.html" },
-    { "source": "/ar/agents", "destination": "/agents.html" },
-    { "source": "/ar/agents/", "destination": "/agents.html" },
-    { "source": "/ar/albania-visa", "destination": "/ar-albania-visa.html" },
-    { "source": "/ar/albania-visa/", "destination": "/ar-albania-visa.html" },
-    { "source": "/ar/invitation-letter", "destination": "/ar-invitation-letter.html" },
-    { "source": "/ar/invitation-letter/", "destination": "/ar-invitation-letter.html" },
-    { "source": "/ar/company-formation", "destination": "/ar-company-formation.html" },
-    { "source": "/ar/company-formation/", "destination": "/ar-company-formation.html" },
-    { "source": "/:lang([a-z]{2})/:slug", "destination": "/v2-:lang-:slug.html" },
-    { "source": "/:lang([a-z]{2})/:slug/", "destination": "/v2-:lang-:slug.html" }
+    {
+      "source": "/agents",
+      "destination": "/agents.html"
+    },
+    {
+      "source": "/agents/",
+      "destination": "/agents.html"
+    },
+    {
+      "source": "/ar/agents",
+      "destination": "/agents.html"
+    },
+    {
+      "source": "/ar/agents/",
+      "destination": "/agents.html"
+    },
+    {
+      "source": "/ar/albania-visa",
+      "destination": "/ar-albania-visa.html"
+    },
+    {
+      "source": "/ar/albania-visa/",
+      "destination": "/ar-albania-visa.html"
+    },
+    {
+      "source": "/ar/invitation-letter",
+      "destination": "/ar-invitation-letter.html"
+    },
+    {
+      "source": "/ar/invitation-letter/",
+      "destination": "/ar-invitation-letter.html"
+    },
+    {
+      "source": "/ar/company-formation",
+      "destination": "/ar-company-formation.html"
+    },
+    {
+      "source": "/ar/company-formation/",
+      "destination": "/ar-company-formation.html"
+    },
+    {
+      "source": "/:lang([a-z]{2})/:slug",
+      "destination": "/v2-:lang-:slug.html"
+    },
+    {
+      "source": "/:lang([a-z]{2})/:slug/",
+      "destination": "/v2-:lang-:slug.html"
+    },
+    {
+      "source": "/((?!.*\\.(?:js|css|json|png|jpg|jpeg|svg|ico|txt|xml|webmanifest|mp4|pdf)$).*)",
+      "destination": "/not-found.html"
+    }
   ]
 }
