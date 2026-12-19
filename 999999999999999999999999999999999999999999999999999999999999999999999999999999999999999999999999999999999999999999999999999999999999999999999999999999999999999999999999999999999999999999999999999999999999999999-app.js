@@ -591,7 +591,7 @@ function vVisas() {
     ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
       <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
       <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>`).join('')}
-    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
+    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'Our price covers the invitation and the filing; the government fee is separate and paid to the authorities' : 'سعرنا يشمل الدعوة وتقديم الطلب، والرسم الحكومي منفصل ويُدفع للسلطات مباشرة'}</div>
   </div>${nav('visas')}`;
 }
 
@@ -3446,7 +3446,7 @@ document.addEventListener('submit', async e => {
     ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
       <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
       <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>${g.k === 'req' ? `<div class="small" style="margin:2px 2px 6px;line-height:1.65">${LANG === 'en' ? 'These visas are applied for at the embassy or the visa centre. No fixed price, and we confirm the papers and the price before anything is paid.' : 'هذه التأشيرات تُطلب من السفارة أو مركز التأشيرات. الرسوم الرسمية تختلف بحسب الجنسية، ونؤكد المستندات والسعر قبل أي دفع.'}</div>` : ''}`).join('')}
-    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
+    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'Our price covers the invitation and the filing; the government fee is separate and paid to the authorities' : 'سعرنا يشمل الدعوة وتقديم الطلب، والرسم الحكومي منفصل ويُدفع للسلطات مباشرة'}</div>
   </div>${nav('visas')}`;
   };
 })();
@@ -3591,7 +3591,7 @@ document.addEventListener('submit', async e => {
     ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
       <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
       <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>${g.k === 'req' ? `<div class="small" style="margin:2px 2px 6px;line-height:1.65">${LANG === 'en' ? 'These visas are applied for at the embassy or the visa centre. No fixed price, and we confirm the papers and the price before anything is paid.' : 'هذه التأشيرات تُطلب من السفارة أو مركز التأشيرات. الرسوم الرسمية تختلف بحسب الجنسية، ونؤكد المستندات والسعر قبل أي دفع.'}</div>` : ''}`).join('')}
-    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
+    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'Our price covers the invitation and the filing; the government fee is separate and paid to the authorities' : 'سعرنا يشمل الدعوة وتقديم الطلب، والرسم الحكومي منفصل ويُدفع للسلطات مباشرة'}</div>
   </div>${nav('visas')}`;
   };
 })();
