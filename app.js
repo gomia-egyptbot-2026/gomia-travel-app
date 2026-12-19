@@ -296,8 +296,6 @@ function applyAudit() {
     const nats = Object.keys(STATS.lists || {}).filter(n => !((STATS.lists[n].free || []).some(r => r[0] === en)));
     FEES[en] = { usd: AUDIT_FEE[en], total: AUDIT_FEE[en], nats, audit: true };
   });
-  // Cape Verde: Morocco pays the airport security tax only.
-  RETAIL_NAT['Cape Verde'] = { nats: ['مغربي'], usd: 83.38 };
   DETAILS['New Zealand'] = {
     time: 'يُحدَّد موعد المعالجة عند تقديم الطلب، وقد تطلب الهجرة النيوزيلندية مستندات إضافية',
     docs: ['صورة واضحة لصفحة بيانات جواز السفر، ساري لمدة تغطي الرحلة', 'صورة شخصية حديثة', 'كشف حساب بنكي أو مستندات مالية باسمك تغطي آخر ستة أشهر', 'خطاب من جهة العمل يوضح الموافقة على الإجازة وتاريخ العودة إلى العمل', 'تأشيرة الإقامة أو تصريح الإقامة إذا كنت مقيمًا خارج بلد جنسيتك'],
@@ -369,7 +367,6 @@ const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') r
 const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 };
 const RETAIL_NAT = {
   India: [{ nats: ['مغربي', 'فلسطيني'], usd: 75 }],
-  'Cape Verde': [{ nats: ['مغربي'], usd: 83.38 }],
   Albania: [{ nats: ['سوداني'], usd: 117.11 }, { nats: ['ليبي', 'بنغلاديش'], usd: 77.06 }],
   Bahrain: [{ nats: ['جزائري', 'سوداني', 'ليبي', 'بنغلاديش'], usd: 76.6 }],
   'DR Congo': [{ nats: ['جزائري', 'سوداني', 'ليبي', 'بنغلاديش'], usd: 350 }]
@@ -568,7 +565,7 @@ function visaRow(r, online, k) {
   const en = r[0], ar = r[1], cc = r[2];
   const _cr = ((CAT.byNat || {})[state.nat] || []).find(x => x.en === en);
   const _note = _cr ? (LANG === 'en' ? (_cr.noteEn || _cr.note) : _cr.note) : '';
-  const paid = k === 'evisa' || k === 'eta';
+  const paid = k === 'evisa' || k === 'eta' || en === 'Cape Verde';
   const pr = paid ? (en === 'Albania' ? '$80' : priceStr(en)) : null;
   const canApply = paid && (online.has(en) || en === 'Albania' || totalOf(en) != null);
   return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;direction:${LANG === 'en' ? 'ltr' : 'rtl'};box-sizing:border-box;width:100%;background:#fff;border:1px solid #E4EFE9;border-radius:12px;padding:8px 8px;margin-bottom:7px"><a href="${en === 'Albania' ? '#/albania' : '#/dest/' + encodeURIComponent(en)}" style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;direction:${LANG === 'en' ? 'ltr' : 'rtl'};color:inherit;text-decoration:none">${cc ? flagImg(cc) : ''}<div class="info" style="min-width:0"><div class="dname" style="line-height:1.25">${esc(LANG === 'en' ? en : ar)}</div>${LANG === 'en' ? '' : `<div style="font-size:10px;color:#6B7F76;font-weight:600;line-height:1.2">${esc(en)}</div>`}${pr ? `<div style="font-size:11.5px;font-weight:800;color:#0B4F3F;margin-top:2px">${pr}</div>${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}` : ''}</div></a>${canApply ? `<a href="${en === 'Albania' ? '#/albania' : '#/apply/dest/' + encodeURIComponent(en)}" style="flex:0 0 100px;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B4F3F;border-radius:9px;padding:5px 3px;margin:0 2px;color:#0B4F3F;font-size:10px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;background:#F4FAF6"><span style="flex:0 0 auto;font-size:12px">${LANG === 'en' ? '&larr;' : '&rarr;'}</span><span style="flex:1;min-width:0">${LANG === 'en' ? 'Apply for this visa here' : 'قدم لطلب التأشيرة من هنا'}</span></a>` : ''}${_note ? `<div style="flex:1 0 100%;font-size:10.5px;line-height:1.55;color:#6B7F76;margin-top:3px;direction:${LANG === 'en' ? 'ltr' : 'rtl'}">${esc(_note)}</div>` : ''}</div>`;
@@ -3852,7 +3849,7 @@ document.addEventListener('submit', async e => {
    the USD selling rate published by CIB. Every EGP line and the rate note carry the date the
    rate was taken, so a stale figure cannot be read as today's. */
 ;(function () {
-  var FX = { usdEgp: 54.29, asOf: '2026-12-11', source: 'CIB' };
+  var FX = { usdEgp: 54.2014, asOf: '2026-12-17', source: 'CBE' };
   var USD = /\$\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
   var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B4F3F;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
     + '[data-egp-old]{display:none!important}'
