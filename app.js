@@ -291,7 +291,7 @@ function applyAudit() {
   move('مصري', 'Senegal', 'req'); move('فلسطيني', 'Senegal', 'req');
   ['يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني'].forEach(n => move(n, 'Ghana', 'req'));
 
-  const AUDIT_FEE = { Oman: 102.02, 'Hong Kong': 92.12, Macao: 74.79, 'Cape Verde': 143.38, Haiti: 60, 'Timor-Leste': 80, 'DR Congo': 350, Guinea: 150, 'New Zealand': 289 };
+  const AUDIT_FEE = { Oman: 102.02, 'Hong Kong': 92.12, Macao: 74.79, 'Cape Verde': 98, Haiti: 60, 'Timor-Leste': 80, 'DR Congo': 350, Guinea: 150, 'New Zealand': 289 };
   Object.keys(AUDIT_FEE).forEach(en => {
     const nats = Object.keys(STATS.lists || {}).filter(n => !((STATS.lists[n].free || []).some(r => r[0] === en)));
     FEES[en] = { usd: AUDIT_FEE[en], total: AUDIT_FEE[en], nats, audit: true };
