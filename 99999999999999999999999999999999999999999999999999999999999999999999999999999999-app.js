@@ -46,6 +46,8 @@ const I = {
   doc: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm2 5h8v2H8zm0 4h8v2H8zm0 4h5v2H8z"/></svg>',
   trips: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 3h5A1.5 1.5 0 0116 4.5V6h3a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h3V4.5A1.5 1.5 0 019.5 3zm.5 3h4V5h-4v1z"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a8 8 0 00-8 8c0 1.6.5 3.1 1.3 4.4L4 20l5.8-1.2c.7.2 1.4.2 2.2.2a8 8 0 100-16z"/></svg>',
+  support: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a8 8 0 00-8 8v4a3 3 0 003 3h2v-6H7v-1a5 5 0 1110 0v1h-2v6h2a3 3 0 003-3v-4a8 8 0 00-8-8z"/></svg>',
+  agents: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zm8 .5a3 3 0 100-6 3 3 0 000 6zM2 20.5C2 17.2 4.7 14.5 8 14.5s6 2.7 6 6v.5H2v-.5zm13.6-5.4c3 .5 5.4 3 5.4 5.9v.5h-6v-.5c0-2.2-.9-4.2-2.4-5.6.9-.2 1.9-.3 3-.3z"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>',
@@ -392,14 +394,14 @@ const ALB = {
     id: 'tour', title: 'تأشيرة ألبانيا السياحية الإلكترونية', usd: 80, sub: 'الدعوة + تقديم الطلب على التأشيرة الإلكترونية',
     docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية 47×36 مم', true], ['bank', 'كشف حساب بنكي آخر 12 شهر', true], ['salary', 'تعريف راتب', true], ['biz', 'سجل تجاري + بطاقة ضريبية (لأصحاب الأعمال)', false], ['student', 'شهادة قيد (للطلاب)', false]], travel: true,
   },
-  tr45: { id: 'tr45', title: 'تأشيرة تركيا الإلكترونية (للمصريين فوق 45 سنة)', egp: 3000, tag: 'للمصريين', cc: 'tr', dest_en: 'Turkey', dest_ar: 'تركيا', sub: 'فوق 45 سنة (وتحت 15) من غير تأشيرة داعمة. من 15 لـ 45 سنة لازم تأشيرة شنجن/أمريكا/بريطانيا/أيرلندا سارية أو إقامة.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية', true]], travel: false },
+  tr45: { id: 'tr45', title: 'تأشيرة تركيا الإلكترونية (للمصريين فوق 45 سنة)', egp: 3000, tag: 'للمصريين', cc: 'tr', dest_en: 'Turkey', dest_ar: 'تركيا', sub: 'فوق 45 سنة (وتحت 15) بدون تأشيرة داعمة. من 15 إلى 45 سنة لازم تأشيرة شنجن/أمريكا/بريطانيا/أيرلندا سارية أو إقامة.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية', true]], travel: false },
   bh14: { id: 'bh14', title: 'تأشيرة البحرين 14 يوم', egp: 4500, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب منك: صورة الجواز وصورة شخصية وكشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا. علينا: حجز الفندق وتذكرة العودة وتقديم الطلب.', docs: [['passport', 'صورة الجواز', true, 'Copy of your passport'], ['photo', 'صورة شخصية', true, 'Personal photo'], ['bank', 'كشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا (٣٠٠ إلى ٥٠٠ دينار بحريني شهريًا أو ما يعادلها)', true, 'A three-month bank statement in English showing a regular income (BD 300 to 500 a month, or the equivalent)']], sub_en: 'You provide: a copy of your passport, a personal photo, and a three-month bank statement in English showing a regular income. We provide: the hotel reservation, the return ticket, and the application.', travel: false },
   bh3m: { id: 'bh3m', title: 'تأشيرة البحرين 3 شهور', egp: 7500, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب منك: صورة الجواز وصورة شخصية وكشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا. علينا: حجز الفندق وتذكرة العودة وتقديم الطلب.', docs: [['passport', 'صورة الجواز', true, 'Copy of your passport'], ['photo', 'صورة شخصية', true, 'Personal photo'], ['bank', 'كشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا (٣٠٠ إلى ٥٠٠ دينار بحريني شهريًا أو ما يعادلها)', true, 'A three-month bank statement in English showing a regular income (BD 300 to 500 a month, or the equivalent)']], sub_en: 'You provide: a copy of your passport, a personal photo, and a three-month bank statement in English showing a regular income. We provide: the hotel reservation, the return ticket, and the application.', travel: false },
   bh1y: { id: 'bh1y', title: 'تأشيرة البحرين سنة', egp: 10000, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب منك: صورة الجواز وصورة شخصية وكشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا. علينا: حجز الفندق وتذكرة العودة وتقديم الطلب.', docs: [['passport', 'صورة الجواز', true, 'Copy of your passport'], ['photo', 'صورة شخصية', true, 'Personal photo'], ['bank', 'كشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا (٣٠٠ إلى ٥٠٠ دينار بحريني شهريًا أو ما يعادلها)', true, 'A three-month bank statement in English showing a regular income (BD 300 to 500 a month, or the equivalent)']], sub_en: 'You provide: a copy of your passport, a personal photo, and a three-month bank statement in English showing a regular income. We provide: the hotel reservation, the return ticket, and the application.', travel: false },
   qa: { id: 'qa', title: 'تأشيرة قطر (هيّا)', usd: 77, tag: 'قطر', cc: 'qa', dest_en: 'Qatar', dest_ar: 'قطر', sub: 'تأشيرة سياحية إلكترونية عبر هيّا، دخول واحد وإقامة 30 يومًا. المعالجة عادة خلال أسبوع تقريبًا أو أقل. عليك: جواز ساري 3 أشهر وصورة شخصية رقمية. علينا: حجز الفندق وتفاصيل السفر.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية رقمية', true]], travel: false },
   inves: { id: 'inves', title: 'تأشيرة ألبانيا المستثمر', eur: 5000, sub: 'تأسيس شركة وتصريح إقامة', docs: [['passport', 'صورة جواز السفر', true], ['poa', 'التوكيل الخاص بتأسيس الشركة موثقًا من الجهات الحكومية المختصة', true]], travel: false },
 };
-const FXN = '<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:400;margin-top:2px;line-height:1.5">أو ما يعادلها بعملة بلدك بسعر صرف اليوم</div>';
+const FXN = '<div class="fxn" style="font-size:10.5px;color:#5C7B79;font-weight:400;margin-top:2px;line-height:1.5">أو ما يعادلها بعملة بلدك بسعر صرف اليوم</div>';
 const fx = x => (/\$/.test(String(x ?? '')) ? FXN : '');
 // Approximate USD equivalent for EGP-priced products, from an hourly cached free rate.
 let FXR = null;
@@ -430,7 +432,7 @@ function topbar(title, sub, { back = true, owner = false } = {}) {
 function nav(active) {
   const it = (h, k, ic, t) => `<a class="navitem ${active === k ? 'active' : ''}" href="${h}">${I[ic]}<span>${t}</span></a>`;
   const L = (a, e) => LANG === 'en' ? e : a;
-  return `<div class="navbar">${it('#/', 'home', 'home', L('الرئيسية', 'Home'))}${it('#/visas', 'visas', 'doc', L('التأشيرات', 'Visas'))}${it('#/flights', 'flights', 'plane', L('الطيران', 'Flights'))}${it('#/orders', 'orders', 'search', L('الطلبات', 'Orders'))}${it('#/about', 'about', 'info', L('عننا', 'About us'))}${it('#/agents', 'agents', 'info', L('الوكلاء', 'Agents'))}${it('#/support', 'support', 'chat', L('الدعم', 'Support'))}</div>`;
+  return `<div class="navbar">${it('#/orders', 'orders', 'search', L('الطلبات', 'Orders'))}${it('#/visas', 'visas', 'doc', L('التأشيرات', 'Visas'))}${it('#/', 'home', 'home', L('الرئيسية', 'Home'))}${it('#/about', 'about', 'info', L('عننا', 'About us'))}${it('#/support', 'support', 'support', L('الدعم', 'Support'))}</div>`;
 }
 const NAT_LABEL = {'مصري':['جنسية مصرية','Egyptian nationality'],'يمني':['جنسية يمنية','Yemeni nationality'],'عراقي':['جنسية عراقية','Iraqi nationality'],'سوري':['جنسية سورية','Syrian nationality'],'لبناني':['جنسية لبنانية','Lebanese nationality'],'فلسطيني':['جنسية فلسطينية','Palestinian nationality'],'مغربي':['جنسية مغربية','Moroccan nationality'],'تونسي':['جنسية تونسية','Tunisian nationality']};
 const NAT_CC = { 'مصري': 'eg', 'يمني': 'ye', 'عراقي': 'iq', 'سوري': 'sy', 'لبناني': 'lb', 'فلسطيني': 'ps', 'مغربي': 'ma', 'تونسي': 'tn' };
@@ -446,25 +448,25 @@ function destCard(d) {
   const info = destInfo(d.en), t = totalOf(d.en);
   return `<a class="item" href="#/dest/${encodeURIComponent(d.en)}">
     ${flagImg(info.cc)}
-    <div class="info"><div class="dname">${esc(info.ar)} <span style="font-size:10.5px;color:#6B7F76;font-weight:600">${esc(d.en)}</span>${d.cond ? '<span class="tag warn">بشروط</span>' : ''}${d.en === 'Serbia' ? '<span class="tag warn">لجنسيات محددة</span>' : ''}${d.en === 'Philippines' && state.nat === 'مصري' ? '<span class="tag">جديد</span>' : ''}</div>
+    <div class="info"><div class="dname">${esc(info.ar)} <span style="font-size:10.5px;color:#5C7B79;font-weight:600">${esc(d.en)}</span>${d.cond ? '<span class="tag warn">بشروط</span>' : ''}${d.en === 'Serbia' ? '<span class="tag warn">لجنسيات محددة</span>' : ''}${d.en === 'Philippines' && state.nat === 'مصري' ? '<span class="tag">جديد</span>' : ''}</div>
     <div class="muted">${esc(d.st)}${d.stay ? ' · ' + esc(LANG === 'en' ? (d.stay_en || d.stayEn || d.stay) : d.stay) : ''}</div></div>
     <div style="text-align:left">${t != null ? `<div class="price">${priceStr(d.en)}</div>${fx(priceStr(d.en))}` : `<div class="price-pending">يتأكد السعر قبل الدفع</div>`}</div></a>`;
 }
 function investorCard() {
   const p = ALB.inves;
-  return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
+  return `<div class="card" style="border:1.5px solid #0B5C5C;background:#fff">
     <a href="#/investor" style="display:block;text-decoration:none;color:inherit"><div class="drow">${flagImg('al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${LANG === 'en' && p.sub_en ? p.sub_en : p.sub}</div></div></div>
     <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${fx(priceText(p))}</div><span class="sbtn">التفاصيل</span></div></a></div>`;
 }
 function poaCard() {
   return `<div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Power of attorney for company formation' : 'التوكيل الخاص بتأسيس الشركة'}</div>
-      <a class="bigbtn" href="poa-ar.pdf" download style="margin-bottom:8px;background:#0A3D31;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A961" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>${LANG === 'en' ? 'Tap to download the power of attorney form in Arabic' : 'اضغط لتحميل نموذج التوكيل الخاص بتأسيس الشركة'}</span></a>
-      <a class="bigbtn" href="poa-en.pdf" download style="background:#0A3D31;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A961" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>${LANG === 'en' ? 'Tap to download the form in English' : 'اضغط لتحميل النموذج باللغة الإنجليزية'}</span></a>
+      <a class="bigbtn" href="poa-ar.pdf" download style="margin-bottom:8px;background:#0B6E6E;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2A73B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>${LANG === 'en' ? 'Tap to download the power of attorney form in Arabic' : 'اضغط لتحميل نموذج التوكيل الخاص بتأسيس الشركة'}</span></a>
+      <a class="bigbtn" href="poa-en.pdf" download style="background:#0B6E6E;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2A73B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 3v11"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>${LANG === 'en' ? 'Tap to download the form in English' : 'اضغط لتحميل النموذج باللغة الإنجليزية'}</span></a>
       <div class="sec-title" style="margin-top:14px">${LANG === 'en' ? 'Steps for authenticating the power of attorney' : 'خطوات توثيق التوكيل'}</div>
       <ol class="steps">${LANG === 'en'
         ? '<li><b>١</b>The power of attorney is executed before the competent government authority (notary public / real estate registry) in the client\'s country.</li><li><b>٢</b>It is then authenticated by the Ministry of Foreign Affairs in the client\'s country.</li><li><b>٣</b>It is then authenticated by the Albanian embassy in the client\'s country of residence.</li><li><b>٤</b>It is then sent to us.</li>'
         : '<li><b>١</b>يُحرَّر التوكيل أمام الجهة الحكومية المختصة (التوثيق / الشهر العقاري) في بلد العميل.</li><li><b>٢</b>ثم يُوثَّق من وزارة الخارجية في بلد العميل.</li><li><b>٣</b>ثم يُوثَّق من السفارة الألبانية في بلد إقامة العميل.</li><li><b>٤</b>ثم يُرسَل إلينا.</li>'}</ol>
-      <div class="note" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700;margin-top:12px">${LANG === 'en' ? 'If there is no Albanian embassy in your country of residence, please let us know and we will complete the remaining authentication procedures.' : 'ملاحظة: إذا لم تكن هناك سفارة ألبانية في بلد إقامتك، يُرجى إبلاغنا بذلك وسنُكمل باقي إجراءات التوثيق.'}</div></div>
+      <div class="note" style="border:2px solid #F2A73B;background:#FFF8EC;color:#0B6E6E;font-weight:700;margin-top:12px">${LANG === 'en' ? 'If there is no Albanian embassy in your country of residence, please let us know and we will complete the remaining authentication procedures.' : 'ملاحظة: إذا لم تكن هناك سفارة ألبانية في بلد إقامتك، يُرجى إبلاغنا بذلك وسنُكمل باقي إجراءات التوثيق.'}</div></div>
   `;
 }
 function vInvestor() {
@@ -484,14 +486,14 @@ function vInvestor() {
   </div>${nav('visas')}`;
 }
 function albaniaCard(p) {
-  return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
+  return `<div class="card" style="border:1.5px solid #0B5C5C;background:#fff">
     <div class="drow">${flagImg(p.cc || 'al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${LANG === 'en' && p.sub_en ? p.sub_en : p.sub}</div></div></div>
-    <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${(p.usd || p.eur) && curLine(p) ? `<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:400;margin-top:2px;line-height:1.5">${curLine(p)}</div>` : fx(priceText(p))}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div></div>`;
+    <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${(p.usd || p.eur) && curLine(p) ? `<div class="fxn" style="font-size:10.5px;color:#5C7B79;font-weight:400;margin-top:2px;line-height:1.5">${curLine(p)}</div>` : fx(priceText(p))}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div></div>`;
 }
 
 function bahrainCard(noHead) {
   const r = ['bh14', 'bh3m', 'bh1y'].map(k => ALB[k]);
-  return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
+  return `<div class="card" style="border:1.5px solid #0B5C5C;background:#fff">
     ${noHead ? '' : `<div class="drow">${flagImg('bh')}<div class="info"><div class="dname">تأشيرة البحرين</div><div class="muted">${LANG === 'en' ? 'You provide: a copy of your passport, a personal photo, and a three-month bank statement in English showing a regular income. We provide: the hotel reservation, the return ticket, and the application.' : 'المطلوب منك: صورة الجواز وصورة شخصية وكشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا. علينا: حجز الفندق وتذكرة العودة وتقديم الطلب.'}</div></div></div>`}
     ${r.map(p => `<div class="orow" style="margin-top:10px"><div><div style="font-weight:700;font-size:13px">${p.title.replace('تأشيرة البحرين ', '')}</div><div class="price">${priceText(p)}</div>${fx(priceText(p))}${usdEq(p.egp)}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div>`).join('')}</div>`;
 }
@@ -502,13 +504,13 @@ function whereHref(en) { return en === 'Albania' ? '#/albania' : '#/dest/' + enc
 function vWhere() {
   const nm = en => en === 'Albania' ? { ar: 'ألبانيا', cc: 'al' } : destInfo(en);
   const rest = Object.keys((CAT && CAT.dests) || {}).filter(en => !WHERE_FIRST.includes(en)).sort((a, b) => destInfo(a).ar.localeCompare(destInfo(b).ar, 'ar'));
-  const row = en => { const i = nm(en); return `<a class="item" href="${whereHref(en)}">${flagImg(i.cc)}<div class="info"><div class="dname">${esc(i.ar)} <span style="font-size:10.5px;color:#6B7F76;font-weight:600">${esc(en)}</span></div></div></a>`; };
-  return `${topbar('قول لنا عايز تسافر فين؟', 'اختر الدولة')}<div class="screen"><div class="card"><div class="items">${WHERE_FIRST.concat(rest).map(row).join('')}</div></div></div>${nav('home')}`;
+  const row = en => { const i = nm(en); return `<a class="item" href="${whereHref(en)}">${flagImg(i.cc)}<div class="info"><div class="dname">${esc(i.ar)} <span style="font-size:10.5px;color:#5C7B79;font-weight:600">${esc(en)}</span></div></div></a>`; };
+  return `${topbar('إلى أين ترغب في السفر؟', 'اختر الدولة')}<div class="screen"><div class="card"><div class="items">${WHERE_FIRST.concat(rest).map(row).join('')}</div></div></div>${nav('home')}`;
 }
 
 function homeDestCard(en) {
   const i = destInfo(en), t = totalOf(en);
-  return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
+  return `<div class="card" style="border:1.5px solid #0B5C5C;background:#fff">
     <div class="drow">${flagImg(i.cc)}<div class="info"><div class="dname">تأشيرة ${esc(i.ar)}</div><div class="muted">${esc(en)}</div></div></div>${en === 'Serbia' ? '<div style="margin-top:8px"><span class="tag warn">لجنسيات محددة</span></div>' : ''}
     <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? priceStr(en) : 'السعر يتأكد قبل الدفع'}</div><a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div></div>`;
 }
@@ -519,16 +521,17 @@ function vHome() {
 
     <div class="hdr-sub"><span class="hdr-pill">للتأشيرات السياحية والدعوات وحجز الطيران والفنادق</span></div></div>`}
   <div class="screen">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><a class="hero" href="#/apply/inv" style="margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1.5px solid #0B4F3F;color:#133F35"><img src="${flagUrl('al')}" alt="" style="width:54px;height:36px;object-fit:cover;border-radius:4px"><div style="font-size:11.5px;font-weight:700;line-height:1.5;color:#133F35">دعوات ألبانيا للتقديم على التأشيرة السياحية</div><div style="font-size:15px;font-weight:800;line-height:1.4;color:#0B4F3F">$50</div><span class="cta">اضغط لطلب دعوة</span></a>
-    <a class="card" href="#/eu" style="margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;border:1.5px solid #0B4F3F;background:#fff">${euFlag(54)}<div class="dname" style="font-size:13.5px;line-height:1.5">حجز مواعيد الاتحاد الأوروبي</div><span class="sbtn">احجز موعدك</span></a></div>
-    <a class="card" href="#/exh" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;border:1.5px solid #0B4F3F;background:#fff;margin:0 auto 12px;width:82%"><svg viewBox="0 0 64 64" width="54" height="54" aria-label="globe"><circle cx="32" cy="32" r="26" fill="#fff" stroke="#0B4F3F" stroke-width="2.6"/><g fill="none" stroke="#0B4F3F" stroke-opacity=".55" stroke-width="1.6"><ellipse cx="32" cy="32" rx="11" ry="26"/><path d="M6 32h52M9.5 20h45M9.5 44h45"/></g><path d="M44 12l14-5-5 14-3-5-5-2z" fill="#FFCC00" stroke="#0B4F3F" stroke-width="1.2" stroke-linejoin="round"/></svg><div class="dname" style="font-size:14px;line-height:1.6">دعوات معارض ومؤتمرات لدول الاتحاد الأوروبي وجميع دول العالم</div><div style="font-size:13px;font-weight:800;line-height:1.5;color:#0B4F3F">${LANG === 'en' ? 'USD 100 to 200' : 'من 100 لـ 200 دولار'}</div><div style="font-size:11.5px;font-weight:700;line-height:1.5;color:#0B4F3F">${LANG === 'en' ? 'EGP 5,429 to 10,858' : 'من 5,429 لـ 10,858 جنيه'}</div><span class="sbtn">اضغط لطلب دعوة</span></a>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><a class="hero" href="#/apply/inv" style="margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1.5px solid #0B5C5C;color:#133F35"><img src="${flagUrl('al')}" alt="" style="width:54px;height:36px;object-fit:cover;border-radius:4px"><div style="font-size:11.5px;font-weight:700;line-height:1.5;color:#133F35">دعوات ألبانيا للتقديم على التأشيرة السياحية</div><div style="font-size:15px;font-weight:800;line-height:1.4;color:#0B5C5C">$50</div><span class="cta">اضغط لطلب دعوة</span></a>
+    <a class="card" href="#/eu" style="margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;border:1.5px solid #0B5C5C;background:#fff">${euFlag(54)}<div class="dname" style="font-size:13.5px;line-height:1.5">حجز مواعيد الاتحاد الأوروبي</div><span class="sbtn">احجز موعدك</span></a></div>
+    <a class="card" href="#/exh" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;border:1.5px solid #0B5C5C;background:#fff;margin:0 auto 12px;width:82%"><svg viewBox="0 0 64 64" width="54" height="54" aria-label="globe"><circle cx="32" cy="32" r="26" fill="#fff" stroke="#0B5C5C" stroke-width="2.6"/><g fill="none" stroke="#0B5C5C" stroke-opacity=".55" stroke-width="1.6"><ellipse cx="32" cy="32" rx="11" ry="26"/><path d="M6 32h52M9.5 20h45M9.5 44h45"/></g><path d="M44 12l14-5-5 14-3-5-5-2z" fill="#FFCC00" stroke="#0B5C5C" stroke-width="1.2" stroke-linejoin="round"/></svg><div class="dname" style="font-size:14px;line-height:1.6">دعوات معارض ومؤتمرات لدول الاتحاد الأوروبي وجميع دول العالم</div><div style="font-size:13px;font-weight:800;line-height:1.5;color:#0B5C5C">${LANG === 'en' ? 'USD 100 to 200' : 'من 100 إلى 200 دولار'}</div><div style="font-size:11.5px;font-weight:700;line-height:1.5;color:#0B5C5C">${LANG === 'en' ? 'EGP 5,429 to 10,858' : 'من 5,429 إلى 10,858 جنيه'}</div><span class="sbtn">اضغط لطلب دعوة</span></a>
     <div class="squares">
       <a class="sq" href="#/visas">${I.doc}<span>قسم التأشيرات</span></a>
       <a class="sq" href="#/flights">${I.plane}<span>قسم حجز الطيران</span></a>
       <a class="sq" href="#/trips">${I.trips}<span>${LANG === 'en' ? 'Full Trips Section' : 'قسم الرحلات الكاملة'}</span></a>
-      <a class="sq" href="#" data-chat="1">${I.chat}<span>${ctr('خدمة العملاء', 'Customer Service')}</span></a>
+      <a class="sq" href="#/agents">${I.agents}<span>${LANG === 'en' ? 'Agents' : 'الوكلاء'}</span></a>
+      <a class="sq" href="#" data-chat="1">${I.support}<span>${ctr('خدمة العملاء', 'Customer Service')}</span></a>
     </div>
-    <a class="card" href="#/where" style="display:block;text-align:center;border:1.5px solid #0B4F3F;padding:11px 14px;margin:0 0 12px"><div class="dname" style="font-size:16px;line-height:1.5">${LANG === 'en' ? 'Travel, you are not a tree' : 'سافر انت لست شجرة'} <span>😄</span></div></a>
+    <div class="card lic-card"><div class="lic1">${LANG === 'en' ? 'Licensed company in Albania' : 'شركة مرخصة بدولة ألبانيا'}</div><div class="lic2">${LANG === 'en' ? 'Registration number (NUIS): M12030013O' : 'رقم التسجيل <span dir="ltr" style="unicode-bidi:isolate">(NUIS): M12030013O</span>'}</div><div class="lic3">${LANG === 'en' ? 'Rruga e Barrikadave, Nr. 2/3-N2 — Tirana' : '<span dir="ltr" style="unicode-bidi:isolate">Rruga e Barrikadave, Nr. 2/3-N2</span> — تيرانا'}</div></div>
     <div class="sec-title">التأشيرات المتاحة</div>
     ${albaniaCard(ALB.tour)}${investorCard()}${['Serbia', 'Moldova', 'Montenegro'].map(homeDestCard).join('')}${state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}${bahrainCard()}${albaniaCard(ALB.qa)}
   </div>${nav('home')}`;
@@ -538,7 +541,7 @@ function vAlbania() {
   return `${topbar('دعوات ألبانيا سياحة', 'جوميا ترافيل · تيرانا')}
   <div class="screen">
     <div class="dest-hero"><h2>دعوة ألبانيا السياحية</h2><p>دعوة رسمية من شركة جوميا ترافيل المسجلة في تيرانا، ترفع فيها صورة الجواز وتحدد موعد السفر.</p>
-      <div class="pricebox"><span>سعر الدعوة</span><b>${priceText(ALB.inv)}</b>${curLine(ALB.inv) ? `<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:400;margin-top:2px;line-height:1.5">${curLine(ALB.inv)}</div>` : ''}</div></div>
+      <div class="pricebox"><span>سعر الدعوة</span><b>${priceText(ALB.inv)}</b>${curLine(ALB.inv) ? `<div class="fxn" style="font-size:10.5px;color:#5C7B79;font-weight:400;margin-top:2px;line-height:1.5">${curLine(ALB.inv)}</div>` : ''}</div></div>
     <a class="bigbtn" href="#/apply/inv" style="margin-bottom:14px">اطلب الدعوة الآن</a>
     <div class="card"><div class="sec-title" style="margin-top:0">خطوات الطلب</div><ol class="steps">
       <li><b>١</b>املأ بياناتك وارفع صورة الجواز وحدد موعد السفر</li><li><b>٢</b>ادفع بتحويل بنكي أو فودافون كاش أو إنستا باي وارفع إيصال التحويل</li><li><b>٣</b>جوميا تراجع الدفع وتؤكد طلبك، وتتابع الحالة من التطبيق</li></ol></div>
@@ -568,7 +571,7 @@ function visaRow(r, online, k) {
   const paid = k === 'evisa' || k === 'eta';
   const pr = paid ? (en === 'Albania' ? '$80' : priceStr(en)) : null;
   const canApply = paid && (online.has(en) || en === 'Albania' || totalOf(en) != null);
-  return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;direction:${LANG === 'en' ? 'ltr' : 'rtl'};box-sizing:border-box;width:100%;background:#fff;border:1px solid #E4EFE9;border-radius:12px;padding:8px 8px;margin-bottom:7px"><a href="${en === 'Albania' ? '#/albania' : '#/dest/' + encodeURIComponent(en)}" style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;direction:${LANG === 'en' ? 'ltr' : 'rtl'};color:inherit;text-decoration:none">${cc ? flagImg(cc) : ''}<div class="info" style="min-width:0"><div class="dname" style="line-height:1.25">${esc(LANG === 'en' ? en : ar)}</div>${LANG === 'en' ? '' : `<div style="font-size:10px;color:#6B7F76;font-weight:600;line-height:1.2">${esc(en)}</div>`}${pr ? `<div style="font-size:11.5px;font-weight:800;color:#0B4F3F;margin-top:2px">${pr}</div>${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}` : ''}</div></a>${canApply ? `<a href="${en === 'Albania' ? '#/albania' : '#/apply/dest/' + encodeURIComponent(en)}" style="flex:0 0 100px;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B4F3F;border-radius:9px;padding:5px 3px;margin:0 2px;color:#0B4F3F;font-size:10px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;background:#F4FAF6"><span style="flex:0 0 auto;font-size:12px">${LANG === 'en' ? '&larr;' : '&rarr;'}</span><span style="flex:1;min-width:0">${LANG === 'en' ? 'Apply for this visa here' : 'قدم لطلب التأشيرة من هنا'}</span></a>` : ''}${_note ? `<div style="flex:1 0 100%;font-size:10.5px;line-height:1.55;color:#6B7F76;margin-top:3px;direction:${LANG === 'en' ? 'ltr' : 'rtl'}">${esc(_note)}</div>` : ''}</div>`;
+  return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;direction:${LANG === 'en' ? 'ltr' : 'rtl'};box-sizing:border-box;width:100%;background:#fff;border:1px solid #E4EFE9;border-radius:12px;padding:8px 8px;margin-bottom:7px"><a href="${en === 'Albania' ? '#/albania' : '#/dest/' + encodeURIComponent(en)}" style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;direction:${LANG === 'en' ? 'ltr' : 'rtl'};color:inherit;text-decoration:none">${cc ? flagImg(cc) : ''}<div class="info" style="min-width:0"><div class="dname" style="line-height:1.25">${esc(LANG === 'en' ? en : ar)}</div>${LANG === 'en' ? '' : `<div style="font-size:10px;color:#5C7B79;font-weight:600;line-height:1.2">${esc(en)}</div>`}${pr ? `<div style="font-size:11.5px;font-weight:800;color:#0B5C5C;margin-top:2px">${pr}</div>${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}` : ''}</div></a>${canApply ? `<a href="${en === 'Albania' ? '#/albania' : '#/apply/dest/' + encodeURIComponent(en)}" style="flex:0 0 100px;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B5C5C;border-radius:9px;padding:5px 3px;margin:0 2px;color:#0B5C5C;font-size:10px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;background:#F4FAF6"><span style="flex:0 0 auto;font-size:12px">${LANG === 'en' ? '&larr;' : '&rarr;'}</span><span style="flex:1;min-width:0">${LANG === 'en' ? 'Apply for this visa here' : 'قدم لطلب التأشيرة من هنا'}</span></a>` : ''}${_note ? `<div style="flex:1 0 100%;font-size:10.5px;line-height:1.55;color:#5C7B79;margin-top:3px;direction:${LANG === 'en' ? 'ltr' : 'rtl'}">${esc(_note)}</div>` : ''}</div>`;
 }
 function vCat() { return vVisas(); }
 function vVisas() {
@@ -1739,7 +1742,7 @@ function vDest(en) {
     return `${topbar(ttl3, 'المتطلبات حسب الجنسية')}
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(inf3.cc)}<h2>${esc(ttl3)}</h2></div>
     <div class="pricebox"><span>${LANG === 'en' ? 'Applied for at the embassy' : 'تُطلب من السفارة'}</span><b>${LANG === 'en' ? 'No fixed price' : 'بدون سعر ثابت'}</b></div>
-    <div class="note">${LANG === 'en' ? 'This visa is applied for at the embassy for your nationality. We can help with an official invitation where one is available, and we confirm the requirements and the price before anything is paid.' : 'التأشيرة دي بتتطلب من السفارة لجنسيتك. نقدر نساعدك بدعوة رسمية لو متاحة، وبنأكد المتطلبات والسعر قبل أي دفع.'}</div></div>
+    <div class="note">${LANG === 'en' ? 'This visa is applied for at the embassy for your nationality. We can help with an official invitation where one is available, and we confirm the requirements and the price before anything is paid.' : 'تُطلب هذه التأشيرة من السفارة لجنسيتك. نستطيع مساعدتك بدعوة رسمية إن كانت متاحة، ونؤكد المتطلبات والسعر قبل أي دفع.'}</div></div>
   <div class="card"><div class="small">${LANG === 'en' ? 'The airline and the border officer confirm the conditions at travel time.' : 'الشروط تُؤكدها شركة الطيران وضابط الحدود وقت السفر.'}</div></div>
   </div>${nav('visas')}`;
   }
@@ -1764,8 +1767,8 @@ function vDest(en) {
   return `${topbar('تأشيرة ' + esc(info.ar), 'المتطلبات حسب الجنسية')}
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(info.cc)}<h2>تأشيرة ${esc(info.ar)}</h2></div>
 
-    ${ke ? `<div class="note" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${t != null ? `<div class="pricebox"><span>${ke ? "للإقامة أكثر من 60 يومًا فقط، شامل كل الرسوم" : 'شامل كل الرسوم'}</span><b>${shownPrice}</b></div>${fx(shownPrice)}${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}${RETAIL_EUR[en] != null ? `<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:400;margin-top:2px;line-height:1.5">${curLine({ eur: RETAIL_EUR[en] }) || (LANG === 'en' ? 'Or the equivalent in your currency at today\'s rate' : 'أو ما يعادلها بعملة بلدك بسعر صرف اليوم')}</div>` : ''}` : en === 'Bahrain' ? '' : (ZERO_FEE[en] && ZERO_FEE[en].includes(state.nat) ? `<div class="pricebox"><span>${LANG === 'en' ? 'No visa fee applies for your nationality' : 'لا توجد رسوم تأشيرة لهذه الجنسية'}</span></div>` : `<div class="pricebox"><span>يتأكد السعر قبل الدفع</span></div>`)}</div>
-    ${tlist ? `<div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Visa duration' : 'مدة التأشيرة'}</div>${tlist.map(x => `<button type="button" data-tier="${x.k}" data-dest="${esc(en)}" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;margin:7px 0;border-radius:12px;border:2px solid ${selT && selT.k === x.k ? '#C9A961' : '#E3EFE8'};background:${selT && selT.k === x.k ? '#F6F0E1' : '#fff'};font:inherit;font-weight:700;color:#0A3D31;cursor:pointer"><span>${esc(tierName(x))}</span><span style="color:#0B4F3F">$${x.usd + MARGIN}</span></button>`).join('')}</div>` : ''}
+    ${ke ? `<div class="note" style="border:2px solid #F2A73B;background:#FFF8EC;color:#0B6E6E;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${t != null ? `<div class="pricebox"><span>${ke ? "للإقامة أكثر من 60 يومًا فقط، شامل كل الرسوم" : 'شامل كل الرسوم'}</span><b>${shownPrice}</b></div>${fx(shownPrice)}${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}${RETAIL_EUR[en] != null ? `<div class="fxn" style="font-size:10.5px;color:#5C7B79;font-weight:400;margin-top:2px;line-height:1.5">${curLine({ eur: RETAIL_EUR[en] }) || (LANG === 'en' ? 'Or the equivalent in your currency at today\'s rate' : 'أو ما يعادلها بعملة بلدك بسعر صرف اليوم')}</div>` : ''}` : en === 'Bahrain' ? '' : (ZERO_FEE[en] && ZERO_FEE[en].includes(state.nat) ? `<div class="pricebox"><span>${LANG === 'en' ? 'No visa fee applies for your nationality' : 'لا توجد رسوم تأشيرة لهذه الجنسية'}</span></div>` : `<div class="pricebox"><span>يتأكد السعر قبل الدفع</span></div>`)}</div>
+    ${tlist ? `<div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Visa duration' : 'مدة التأشيرة'}</div>${tlist.map(x => `<button type="button" data-tier="${x.k}" data-dest="${esc(en)}" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;margin:7px 0;border-radius:12px;border:2px solid ${selT && selT.k === x.k ? '#F2A73B' : '#E3EFE8'};background:${selT && selT.k === x.k ? '#FFF8EC' : '#fff'};font:inherit;font-weight:700;color:#0B6E6E;cursor:pointer"><span>${esc(tierName(x))}</span><span style="color:#0B5C5C">$${x.usd + MARGIN}</span></button>`).join('')}</div>` : ''}
     ${en === 'Bahrain' ? bahrainCard(1) : ''}
     ${DETAILS[en] && (DETAILS[en].cond_ar || DETAILS[en].cond_en) ? `<div class="note">${esc(stripUrl(LANG === 'en' ? (DETAILS[en].cond_en || DETAILS[en].cond_ar) : (DETAILS[en].cond_ar || DETAILS[en].cond_en)))}</div>` : ''}
     ${DETAILS[en] && !dDocs.length && !['Bhutan','Mauritania','Ghana'].includes(en) ? '' : DETAILS[en] ? `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div>${dDocs.length ? `<ul class="list">${dDocs.map(x => `<li>${esc(stripUrl(x))}</li>`).join('')}</ul>` : ''}${['Bhutan','Mauritania','Ghana'].includes(en) ? `<div class="small">${esc(stripUrl(DETAILS[en].note))}</div>` : ''}</div>` : `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div><ul class="list"><li>صورة جواز السفر (صفحة البيانات)</li><li>صورة شخصية حديثة بخلفية بيضاء</li></ul><div class="small">قد تُطلب مستندات إضافية حسب الوجهة، وسنبلغك بها بعد مراجعة طلبك.</div></div>`}
@@ -1801,7 +1804,7 @@ function vEU() {
 }
 
 function minTravel() { const d = new Date(); d.setMonth(d.getMonth() + 1); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
-function travelHint() { return LANG === 'en' ? 'The earliest travel date is one month after today (the invitation issue date), because the embassy takes 21 to 30 working days to process the visa.' : 'أقرب تاريخ سفر بعد شهر من اليوم (تاريخ إصدار الدعوة)، لأن السفارة تحتاج من 21 إلى 30 يوم عمل لإصدار التأشيرة.'; }
+function travelHint() { return LANG === 'en' ? 'Please choose a travel date at least one month after today, as the visa takes 21 to 30 working days to be issued.' : 'يرجى اختيار تاريخ سفر بعد شهر على الأقل من تاريخ إصدار الدعوة، إذ تحتاج التأشيرة من 21 إلى 30 يوم عمل لإصدارها.'; }
 /* ----- exhibition / conference invitations ----- */
 const EXH_USD = 200;
 function vExh() {
@@ -1818,14 +1821,13 @@ function vExh() {
   <div class="screen"><form id="fexh">
     <label class="f"><span>${tr('الدولة المطلوبة *', 'Country *')}</span><select class="in" name="country" required><option value="">${tr('اختر الدولة', 'Choose a country')}</option>${opts}</select></label>
     <label class="f"><span>${tr('نوع الدعوة *', 'Invitation type *')}</span><select class="in" name="etype" required><option value="معرض">${tr('معرض', 'Exhibition')}</option><option value="مؤتمر">${tr('مؤتمر', 'Conference')}</option></select></label>
+    <label class="f"><span>${tr('نوع النشاط المطلوب *', 'Type of activity required *')}<small style="display:block;font-size:11px;font-weight:600;color:#5C7B79;margin-top:3px">${tr('مثال: تجاري، صناعي، زراعي، أو أي نشاط آخر', 'e.g. commercial, industrial, agricultural, or any other')}</small></span><input class="in" name="activity" required></label>
     <div class="upl"><div class="t"><span>${tr('صورة الجواز', 'Passport photo')}</span><span class="req">${tr('مطلوب', 'Required')}</span></div><input type="file" data-k="exhpass" accept="image/*,application/pdf"><div class="ok" id="ok-exhpass"></div></div>
-    <label class="f"><span>${tr('تاريخ السفر (من) *', 'Travel date (from) *')}</span><input class="in ltr" name="travel_from" type="date" required min="${minTravel()}"></label>
-    <label class="f"><span>${tr('تاريخ السفر (إلى) *', 'Travel date (to) *')}</span><input class="in ltr" name="travel_to" type="date" required min="${minTravel()}"></label>
-    <div class="note">${travelHint()}</div>
+    <label class="f"><span>${tr('تاريخ السفر *', 'Travel date *')}</span><input class="in ltr" name="travel_from" type="date" required min="${minTravel()}"></label>
     <label class="f"><span>${tr('رقم الواتساب (تُرسل إليه الدعوة) *', 'WhatsApp number (the invitation is sent here) *')}</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
     <label class="f"><span>${tr('البريد الإلكتروني (تُرسل إليه الدعوة) *', 'Email (the invitation is sent here) *')}</span><input class="in ltr" name="email" type="email" required></label>
     <div class="pricebox" style="margin-bottom:10px"><span>${tr('السعر', 'Price')}</span><b>${tr('يتأكد بعد التواصل', 'Confirmed after we contact you')}</b></div>${FXN}
-    <div class="note">${tr('المدى الاسترشادي من 100 لـ 200 دولار. بعد الإرسال بنتواصل معاك، نشوف المواعيد المتاحة، ونأكد السعر النهائي قبل أي دفع.', 'The indicative range is USD 100 to 200. After you submit we contact you, check the available appointments and confirm the final price before anything is paid.')}</div>
+    <div class="note">${tr('المدى الاسترشادي من 100 إلى 200 دولار. بعد الإرسال نتواصل معك، ونراجع المواعيد المتاحة، ونؤكد السعر النهائي قبل أي دفع.', 'The indicative range is USD 100 to 200. After you submit we contact you, check the available appointments and confirm the final price before anything is paid.')}</div>
     <button class="bigbtn" type="submit" id="send">${tr('إرسال الطلب', 'Submit request')}</button></form></div>${nav('home')}`;
 }
 
@@ -1849,8 +1851,7 @@ function vApply(kind, en) {
   if (kind === 'inv') {
     body = `<div class="note">دعوة سياحية من شركة سياحة ألبانية مسجلة</div><form id="finv">
       <div class="upl"><div class="t"><span>صورة الجواز</span><span class="req">مطلوب</span></div><input type="file" data-k="passport" accept="image/*,application/pdf"><div class="ok" id="ok-passport">${draft.files.passport ? '✓ ' + esc(draft.files.passport.name) : ''}</div></div>
-      <label class="f"><span>تاريخ السفر (من) *</span><input class="in ltr" name="travel_from" type="date" required min="${minTravel()}" value="${esc(d.travel_from)}"></label>
-      <label class="f"><span>تاريخ السفر (إلى) *</span><input class="in ltr" name="travel_to" type="date" required min="${minTravel()}" value="${esc(d.travel_to)}"></label>
+      <label class="f"><span>تاريخ السفر *</span><input class="in ltr" name="travel_from" type="date" required min="${minTravel()}" value="${esc(d.travel_from)}"></label>
       <div class="note">${travelHint()}</div>
       <label class="f"><span>رقم الواتساب لإرسال الدعوة عليه *</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(d.phone)}"></label>
       <label class="f"><span>البريد الإلكتروني *</span><input class="in ltr" name="email" type="email" required value="${esc(d.email)}"></label>
@@ -1872,7 +1873,7 @@ function vApply(kind, en) {
       <button class="ghost" type="button" id="prev" style="margin-top:10px">رجوع للبيانات</button></form>`;
   }
   return `${topbar(p.title, p.ptext ? 'السعر: <bdi>' + p.ptext + '</bdi>' + (p.egp ? ' · ' + usdTxt(p.egp) : '') + (curLine(p) ? ' · ' + curLine(p) : '') + (kind === 'tour' ? ' (دعوة + تقديم)' : kind === 'inv' ? ' · مدة الإصدار: يوم عمل واحد' : '') : 'السعر يتأكد قبل الدفع')}
-  <div class="screen">${bar}${kind === 'tour' ? `<div class="note">${LANG === 'en' ? 'The official embassy fee is paid separately and varies by nationality: EUR 35 for Egyptian nationals, EUR 20 to 80 for other nationalities. Processing takes 15 to 30 business days after payment.' : 'رسوم السفارة الرسمية تُدفع بشكل منفصل وتختلف حسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو لغيرهم. ومدة دراسة التأشيرة الإلكترونية من 15 إلى 30 يوم عمل بعد الدفع.'}</div>` : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${kind === 'dest' && en === 'Kenya' && state.nat === 'مصري' ? `<div class="note" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${body}</div>${nav('visas')}`;
+  <div class="screen">${bar}${kind === 'tour' ? `<div class="note">${LANG === 'en' ? 'The official embassy fee is paid separately and varies by nationality: EUR 35 for Egyptian nationals, EUR 20 to 80 for other nationalities. Processing takes 15 to 30 business days after payment.' : 'رسوم السفارة الرسمية تُدفع بشكل منفصل وتختلف حسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو لغيرهم. ومدة دراسة التأشيرة الإلكترونية من 15 إلى 30 يوم عمل بعد الدفع.'}</div>` : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${kind === 'dest' && en === 'Kenya' && state.nat === 'مصري' ? `<div class="note" style="border:2px solid #F2A73B;background:#FFF8EC;color:#0B6E6E;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${body}</div>${nav('visas')}`;
 }
 
 async function compress(file) {
@@ -1904,17 +1905,37 @@ function saveLocal(code, phone) {
 
 /* ----- payment ----- */
 const EXPIRY_REASON = 'تم إلغاء الطلب لعدم تكملة الأوراق وسداد الرسوم';
-const WARN_AR = 'لم يكتمل سداد الطلب ولم تكتمل أوراق الطلب. برجاء إتمام الأوراق وسداد رسوم التأشيرة. في حالة عدم السداد وإتمام باقي الأوراق سيتم إلغاء طلبك خلال 24 ساعة من تاريخ التقديم، ويمكنك تقديم طلب مرة أخرى حين إتمام باقي الأوراق.';
-const WARN_EN = 'Your request (…) has not been paid and its documents are not complete. Please complete the documents and pay the visa fee. If payment and documents are not completed, your request will be cancelled within 24 hours of submission, and you can submit a new request once the documents are complete.';
-const warnText = code => (LANG === 'en' ? WARN_EN : WARN_AR).replace('(…)', '(' + code + ')');
+const EXPIRY_HOURS = 72;
+const WARN_HOURS = 36;
+const WARN_BOTH_AR = 'لم يكتمل سداد الطلب ولم تكتمل أوراق الطلب. برجاء إتمام الأوراق وسداد رسوم التأشيرة. في حالة عدم السداد وإتمام باقي الأوراق سيتم إلغاء طلبك خلال 72 ساعة من تاريخ التقديم، ويمكنك تقديم طلب مرة أخرى حين إتمام باقي الأوراق.';
+const WARN_BOTH_EN = 'Your request (…) has not been paid and its documents are not complete. Please complete the documents and pay the visa fee. If payment and documents are not completed, your request will be cancelled within 72 hours of submission, and you can submit a new request once the documents are complete.';
+const WARN_PAY_AR = 'طلبك رقم (…) لم يُسدد بعد. برجاء سداد رسوم الطلب. في حالة عدم السداد سيتم إلغاء الطلب خلال 72 ساعة من تاريخ التقديم، ويمكنك تقديم طلب جديد بعد ذلك.';
+const WARN_PAY_EN = 'Your request (…) has not been paid yet. Please pay the order fee. If payment is not received, your request will be cancelled within 72 hours of submission, and you can submit a new request after that.';
+const WARN_DOCS_AR = 'أوراق طلبك رقم (…) غير مكتملة. برجاء إتمام الأوراق المطلوبة. في حالة عدم إتمامها سيتم إلغاء الطلب خلال 72 ساعة من تاريخ التقديم، ويمكنك تقديم طلب جديد بعد ذلك.';
+const WARN_DOCS_EN = 'The documents for your request (…) are not complete. Please complete the required documents. If they are not completed, your request will be cancelled within 72 hours of submission, and you can submit a new request after that.';
+function orderDocsComplete(o) {
+  const docs = Array.isArray(o && o.docs) ? o.docs.filter(d => d && d.path) : [];
+  if (!docs.length) return false;
+  const has = re => docs.some(d => re.test(String(d.name || '') + ' ' + String(d.path || '')));
+  return has(/passport|جواز/i) && has(/photo|صورة|شخصية/i);
+}
+const warnText = (code, o) => {
+  const order = o || {};
+  const needPay = !orderHasPaymentEvidence(order);
+  const needDocs = !orderDocsComplete(order);
+  if (!needPay && !needDocs) return '';
+  const ar = needPay && needDocs ? WARN_BOTH_AR : needPay ? WARN_PAY_AR : WARN_DOCS_AR;
+  const en = needPay && needDocs ? WARN_BOTH_EN : needPay ? WARN_PAY_EN : WARN_DOCS_EN;
+  return (LANG === 'en' ? en : ar).replace('(…)', '(' + code + ')');
+};
 function orderHasPaymentEvidence(o) {
   return o.payment_status === 'تمام' || o.order_status === 'تمام' || !!o.receipt_path || !!o.has_receipt || !!o.paid_at || !!o.payment_reference;
 }
 const hoursOld = o => { const c = Date.parse(o.created_at); return Number.isFinite(c) ? (Date.now() - c) / 3600000 : 0; };
 const orderArchived = o => o.order_status === 'محذوف';
 const orderOpenUnpaid = o => !orderArchived(o) && !orderHasPaymentEvidence(o) && o.order_status !== 'مرفوض';
-function orderExpired(o) { return orderOpenUnpaid(o) && hoursOld(o) >= 24; }
-function orderWarn12(o) { const h = hoursOld(o); return orderOpenUnpaid(o) && h >= 12 && h < 24; }
+function orderExpired(o) { return orderOpenUnpaid(o) && hoursOld(o) >= EXPIRY_HOURS; }
+function orderWarn12(o) { const h = hoursOld(o); return orderOpenUnpaid(o) && h >= WARN_HOURS && h < EXPIRY_HOURS; }
 function orderForDisplay(o) {
   if (!o) return o;
   if (orderExpired(o)) return { ...o, order_status: 'محذوف', owner_note: o.owner_note || EXPIRY_REASON, expired_unpaid: true };
@@ -1925,8 +1946,8 @@ function cancellationNote(o) {
   const cancelled = o.expired_unpaid || (o.order_status === 'محذوف' && o.owner_note === EXPIRY_REASON);
   return cancelled ? `<div class="note" data-order-cancelled="true">${LANG === 'en' ? 'The request was cancelled because the documents were not completed and the fees were not paid.' : EXPIRY_REASON}</div>` : '';
 }
-const WARN_MSG_AR = 'تحذير ١٢ ساعة — طلبك رقم (CODE) في انتظار سداد رسوم الطلب. أمامك ١٢ ساعة، ثم يتم إلغاء الطلب تلقائيًا.';
-const WARN_MSG_EN = '12-hour warning: your request (CODE) is waiting for the order fee. You have 12 hours left; after that the request is cancelled automatically.';
+const WARN_MSG_AR = 'تحذير ٣٦ ساعة — طلبك رقم (CODE) في انتظار سداد رسوم الطلب. أمامك ٣٦ ساعة، ثم يتم إلغاء الطلب تلقائيًا.';
+const WARN_MSG_EN = '36-hour warning: your request (CODE) is waiting for the order fee. You have 36 hours left; after that the request is cancelled automatically.';
 const CANCEL_MSG_AR = 'تم إلغاء طلبك رقم (CODE) لعدم السداد. بإمكانك التقديم مرة أخرى عند انتهائك من إتمام أوراق التقديم للطلب المطلوب.';
 const CANCEL_MSG_EN = 'Your request (CODE) was cancelled because it was not paid. You can apply again once you finish completing the documents for the requested application.';
 const lifecycleMsg = (kind, code) => {
@@ -1957,7 +1978,7 @@ async function orderNotify(o, kind) {
   } catch (e) { return false; }
 }
 function warningNote(o) {
-  return o.expired_warning ? `<div class="note" data-order-warning="true" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700">${esc(warnText(o.code))}</div>` : '';
+  const wt = o.expired_warning ? warnText(o.code, o) : ''; return wt ? `<div class="note" data-order-warning="true" style="border:2px solid #F2A73B;background:#FFF8EC;color:#0B6E6E;font-weight:700">${esc(wt)}</div>` : '';
 }
 
 async function vPay(code) {
@@ -1994,10 +2015,10 @@ function payView(o, phone) {
   o = orderForDisplay(o);
   if (o && o.applicant && o.applicant.kind === 'agent') {
     const st = o.order_status || 'تحت الإجراء';
-    const msgA = st === 'مقبول' ? 'تم قبول تسجيل الشركة ككيل. هنبلغك بخطوات التفعيل على البريد المسجل.'
-      : st === 'مرفوض' ? 'الطلب مرفوض. لو في مستند ناقص أو بيانات تحتاج تصحيح كلمنا على واتساب.'
+    const msgA = st === 'مقبول' ? 'تم قبول تسجيل الشركة كوكيل. سنبلغك بخطوات التفعيل على البريد الإلكتروني المسجل.'
+      : st === 'مرفوض' ? 'الطلب مرفوض. إذا كان هناك مستند ناقص أو بيانات تحتاج تصحيحًا، تواصل معنا على واتساب.'
       : 'طلبك تحت المراجعة عند جوميا ترافيل. هنرد عليك على البريد أو الواتساب بالقرار.';
-    return `${topbar('طلب تسجيل وكيل', esc((o.applicant.company || '')), { back: false })}<div class="screen"><div class="card"><div class="orow"><b>حالة الطلب</b><span class="badge b-${stCls(st)}">${esc(st)}</span></div><div class="muted" style="margin-top:8px;line-height:1.8">${msgA}</div><div class="muted" style="margin-top:6px;font-size:12px">رقم الطلب: ${esc(o.code)}</div><a class="sbtn" style="display:inline-block;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${WA}">كلمنا على واتساب</a></div></div>${nav('orders')}`;
+    return `${topbar('طلب تسجيل وكيل', esc((o.applicant.company || '')), { back: false })}<div class="screen"><div class="card"><div class="orow"><b>حالة الطلب</b><span class="badge b-${stCls(st)}">${esc(st)}</span></div><div class="muted" style="margin-top:8px;line-height:1.8">${msgA}</div><div class="muted" style="margin-top:6px;font-size:12px">رقم الطلب: ${esc(o.code)}</div><a class="sbtn" style="display:inline-block;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${WA}">تواصل معنا على واتساب</a></div></div>${nav('orders')}`;
   }
   if (o.order_status === 'محذوف') return `${topbar('طلب ' + o.code, esc(o.destination_ar || ''), {back:false})}<div class="screen"><div class="card"><b>${LANG==='en'?'Cancelled':'ملغي'}</b>${cancellationNote(o)}<div class="muted">${esc(o.code)}</div></div><a class="ghost" href="#/orders">${LANG==='en'?'Customer history':'سجل العميل'}</a></div>${nav('orders')}`;
 
@@ -2060,7 +2081,7 @@ function vTripCountry(id) {
   <div class="screen">
     <div class="card" style="display:flex;align-items:center;gap:12px;background:#0B3B30;color:#fff"><img class="flag" alt="" src="${flagUrl(c.cc)}" style="width:52px;height:37px;object-fit:cover;border-radius:5px" onerror="this.style.visibility='hidden'"><div style="font-weight:800;font-size:18px">${name}</div></div>
     ${has ? '' : `<div class="card" style="text-align:center;padding:28px 14px"><div class="muted" style="font-size:14px;line-height:1.8">${tr('باقات ' + name + ' هتظهر هنا', name + ' packages will appear here')}</div></div>`}
-    <a class="card" href="#/trips" style="display:block;width:100%;box-sizing:border-box;text-align:center;font-weight:700;color:#0B4F3F">${tr('رجوع للرحلات الكاملة', 'Back to full trips')}</a>
+    <a class="card" href="#/trips" style="display:block;width:100%;box-sizing:border-box;text-align:center;font-weight:700;color:#0B5C5C">${tr('رجوع للرحلات الكاملة', 'Back to full trips')}</a>
   </div>${nav('trips')}`;
 }
 function vTrips() {
@@ -2111,7 +2132,7 @@ async function loadFlightPrices() {
   const dur = m => Math.floor(m / 60) + 'س ' + (m % 60) + 'د';
   box.innerHTML = (near ? '<div class="muted" style="margin:4px 0 8px">أقرب أسعار متاحة حول تاريخك (الأسعار تقريبية وتتأكد عند الحجز)</div>' : '') + rows.map(r => {
     const href = FL_SITE[r.airline] || ('https://www.aviasales.com' + r.link);
-    return `<a class="card" style="display:block" target="_blank" rel="noopener" href="${href}"><div class="orow"><div><div class="dname">${esc(FL_NAMES[r.airline] || r.airline)}</div><div class="muted">${fmtd(r.departure_at)} · ${r.transfers ? r.transfers + ' توقف' : 'مباشرة'} · ${dur(r.duration_to || r.duration)}</div></div><div style="text-align:left"><b style="color:#0B4F3F;font-size:16px">${Number(r.price).toLocaleString('en-US')} ج.م</b><div class="muted">احجز</div></div></div></a>`;
+    return `<a class="card" style="display:block" target="_blank" rel="noopener" href="${href}"><div class="orow"><div><div class="dname">${esc(FL_NAMES[r.airline] || r.airline)}</div><div class="muted">${fmtd(r.departure_at)} · ${r.transfers ? r.transfers + ' توقف' : 'مباشرة'} · ${dur(r.duration_to || r.duration)}</div></div><div style="text-align:left"><b style="color:#0B5C5C;font-size:16px">${Number(r.price).toLocaleString('en-US')} ج.م</b><div class="muted">احجز</div></div></div></a>`;
   }).join('');
 }
 function vFlights() {
@@ -2140,7 +2161,7 @@ function vFlights() {
     <div class="chips">${FL_AIR.map(a => `<a class="chip" target="_blank" rel="noopener" href="${a[1]}">${a[0]}</a>`).join('')}</div>
     <div class="muted" style="margin-top:10px;text-align:center">الأسعار تظهر على مواقع المقارنة وقت البحث، والحجز والدفع يتم على موقع شركة الطيران نفسها وليس داخل التطبيق.</div>`;
   }
-  return `${topbar('حجز طيران', 'قارن الأسعار واحجز من موقع شركة الطيران', { back: false })}<div class="screen"><div class="card" style="border:1.5px solid #0B4F3F"><b>اطلب حجز طيران</b><div class="muted" style="margin:4px 0 8px">املأ البيانات وسيصل طلبك إلى فريق الحجز على واتساب</div><form id="fbook">
+  return `${topbar('حجز طيران', 'قارن الأسعار واحجز من موقع شركة الطيران', { back: false })}<div class="screen"><div class="card" style="border:1.5px solid #0B5C5C"><b>اطلب حجز طيران</b><div class="muted" style="margin:4px 0 8px">املأ البيانات وسيصل طلبك إلى فريق الحجز على واتساب</div><form id="fbook">
     <label class="f"><span>مطار المغادرة *</span><input class="in" name="bfrom" list="fl-from" required value="القاهرة" placeholder="القاهرة"></label>
     <label class="f"><span>مطار الوصول *</span><input class="in" name="bto" list="fl-to" required placeholder="اختر الدولة أو اكتبها"></label>
     <label class="f"><span>تاريخ الذهاب *</span><input class="in" type="date" name="date" required></label>
@@ -2170,7 +2191,7 @@ function vPrivacy() {
   return `${topbar('سياسة الخصوصية', 'جوميا ترافيل')}<div class="screen">
     <div class="card"><b>سياسة الخصوصية</b><ul class="list" style="margin-top:6px">
       <li>نجمع فقط البيانات التي تُدخلها بنفسك في الطلبات: الاسم ورقم الموبايل والبريد الإلكتروني ومستندات السفر التي ترفعها.</li>
-      <li>نستخدم البيانات دي لتنفيذ طلبك فقط: التقديم على التأشيرات والدعوات وحجز الطيران والتواصل معك.</li>
+      <li>نستخدم هذه البيانات لتنفيذ طلبك فقط: التقديم على التأشيرات والدعوات وحجز الطيران والتواصل معك.</li>
       <li>لا نبيع بياناتك ولا نشاركها مع أي طرف ثالث خارج تنفيذ الخدمة (السفارات والجهات الرسمية وشركات الطيران).</li>
       <li>الإحصائيات داخل التطبيق مجهولة تمامًا: رقم عشوائي لكل متصفح بدون أسماء أو أرقام هواتف.</li>
       <li>إيصالات الدفع تُستخدم فقط للتحقق من التحويل.</li>
@@ -2182,17 +2203,35 @@ function vPrivacy() {
 
 function contactBtns(msg) {
   const wa = 'https://wa.me/' + WA + (msg ? '?text=' + encodeURIComponent(msg) : '');
-  return `<div class="cbtns"><a class="wabtn" href="${wa}" target="_blank" rel="noopener">تواصل معنا على واتساب</a><a class="wabtn" style="background:#C9A961;color:#0A3D31;margin-top:8px" href="mailto:info@gomiatravel.net">تواصل معنا عبر البريد</a><a class="wabtn" style="background:#0A3D31;color:#fff;margin-top:8px;cursor:pointer" href="#" data-chat="1">${ctr('خدمة العملاء', 'Customer Service')}</a></div>`;
+  return `<div class="cbtns"><a class="wabtn" href="${wa}" target="_blank" rel="noopener">تواصل معنا على واتساب</a><a class="wabtn" style="background:#F2A73B;color:#0B6E6E;margin-top:8px" href="mailto:info@gomiatravel.net">تواصل معنا عبر البريد</a><a class="wabtn" style="background:#0B6E6E;color:#fff;margin-top:8px;cursor:pointer" href="#" data-chat="1">${ctr('خدمة العملاء', 'Customer Service')}</a></div>`;
 }
 
 /* ----- support ----- */
+const SVGI = {
+  call: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1 2.7 11.4 11.4 0 0 0 4.4 3.9c.6.3 1.1.4 1.5.5a3.5 3.5 0 0 0 1.6-.1 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.4-.3z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>'
+};
+function contactActs(phone, email) {
+  const T = (a, e) => (LANG === 'en' ? e : a);
+  const tel = String(phone || '').replace(/[^0-9+]/g, '');
+  const waN = String(phone || '').replace(/[^0-9]/g, '').replace(/^0+/, '');
+  const ST = 'display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;border:1px solid #CFE0D6;background:#fff;color:#0B6E6E;cursor:pointer;padding:0;margin-inline-start:6px;vertical-align:middle';
+  const a = (href, t, ic, extra) => `<a href="${href}" ${extra || ''} title="${t}" aria-label="${t}" style="${ST}">${ic}</a>`;
+  let out = '';
+  if (phone) out += a('tel:' + tel, T('اتصال', 'Call'), SVGI.call) + a('https://wa.me/' + waN, T('واتساب', 'WhatsApp'), SVGI.wa, 'target="_blank" rel="noopener"');
+  if (email) out += a('mailto:' + email, T('إرسال بريد إلكتروني', 'Send email'), SVGI.mail) + `<button type="button" data-copy="${email}" title="${T('نسخ البريد الإلكتروني', 'Copy email')}" aria-label="${T('نسخ البريد الإلكتروني', 'Copy email')}" style="${ST}">${SVGI.copy}</button>`;
+  return out;
+}
 function vSupport() {
   return `${topbar('الدعم', 'جوميا ترافيل', { back: false })}<div class="screen">
     ${contactBtns()}
     <div class="card"><b>جوميا ترافيل</b>
       <div class="kv"><span class="k">العنوان</span><span class="v" style="direction:ltr">Rruga e Barrikadave, Nr. 2/3-N2, Tirana</span></div>
       <div class="kv"><span class="k">NUIS</span><span class="v">M12030013O</span></div>
-      <div class="kv"><span class="k">البريد</span><span class="v"><a href="mailto:info@gomiatravel.net">info@gomiatravel.net</a></span></div>
+      <div class="kv"><span class="k">${LANG === 'en' ? 'Phone' : 'الهاتف'}</span><span class="v" dir="ltr">+${WA}</span><span class="acts">${contactActs(WA, '')}</span></div>
+      <div class="kv"><span class="k">${LANG === 'en' ? 'Email' : 'البريد'}</span><span class="v"><a href="mailto:info@gomiatravel.net">info@gomiatravel.net</a></span><span class="acts">${contactActs('', 'info@gomiatravel.net')}</span></div>
       <div class="kv"><span class="k">الموقع الإلكتروني</span><span class="v"><a href="https://www.gomiatravel.net" target="_blank" rel="noopener">www.gomiatravel.net</a></span></div></div>
     <div class="card"><b>أسئلة شائعة</b><ul class="list" style="margin-top:6px">
       <li>كيف أدفع؟ تحويل بنكي أو فودافون كاش أو إنستا باي، ثم ترفع إيصال التحويل في صفحة الدفع.</li>
@@ -2327,11 +2366,14 @@ async function vOwnerList() {
   for (const current of (rawData || [])) {
     if (orderArchived(current) || orderHasPaymentEvidence(current) || current.order_status === 'مرفوض') continue;
     const h = hoursOld(current);
-    if (h >= 24) {
-      await orderNotify(current, 'cancel');
-      const { error: delErr } = await sb.from('orders').delete().eq('id', current.id);
-      if (delErr) expiryFailures.push(current.code); else gone.add(current.id);
-    } else if (h >= 12) {
+    /* an order the owner has touched is never auto-cancelled: a note, a payment request or a reminder protects it */
+    const ownerTouched = !!String(current.owner_note || '').trim() || !!(current.payment_requested_at || current.reminder_sent_at || current.owner_touched_at);
+    if (ownerTouched) continue;
+    if (h >= EXPIRY_HOURS) {
+      /* archive, never delete: the row stays in the database and can be restored from the owner panel */
+      const { error: archErr } = await sb.from('orders').update({ order_status: 'محذوف', owner_note: EXPIRY_REASON, updated_at: new Date().toISOString() }).eq('id', current.id);
+      if (archErr) expiryFailures.push(current.code);
+    } else if (h >= WARN_HOURS) {
       await orderNotify(current, 'warn');
     }
   }
@@ -2356,9 +2398,12 @@ async function vOwnerAgents() {
   const s = await ownerSession(); if (!s) { OWNER_RETURN = location.hash; return vOwnerLogin(); }
   const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
   if (error) return `${topbar('طلبات الوكلاء', 'لوحة التحكم', { back: true })}<div class="screen"><div class="card">تعذر التحميل: ${esc(error.message)}</div></div>`;
-  const rows = (data || []).filter(o => o && o.applicant && o.applicant.kind === 'agent');
-  const cards = [];
-  for (const o of rows) {
+  const agents = (data || []).filter(o => o && o.applicant && o.applicant.kind === 'agent');
+  const stOf = o => String(o.order_status || '').trim();
+  const pending = agents.filter(o => stOf(o) !== 'مقبول' && stOf(o) !== 'مرفوض');
+  const approved = agents.filter(o => stOf(o) === 'مقبول');
+
+  async function card(o, mode) {
     const a = o.applicant || {};
     const docs = Array.isArray(o.docs) ? o.docs : [];
     const links = [];
@@ -2367,37 +2412,108 @@ async function vOwnerAgents() {
       const u = await signed(d.path);
       links.push(`<a class="sbtn" style="display:inline-block;margin:4px 4px 0 0;padding:6px 10px;font-size:12px" target="_blank" rel="noopener" href="${esc(u || '#')}">${esc(d.name || 'مستند')}</a>`);
     }
-    const st = o.order_status || 'تحت الإجراء';
-    cards.push(`<div class="card"><div class="orow"><div><div class="dname">${esc(a.company || '')}</div><div class="muted">${esc(o.code || '')} · ${new Date(o.created_at).toLocaleString('ar-EG')}</div></div><span class="badge b-${stCls(st)}">${esc(st)}</span></div>
+    const when = o.created_at ? new Date(o.created_at).toLocaleString('ar-EG', { numberingSystem: 'latn' }) : '';
+    const okWhen = a.approved_at ? new Date(a.approved_at).toLocaleString('ar-EG', { numberingSystem: 'latn' }) : '';
+    const badge = mode === 'approved'
+      ? '<span class="badge b-ok">وكيل معتمد</span>'
+      : '<span class="badge b-wip">طلب جديد</span>';
+    const row = (k, v, ltr) => v ? `<div><b>${k}:</b> <span${ltr ? ' dir="ltr"' : ''}>${esc(v)}</span></div>` : '';
+    const enForm = mode === 'approved' ? `<div class="card" id="enform-${esc(o.id)}" style="margin-top:8px;background:#F7FAF8" hidden>
+      <b>البيانات الإنجليزية</b>
+      <div class="muted" style="font-size:12px;margin-top:4px;line-height:1.7">هذه القيم تظهر في النسخة الإنجليزية من دليل الوكلاء. اكتب الاسم الرسمي بالإنجليزية، وليس نقحرة.</div>
+      <label class="f"><span>اسم الشركة بالإنجليزية</span><input class="in ltr" id="cen-${esc(o.id)}" value="${esc(a.company_en || '')}"></label>
+      <label class="f"><span>اسم المسؤول بالإنجليزية</span><input class="in ltr" id="men-${esc(o.id)}" value="${esc(a.owner_name_en || '')}"></label>
+      <label class="f"><span>عنوان الشركة بالإنجليزية</span><input class="in ltr" id="aen-${esc(o.id)}" value="${esc(a.address_en || '')}"></label>
+      <button class="sbtn" data-save-en="${esc(o.id)}">حفظ البيانات الإنجليزية</button>
+    </div>` : '';
+    const actions = mode === 'approved'
+      ? `<div style="display:flex;gap:8px;margin-top:12px">
+        <button class="ghost" data-edit-en="${esc(o.id)}" style="flex:1">البيانات الإنجليزية${a.company_en ? '' : ' ⚠ ناقصة'}</button>
+        <button class="ghost" data-reject="${esc(o.id)}" style="flex:1;color:#B42318;border-color:#F3C7C3">إلغاء اعتماد الوكيل</button>
+      </div>`
+      : `<div style="display:flex;gap:8px;margin-top:12px">
+        <button class="sbtn" data-approve="${esc(o.id)}" style="flex:1">قبول الطلب</button>
+        <button class="ghost" data-reject="${esc(o.id)}" style="flex:1;color:#B42318;border-color:#F3C7C3">إلغاء الطلب</button>
+      </div>`;
+    return `<div class="card"><div class="orow"><div><div class="dname">${esc(a.company || '—')}</div><div class="muted">${esc(o.code || '')} · ${esc(when)}</div></div>${badge}</div>
       <div class="small" style="margin-top:8px;line-height:1.95">
-        <div><b>المسؤول:</b> ${esc(a.name || '')}</div>
-        <div><b>السجل التجاري:</b> ${esc(a.cr || '')}</div>
-        <div><b>العنوان:</b> ${esc(a.address || '')}</div>
-        <div><b>الهاتف:</b> <span dir="ltr">${esc(a.phone || '')}</span></div>
-        <div><b>البريد:</b> <span dir="ltr">${esc(a.email || '')}</span></div>
-        <div><b>الخدمات:</b> ${esc(a.services || '')}</div>
-        ${a.notes ? `<div><b>ملاحظات:</b> ${esc(a.notes)}</div>` : ''}
+        ${row('المسؤول', a.owner_name || a.name || '')}
+        ${row('هاتف المسؤول', a.owner_phone || '', true)}
+        ${row('بريد المسؤول', a.owner_email || '', true)}
+        ${row('الدولة', a.country || '')}
+        ${row('العنوان', a.address || '')}
+        ${row('هاتف الشركة', a.phone || '', true)}
+        ${row('بريد الشركة', a.email || '', true)}
+        ${row('الخدمات', a.services || '')}
+        ${row('ملاحظات', a.notes || '')}
+        ${okWhen ? `<div><b>تاريخ الاعتماد:</b> ${esc(okWhen)}</div>` : ''}
       </div>
       <div style="margin-top:8px">${links.join('') || '<span class="muted">لا مستندات</span>'}</div>
-      <div style="display:flex;gap:8px;margin-top:10px">
-        <button class="sbtn" data-approve="${esc(o.id)}" style="flex:1">قبول الوكيل</button>
-        <button class="ghost" data-reject="${esc(o.id)}" style="flex:1">رفض</button>
-      </div></div>`);
+      ${enForm}
+      ${actions}</div>`;
   }
-  return `${topbar('طلبات الوكلاء', 'مراجعة تسجيل الوكالات', { back: true })}
-  <div class="screen"><div class="note">كل طلب بيظهر هنا ببياناته ومستنداته. الروابط بتفتح المستند لمدة 10 دقايق وانت بس اللي تقدر تفتحها. القبول بيغيّر حالة الطلب، وبعدها بتتفق مع الوكيل على التفعيل.</div>
-  ${cards.length ? cards.join('') : '<div class="card muted" style="text-align:center">لا توجد طلبات وكلاء</div>'}</div>`;
+
+  const pendingCards = [];
+  for (const o of pending) pendingCards.push(await card(o, 'pending'));
+  const approvedCards = [];
+  for (const o of approved) approvedCards.push(await card(o, 'approved'));
+
+  return `${topbar('الوكلاء', 'طلبات تسجيل الوكلاء', { back: true })}
+  <div class="screen">
+    <div class="note">طلبات التسجيل الجديدة تظهر أولًا، ولكل طلب زر قبول وزر إلغاء. عند القبول ينتقل الوكيل إلى قائمة «وكلاء معتمدون» ويبقى معتمدًا. الطلب الملغى أو الملغى اعتماده يختفي من القائمتين. روابط المستندات تعمل لمدة 10 دقائق ولا يفتحها إلا المالك بعد تسجيل الدخول.</div>
+    <div class="sec-title" style="margin-top:6px">طلبات جديدة <span class="muted">(${pending.length})</span></div>
+    ${pendingCards.length ? pendingCards.join('') : '<div class="card muted" style="text-align:center">لا توجد طلبات جديدة</div>'}
+    <div class="sec-title" style="margin-top:18px">وكلاء معتمدون <span class="muted">(${approved.length})</span></div>
+    ${approvedCards.length ? approvedCards.join('') : '<div class="card muted" style="text-align:center">لا يوجد وكلاء معتمدون بعد</div>'}
+  </div>`;
 }
+
+document.addEventListener('click', async (e) => {
+  const ed = e.target.closest('[data-edit-en]');
+  if (ed) { e.preventDefault(); const box = document.getElementById('enform-' + ed.getAttribute('data-edit-en')); if (box) box.hidden = !box.hidden; return; }
+  const sv = e.target.closest('[data-save-en]');
+  if (!sv) return;
+  e.preventDefault();
+  const id = sv.getAttribute('data-save-en');
+  const g = (pre) => { const el = document.getElementById(pre + '-' + id); return el ? String(el.value || '').trim() : ''; };
+  sv.disabled = true;
+  const { data: row, error: loadErr } = await sb.from('orders').select('applicant').eq('id', id).single();
+  if (loadErr || !row) { sv.disabled = false; return toast(loadErr ? loadErr.message : 'تعذر تحميل الطلب'); }
+  const a = Object.assign({}, row.applicant || {}, { company_en: g('cen'), owner_name_en: g('men'), address_en: g('aen') });
+  const { error } = await sb.from('orders').update({ applicant: a, updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) { sv.disabled = false; return toast(error.message); }
+  toast('تم حفظ البيانات الإنجليزية');
+  route();
+});
+
 document.addEventListener('click', async (e) => {
   const ap = e.target.closest('[data-approve]'), rj = e.target.closest('[data-reject]');
   if (!ap && !rj) return;
   e.preventDefault();
   const el = ap || rj, id = el.getAttribute(ap ? 'data-approve' : 'data-reject');
-  const st = ap ? 'مقبول' : 'مرفوض';
   el.disabled = true;
-  const { error } = await sb.from('orders').update({ order_status: st, updated_at: new Date().toISOString() }).eq('id', id);
+  const now = new Date().toISOString();
+  let patch = { order_status: ap ? 'مقبول' : 'مرفوض', updated_at: now };
+  let rejectedOrder = null, approvedOrder = null;
+  if (!ap) {
+    const { data: rr } = await sb.from('orders').select('code,applicant').eq('id', id).single();
+    rejectedOrder = rr || null;
+  }
+  if (ap) {
+    const { data: row } = await sb.from('orders').select('*').eq('id', id).single();
+    const a = (row && row.applicant) || {};
+    approvedOrder = row || null;
+    patch.applicant = Object.assign({}, a, { approved: true, approved_at: now });
+  }
+  const { error } = await sb.from('orders').update(patch).eq('id', id);
   if (error) { el.disabled = false; return toast(error.message); }
-  toast(ap ? 'تم قبول الوكيل' : 'تم رفض الطلب');
+  if (!ap && rejectedOrder && rejectedOrder.applicant && rejectedOrder.applicant.kind === 'agent') {
+    try { await sb.functions.invoke('notify-order', { body: { event: 'rejected', order: rejectedOrder } }); } catch (_) {}
+  }
+  if (ap && approvedOrder && approvedOrder.applicant && approvedOrder.applicant.kind === 'agent') {
+    try { await sb.functions.invoke('notify-order', { body: { event: 'approved', order: approvedOrder } }); } catch (_) {}
+  }
+  toast(ap ? 'تم اعتماد الوكيل' : 'تم إلغاء الطلب وإزالته من القائمة');
   route();
 });
 async function vOwnerOrder(id) {
@@ -2406,27 +2522,28 @@ async function vOwnerOrder(id) {
   const o = orderForDisplay(rawOrder);
   if (error || !o) return `${topbar('الطلب', '', { owner: true })}<div class="screen"><div class="note red">${esc(error?.message || 'غير موجود')}</div></div>`;
   const a = o.applicant || {};
+  const isAgentOrder = !!(a && a.kind === 'agent') || String((rawOrder && rawOrder.visa_kind) || '') === 'agent_registration';
   const docs = await Promise.all((o.docs || []).map(async d => ({ ...d, url: await signed(d.path) })));
   const rurl = o.receipt_path ? await signed(o.receipt_path) : null;
   const isImg = p => /\.(jpe?g|png|webp|gif)$/i.test(p || '');
   const kv = (k, v) => v ? `<div class="kv"><span class="k">${k}</span><span class="v" style="direction:auto;text-align:right">${esc(v)}</span></div>` : '';
   const seg = (field, cur) => `<div class="seg" data-field="${field}">${ST.map(x => `<button class="${stCls(x)} ${x === cur ? 'on' : ''}" data-val="${x}">${SL(x)}</button>`).join('')}</div>`;
   return `${topbar('طلب ' + o.code, esc(o.destination_ar || 'طيران'), { owner: true })}<div class="screen" data-id="${o.id}">
-    ${cancellationNote(o)}<div class="card"><b>بيانات العميل</b>${kv('الاسم', a.name)}${kv('نوع النشاط', a.activity)}${kv('تاريخ السفر', a.travel_from ? a.travel_from + ' ← ' + a.travel_to : '')}${kv('الموبايل', a.phone)}${kv('رقم الطوارئ', a.emergency_phone)}${kv('ملاحظات العميل', a.notes)}${kv('البريد', a.email)}${kv('الجنسية', o.nationality)}${kv('رقم الجواز', a.passport_no)}${kv('تاريخ الميلاد', a.birth)}${kv('موعد السفر', a.travel_date)}${kv('المنتج', a.product_title)}${kv('من', a.from)}${kv('إلى', a.to)}${kv('ذهاب', a.date)}${kv('عودة', a.return)}${kv('مسافرين', a.travelers)}${kv('ملاحظات', a.notes)}
+    ${cancellationNote(o)}<div class="card"><b>بيانات العميل</b>${kv('الاسم', a.name)}${kv('نوع النشاط', a.activity)}${kv('تاريخ السفر', a.travel_from ? a.travel_from + (a.travel_to ? ' ← ' + a.travel_to : '') : '')}${kv('الموبايل', a.phone)}${kv('رقم الطوارئ', a.emergency_phone)}${kv('ملاحظات العميل', a.notes)}${kv('البريد', a.email)}${kv('الجنسية', o.nationality)}${kv('رقم الجواز', a.passport_no)}${kv('تاريخ الميلاد', a.birth)}${kv('موعد السفر', a.travel_date)}${kv('المنتج', a.product_title)}${kv('من', a.from)}${kv('إلى', a.to)}${kv('ذهاب', a.date)}${kv('عودة', a.return)}${kv('مسافرين', a.travelers)}${kv('ملاحظات', a.notes)}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <a class="ghost" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}">واتساب العميل</a>
-      <a class="ghost" style="color:#0B4F3F;border-color:#0B4F3F" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}?text=${encodeURIComponent('تم تقديم طلبك، رقم طلبك: ' + o.code)}">أرسل تأكيد الطلب</a>
-      ${o.payment_status !== 'تمام' ? `<a class="ghost" style="color:#C62828;border-color:#C62828" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}?text=${encodeURIComponent(warnText(o.code))}">إرسال تنبيه ١٢ ساعة</a>` : ''}
+      ${isAgentOrder ? '' : `<a class="ghost" style="color:#0B5C5C;border-color:#0B5C5C" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}?text=${encodeURIComponent('تم تقديم طلبك، رقم طلبك: ' + o.code)}">أرسل تأكيد الطلب</a>`}
+      ${isAgentOrder ? '' : (o.payment_status !== 'تمام' ? `<a class="ghost" style="color:#C62828;border-color:#C62828" target="_blank" rel="noopener" href="https://wa.me/${String(a.phone || '').replace(/\D/g, '').replace(/^0/, '20')}?text=${encodeURIComponent(warnText(o.code, o))}">إرسال تنبيه ١٢ ساعة</a>` : '')}
     <div class="card"><b>المستندات</b>${docs.length ? docs.map(d => `<div style="margin-top:8px"><div class="muted">${esc(d.name)}</div>${d.url ? (isImg(d.path) ? `<a href="${d.url}" target="_blank" rel="noopener"><img class="imgprev" src="${d.url}"></a>` : `<a class="ghost" href="${d.url}" target="_blank" rel="noopener">فتح الملف</a>`) : ''}</div>`).join('') : '<div class="muted">لا توجد مستندات</div>'}</div>
-    <div class="card"><b>الدفع</b>${kv('الوسيلة', { bank: 'تحويل بنكي', vodafone: 'فودافون كاش', instapay: 'إنستا باي' }[o.pay_method])}
+    ${isAgentOrder ? '' : `<div class="card"><b>الدفع</b>${kv('الوسيلة', { bank: 'تحويل بنكي', vodafone: 'فودافون كاش', instapay: 'إنستا باي' }[o.pay_method])}
       ${rurl ? (isImg(o.receipt_path) ? `<a href="${rurl}" target="_blank" rel="noopener"><img class="imgprev" src="${rurl}"></a>` : `<a class="ghost" href="${rurl}" target="_blank" rel="noopener">فتح الإيصال</a>`) : '<div class="note">العميل لم يرفع إيصال بعد</div>'}
       <label class="f" style="margin-top:12px"><span>${orderCur(o) === 'egp' ? (LANG === 'en' ? 'Amount in EGP' : 'المبلغ بالجنيه المصري') : orderCur(o) === 'eur' ? (LANG === 'en' ? 'Amount in EUR' : 'المبلغ باليورو') : (LANG === 'en' ? 'Amount in USD' : 'المبلغ بالدولار')} ${a.price_text ? (LANG === 'en' ? '(order at ' + esc(String(a.price_text).replace('جنيه', 'EGP').replace('يورو', 'EUR')) + ')' : '(الطلب بسعر ' + esc(a.price_text) + ')') : (LANG === 'en' ? '(order price is set here)' : '(سعر الطلب يتحدد من هنا)')}</span><input class="in ltr" id="price" type="number" step="0.01" value="${RETAIL_EUR[o.destination_en] != null ? '' : (o.price_usd ?? (orderEgpNum(o) || ''))}" ${RETAIL_EUR[o.destination_en] != null ? 'disabled' : ''}>${orderEgpNum(o) ? usdEq(orderEgpNum(o)) : ''}</label>
       <div class="muted">حالة الدفع</div>${seg('payment_status', o.payment_status)}
-      <div class="small">لا تختار "تم الدفع" إلا بعد التأكد من وصول التحويل.</div></div>
-    <div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
+      <div class="small">لا تختار "تم الدفع" إلا بعد التأكد من وصول التحويل.</div></div>`}
+    ${isAgentOrder ? '' : `<div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
       <label class="f"><span>ملاحظة تظهر للعميل</span><textarea class="in" id="onote" rows="2">${esc(o.owner_note || '')}</textarea></label>
-      <button class="bigbtn" id="osave">حفظ</button></div>
-    ${o.order_status === 'محذوف' ? `<div class="note">هذا الطلب في أرشيف المحذوفات. العميل لم يتم إخطاره.</div><button class="ghost" id="orestore" style="color:#0B4F3F;border-color:#0B4F3F">استعادة الطلب من الأرشيف</button><button class="ghost" id="odelp" data-paths="${esc(JSON.stringify([...(o.docs||[]).map(d=>d.path),o.receipt_path].filter(Boolean)))}" style="color:#C62828;border-color:#C62828;margin-top:8px">حذف نهائي من الأرشيف</button>` : `<button class="ghost" id="odel" style="color:#C62828;border-color:#C62828">حذف الطلب (نقل إلى أرشيف المحذوفات)</button>`}</div>`;
+      <button class="bigbtn" id="osave">حفظ</button></div>`}
+    ${o.order_status === 'محذوف' ? `<div class="note">هذا الطلب في أرشيف المحذوفات. العميل لم يتم إخطاره.</div><button class="ghost" id="orestore" style="color:#0B5C5C;border-color:#0B5C5C">استعادة الطلب من الأرشيف</button><button class="ghost" id="odelp" data-paths="${esc(JSON.stringify([...(o.docs||[]).map(d=>d.path),o.receipt_path].filter(Boolean)))}" style="color:#C62828;border-color:#C62828;margin-top:8px">حذف نهائي من الأرشيف</button>` : `<button class="ghost" id="odel" style="color:#C62828;border-color:#C62828">حذف الطلب (نقل إلى أرشيف المحذوفات)</button>`}</div>`;
 }
 
 /* ---------- anonymous visit counter (random id, no personal data) ---------- */
@@ -2463,7 +2580,7 @@ async function visitStats() {
 
 /* I18N START */
 
-let LANG = ls.get('gm_lang') || 'ar';
+let LANG = (function(){ try { const d=(document.documentElement.getAttribute('lang')||'').slice(0,2); const r=document.documentElement.getAttribute('dir'); if (d==='ar' || r==='rtl') return 'ar'; } catch(e){} return ls.get('gm_lang') || 'ar'; })();
 // One-time switch to Arabic as the default everywhere; after this the language toggle decides.
 try { if (!ls.get('gm_lang_ar_default')) { LANG = 'ar'; ls.set('gm_lang', 'ar'); ls.set('gm_lang_ar_default', '1'); } } catch { }
 let I18N_DYN = {}, I18N_ALL = null, I18N_KEYS = [];
@@ -2517,9 +2634,9 @@ function i18nInit() {
   if (document.getElementById('langbtn')) return;
   const b = document.createElement('button');
   b.id = 'langbtn'; b.type = 'button'; b.dir = 'ltr';
-  b.textContent = 'لغة عربي / English';
+  b.textContent = LANG === 'en' ? 'English' : 'لغة عربي / English';
   b.setAttribute('style', 'position:static!important;inset:auto!important;display:block;width:max-content;margin:6px auto 0;padding:3px 11px!important;font-size:10.5px!important;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);box-shadow:none;opacity:1!important;font-weight:700');
-  b.addEventListener('click', () => { LANG = LANG === 'ar' ? 'en' : 'ar'; ls.set('gm_lang', LANG); route(); });
+  b.addEventListener('click', () => { LANG = LANG === 'ar' ? 'en' : 'ar'; ls.set('gm_lang', LANG); route(); const _ab = document.getElementById('gm-a2hs'); if (_ab) { _ab.remove(); try { gmShowA2HS(); } catch (e) { } } });
   LANGBTN = b;
   document.body.appendChild(b);
   mountLang();
@@ -2596,7 +2713,7 @@ async function route() {
   $app.innerHTML = html;
   if (OV.images && OV.images.logo) $app.querySelectorAll('img[src="logo.png"]').forEach(i => { i.src = OV.images.logo; });
   applyLang();
-  if (a !== 'owner') { try { const sess = await ownerSession(); if (sess && my === rendering) $app.insertAdjacentHTML('afterbegin', '<a href="#/owner/orders" style="display:block;background:#0B4F3F;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px;position:sticky;top:0;z-index:50">لوحة المالك · العودة للطلبات</a>'); } catch { } }
+  if (a !== 'owner') { try { const sess = await ownerSession(); if (sess && my === rendering) $app.insertAdjacentHTML('afterbegin', '<a href="#/owner/orders" style="display:block;background:#0B5C5C;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px;position:sticky;top:0;z-index:50">لوحة المالك · العودة للطلبات</a>'); } catch { } }
   if (!['visas', 'dest'].includes(a) || true) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
@@ -2696,14 +2813,13 @@ document.addEventListener('submit', async e => {
   } else if (f.id === 'finv') {
     if ((fd.phone || '').replace(/\D/g, '').length < 8) return toast('رقم الواتساب غير صحيح');
     if (!draft.files.passport) return toast('ارفع صورة الجواز');
-    if (fd.travel_from < minTravel()) return toast(travelHint());
-    if (fd.travel_to < fd.travel_from) return toast('تاريخ السفر (إلى) قبل (من)');
+    if ((fd.travel_from || '').slice(0, 7) < minTravel().slice(0, 7)) return toast(travelHint());
     const p = productFor('inv'), btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'جارٍ الرفع…';
     try {
       const folder = 'orders/' + rid();
       const docs = [{ name: 'صورة الجواز', path: await upload(draft.files.passport, folder, 'passport') }];
       const payload = { type: 'visa', destination_en: p.dest_en, destination_ar: p.dest_ar, nationality: state.nat, visa_kind: p.visa_kind, price_usd: p.usd ?? '',
-        applicant: { name: '', phone: fd.phone, email: fd.email || '', travel_from: fd.travel_from, travel_to: fd.travel_to, product_title: p.title, price_text: '' }, docs };
+        applicant: { name: '', phone: fd.phone, email: fd.email || '', travel_from: fd.travel_from, product_title: p.title, price_text: '' }, docs };
       const { data, error } = await sb.rpc('create_order', { p: payload });
       if (error) throw new Error(error.message);
       saveLocal(data.code, fd.phone);
@@ -2728,26 +2844,25 @@ document.addEventListener('submit', async e => {
       if (error) throw new Error(error.message);
       saveLocal(data.code, fd.phone); delete draft.files.eupass;
       const scr = f.closest('.screen') || f.parentElement;
-      scr.innerHTML = `<div class="card" style="text-align:center"><div class="dname" style="font-size:16px;line-height:1.6">${en ? 'Request received' : 'تم استلام طلبك'}</div><div class="muted" style="margin-top:8px;line-height:1.8">${en ? 'We will reply on WhatsApp with the available appointment and its price.' : 'هنرد عليك على واتساب بالموعد المتاح وسعره.'}</div><div class="muted" style="margin-top:6px;font-size:12px">${en ? 'Reference: ' : 'رقم الطلب: '}${esc(data.code)}</div><a class="sbtn" style="display:inline-block;margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${WA}">${en ? 'Message us on WhatsApp' : 'كلمنا على واتساب'}</a></div>`;
+      scr.innerHTML = `<div class="card" style="text-align:center"><div class="dname" style="font-size:16px;line-height:1.6">${en ? 'Request received' : 'تم استلام طلبك'}</div><div class="muted" style="margin-top:8px;line-height:1.8">${en ? 'We will reply on WhatsApp with the available appointment and its price.' : 'هنرد عليك على واتساب بالموعد المتاح وسعره.'}</div><div class="muted" style="margin-top:6px;font-size:12px">${en ? 'Reference: ' : 'رقم الطلب: '}${esc(data.code)}</div><a class="sbtn" style="display:inline-block;margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${WA}">${en ? 'Message us on WhatsApp' : 'تواصل معنا على واتساب'}</a></div>`;
       window.scrollTo(0, 0);
     } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = en ? 'Submit appointment request' : 'إرسال طلب الموعد'; }
   } else if (f.id === 'fexh') {
     const file = draft.files.exhpass, en = LANG === 'en';
     if ((fd.phone || '').replace(/\D/g, '').length < 8) return toast(en ? 'Invalid WhatsApp number' : 'رقم الواتساب غير صحيح');
     if (!file) return toast(en ? 'Upload the passport photo' : 'ارفع صورة الجواز');
-    if (fd.travel_from < minTravel()) return toast(travelHint());
-    if (fd.travel_to < fd.travel_from) return toast(en ? 'Travel date (to) is before (from)' : 'تاريخ السفر (إلى) قبل (من)');
+    if ((fd.travel_from || '').slice(0, 7) < minTravel().slice(0, 7)) return toast(travelHint());
     const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = '…';
     try {
       const folder = 'orders/' + rid();
       const docs = [{ name: 'صورة الجواز', path: await upload(file, folder, 'passport') }];
       const payload = { type: 'visa', destination_en: 'Invitation: ' + fd.country, destination_ar: 'دعوة ' + fd.etype + ' - ' + fd.country, nationality: state.nat, visa_kind: 'exh_inv', price_usd: '',
-        applicant: { name: '', phone: fd.phone, emergency_phone: fd.emergency_phone || '', email: fd.email || '', notes: 'الدولة: ' + fd.country + ' | النوع: ' + fd.etype + ' | تاريخ السفر: ' + fd.travel_from + ' ← ' + fd.travel_to, travel_from: fd.travel_from, travel_to: fd.travel_to, product_title: 'دعوة ' + fd.etype + ' - ' + fd.country, price_text: '' }, docs };
+        applicant: { name: '', activity: (fd.activity || '').trim(), phone: fd.phone, emergency_phone: fd.emergency_phone || '', email: fd.email || '', notes: 'الدولة: ' + fd.country + ' | النوع: ' + fd.etype + ' | تاريخ السفر: ' + fd.travel_from, travel_from: fd.travel_from, product_title: 'دعوة ' + fd.etype + ' - ' + fd.country, price_text: '' }, docs };
       const { data, error } = await sb.rpc('create_order', { p: payload });
       if (error) throw new Error(error.message);
       saveLocal(data.code, fd.phone); delete draft.files.exhpass;
       const scr = f.closest('.screen') || f.parentElement;
-      scr.innerHTML = `<div class="card" style="text-align:center"><div class="dname" style="font-size:16px;line-height:1.6">${en ? 'Request received' : 'تم استلام طلبك'}</div><div class="muted" style="margin-top:8px;line-height:1.8">${en ? 'We will contact you on WhatsApp with the available appointments and the final price before anything is paid.' : 'هنتواصل معاك على واتساب بالمواعيد المتاحة والسعر النهائي قبل أي دفع.'}</div><div class="muted" style="margin-top:6px;font-size:12px">${en ? 'Reference: ' : 'رقم الطلب: '}${esc(data.code)}</div><a class="sbtn" style="display:inline-block;margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${WA}">${en ? 'Message us on WhatsApp' : 'كلمنا على واتساب'}</a></div>`;
+      scr.innerHTML = `<div class="card" style="text-align:center"><div class="dname" style="font-size:16px;line-height:1.6">${en ? 'Request received' : 'تم استلام طلبك'}</div><div class="muted" style="margin-top:8px;line-height:1.8">${en ? 'We will contact you on WhatsApp with the available appointments and the final price before anything is paid.' : 'سنتواصل معك على واتساب بالمواعيد المتاحة والسعر النهائي قبل أي دفع.'}</div><div class="muted" style="margin-top:6px;font-size:12px">${en ? 'Reference: ' : 'رقم الطلب: '}${esc(data.code)}</div><a class="sbtn" style="display:inline-block;margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${WA}">${en ? 'Message us on WhatsApp' : 'تواصل معنا على واتساب'}</a></div>`;
       window.scrollTo(0, 0);
     } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = en ? 'Submit request' : 'إرسال الطلب'; }
   } else if (f.id === 'ftrack') {
@@ -2780,9 +2895,9 @@ function gmShowA2HS() {
   const bar = document.createElement('div');
   const _a2en = (typeof LANG !== 'undefined' && LANG === 'en');
   bar.id = 'gm-a2hs'; bar.dir = _a2en ? 'ltr' : 'rtl';
-  bar.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:78px;z-index:9999;background:#0B4F3F;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.28);font-family:inherit;font-size:13px');
+  bar.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:78px;z-index:9999;background:#0B5C5C;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.28);font-family:inherit;font-size:13px');
   bar.innerHTML = '<span style="flex:1;line-height:1.45">' + (_a2en ? 'Install the Gomia Travel app on your phone for faster access' : 'ثبّت تطبيق جوميا ترافيل على جهازك للوصول الأسرع') + '</span>'
-    + '<button id="gm-a2hs-yes" style="background:#C9A961;color:#0B4F3F;border:0;border-radius:9px;padding:8px 12px;font-weight:800;font-family:inherit;font-size:13px">' + (_a2en ? 'Install' : 'تثبيت') + '</button>'
+    + '<button id="gm-a2hs-yes" style="background:#F2A73B;color:#0B5C5C;border:0;border-radius:9px;padding:8px 12px;font-weight:800;font-family:inherit;font-size:13px">' + (_a2en ? 'Install' : 'تثبيت') + '</button>'
     + '<button id="gm-a2hs-no" aria-label="' + (_a2en ? 'Close' : 'إغلاق') + '" style="background:transparent;color:#fff;border:0;font-size:20px;line-height:1;padding:2px 6px">\u00d7</button>';
   document.body.appendChild(bar);
   document.getElementById('gm-a2hs-no').onclick = () => { ls.set('gm_a2hs_hide', '1'); bar.remove(); };
@@ -2797,7 +2912,7 @@ window.addEventListener('appinstalled', () => { const b = document.getElementByI
     try { const { error } = await sb.auth.setSession({ access_token: decodeURIComponent(m[1]), refresh_token: decodeURIComponent(m[2]) }); if (!error) { recoveryMode = true; history.replaceState(null, '', location.pathname + '#/owner'); } } catch (e) { }
   }
 })().then(() => { try { route(); } catch (e) { } });
-i18nInit(); LOAD_P = load(); LOAD_P.then(() => { DATA_READY = true; i18nRebuild(); route(); }).catch(e => { DATA_READY = true; const sp = document.getElementById('splash'); if (sp) sp.remove(); $app.innerHTML = `<div class="screen"><div class="note red">تعذر تحميل البيانات: ${esc(e.message)}<div style="margin-top:16px"><button onclick="location.reload()" style="background:#C9A961;color:#0B4F3F;border:0;padding:12px 20px;border-radius:8px;font:inherit;font-weight:700">إعادة المحاولة · Retry</button></div></div></div>`; });
+i18nInit(); LOAD_P = load(); LOAD_P.then(() => { DATA_READY = true; i18nRebuild(); route(); }).catch(e => { DATA_READY = true; const sp = document.getElementById('splash'); if (sp) sp.remove(); $app.innerHTML = `<div class="screen"><div class="note red">تعذر تحميل البيانات: ${esc(e.message)}<div style="margin-top:16px"><button onclick="location.reload()" style="background:#F2A73B;color:#0B5C5C;border:0;padding:12px 20px;border-radius:8px;font:inherit;font-weight:700">إعادة المحاولة · Retry</button></div></div></div>`; });
 
 document.addEventListener('input', e => {
   const n = e.target && e.target.name;
@@ -2813,14 +2928,14 @@ const CHAT = { open: false, timer: null, last: 0, sid: null, tok: null };
 try { const cs = JSON.parse(localStorage.getItem('gomia_chat') || 'null'); if (cs) { CHAT.sid = cs.sid; CHAT.tok = cs.tok; } } catch (_) {}
 const chatTime = t => { try { return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } };
 function chatMsgsHtml(list, mine) {
-  return list.map(m => `<div style="display:flex;justify-content:${m.sender === mine ? 'flex-end' : 'flex-start'};margin:4px 0"><div data-notr="1" style="max-width:80%;padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;${m.sender === mine ? 'background:#0A3D31;color:#fff' : 'background:#EDF4EF;color:#0A3D31'}">${esc(m.body)}<div style="font-size:10px;opacity:.6;margin-top:2px">${chatTime(m.at || m.created_at)}</div></div></div>`).join('');
+  return list.map(m => `<div style="display:flex;justify-content:${m.sender === mine ? 'flex-end' : 'flex-start'};margin:4px 0"><div data-notr="1" style="max-width:80%;padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;${m.sender === mine ? 'background:#0B6E6E;color:#fff' : 'background:#E7F3F2;color:#0B6E6E'}">${esc(m.body)}<div style="font-size:10px;opacity:.6;margin-top:2px">${chatTime(m.at || m.created_at)}</div></div></div>`).join('');
 }
 function chatMount() {
   /* Live chat opens only from the support section. The floating button was removed at the owner's request. */
   const b = document.getElementById('chatfab'); if (b) b.remove();
   if (!document.getElementById('chatbox')) {
     const p = document.createElement('div'); p.id = 'chatbox';
-    p.style.cssText = 'position:fixed;right:8px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 16px));height:min(440px,62vh);z-index:61;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;flex-direction:column;overflow:hidden;color:#0A3D31';
+    p.style.cssText = 'position:fixed;right:8px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 16px));height:min(440px,62vh);z-index:61;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;flex-direction:column;overflow:hidden;color:#0B6E6E';
     document.body.appendChild(p);
   }
   const box = document.getElementById('chatbox');
@@ -2835,7 +2950,7 @@ function chatToggle(force) {
 }
 function chatRender() {
   const p = document.getElementById('chatbox'); if (!p) return;
-  const head = `<div style="background:#0A3D31;color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-weight:800;font-size:15px">${ctr('خدمة العملاء', 'Customer Service')}</div><div style="font-size:12px;color:#8FE0A8"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ECC71;margin-inline-end:5px"></span>${ctr('نحن متاحون الآن', 'We are available now')}</div></div><button type="button" data-chatclose="1" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">×</button></div>`;
+  const head = `<div style="background:#0B6E6E;color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-weight:800;font-size:15px">${ctr('خدمة العملاء', 'Customer Service')}</div><div style="font-size:12px;color:#8FE0A8"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ECC71;margin-inline-end:5px"></span>${ctr('نحن متاحون الآن', 'We are available now')}</div></div><button type="button" data-chatclose="1" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">×</button></div>`;
   if (!CHAT.sid) {
     p.innerHTML = head + `<form id="chatstart" style="padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto"><div style="font-size:13px">${ctr('اكتب رسالتك وهنرد عليك في أقرب وقت.', 'Write your message and we will reply as soon as possible.')}</div><input class="in" name="name" placeholder="${ctr('الاسم', 'Name')}" maxlength="60" required><input class="in ltr" name="phone" type="tel" placeholder="${ctr('رقم الواتساب (اختياري)', 'WhatsApp number (optional)')}" maxlength="30"><textarea class="in" name="msg" rows="3" placeholder="${ctr('رسالتك', 'Your message')}" maxlength="1000" required></textarea><button class="bigbtn" type="submit">${ctr('ابدأ الدردشة', 'Start chat')}</button></form>`;
   } else {
@@ -2900,7 +3015,7 @@ async function chatOwnerLoad(id) {
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'ochatsend') return; e.preventDefault(); e.stopImmediatePropagation();
   const msg = new FormData(e.target).get('msg'); const { error } = await sb.from('chat_messages').insert({ session_id: OCHAT.id, sender: 'o', body: String(msg).slice(0, 1000) });
-  if (error) { const rls = /row-level security/i.test(error.message); return toast(rls ? 'انتهت صلاحية الدخول: سجّل الدخول من جديد من صفحة المالك ثم ابعت الرد تاني.' : error.message); } e.target.reset();
+  if (error) { const rls = /row-level security/i.test(error.message); return toast(rls ? 'انتهت صلاحية الدخول: سجّل الدخول من جديد من صفحة المالك ثم أعد إرسال الرد.' : error.message); } e.target.reset();
 }, true);
 /* Documents step: where employment proof is required, accept a salary certificate, proof of employment or an HR letter. Countries without that requirement are untouched. */
 ;(function () {
@@ -2943,17 +3058,17 @@ document.addEventListener('submit', async e => {
   var origHome = vHome;
   vHome = function () {
     var h = origHome();
-    var price = '<div style="font-size:11px;font-weight:800;color:#0B4F3F;line-height:1.5">' + (LANG === 'en' ? 'Tourism: EGP 3,500 to 5,000' : 'سياحة: من 3,500 لـ 5,000 جنيه') + '</div>';
+    var price = '<div style="font-size:11px;font-weight:800;color:#0B5C5C;line-height:1.5">' + (LANG === 'en' ? 'European embassy appointments (separate service): EGP 3,500 to 5,000' : 'مواعيد سفارات أوروبا (خدمة منفصلة): من 3,500 إلى 5,000 جنيه') + '</div>';
     return h.replace('<span class="sbtn">احجز موعدك</span>', price + '<span class="sbtn">احجز موعدك</span>');
   };
-  var AR1 = 'موعد تأشيرة السياحة من 3,500 لـ 5,000 جنيه مصري، ويتم إرسال رسوم الموعد مع صورة الجواز وموعد السفر التقريبي، وتحديد الدولة المراد حجز الموعد لها، وتحديد مكان التقديم.';
+  var AR1 = 'مواعيد سفارات أوروبا (خدمة منفصلة): من 3,500 إلى 5,000 جنيه مصري، ويتم إرسال رسوم الموعد مع صورة الجواز وموعد السفر التقريبي، وتحديد الدولة المراد حجز الموعد لها، وتحديد مكان التقديم.';
   var AR2 = 'أما مواعيد تأشيرات العمل فيتم التحديد بعد الاستعلام من المواعيد المتاحة لدى السفارة.';
   var EN1 = 'A tourist visa appointment costs EGP 3,500 to 5,000. The appointment fee is sent with a copy of the passport, the approximate travel date, the country the appointment is for, and the submission location.';
   var EN2 = 'Work visa appointments are set only after we check the slots available at the embassy.';
   var origEU = vEU;
   vEU = function () {
     var h = origEU();
-    var box = '<div class="pricebox" style="margin-bottom:10px"><span>' + (LANG === 'en' ? 'Tourism' : 'سياحة') + '</span><b>' + (LANG === 'en' ? 'EGP 3,500 to 5,000' : 'من 3,500 لـ 5,000 جنيه') + '</b></div>';
+    var box = '<div class="pricebox" style="margin-bottom:10px"><span>' + (LANG === 'en' ? 'Tourism' : 'سياحة') + '</span><b>' + (LANG === 'en' ? 'EGP 3,500 to 5,000' : 'من 3,500 إلى 5,000 جنيه') + '</b></div>';
     var body = LANG === 'en'
       ? '<div class="note">' + EN1 + '</div><div class="note">' + EN2 + '</div>'
       : '<div class="note">' + AR1 + '</div><div class="note">' + AR2 + '</div>';
@@ -3542,24 +3657,24 @@ document.addEventListener('submit', async e => {
       var nat = (typeof natLabel === 'function') ? natLabel(state.nat) : state.nat;
       var card;
       if (LANG === 'en') {
-        card = '<div class="card" style="border:1.5px solid #0B4F3F;background:#fff;margin-top:10px">' +
+        card = '<div class="card" style="border:1.5px solid #0B5C5C;background:#fff;margin-top:10px">' +
           '<div class="sec-title" style="margin-top:0">Price breakdown</div>' +
           alLine('Albania tourist invitation', '$50') +
-          alLine('E-visa application service', '$30') +
+          alLine('Visa application filing', '$30') +
           alLine('Our services, total', '$80', true) +
           '<div class="small" style="margin-top:8px">The embassy fee is a government fee paid separately. It varies by nationality: EUR 35 for Egyptian nationals and EUR 20 to 80 for the other nationalities, and it is non-refundable.</div>' +
-          '<div style="margin-top:10px;background:#F6F0E1;border:1px solid #C9A961;border-radius:10px;padding:10px">' +
-          '<div class="small" style="font-weight:700;color:#0A3D31">Your total as ' + nat + ': $' + allIn + '</div>' +
+          '<div style="margin-top:10px;background:#FFF8EC;border:1px solid #F2A73B;border-radius:10px;padding:10px">' +
+          '<div class="small" style="font-weight:700;color:#0B6E6E">Your total as ' + nat + ': $' + allIn + '</div>' +
           '<div class="small">One figure covering our services, with the government embassy fee paid separately. We confirm it before anything is paid.</div></div></div>';
       } else {
-        card = '<div class="card" style="border:1.5px solid #0B4F3F;background:#fff;margin-top:10px">' +
+        card = '<div class="card" style="border:1.5px solid #0B5C5C;background:#fff;margin-top:10px">' +
           '<div class="sec-title" style="margin-top:0">تفاصيل السعر</div>' +
           alLine('دعوة ألبانيا السياحية', '$50') +
-          alLine('خدمة تقديم طلب التأشيرة الإلكترونية', '$30') +
+          alLine('تقديم طلب التأشيرة', '$30') +
           alLine('إجمالي خدماتنا', '$80', true) +
           '<div class="small" style="margin-top:8px">رسم السفارة حكومي ويُدفع على حدة، ويختلف بحسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو للجنسيات الأخرى، وهو غير مسترد.</div>' +
-          '<div style="margin-top:10px;background:#F6F0E1;border:1px solid #C9A961;border-radius:10px;padding:10px">' +
-          '<div class="small" style="font-weight:700;color:#0A3D31">الإجمالي لجنسيتك (' + nat + '): $' + allIn + '</div>' +
+          '<div style="margin-top:10px;background:#FFF8EC;border:1px solid #F2A73B;border-radius:10px;padding:10px">' +
+          '<div class="small" style="font-weight:700;color:#0B6E6E">الإجمالي لجنسيتك (' + nat + '): $' + allIn + '</div>' +
           '<div class="small">رقم واحد يشمل خدماتنا كاملة، ورسم السفارة الحكومي يُدفع على حدة. نؤكد المبلغ قبل أي دفع.</div></div></div>';
       }
       var replaced = html.replace(/<div class="price-pending">[^<]*<\/div>/, card);
@@ -3595,7 +3710,7 @@ document.addEventListener('submit', async e => {
     try {
       if (en === 'Albania' && typeof html === 'string') {
         html = html.split('background:#fff;margin-top:10px').join('background:#fff;color:#12255C;margin-top:10px');
-        html = html.split('border-radius:10px;padding:10px').join('border-radius:10px;padding:10px;color:#0A3D31');
+        html = html.split('border-radius:10px;padding:10px').join('border-radius:10px;padding:10px;color:#0B6E6E');
       }
     } catch (e) { console.error('albania colour', e); }
     return html;
@@ -3739,11 +3854,11 @@ document.addEventListener('submit', async e => {
 ;(function () {
   var FX = { usdEgp: 54.29, asOf: '2026-12-11', source: 'CIB' };
   var USD = /\$\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
-  var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B4F3F;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
+  var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B5C5C;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
     + '[data-egp-old]{display:none!important}'
     + '#app{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}'
     + 'body:has(#gm-a2hs) #app{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}'
-    + '.egpnote{margin:10px 2px 4px;font-size:10.5px;font-weight:600;color:#6B7F76;text-align:center;line-height:1.6}';
+    + '.egpnote{margin:10px 2px 4px;font-size:10.5px;font-weight:600;color:#5C7B79;text-align:center;line-height:1.6}';
   function injectStyle() {
     if (document.querySelector('style[data-egp]')) return;
     var st = document.createElement('style');
@@ -3864,8 +3979,8 @@ document.addEventListener('submit', async e => {
   var EUR1 = /€\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
   var EUR2 = /([0-9][0-9,]*(?:\.[0-9]+)?)\s?EUR\b/g;
   var EGP = /([0-9][0-9,]{2,})\s*جنيه/g;
-  var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B4F3F;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
-    + '.egpnote{margin:10px 2px 4px;font-size:10.5px;font-weight:600;color:#6B7F76;text-align:center;line-height:1.6}';
+  var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B5C5C;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
+    + '.egpnote{margin:10px 2px 4px;font-size:10.5px;font-weight:600;color:#5C7B79;text-align:center;line-height:1.6}';
   function injectStyle() {
     if (document.querySelector('style[data-egp]')) return;
     var st = document.createElement('style');
@@ -3982,4 +4097,46 @@ document.addEventListener('submit', async e => {
       }
     }).catch(function () {});
   } catch (e) { console.error('fx load', e); }
+})();
+
+/* ---- date fields: month + year dropdowns (western digits, site colours) ---- */
+(function(){
+  var EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function build(inp){
+    if (inp.getAttribute('data-mmy')) return;
+    inp.setAttribute('data-mmy','1');
+    inp.style.display = 'none';
+    var isEn = document.documentElement.lang === 'en';
+    var wrap = document.createElement('div');
+    wrap.className = 'mmy';
+    var selM = document.createElement('select'), selY = document.createElement('select');
+    selM.className = 'in'; selY.className = 'in';
+    selM.style.flex = '1'; selY.style.flex = '1';
+    var cur = new Date(), val = String(inp.value || '').slice(0,10);
+    var vm = val ? parseInt(val.slice(5,7),10) : 0, vy = val ? parseInt(val.slice(0,4),10) : 0;
+    selM.innerHTML = '<option value="">' + (isEn ? 'Month' : 'الشهر') + '</option>' +
+      (isEn ? EN : AR).map(function(m,i){ return '<option value="'+(i+1)+'">'+(i+1)+' — '+m+'</option>'; }).join('');
+    var ys = '';
+    for (var y = cur.getFullYear(); y <= cur.getFullYear()+4; y++) ys += '<option value="'+y+'">'+y+'</option>';
+    selY.innerHTML = '<option value="">' + (isEn ? 'Year' : 'السنة') + '</option>' + ys;
+    if (vm) selM.value = String(vm);
+    selY.value = String(vy || cur.getFullYear());
+    function sync(){
+      if (!selM.value || !selY.value) { inp.value = ''; return; }
+      inp.value = selY.value + '-' + String(selM.value).padStart(2,'0') + '-01';
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    selM.addEventListener('change', sync);
+    selY.addEventListener('change', sync);
+    if (vm && vy) sync();
+    inp.parentNode.insertBefore(wrap, inp.nextSibling);
+    wrap.appendChild(selM); wrap.appendChild(selY);
+  }
+  function scan(){
+    var list = document.querySelectorAll('input[type="date"]');
+    for (var i = 0; i < list.length; i++) build(list[i]);
+  }
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  scan();
 })();
