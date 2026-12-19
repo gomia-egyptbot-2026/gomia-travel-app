@@ -1906,7 +1906,8 @@ function saveLocal(code, phone) {
 /* ----- payment ----- */
 const EXPIRY_REASON = 'تم إلغاء الطلب لعدم تكملة الأوراق وسداد الرسوم';
 const EXPIRY_HOURS = 72;
-const WARN_HOURS = 36;
+const WARN_HOURS = [48, 24];   /* warning thresholds, hours after submission, high to low */
+const BANNER_HOURS = 36;      /* when the on-page banner appears */
 const WARN_BOTH_AR = 'لم يكتمل سداد الطلب ولم تكتمل أوراق الطلب. برجاء إتمام الأوراق وسداد رسوم التأشيرة. في حالة عدم السداد وإتمام باقي الأوراق سيتم إلغاء طلبك خلال 72 ساعة من تاريخ التقديم، ويمكنك تقديم طلب مرة أخرى حين إتمام باقي الأوراق.';
 const WARN_BOTH_EN = 'Your request (…) has not been paid and its documents are not complete. Please complete the documents and pay the visa fee. If payment and documents are not completed, your request will be cancelled within 72 hours of submission, and you can submit a new request once the documents are complete.';
 const WARN_PAY_AR = 'طلبك رقم (…) لم يُسدد بعد. برجاء سداد رسوم الطلب. في حالة عدم السداد سيتم إلغاء الطلب خلال 72 ساعة من تاريخ التقديم، ويمكنك تقديم طلب جديد بعد ذلك.';
@@ -1935,7 +1936,7 @@ const hoursOld = o => { const c = Date.parse(o.created_at); return Number.isFini
 const orderArchived = o => o.order_status === 'محذوف';
 const orderOpenUnpaid = o => !orderArchived(o) && !orderHasPaymentEvidence(o) && o.order_status !== 'مرفوض';
 function orderExpired(o) { return orderOpenUnpaid(o) && hoursOld(o) >= EXPIRY_HOURS; }
-function orderWarn12(o) { const h = hoursOld(o); return orderOpenUnpaid(o) && h >= WARN_HOURS && h < EXPIRY_HOURS; }
+function orderWarn12(o) { const h = hoursOld(o); return orderOpenUnpaid(o) && h >= BANNER_HOURS && h < EXPIRY_HOURS; }
 function orderForDisplay(o) {
   if (!o) return o;
   if (orderExpired(o)) return { ...o, order_status: 'محذوف', owner_note: o.owner_note || EXPIRY_REASON, expired_unpaid: true };
@@ -1946,8 +1947,8 @@ function cancellationNote(o) {
   const cancelled = o.expired_unpaid || (o.order_status === 'محذوف' && o.owner_note === EXPIRY_REASON);
   return cancelled ? `<div class="note" data-order-cancelled="true">${LANG === 'en' ? 'The request was cancelled because the documents were not completed and the fees were not paid.' : EXPIRY_REASON}</div>` : '';
 }
-const WARN_MSG_AR = 'تحذير — طلبك رقم (CODE) في انتظار سداد رسوم الطلب. أمامك (H) ساعة، ثم يتم إلغاء الطلب تلقائيًا.';
-const WARN_MSG_EN = 'Warning: your request (CODE) is waiting for the order fee. You have (H) hours left; after that the request is cancelled automatically.';
+const WARN_MSG_AR = 'تحذير — طلبك رقم (CODE) في انتظار سداد رسوم الطلب. تبقّى (H) ساعة من مدة السداد المحددة ((E) ساعة من تاريخ التقديم).';
+const WARN_MSG_EN = 'Warning: your request (CODE) is waiting for the order fee. (H) hours remain of the payment window ((E) hours from submission).';
 const CANCEL_MSG_AR = 'تم إلغاء طلبك رقم (CODE) لعدم السداد. بإمكانك التقديم مرة أخرى عند انتهائك من إتمام أوراق التقديم للطلب المطلوب.';
 const CANCEL_MSG_EN = 'Your request (CODE) was cancelled because it was not paid. You can apply again once you finish completing the documents for the requested application.';
 const hoursLeft = o => Math.max(0, Math.floor(EXPIRY_HOURS - hoursOld(o)));
@@ -1956,9 +1957,10 @@ const lifecycleMsg = (kind, o) => {
   const en = kind === 'warn' ? WARN_MSG_EN : CANCEL_MSG_EN;
   const code = (o && o.code) || '';
   const h = String(hoursLeft(o || {}));
-  return (LANG === 'en' ? en : ar).split('(CODE)').join(code).split('(H)').join(h);
+  const e = String(EXPIRY_HOURS);
+  return (LANG === 'en' ? en : ar).split('(CODE)').join(code).split('(H)').join(h).split('(E)').join(e);
 };
-async function orderNotify(o, kind) {
+async function orderNotify(o, kind, threshold) {
   const body = lifecycleMsg(kind, o);
   const norm = x => String(x || '').replace(/\D/g, '');
   const phone = norm((o.applicant && o.applicant.phone) || o.phone);
@@ -1975,8 +1977,17 @@ async function orderNotify(o, kind) {
     if (matches.length !== 1) return false;
     const sess = matches[0];
     const { data: dup } = await sb.from('chat_messages').select('id,body').eq('session_id', sess.id).ilike('body', '%' + String(o.code || '').replace(/[%_]/g, '') + '%').limit(20);
-    const already = (dup || []).some(m => kind === 'warn' ? /تحذير|Warning/i.test(m.body || '') : /إلغاء طلبك|was cancelled/i.test(m.body || ''));
-    if (already) return true;
+    const warnMsgs = (dup || []).filter(m => /تحذير|Warning/i.test(m.body || ''));
+    if (kind === 'warn') {
+      const idx = Math.max(0, WARN_HOURS.indexOf(threshold));
+      let sent = [];
+      try { sent = JSON.parse(ls.get('gm_warned') || '[]') || []; } catch (e) { sent = []; }
+      const key = String(o.code || '') + ':' + String(threshold);
+      if (sent.indexOf(key) >= 0 || warnMsgs.length > idx) return true;
+      if (warnMsgs.length === idx) { sent.push(key); try { ls.set('gm_warned', JSON.stringify(sent.slice(-200))); } catch (e) {} }
+    } else {
+      if ((dup || []).some(m => /إلغاء طلبك|was cancelled/i.test(m.body || ''))) return true;
+    }
     const { error } = await sb.from('chat_messages').insert({ session_id: sess.id, sender: 'o', body });
     return !error;
   } catch (e) { return false; }
@@ -2377,8 +2388,9 @@ async function vOwnerList() {
       /* archive, never delete: the row stays in the database and can be restored from the owner panel */
       const { error: archErr } = await sb.from('orders').update({ order_status: 'محذوف', owner_note: EXPIRY_REASON, updated_at: new Date().toISOString() }).eq('id', current.id);
       if (archErr) expiryFailures.push(current.code);
-    } else if (h >= WARN_HOURS) {
-      await orderNotify(current, 'warn');
+    } else {
+      const th = WARN_HOURS.find(x => h >= x);
+      if (th) await orderNotify(current, 'warn', th);
     }
   }
   const data = (rawData || []).filter(o => !gone.has(o.id)).map(orderForDisplay);
