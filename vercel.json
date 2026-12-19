@@ -108,7 +108,7 @@
     },
     {
       "source": "/((?!.*\\.(?:js|css|json|png|jpg|jpeg|svg|ico|txt|xml|webmanifest|mp4|pdf)$).*)",
-      "destination": "/not-found.html"
+      "destination": "/page-not-found.html"
     }
   ]
 }
