@@ -580,13 +580,10 @@ function vVisas() {
     ? [...(lists.evisa || []).map(r => ({ r, k: 'evisa' })), ...(lists.eta || []).map(r => ({ r, k: 'eta' }))]
     : (lists[k] || []).map(r => ({ r, k })));
   const groups = LIST_CATS.map(k => ({ k, rows: rowsOf(k).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
-  // Cape Verde is sold for every nationality the site lists it under, so it is shown with its
-  // price even though it sits in the visa-required / on-arrival / visa-free lists rather than the e-visa list.
+  // Cape Verde is sold for every nationality the site lists it under (it sits in the visa-required,
+  // on-arrival and visa-free lists, not the e-visa list), so it gets its own row with its price.
   if (!groups.some(g => g.rows.some(x => x.r[0] === 'Cape Verde'))) {
-    for (const k of ['evisa', 'eta', 'voa', 'free', 'req']) {
-      const rows = rowsOf(k).filter(x => x.r[0] === 'Cape Verde' && (!q || 'cape verde'.includes(q) || String(x.r[1]).includes(raw)));
-      if (rows.length) { groups.push({ k, rows }); break; }
-    }
+    groups.push({ k: 'req', rows: [{ r: ['Cape Verde', 'الرأس الأخضر', 'cv'], k: 'req' }] });
   }
   const total = groups.reduce((n, g) => n + g.rows.length, 0);
   return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
