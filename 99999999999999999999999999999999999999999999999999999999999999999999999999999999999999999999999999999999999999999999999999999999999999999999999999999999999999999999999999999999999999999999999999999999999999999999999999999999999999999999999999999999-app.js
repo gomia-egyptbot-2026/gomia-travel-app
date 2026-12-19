@@ -291,7 +291,7 @@ function applyAudit() {
   move('مصري', 'Senegal', 'req'); move('فلسطيني', 'Senegal', 'req');
   ['يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني'].forEach(n => move(n, 'Ghana', 'req'));
 
-  const AUDIT_FEE = { Oman: 102.02, 'Hong Kong': 92.12, Macao: 74.79, 'Cape Verde': 143.38, Haiti: 60, 'Timor-Leste': 80, 'DR Congo': 350, Guinea: 150, 'New Zealand': 289 };
+  const AUDIT_FEE = { Oman: 102.02, 'Hong Kong': 92.12, Macao: 74.79, 'Cape Verde': 98, Haiti: 60, 'Timor-Leste': 80, 'DR Congo': 350, Guinea: 150, 'New Zealand': 289 };
   Object.keys(AUDIT_FEE).forEach(en => {
     const nats = Object.keys(STATS.lists || {}).filter(n => !((STATS.lists[n].free || []).some(r => r[0] === en)));
     FEES[en] = { usd: AUDIT_FEE[en], total: AUDIT_FEE[en], nats, audit: true };
@@ -531,7 +531,7 @@ function vHome() {
       <a class="sq" href="#/agents">${I.agents}<span>${LANG === 'en' ? 'Agents' : 'الوكلاء'}</span></a>
       <a class="sq" href="#" data-chat="1">${I.support}<span>${ctr('خدمة العملاء', 'Customer Service')}</span></a>
     </div>
-    <div class="card" style="display:block;text-align:center;padding:12px 14px"><div style="font-family:'Noto Kufi Arabic',sans-serif;font-weight:800;font-size:14.5px;line-height:1.75;color:#0A3D31">${LANG === 'en' ? 'Licensed company in Albania' : 'شركة مرخصة بدولة ألبانيا'}</div><div style="font-size:12.5px;font-weight:700;line-height:1.85;color:#0B4F3F;margin-top:2px">${LANG === 'en' ? 'Registration number (NUIS): M12030013O' : 'رقم التسجيل <span dir="ltr" style="unicode-bidi:isolate">(NUIS): M12030013O</span>'}</div><div style="font-size:12.5px;font-weight:600;line-height:1.85;color:#5B6B64">${LANG === 'en' ? 'Rruga e Barrikadave, Nr. 2/3-N2 — Tirana' : '<span dir="ltr" style="unicode-bidi:isolate">Rruga e Barrikadave, Nr. 2/3-N2</span> — تيرانا'}</div></div>
+    <div class="card" style="display:block;border:1.5px solid #0B4F3F;padding:11px 14px 0;margin:0 0 12px;text-align:center"><div class="dname" style="font-size:15.5px;line-height:1.55">${LANG === 'en' ? 'Find your approved agent in your country here' : 'ابحث هنا عن وكيلك المعتمد في دولتك'}</div><div style="display:flex;align-items:flex-end;margin-top:1px;line-height:1" aria-hidden="true"><span style="flex:1"></span><span style="flex:1"></span><span style="flex:1"></span><span style="flex:1;color:#0B4F3F;display:flex;justify-content:center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span style="flex:1"></span></div></div>
     <div class="sec-title">التأشيرات المتاحة</div>
     ${albaniaCard(ALB.tour)}${investorCard()}${['Serbia', 'Moldova', 'Montenegro'].map(homeDestCard).join('')}${state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}${bahrainCard()}${albaniaCard(ALB.qa)}
   </div>${nav('home')}`;
@@ -564,10 +564,8 @@ const LIST_PAID_ONLY = true;
 const LIST_CATS = LIST_PAID_ONLY ? CAT_ORDER.filter(k => k === 'evisa') : CAT_ORDER;
 const CAT_LABEL = { evisa: ['تأشيرة إلكترونية', 'E-visa'], eta: ['تصريح ETA', 'ETA permit'], voa: ['عند الوصول', 'Visa on arrival'], free: ['بدون تأشيرة', 'Visa-free'], req: ['تتطلب تأشيرة', 'Visa required'] };
 const catLabel = k => (CAT_LABEL[k] || [CATS[k] || k, CATS[k] || k])[LANG === 'en' ? 1 : 0];
-const VISIBLE_ROW = x => !(x.r[0] === 'Afghanistan' || x.r[0] === 'United Arab Emirates' || x.r[0] === 'Iran' || x.r[0] === 'Mozambique' || x.r[0] === 'El Salvador' || x.r[0] === 'Venezuela');
 function visaRow(r, online, k) {
   const en = r[0], ar = r[1], cc = r[2];
-  if (en === 'Afghanistan' || en === 'United Arab Emirates' || en === 'Iran' || en === 'Mozambique' || en === 'El Salvador' || en === 'Venezuela') return '';
   const _cr = ((CAT.byNat || {})[state.nat] || []).find(x => x.en === en);
   const _note = _cr ? (LANG === 'en' ? (_cr.noteEn || _cr.note) : _cr.note) : '';
   const paid = k === 'evisa' || k === 'eta';
@@ -591,9 +589,9 @@ function vVisas() {
     <div class="search">${I.search}<input id="q" placeholder="ابحث عن دولة" value="${esc(state.q)}" autocomplete="off"></div>
     ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
     ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
-      <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.filter(VISIBLE_ROW).length}</span></div>
-      <div class="items" style="margin-bottom:4px">${g.rows.filter(VISIBLE_ROW).map(x => visaRow(x.r, online, x.k)).join('')}</div>`).join('')}
-    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
+      <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
+      <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>`).join('')}
+    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'Our price covers the invitation and the filing; the government fee is separate and paid to the authorities' : 'سعرنا يشمل الدعوة وتقديم الطلب، والرسم الحكومي منفصل ويُدفع للسلطات مباشرة'}</div>
   </div>${nav('visas')}`;
 }
 
@@ -3206,10 +3204,10 @@ document.addEventListener('submit', async e => {
     setDest('Albania', 'ألبانيا', 'al', 'أوروبا');
     var AL_MISSION_AR = {"مصري": "القاهرة", "يمني": "الرياض وأبوظبي", "عراقي": "أنقرة وإستنبول", "سوري": "القاهرة وإستنبول", "لبناني": "القاهرة وإستنبول", "فلسطيني": "أنقرة وإستنبول والقاهرة", "مغربي": "بوخارست وباريس", "تونسي": "القاهرة وإستنبول", "جزائري": "باريس", "سوداني": "القاهرة", "ليبي": "القاهرة وإستنبول", "بنغلاديش": "بكين"};
     var AL_MISSION_EN = {"مصري": "Cairo", "يمني": "Riyadh and Abu Dhabi", "عراقي": "Ankara and Istanbul", "سوري": "Cairo and Istanbul", "لبناني": "Cairo and Istanbul", "فلسطيني": "Ankara, Istanbul and Cairo", "مغربي": "Bucharest and Paris", "تونسي": "Cairo and Istanbul", "جزائري": "Paris", "سوداني": "Cairo", "ليبي": "Cairo and Istanbul", "بنغلاديش": "Beijing"};
-    var AL_COND_AR = "تأشيرة ألبانيا تُقدَّم إلكترونيًا فقط. يتقدّم كل مقيم عبر سفارة بلده أو أقرب سفارة إليه، وهي التي تدرس الطلب إلكترونيًا: {m}، ولا يذهب العميل إلى السفارة. تقييم الطلب يستغرق 15 يوم عمل على الأقل وقد يصل إلى 30 يوم عمل، والرسوم غير قابلة للاسترداد. لا تُطلب التأشيرة من حاملي تأشيرة شنغن متعددة الدخول سارية ومستخدمة من قبل، أو تأشيرة أمريكا أو بريطانيا متعددة الدخول سارية، أو تصريح إقامة ساري في شنغن أو أمريكا أو بريطانيا، ولا من حاملي إقامة إماراتية لمدة عشر سنوات سارية لمدة سنة على الأقل من تاريخ الدخول. القرار للجهة المختصة وحدها، ولا يوجد ضمان للحصول على التأشيرة.";
-    var AL_COND_EN = "An Albania visa is submitted electronically only. Each resident applies through the embassy of his own country, or the nearest embassy to him, which studies the request electronically: {m}. The client does not go to the embassy. Assessment takes at least 15 working days and can reach 30, and the fee is non-refundable. The visa is not required from holders of a valid, previously used multiple-entry Schengen visa, a valid multiple-entry US or UK visa, or a valid residence permit in the Schengen area, the US or the UK, nor from holders of a ten-year UAE residence permit valid for at least one year from entry. The decision rests with the authority alone, with no guarantee of a visa.";
-    var AL_NOTE_AR = "تأشيرة ألبانيا تُقدَّم إلكترونيًا فقط. يتقدّم كل مقيم عبر سفارة بلده أو أقرب سفارة إليه، وهي التي تدرس الطلب إلكترونيًا: {m}، ولا يذهب العميل إلى السفارة.";
-    var AL_NOTE_EN = "An Albania visa is submitted electronically only. Each resident applies through the embassy of his own country, or the nearest embassy to him, which studies the request electronically: {m}. The client does not go to the embassy.";
+    var AL_COND_AR = "تأشيرة قصيرة المدة (C) مطلوبة لجميع الجنسيات الاثنتي عشرة على الجواز العادي، والتقديم من بعثة ألبانيا المختصة بجنسيتك: {m}. تقييم الطلب يستغرق خمسة عشر يوم عمل على الأقل وقد يصل إلى ثلاثين يوم عمل، والرسوم غير قابلة للاسترداد. لا تُطلب التأشيرة من حاملي تأشيرة شنغن متعددة الدخول سارية ومستخدمة من قبل، أو تأشيرة أمريكا أو بريطانيا متعددة الدخول سارية، أو تصريح إقامة ساري في شنغن أو أمريكا أو بريطانيا، ولا من حاملي إقامة إماراتية لمدة عشر سنوات سارية لمدة سنة على الأقل من تاريخ الدخول. القرار للجهة المختصة وحدها، ولا يوجد ضمان للحصول على التأشيرة.";
+    var AL_COND_EN = "A short-stay (C) visa is required for all twelve nationalities on an ordinary passport, applied for through the Albanian mission that covers your nationality: {m}. Assessment takes at least fifteen working days and can reach thirty, and the fee is non-refundable. The visa is not required from holders of a valid, previously used multiple-entry Schengen visa, a valid multiple-entry US or UK visa, or a valid residence permit in the Schengen area, the US or the UK, nor from holders of a ten-year UAE residence permit valid for at least one year from entry. The decision rests with the authority alone, with no guarantee of a visa.";
+    var AL_NOTE_AR = "تأشيرة قصيرة المدة (C) مطلوبة على الجواز العادي. التقديم من بعثة ألبانيا في {m}.";
+    var AL_NOTE_EN = "A short-stay (C) visa is required on an ordinary passport. Apply through the Albanian mission in {m}.";
     var AL_DOCS = ["صورة ملوّنة واضحة لصفحة بيانات جواز السفر", "صورة شخصية حديثة بخلفية بيضاء مقاس 47 × 36 مم"];
     var AL_DOCS_EN = ["A clear colour scan of the passport bio page", "A recent personal photograph on a white background, 47 x 36 mm"];
     var AL_NATS = ["مصري", "يمني", "عراقي", "سوري", "لبناني", "فلسطيني", "مغربي", "تونسي", "جزائري", "سوداني", "ليبي", "بنغلاديش"];
@@ -3305,9 +3303,13 @@ document.addEventListener('submit', async e => {
       setRow(nat, "Schengen", "تأشيرة شنغن مطلوبة", '', false, N_Schengen, E_Schengen);
       moveTo(nat, "Schengen", "منطقة شنغن", "eu", 'req');
     });
+
+    setDest("United Arab Emirates", "الإمارات العربية المتحدة", "ae", "آسيا");
     var N_UnitedArabEmirates = "تأشيرة مطلوبة لجميع الجنسيات الاثنتي عشرة على الجواز العادي.", E_UnitedArabEmirates = "A visa is required for all twelve nationalities on an ordinary passport.";
     allNats(function (nat) {
-      });
+      setRow(nat, "United Arab Emirates", "تأشيرة مطلوبة", '', false, N_UnitedArabEmirates, E_UnitedArabEmirates);
+      moveTo(nat, "United Arab Emirates", "الإمارات العربية المتحدة", "ae", 'req');
+    });
 
     setDest("Montenegro", "الجبل الأسود", "me", "أوروبا");
     var N_Montenegro = "تأشيرة مطلوبة. ويُسمح بالدخول والإقامة حتى 30 يومًا بدون تأشيرة جبل الأسود لحاملي تأشيرة سارية من شنغن أو أستراليا أو اليابان أو كندا أو نيوزيلندا أو أيرلندا أو أمريكا أو بريطانيا، أو تصريح إقامة في إحدى تلك الدول، أو حتى انتهاء صلاحية تلك التأشيرة إن كان أقرب.", E_Montenegro = "A visa is required. Holders of a valid Schengen, Australian, Japanese, Canadian, New Zealand, Irish, US or UK visa, or a residence permit in one of those countries, may enter and stay up to 30 days without a Montenegrin visa, or until that visa or permit expires if sooner.";
@@ -3388,6 +3390,7 @@ document.addEventListener('submit', async e => {
       moveTo(nat, 'Qatar', 'قطر', 'qa', nat === 'لبناني' ? 'free' : 'evisa');
       var q = rowOf(nat, 'Qatar');
       if (q) { q.st = nat === 'لبناني' ? 'بدون تأشيرة' : 'تأشيرة إلكترونية'; }
+      moveTo(nat, 'United Arab Emirates', 'الإمارات العربية المتحدة', 'ae', 'evisa');
       var u = rowOf(nat, 'United Arab Emirates');
       if (u) { u.st = 'تأشيرة إلكترونية'; }
       moveTo(nat, 'Egypt', 'مصر', 'eg', nat === 'مصري' ? 'free' : 'req');
@@ -3441,9 +3444,9 @@ document.addEventListener('submit', async e => {
     <div class="search">${I.search}<input id="q" placeholder="ابحث عن دولة" value="${esc(state.q)}" autocomplete="off"></div>
     ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
     ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
-      <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.filter(VISIBLE_ROW).length}</span></div>
-      <div class="items" style="margin-bottom:4px">${g.rows.filter(VISIBLE_ROW).map(x => visaRow(x.r, online, x.k)).join('')}</div>${g.k === 'req' ? `<div class="small" style="margin:2px 2px 6px;line-height:1.65">${LANG === 'en' ? 'These visas are applied for at the embassy or the visa centre. No fixed price, and we confirm the papers and the price before anything is paid.' : 'هذه التأشيرات تُطلب من السفارة أو مركز التأشيرات. الرسوم الرسمية تختلف بحسب الجنسية، ونؤكد المستندات والسعر قبل أي دفع.'}</div>` : ''}`).join('')}
-    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
+      <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
+      <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>${g.k === 'req' ? `<div class="small" style="margin:2px 2px 6px;line-height:1.65">${LANG === 'en' ? 'These visas are applied for at the embassy or the visa centre. No fixed price, and we confirm the papers and the price before anything is paid.' : 'هذه التأشيرات تُطلب من السفارة أو مركز التأشيرات. الرسوم الرسمية تختلف بحسب الجنسية، ونؤكد المستندات والسعر قبل أي دفع.'}</div>` : ''}`).join('')}
+    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'Our price covers the invitation and the filing; the government fee is separate and paid to the authorities' : 'سعرنا يشمل الدعوة وتقديم الطلب، والرسم الحكومي منفصل ويُدفع للسلطات مباشرة'}</div>
   </div>${nav('visas')}`;
   };
 })();
@@ -3586,9 +3589,9 @@ document.addEventListener('submit', async e => {
     <div class="search">${I.search}<input id="q" placeholder="ابحث عن دولة" value="${esc(state.q)}" autocomplete="off"></div>
     ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
     ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
-      <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.filter(VISIBLE_ROW).length}</span></div>
-      <div class="items" style="margin-bottom:4px">${g.rows.filter(VISIBLE_ROW).map(x => visaRow(x.r, online, x.k)).join('')}</div>${g.k === 'req' ? `<div class="small" style="margin:2px 2px 6px;line-height:1.65">${LANG === 'en' ? 'These visas are applied for at the embassy or the visa centre. No fixed price, and we confirm the papers and the price before anything is paid.' : 'هذه التأشيرات تُطلب من السفارة أو مركز التأشيرات. الرسوم الرسمية تختلف بحسب الجنسية، ونؤكد المستندات والسعر قبل أي دفع.'}</div>` : ''}`).join('')}
-    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'All prices include every fee' : 'الأسعار شاملة كل الرسوم'}</div>
+      <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
+      <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>${g.k === 'req' ? `<div class="small" style="margin:2px 2px 6px;line-height:1.65">${LANG === 'en' ? 'These visas are applied for at the embassy or the visa centre. No fixed price, and we confirm the papers and the price before anything is paid.' : 'هذه التأشيرات تُطلب من السفارة أو مركز التأشيرات. الرسوم الرسمية تختلف بحسب الجنسية، ونؤكد المستندات والسعر قبل أي دفع.'}</div>` : ''}`).join('')}
+    <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'Our price covers the invitation and the filing; the government fee is separate and paid to the authorities' : 'سعرنا يشمل الدعوة وتقديم الطلب، والرسم الحكومي منفصل ويُدفع للسلطات مباشرة'}</div>
   </div>${nav('visas')}`;
   };
 })();
