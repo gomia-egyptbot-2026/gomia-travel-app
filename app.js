@@ -172,17 +172,6 @@ function applyEvisaBatch1() {
     note_en: 'An e-visa applied for before travel. There is no official fee for the application. The final decision rests with the St Helena Immigration Service. Ours: submitting and following up the application. Yours: the documents listed below.',
     form: [['photo', 'صورة شخصية حديثة', true], ['passport', 'صور جميع صفحات الجواز', true], ['police', 'شهادة خلو من السوابق', true], ['bank', 'كشف حساب بنكي أو إثبات دخل', true], ['job', 'خطاب من جهة العمل أو الدراسة', true], ['insurance', 'تأمين يشمل الإجلاء الطبي', true]]
   });
-  add({
-    en: 'Afghanistan', nats: ['مصري','يمني','عراقي','سوري','لبناني','فلسطيني','مغربي','تونسي','جزائري','سوداني','ليبي','بنغلاديش'],
-    dest: { ar: 'أفغانستان', cc: 'af', region: 'آسيا' },
-    stay_ar: 'حتى 30 يومًا', stay_en: 'up to 30 days',
-    time_ar: 'المعالجة العادية من أسبوع إلى أربعة أسابيع للطلبات المكتملة',
-    docs_ar: ['صورة واضحة لصفحة بيانات جواز السفر، سارية ستة أشهر على الأقل من تاريخ الدخول', 'صورة شخصية ملوّنة بخلفية بيضاء مقاس 45 × 35 مم', 'صورة بطاقة الهوية الوطنية أو تصريح الإقامة، إن وُجد'],
-    docs_en: ['A clear copy of the passport bio page, valid for at least six months from the date of entry', 'A colour photograph on a white background, 45 x 35 mm', 'A copy of the national ID card or residence permit, if applicable'],
-    note_ar: 'تأشيرة إلكترونية سياحية لدخول واحد، مدة الإقامة فيها حتى 30 يومًا وتُستعمل خلال 90 يومًا من تاريخ الإصدار، والدخول عبر مطار كابل الدولي فقط. تُقبل الطلبات من مقدّمين لا تندرج جنسياتهم ولا بلد إقامتهم ضمن قائمة الدول المقيَّدة. علينا: تقديم الطلب ومتابعته. عليك: المستندات المذكورة أدناه.',
-    note_en: 'A single-entry tourist e-visa with a stay of up to 30 days, to be used within 90 days of issue; entry is only through Kabul International Airport. Applications are accepted when neither the nationality nor the country of residence is on the restricted list. Ours: submitting and following up the application. Yours: the documents listed below.',
-    form: [['passport', 'صورة الجواز (صفحة البيانات)', true], ['photo', 'صورة شخصية ملوّنة بخلفية بيضاء', true], ['id', 'بطاقة الهوية أو تصريح الإقامة', false]]
-  });
 }
 
 
@@ -3357,12 +3346,6 @@ document.addEventListener('submit', async e => {
       moveTo(nat, "Schengen", "منطقة شنغن", "eu", 'req');
     });
 
-    setDest("United Arab Emirates", "الإمارات العربية المتحدة", "ae", "آسيا");
-    var N_UnitedArabEmirates = "تأشيرة مطلوبة لجميع الجنسيات التي نخدمها على الجواز العادي.", E_UnitedArabEmirates = "A visa is required for every nationality we serve on an ordinary passport.";
-    allNats(function (nat) {
-      setRow(nat, "United Arab Emirates", "تأشيرة مطلوبة", '', false, N_UnitedArabEmirates, E_UnitedArabEmirates);
-      moveTo(nat, "United Arab Emirates", "الإمارات العربية المتحدة", "ae", 'req');
-    });
 
     setDest("Montenegro", "الجبل الأسود", "me", "أوروبا");
     var N_Montenegro = "تأشيرة مطلوبة. ويُسمح بالدخول والإقامة حتى 30 يومًا بدون تأشيرة جبل الأسود لحاملي تأشيرة سارية من شنغن أو أستراليا أو اليابان أو كندا أو نيوزيلندا أو أيرلندا أو أمريكا أو بريطانيا، أو تصريح إقامة في إحدى تلك الدول، أو حتى انتهاء صلاحية تلك التأشيرة إن كان أقرب.", E_Montenegro = "A visa is required. Holders of a valid Schengen, Australian, Japanese, Canadian, New Zealand, Irish, US or UK visa, or a residence permit in one of those countries, may enter and stay up to 30 days without a Montenegrin visa, or until that visa or permit expires if sooner.";
@@ -3443,9 +3426,6 @@ document.addEventListener('submit', async e => {
       moveTo(nat, 'Qatar', 'قطر', 'qa', nat === 'لبناني' ? 'free' : 'evisa');
       var q = rowOf(nat, 'Qatar');
       if (q) { q.st = nat === 'لبناني' ? 'بدون تأشيرة' : 'تأشيرة إلكترونية'; }
-      moveTo(nat, 'United Arab Emirates', 'الإمارات العربية المتحدة', 'ae', 'evisa');
-      var u = rowOf(nat, 'United Arab Emirates');
-      if (u) { u.st = 'تأشيرة إلكترونية'; }
       moveTo(nat, 'Egypt', 'مصر', 'eg', nat === 'مصري' ? 'free' : 'req');
     });
   }
@@ -3463,7 +3443,6 @@ document.addEventListener('submit', async e => {
   var AE_EN = "A visa is required for every nationality we serve on an ordinary passport, applied for online before travel.";
   try {
     DETAILS['Qatar'] = Object.assign({}, DETAILS['Qatar'] || {}, { cond_ar: QA_AR, cond_en: QA_EN });
-    DETAILS['United Arab Emirates'] = Object.assign({}, DETAILS['United Arab Emirates'] || {}, { cond_ar: AE_AR, cond_en: AE_EN });
   } catch (e) { console.error('verified page notes 3', e); }
 
   /* ---- destination page for an embassy visa: show that nationality's own note ---- */
