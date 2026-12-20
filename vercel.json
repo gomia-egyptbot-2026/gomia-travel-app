@@ -2,49 +2,69 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/ar-:slug.html",
+      "destination": "/ar/:slug",
+      "statusCode": 301
+    },
+    {
+      "source": "/en-:slug.html",
+      "destination": "/en/:slug",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr-:slug.html",
+      "destination": "/fr/:slug",
+      "statusCode": 301
+    },
+    {
+      "source": "/tr-:slug.html",
+      "destination": "/tr/:slug",
+      "statusCode": 301
+    },
+    {
       "source": "/index.html",
       "destination": "/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/ar",
       "destination": "/ar/albania-visa",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/en",
       "destination": "/en/albania-visa",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/tr/albania-visa",
       "destination": "/tr/arnavutluk-vizesi",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/albania-visa-egypt",
       "destination": "/ar/albania-visa-egypt",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/prices",
       "destination": "/ar/prices",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/albania-visa",
       "destination": "/ar/albania-visa",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/invitation-letter",
       "destination": "/ar/invitation-letter",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/albania-evisa-steps",
       "destination": "/ar/albania-evisa-steps",
-      "permanent": true
+      "statusCode": 301
     }
   ],
   "rewrites": [
