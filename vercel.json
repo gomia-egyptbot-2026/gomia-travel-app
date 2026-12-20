@@ -94,6 +94,14 @@
       "destination": "/ar-company-formation.html"
     },
     {
+      "source": "/fr/albania-visa",
+      "destination": "/v2-fr-visa-albanie.html"
+    },
+    {
+      "source": "/fr/albania-visa/",
+      "destination": "/v2-fr-visa-albanie.html"
+    },
+    {
       "source": "/:lang([a-z]{2})/:slug",
       "destination": "/v2-:lang-:slug.html"
     },
@@ -148,14 +156,6 @@
     {
       "source": "/fr/refund/",
       "destination": "/v2-fr-refund.html"
-    },
-    {
-      "source": "/fr/albania-visa",
-      "destination": "/v2-fr-visa-albanie.html"
-    },
-    {
-      "source": "/fr/albania-visa/",
-      "destination": "/v2-fr-visa-albanie.html"
     }
   ]
 }
