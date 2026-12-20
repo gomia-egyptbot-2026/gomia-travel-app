@@ -4267,3 +4267,18 @@ document.addEventListener('click', async function (e) {
   document.addEventListener('DOMContentLoaded', paint);
   paint();
 })();
+
+
+/* 2026-12-20: Afghanistan and the UAE were removed from the visa list. Their old
+   destination links now go to the visa list instead of rendering a page. */
+(function () {
+  function guard() {
+    var h = location.hash || '';
+    if (/^#\/dest\/(United%20Arab%20Emirates|Afghanistan)/i.test(h) ||
+        h.indexOf('#/dest/الإمارات') === 0 || h.indexOf('#/dest/أفغانستان') === 0) {
+      location.replace('#/visas');
+    }
+  }
+  window.addEventListener('hashchange', guard);
+  guard();
+})();
