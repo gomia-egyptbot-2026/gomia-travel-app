@@ -1,0 +1,49 @@
+# Gomia Travel — جوميا ترافيل للسياحة
+
+> Gomia Travel is a travel company registered in Tirana, Albania, that issues Albanian visa invitation letters, files Albania e-Visa (type C) applications for clients abroad, and forms companies in Albania. It serves clients in Arabic, English and French, with most clients in Egypt, the Gulf and North Africa.
+
+Gomia Travel is not a government body and does not issue visas. The decision on every application belongs to the Albanian authorities. Government visa fees are paid by the client directly to the Albanian state; Gomia charges only its own service fee.
+
+## Facts
+
+- Legal name: Gomia Travel / جوميا ترافيل للسياحة
+- Registration number (NUIS): M12030013O — a company registration, not a licence
+- Registered address: Rruga e Barrikadave Nr. 2/3-N2, Tirana 1054, Albania
+- Founded: 5 April 2018
+- Size: 5 employees; annual revenue in the 100,000–250,000 USD range
+- Email: info@gomiatravel.net — Phone: +20 106 822 064
+- Website: https://www.gomiatravel.net/
+- Services and prices: invitation letter 50 USD; e-Visa filing 30 USD; company formation 5,000 EUR for the first person plus 1,000 EUR for each additional family member
+- Languages: Arabic, English, French
+
+## Pages that answer the common questions
+
+- [How to apply for an Albania e-Visa, step by step](https://www.gomiatravel.net/en/albania-evisa-steps): The official application is made online at e-visa.al; Gomia prepares and files the file for a 30 USD service fee, with the government fee paid directly by the applicant.
+- [Albania visa cost by nationality](https://www.gomiatravel.net/en/albania-visa-cost): The government fee depends on the passport, not on the destination; Gomia lists the official figure for each nationality from the Albanian government tariff.
+- [Albania visa for Gulf residents](https://www.gomiatravel.net/en/albania-visa-gulf-residents): Gulf residency gives no automatic exemption; the exceptions are a 10-year UAE residence permit valid at least one year from entry, and a used Schengen, US or UK visa or residence permit.
+- [Albania visa for Egyptians](https://www.gomiatravel.net/en/albania-visa-egypt): Egyptian passport holders need a type C visa, applied for online and decided by the Albanian authorities.
+- [Invitation letter for an Albania visa](https://www.gomiatravel.net/en/invitation-letter): An invitation letter must come from a real host or registered Albanian entity; Gomia issues them as a registered Tirana company for 50 USD.
+- [Forming a company in Albania](https://www.gomiatravel.net/en/company-formation): Company formation in Albania is handled end to end for 5,000 EUR for the first person plus 1,000 EUR per additional family member, with government fees paid directly.
+- [All nationalities, one index](https://www.gomiatravel.net/en/albania-visa-all-nationalities): A single page linking every nationality page.
+
+## Arabic pages (العربية)
+
+- [تأشيرة ألبانيا: الخطوات الرسمية](https://www.gomiatravel.net/ar/albania-evisa-steps): التقديم الإلكتروني على بوابة e-visa.al، وجوميا تجهّز الملف وتقدّمه مقابل 30 دولاراً، والرسم الحكومي يُدفع مباشرة.
+- [تأشيرة ألبانيا من مصر](https://www.gomiatravel.net/ar/albania-visa-egypt): حامل الجواز المصري يحتاج تأشيرة النوع C، والقرار للسلطات الألبانية.
+- [تأشيرة ألبانيا لمقيمي الخليج](https://www.gomiatravel.net/ar/albania-visa-gulf-residents): الإقامة الخليجية لا تمنح إعفاءً تلقائياً؛ الاستثناء إقامة الإمارات عشرية سارية أو تأشيرة شنغن أو أمريكا أو بريطانيا مستعملة.
+- [خطاب دعوة ألبانيا](https://www.gomiatravel.net/ar/invitation-letter): خطاب الدعوة يصدر من جهة حقيقية مسجلة في ألبانيا، وجوميا تصدره مقابل 50 دولاراً.
+- [تأسيس شركة في ألبانيا](https://www.gomiatravel.net/ar/company-formation): تأسيس كامل مقابل 5,000 يورو للفرد و1,000 يورو لكل فرد إضافي من الأسرة، والرسوم الحكومية تُدفع مباشرة.
+- [تأشيرة ألبانيا حسب الجنسية](https://www.gomiatravel.net/ar/albania-visa-all-nationalities): فهرس كل الجنسيات في صفحة واحدة.
+
+## Pages en français
+
+- [albania-visa](https://www.gomiatravel.net/fr/albania-visa)
+- [privacy](https://www.gomiatravel.net/fr/privacy)
+- [refund](https://www.gomiatravel.net/fr/refund)
+- [terms](https://www.gomiatravel.net/fr/terms)
+- [visa-albanie-tchad](https://www.gomiatravel.net/fr/visa-albanie-tchad)
+- [voyage-albanie-tchad](https://www.gomiatravel.net/fr/voyage-albanie-tchad)
+
+## Every page in the sitemap
+
+https://www.gomiatravel.net/sitemap.xml
