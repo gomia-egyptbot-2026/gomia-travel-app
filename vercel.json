@@ -55,21 +55,6 @@
       "source": "/albania-evisa-steps",
       "destination": "/ar/albania-evisa-steps",
       "permanent": true
-    },
-    {
-      "source": "/privacy",
-      "destination": "/ar/privacy",
-      "permanent": true
-    },
-    {
-      "source": "/terms",
-      "destination": "/ar/terms",
-      "permanent": true
-    },
-    {
-      "source": "/refund",
-      "destination": "/ar/refund",
-      "permanent": true
     }
   ],
   "rewrites": [
@@ -122,28 +107,52 @@
       "destination": "/v2-:lang-:slug.html"
     },
     {
-      "source": "/ar/privacy",
-      "destination": "/v2-ar-privacy.html"
+      "source": "/en/privacy",
+      "destination": "/v2-en-privacy.html"
     },
     {
-      "source": "/ar/privacy/",
-      "destination": "/v2-ar-privacy.html"
+      "source": "/en/privacy/",
+      "destination": "/v2-en-privacy.html"
     },
     {
-      "source": "/ar/terms",
-      "destination": "/v2-ar-terms.html"
+      "source": "/en/terms",
+      "destination": "/v2-en-terms.html"
     },
     {
-      "source": "/ar/terms/",
-      "destination": "/v2-ar-terms.html"
+      "source": "/en/terms/",
+      "destination": "/v2-en-terms.html"
     },
     {
-      "source": "/ar/refund",
-      "destination": "/v2-ar-refund.html"
+      "source": "/en/refund",
+      "destination": "/v2-en-refund.html"
     },
     {
-      "source": "/ar/refund/",
-      "destination": "/v2-ar-refund.html"
+      "source": "/en/refund/",
+      "destination": "/v2-en-refund.html"
+    },
+    {
+      "source": "/fr/privacy",
+      "destination": "/v2-fr-privacy.html"
+    },
+    {
+      "source": "/fr/privacy/",
+      "destination": "/v2-fr-privacy.html"
+    },
+    {
+      "source": "/fr/terms",
+      "destination": "/v2-fr-terms.html"
+    },
+    {
+      "source": "/fr/terms/",
+      "destination": "/v2-fr-terms.html"
+    },
+    {
+      "source": "/fr/refund",
+      "destination": "/v2-fr-refund.html"
+    },
+    {
+      "source": "/fr/refund/",
+      "destination": "/v2-fr-refund.html"
     }
   ]
 }
