@@ -446,7 +446,7 @@ function topbar(title, sub, { back = true, owner = false } = {}) {
   return `<div class="hdr"><div class="toprow">
     ${back ? `<a class="icobtn" href="javascript:history.back()" aria-label="رجوع">${I.back}</a>` : `<span class="icobtn" style="opacity:0"></span>`}
     <div class="hdr-title">${title}</div>
-    ${owner ? `<a class="icobtn" href="#/owner/orders">${I.doc}</a>` : `<a class="icobtn" href="#/">${I.home}</a>`}
+    ${owner ? `<a class="icobtn" href="#/owner/orders" aria-label="لوحة المالك · Owner dashboard" title="لوحة المالك · Owner dashboard">${I.doc}</a>` : `<a class="icobtn" href="#/">${I.home}</a>`}
   </div>${sub ? `<div class="hdr-sub">${sub}</div>` : ''}</div>`;
 }
 function nav(active) {
@@ -532,12 +532,12 @@ function homeDestCard(en) {
   const i = destInfo(en), t = totalOf(en);
   return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
     <div class="drow">${flagImg(i.cc)}<div class="info"><div class="dname">تأشيرة ${esc(i.ar)}</div><div class="muted">${esc(en)}</div></div></div>${en === 'Serbia' ? '<div style="margin-top:8px"><span class="tag warn">لجنسيات محددة</span></div>' : ''}
-    <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? priceStr(en) : 'السعر يتأكد قبل الدفع'}</div><a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div></div>`;
+    <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? priceStr(en) : 'السعر يتأكد قبل الدفع'}</div><a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div>${t != null ? `<div class="muted" style="font-size:10.5px;font-weight:600;line-height:1.55;margin-top:4px">${LANG === 'en' ? 'Our service price: the invitation and the filing. The government fee is separate and paid to the authorities.' : 'سعر خدمتنا: الدعوة وتقديم الطلب. الرسم الحكومي منفصل ويُدفع للسلطات مباشرة.'}</div>` : ''}</div>`;
 }
 function vHome() {
   return `${`<div class="hdr"><div class="toprow"><span class="icobtn" style="opacity:0"></span>
     <div class="brand"><div class="logo-badge"><img src="logo.png" alt="Gomia Travel"></div><div><div class="brandname-en">Gomia Travel</div><div class="brandname" style="margin-top:2px">جوميا ترافيل</div></div></div>
-    <a class="icobtn" href="#/owner">${'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 12a4.4 4.4 0 100-8.8A4.4 4.4 0 0012 12zm0 2.2c-3 0-8.8 1.5-8.8 4.4V21h17.6v-2.4c0-2.9-5.8-4.4-8.8-4.4z"/></svg>'}</a></div>
+    <a class="icobtn" href="#/owner" aria-label="لوحة المالك · Owner dashboard" title="لوحة المالك · Owner dashboard">${'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 12a4.4 4.4 0 100-8.8A4.4 4.4 0 0012 12zm0 2.2c-3 0-8.8 1.5-8.8 4.4V21h17.6v-2.4c0-2.9-5.8-4.4-8.8-4.4z"/></svg>'}</a></div>
 
     <div class="hdr-sub"><span class="hdr-pill">للتأشيرات السياحية والدعوات وحجز الطيران والفنادق</span></div></div>`}
   <div class="screen">
@@ -2242,7 +2242,7 @@ function vPrivacy() {
 
 function contactBtns(msg) {
   const wa = 'https://wa.me/' + WA + (msg ? '?text=' + encodeURIComponent(msg) : '');
-  return `<div class="cbtns"><a class="wabtn" href="${wa}" target="_blank" rel="noopener">تواصل معنا على واتساب</a><a class="wabtn" style="background:#C9A961;color:#0A3D31;margin-top:8px" href="mailto:info@gomiatravel.net">تواصل معنا عبر البريد</a><a class="wabtn" style="background:#0A3D31;color:#fff;margin-top:8px;cursor:pointer" href="#" data-chat="1">${ctr('خدمة العملاء', 'Customer Service')}</a></div>`;
+  return `<div class="cbtns"><a class="wabtn" href="${wa}" target="_blank" rel="noopener">تواصل معنا على واتساب</a><a class="wabtn" style="background:#C9A961;color:#0A3D31;margin-top:8px" href="mailto:info@gomiatravel.net">تواصل معنا عبر البريد</a><a class="wabtn" style="background:#0A3D31;color:#fff;margin-top:8px;cursor:pointer" href="#" data-chat="1">${ctr('خدمة العملاء', 'Customer Service')}</a><a class="wabtn" style="background:#fff;color:#0A3D31;border:1.5px solid #0A3D31;margin-top:8px" href="tel:+201068222064">${ctr('اتصل بنا الآن', 'Call us now')}</a></div>`;
 }
 
 /* ----- support ----- */
@@ -2980,6 +2980,18 @@ function chatMount() {
   }
   const box = document.getElementById('chatbox');
   if (box) box.style.display = CHAT.open ? 'flex' : 'none';
+  if (!window.__gmChatHooks) {
+    window.__gmChatHooks = 1;
+    /* The panel must never sit over the page once the visitor moves on. */
+    window.addEventListener('hashchange', function () { if (CHAT.open) chatToggle(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && CHAT.open) chatToggle(false); });
+    document.addEventListener('click', function (e) {
+      if (!CHAT.open) return;
+      var t = e.target;
+      if (t && (t.closest('#chatbox') || t.closest('[data-chat]'))) return;
+      chatToggle(false);
+    }, true);
+  }
 }
 function chatToggle(force) {
   CHAT.open = force === undefined ? !CHAT.open : force;
@@ -3240,12 +3252,12 @@ document.addEventListener('submit', async e => {
   function applyVerifiedRows() {
     fillArabicNames();
 
-    /* --- Albania: short-stay (C) visa for all twelve nationalities --- */
+    /* --- Albania: short-stay (C) visa for every nationality we serve --- */
     setDest('Albania', 'ألبانيا', 'al', 'أوروبا');
-    var AL_MISSION_AR = {"مصري": "القاهرة", "يمني": "الرياض وأبوظبي", "عراقي": "أنقرة وإستنبول", "سوري": "القاهرة وإستنبول", "لبناني": "القاهرة وإستنبول", "فلسطيني": "أنقرة وإستنبول والقاهرة", "مغربي": "بوخارست وباريس", "تونسي": "القاهرة وإستنبول", "جزائري": "باريس", "سوداني": "القاهرة", "ليبي": "القاهرة وإستنبول", "بنغلاديش": "بكين"};
+    var AL_MISSION_AR = {"مصري": "القاهرة", "يمني": "الرياض وأبوظبي", "عراقي": "أنقرة وإستنبول", "سوري": "القاهرة وإستنبول", "لبناني": "القاهرة وإستنبول", "فلسطيني": "أنقرة وإستنبول والقاهرة", "مغربي": "بوخارست أو باريس", "تونسي": "القاهرة وإستنبول", "جزائري": "باريس", "سوداني": "القاهرة", "ليبي": "القاهرة وإستنبول", "بنغلاديش": "بكين"};
     var AL_MISSION_EN = {"مصري": "Cairo", "يمني": "Riyadh and Abu Dhabi", "عراقي": "Ankara and Istanbul", "سوري": "Cairo and Istanbul", "لبناني": "Cairo and Istanbul", "فلسطيني": "Ankara, Istanbul and Cairo", "مغربي": "Bucharest and Paris", "تونسي": "Cairo and Istanbul", "جزائري": "Paris", "سوداني": "Cairo", "ليبي": "Cairo and Istanbul", "بنغلاديش": "Beijing"};
-    var AL_COND_AR = "تأشيرة قصيرة المدة (C) مطلوبة لجميع الجنسيات الاثنتي عشرة على الجواز العادي، والتقديم من بعثة ألبانيا المختصة بجنسيتك: {m}. تقييم الطلب يستغرق خمسة عشر يوم عمل على الأقل وقد يصل إلى ثلاثين يوم عمل، والرسوم غير قابلة للاسترداد. لا تُطلب التأشيرة من حاملي تأشيرة شنغن متعددة الدخول سارية ومستخدمة من قبل، أو تأشيرة أمريكا أو بريطانيا متعددة الدخول سارية، أو تصريح إقامة ساري في شنغن أو أمريكا أو بريطانيا، ولا من حاملي إقامة إماراتية لمدة عشر سنوات سارية لمدة سنة على الأقل من تاريخ الدخول. القرار للجهة المختصة وحدها، ولا يوجد ضمان للحصول على التأشيرة.";
-    var AL_COND_EN = "A short-stay (C) visa is required for all twelve nationalities on an ordinary passport, applied for through the Albanian mission that covers your nationality: {m}. Assessment takes at least fifteen working days and can reach thirty, and the fee is non-refundable. The visa is not required from holders of a valid, previously used multiple-entry Schengen visa, a valid multiple-entry US or UK visa, or a valid residence permit in the Schengen area, the US or the UK, nor from holders of a ten-year UAE residence permit valid for at least one year from entry. The decision rests with the authority alone, with no guarantee of a visa.";
+    var AL_COND_AR = "تأشيرة قصيرة المدة (C) مطلوبة لجميع الجنسيات التي نخدمها على الجواز العادي. التقديم إلكتروني بالكامل، والمهمة الألبانية التي تتابع ملفك هي {m}. تقييم الطلب يستغرق خمسة عشر يوم عمل على الأقل وقد يصل إلى ثلاثين يوم عمل، والرسوم غير قابلة للاسترداد. لا تُطلب التأشيرة من حاملي تأشيرة شنغن متعددة الدخول سارية ومستخدمة من قبل، أو تأشيرة أمريكا أو بريطانيا متعددة الدخول سارية، أو تصريح إقامة ساري في شنغن أو أمريكا أو بريطانيا، ولا من حاملي إقامة إماراتية لمدة عشر سنوات سارية لمدة سنة على الأقل من تاريخ الدخول. القرار للجهة المختصة وحدها، ولا يوجد ضمان للحصول على التأشيرة.";
+    var AL_COND_EN = "A short-stay (C) visa is required for every nationality we serve on an ordinary passport, applied for through the Albanian mission that covers your nationality: {m}. Assessment takes at least fifteen working days and can reach thirty, and the fee is non-refundable. The visa is not required from holders of a valid, previously used multiple-entry Schengen visa, a valid multiple-entry US or UK visa, or a valid residence permit in the Schengen area, the US or the UK, nor from holders of a ten-year UAE residence permit valid for at least one year from entry. The decision rests with the authority alone, with no guarantee of a visa.";
     var AL_NOTE_AR = "تأشيرة قصيرة المدة (C) مطلوبة على الجواز العادي. التقديم من بعثة ألبانيا في {m}.";
     var AL_NOTE_EN = "A short-stay (C) visa is required on an ordinary passport. Apply through the Albanian mission in {m}.";
     var AL_DOCS = ["صورة ملوّنة واضحة لصفحة بيانات جواز السفر", "صورة شخصية حديثة بخلفية بيضاء مقاس 47 × 36 مم"];
@@ -3266,7 +3278,7 @@ document.addEventListener('submit', async e => {
 
     /* --- United Kingdom: visitor visa for all twelve --- */
     setDest('United Kingdom', 'المملكة المتحدة', 'gb', 'أوروبا');
-    var UK_AR = "تأشيرة الزيارة مطلوبة لجميع الجنسيات الاثنتي عشرة، وكلها على قائمة الجنسيات المُلزمة بتأشيرة الزيارة في قواعد الهجرة البريطانية. نتأكد من الرسوم والمستندات قبل أي دفع، والقرار للجهة المختصة وحدها.", UK_EN = "A visitor visa is required for all twelve nationalities, every one of them on the visitor visa national list in the UK immigration rules. We confirm the fees and the documents before anything is paid, and the decision rests with the authority alone.";
+    var UK_AR = "تأشيرة الزيارة مطلوبة لجميع الجنسيات التي نخدمها، وكلها على قائمة الجنسيات المُلزمة بتأشيرة الزيارة في قواعد الهجرة البريطانية. نتأكد من الرسوم والمستندات قبل أي دفع، والقرار للجهة المختصة وحدها.", UK_EN = "A visitor visa is required for every nationality we serve, every one of them on the visitor visa national list in the UK immigration rules. We confirm the fees and the documents before anything is paid, and the decision rests with the authority alone.";
     ["مصري", "يمني", "عراقي", "سوري", "لبناني", "فلسطيني", "مغربي", "تونسي", "جزائري", "سوداني", "ليبي", "بنغلاديش"].forEach(function (nat) {
       setRow(nat, 'United Kingdom', 'تأشيرة زيارة مطلوبة', '', '', false, UK_AR, UK_EN);
     });
@@ -3338,14 +3350,14 @@ document.addEventListener('submit', async e => {
   function applyVerifiedRows2() {
 
     setDest("Schengen", "منطقة شنغن", "eu", "أوروبا");
-    var N_Schengen = "تأشيرة شنغن مطلوبة: جميع الجنسيات الاثنتي عشرة مدرجة في الملحق الأول من لائحة الاتحاد الأوروبي، ولم يُقرأ أي إعفاء بتأشيرة أو إقامة أخرى على المصدر الرسمي.", E_Schengen = "A Schengen visa is required: all twelve nationalities appear in Annex I of the EU regulation, and no exemption on another visa or residence permit was found on the official source.";
+    var N_Schengen = "تأشيرة شنغن مطلوبة: جميع الجنسيات التي نخدمها مدرجة في الملحق الأول من لائحة الاتحاد الأوروبي، ولم يُقرأ أي إعفاء بتأشيرة أو إقامة أخرى على المصدر الرسمي.", E_Schengen = "A Schengen visa is required: every nationality we serve appear in Annex I of the EU regulation, and no exemption on another visa or residence permit was found on the official source.";
     allNats(function (nat) {
       setRow(nat, "Schengen", "تأشيرة شنغن مطلوبة", '', false, N_Schengen, E_Schengen);
       moveTo(nat, "Schengen", "منطقة شنغن", "eu", 'req');
     });
 
     setDest("United Arab Emirates", "الإمارات العربية المتحدة", "ae", "آسيا");
-    var N_UnitedArabEmirates = "تأشيرة مطلوبة لجميع الجنسيات الاثنتي عشرة على الجواز العادي.", E_UnitedArabEmirates = "A visa is required for all twelve nationalities on an ordinary passport.";
+    var N_UnitedArabEmirates = "تأشيرة مطلوبة لجميع الجنسيات التي نخدمها على الجواز العادي.", E_UnitedArabEmirates = "A visa is required for every nationality we serve on an ordinary passport.";
     allNats(function (nat) {
       setRow(nat, "United Arab Emirates", "تأشيرة مطلوبة", '', false, N_UnitedArabEmirates, E_UnitedArabEmirates);
       moveTo(nat, "United Arab Emirates", "الإمارات العربية المتحدة", "ae", 'req');
@@ -3366,14 +3378,14 @@ document.addEventListener('submit', async e => {
     });
 
     setDest("Saudi Arabia", "المملكة العربية السعودية", "sa", "آسيا");
-    var N_SaudiArabia = "تأشيرة مطلوبة: لا توجد جنسية من الاثنتي عشرة على قائمة التأشيرة الإلكترونية السعودية. وتأشيرة عند الوصول متاحة لحاملي تأشيرة سياحية أو تجارية سارية من أمريكا أو بريطانيا أو منطقة شنغن، وللمقيمين إقامة دائمة في بريطانيا أو أمريكا أو الاتحاد الأوروبي. الرسوم والمستندات لم تُنشر رسميًا بعد، ونتأكد منها قبل أي دفع.", E_SaudiArabia = "A visa is required: none of the twelve nationalities is on the Saudi eVisa list. A visa on arrival is available to holders of a valid US, UK or Schengen tourist or business visa, and to UK, US or EU permanent residents. The fee and the papers are not published officially yet; we confirm them before anything is paid.";
+    var N_SaudiArabia = "تأشيرة مطلوبة: لا توجد جنسية من الجنسيات التي نخدمها على قائمة التأشيرة الإلكترونية السعودية. وتأشيرة عند الوصول متاحة لحاملي تأشيرة سياحية أو تجارية سارية من أمريكا أو بريطانيا أو منطقة شنغن، وللمقيمين إقامة دائمة في بريطانيا أو أمريكا أو الاتحاد الأوروبي. الرسوم والمستندات لم تُنشر رسميًا بعد، ونتأكد منها قبل أي دفع.", E_SaudiArabia = "A visa is required: none of the twelve nationalities is on the Saudi eVisa list. A visa on arrival is available to holders of a valid US, UK or Schengen tourist or business visa, and to UK, US or EU permanent residents. The fee and the papers are not published officially yet; we confirm them before anything is paid.";
     allNats(function (nat) {
       setRow(nat, "Saudi Arabia", "تأشيرة مطلوبة", '', false, N_SaudiArabia, E_SaudiArabia);
       moveTo(nat, "Saudi Arabia", "المملكة العربية السعودية", "sa", 'req');
     });
 
     setDest('Qatar', 'قطر', 'qa', 'آسيا');
-    var QA_OTHER_AR = "تأشيرة حيا مطلوبة. ومسار التأشيرة مع موافقة إلكترونية (A3) متاح لحاملي تأشيرة أو إقامة سارية من أمريكا أو بريطانيا أو كندا أو شنغن أو أستراليا أو نيوزيلندا، ويجب أن تكون سارية عند إصدار التأشيرة. وللمقيمين في دول الخليج مسار تأشيرة المقيم الخليجي (A2). وشرط حجز فندق عبر Discover Qatar مطلوب لهذه الجنسية قبل السفر، وهو شرط إضافي ولا يعني الحصول على تأشيرة عند الوصول.", QA_OTHER_EN = "A Hayya visa is required. The visa with ETA route (A3) is open to holders of a valid US, UK, Canadian, Schengen, Australian or New Zealand visa or residency, and that visa must still be valid when the e-visa is issued. GCC residents have the GCC Resident Visa route (A2). A hotel booking through Discover Qatar is required for this nationality before travel; it is an extra condition and does not mean a visa on arrival.", QA_LB_AR = "بدون تأشيرة مسبقة: تأشيرة وصول مجانية لمدة 30 يومًا قابلة للتمديد، ولبنان على قائمة الوصول المجاني.", QA_LB_EN = "No advance visa: a free visa on arrival for 30 days, extendable; Lebanon is on the free on-arrival list.";
+    var QA_OTHER_AR = "تأشيرة هيّا مطلوبة. ومسار التأشيرة مع موافقة إلكترونية (A3) متاح لحاملي تأشيرة أو إقامة سارية من أمريكا أو بريطانيا أو كندا أو شنغن أو أستراليا أو نيوزيلندا، ويجب أن تكون سارية عند إصدار التأشيرة. وللمقيمين في دول الخليج مسار تأشيرة المقيم الخليجي (A2). وشرط حجز فندق عبر Discover Qatar مطلوب لهذه الجنسية قبل السفر، وهو شرط إضافي ولا يعني الحصول على تأشيرة عند الوصول.", QA_OTHER_EN = "A Hayya visa is required. The visa with ETA route (A3) is open to holders of a valid US, UK, Canadian, Schengen, Australian or New Zealand visa or residency, and that visa must still be valid when the e-visa is issued. GCC residents have the GCC Resident Visa route (A2). A hotel booking through Discover Qatar is required for this nationality before travel; it is an extra condition and does not mean a visa on arrival.", QA_LB_AR = "بدون تأشيرة مسبقة: تأشيرة وصول مجانية لمدة 30 يومًا قابلة للتمديد، ولبنان على قائمة الوصول المجاني.", QA_LB_EN = "No advance visa: a free visa on arrival for 30 days, extendable; Lebanon is on the free on-arrival list.";
     allNats(function (nat) {
       if (nat === 'لبناني') {
         setRow(nat, 'Qatar', 'بدون تأشيرة', '30 يوم', false, QA_LB_AR, QA_LB_EN);
@@ -3444,10 +3456,10 @@ document.addEventListener('submit', async e => {
   };
 
   /* ---- destination pages: the note on the two e-visa pages that render DETAILS ---- */
-  var QA_AR = "تأشيرة حيا مطلوبة. ومسار التأشيرة مع موافقة إلكترونية (A3) متاح لحاملي تأشيرة أو إقامة سارية من أمريكا أو بريطانيا أو كندا أو شنغن أو أستراليا أو نيوزيلندا، ويجب أن تكون سارية عند إصدار التأشيرة. وللمقيمين في دول الخليج مسار تأشيرة المقيم الخليجي (A2). وشرط حجز فندق عبر Discover Qatar مطلوب لهذه الجنسية قبل السفر، وهو شرط إضافي ولا يعني الحصول على تأشيرة عند الوصول.";
+  var QA_AR = "تأشيرة هيّا مطلوبة. ومسار التأشيرة مع موافقة إلكترونية (A3) متاح لحاملي تأشيرة أو إقامة سارية من أمريكا أو بريطانيا أو كندا أو شنغن أو أستراليا أو نيوزيلندا، ويجب أن تكون سارية عند إصدار التأشيرة. وللمقيمين في دول الخليج مسار تأشيرة المقيم الخليجي (A2). وشرط حجز فندق عبر Discover Qatar مطلوب لهذه الجنسية قبل السفر، وهو شرط إضافي ولا يعني الحصول على تأشيرة عند الوصول.";
   var QA_EN = "A Hayya visa is required. The visa with ETA route (A3) is open to holders of a valid US, UK, Canadian, Schengen, Australian or New Zealand visa or residency, and that visa must still be valid when the e-visa is issued. GCC residents have the GCC Resident Visa route (A2). A hotel booking through Discover Qatar is required for this nationality before travel; it is an extra condition and does not mean a visa on arrival.";
-  var AE_AR = "تأشيرة مطلوبة لجميع الجنسيات الاثنتي عشرة على الجواز العادي، ويُقدَّم الطلب إلكترونيًا قبل السفر.";
-  var AE_EN = "A visa is required for all twelve nationalities on an ordinary passport, applied for online before travel.";
+  var AE_AR = "تأشيرة مطلوبة لجميع الجنسيات التي نخدمها على الجواز العادي، ويُقدَّم الطلب إلكترونيًا قبل السفر.";
+  var AE_EN = "A visa is required for every nationality we serve on an ordinary passport, applied for online before travel.";
   try {
     DETAILS['Qatar'] = Object.assign({}, DETAILS['Qatar'] || {}, { cond_ar: QA_AR, cond_en: QA_EN });
     DETAILS['United Arab Emirates'] = Object.assign({}, DETAILS['United Arab Emirates'] || {}, { cond_ar: AE_AR, cond_en: AE_EN });
@@ -3925,7 +3937,7 @@ document.addEventListener('submit', async e => {
     if (LANG === 'en') {
       return 'EGP prices use the USD selling rate of ' + FX.source + ': 1 USD = ' + FX.usdEgp + ' EGP (' + parseInt(d[2], 10) + ' ' + monthsEn[mi] + ' ' + d[0] + ')';
     }
-    return 'أسعار الجنيه محسوبة بسعر بيع الدولار لدى ' + (FX.source === 'CIB' ? 'بنك CIB' : FX.source) + ': 1 دولار = ' + FX.usdEgp + ' جنيه (' + parseInt(d[2], 10) + ' ' + monthsAr[mi] + ' ' + d[0] + ')';
+    return 'أسعار الجنيه محسوبة على سعر الصرف المعلن من ' + (FX.source === 'CIB' ? 'بنك CIB' : FX.source) + ': 1 دولار = ' + FX.usdEgp + ' جنيه (' + parseInt(d[2], 10) + ' ' + monthsAr[mi] + ' ' + d[0] + ')';
   }
   /* Every number a client reads is shown in Western digits, whatever the source string used. */
   function westDigits(t) {
@@ -4046,9 +4058,9 @@ document.addEventListener('submit', async e => {
     var mi = parseInt(d[1], 10) - 1;
     var bank = FX.source === 'CIB' ? 'بنك CIB' : FX.source;
     if (LANG === 'en') {
-      return 'EGP prices use the ' + FX.source + ' selling rate: 1 USD = ' + FX.usdEgp + ' EGP, 1 EUR = ' + FX.eurEgp + ' EGP (' + parseInt(d[2], 10) + ' ' + monthsEn[mi] + ' ' + d[0] + ')';
+      return 'EGP prices use the rate published by ' + FX.source + ': 1 USD = ' + FX.usdEgp + ' EGP, 1 EUR = ' + FX.eurEgp + ' EGP (' + parseInt(d[2], 10) + ' ' + monthsEn[mi] + ' ' + d[0] + ')';
     }
-    return 'أسعار الجنيه محسوبة بسعر بيع ' + bank + ': الدولار = ' + FX.usdEgp + ' جنيه، اليورو = ' + FX.eurEgp + ' جنيه (' + parseInt(d[2], 10) + ' ' + monthsAr[mi] + ' ' + d[0] + ')';
+    return 'أسعار الجنيه محسوبة على سعر الصرف المعلن من ' + bank + ': الدولار = ' + FX.usdEgp + ' جنيه، اليورو = ' + FX.eurEgp + ' جنيه (' + parseInt(d[2], 10) + ' ' + monthsAr[mi] + ' ' + d[0] + ')';
   }
   function pick(re, txt) {
     var out = [], m;
@@ -4085,7 +4097,8 @@ document.addEventListener('submit', async e => {
       var usd = pick(USD, txt), eur = pick(EUR1, txt).concat(pick(EUR2, txt));
       if (!usd.length && !eur.length) {
         /* the mirror case: a price that is already in pounds gets its dollar equivalent */
-        var egp = pick(EGP, txt);
+        var rng = /([0-9][0-9,]{2,})\s*(?:إلى|الى|-|–)\s*([0-9][0-9,]{2,})\s*جنيه/.exec(txt);
+        var egp = rng ? [parseFloat(rng[1].replace(/,/g, '')), parseFloat(rng[2].replace(/,/g, ''))] : pick(EGP, txt);
         if (egp.length) {
           var nxt = parent.nextElementSibling, prv = parent.previousElementSibling;
           var hasUsd = (nxt && (nxt.textContent || '').indexOf('دولار') >= 0) || (prv && (prv.textContent || '').indexOf('دولار') >= 0);

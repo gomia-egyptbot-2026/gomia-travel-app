@@ -1,0 +1,7 @@
+{
+  "usdEgp": 54.15,
+  "eurEgp": 57.87,
+  "asOf": "2026-12-20",
+  "source": "open.er-api.com",
+  "note": "USD and EUR rates as published on 20 December 2026 by open.er-api.com. Update these values in this one file; every EGP line on the site and in the app is computed from them."
+}
