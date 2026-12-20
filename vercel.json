@@ -55,6 +55,21 @@
       "source": "/albania-evisa-steps",
       "destination": "/ar/albania-evisa-steps",
       "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/ar/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/ar/terms",
+      "permanent": true
+    },
+    {
+      "source": "/refund",
+      "destination": "/ar/refund",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -105,6 +120,30 @@
     {
       "source": "/:lang([a-z]{2})/:slug/",
       "destination": "/v2-:lang-:slug.html"
+    },
+    {
+      "source": "/ar/privacy",
+      "destination": "/v2-ar-privacy.html"
+    },
+    {
+      "source": "/ar/privacy/",
+      "destination": "/v2-ar-privacy.html"
+    },
+    {
+      "source": "/ar/terms",
+      "destination": "/v2-ar-terms.html"
+    },
+    {
+      "source": "/ar/terms/",
+      "destination": "/v2-ar-terms.html"
+    },
+    {
+      "source": "/ar/refund",
+      "destination": "/v2-ar-refund.html"
+    },
+    {
+      "source": "/ar/refund/",
+      "destination": "/v2-ar-refund.html"
     }
   ]
 }
