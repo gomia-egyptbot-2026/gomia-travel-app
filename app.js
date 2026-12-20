@@ -439,6 +439,7 @@ const curLine = p => {
   if (!l) return '';
   return LANG === 'en' ? '≈ EGP ' + l.toLocaleString('en') + " in your country's currency (approx.)" : '≈ ' + l.toLocaleString('en') + ' جنيه بعملة بلدك (تقريبي)';
 };
+const noPriceTxt = () => (LANG === 'en' ? 'Applied for at the embassy — no fixed price' : 'تُطلب من السفارة — بدون سعر ثابت');
 const priceText = p => (p.egp ? (LANG === 'en' ? 'EGP ' + p.egp.toLocaleString('en') : `${p.egp.toLocaleString('en')} جنيه`) : p.usd ? `$${p.usd}` : p.eur ? `€${p.eur.toLocaleString('en')}` : '');
 
 /* ---------- layout ---------- */
@@ -470,7 +471,7 @@ function destCard(d) {
     ${flagImg(info.cc)}
     <div class="info"><div class="dname">${esc(info.ar)} <span style="font-size:10.5px;color:#6B7F76;font-weight:600">${esc(d.en)}</span>${d.cond ? '<span class="tag warn">بشروط</span>' : ''}${d.en === 'Serbia' ? '<span class="tag warn">لجنسيات محددة</span>' : ''}${d.en === 'Philippines' && state.nat === 'مصري' ? '<span class="tag">جديد</span>' : ''}</div>
     <div class="muted">${esc(d.st)}${d.stay ? ' · ' + esc(LANG === 'en' ? (d.stay_en || d.stayEn || d.stay) : d.stay) : ''}</div></div>
-    <div style="text-align:left">${t != null ? `<div class="price">${priceStr(d.en)}</div>${fx(priceStr(d.en))}` : `<div class="price-pending">يتأكد السعر قبل الدفع</div>`}</div></a>`;
+    <div style="text-align:left">${t != null ? `<div class="price">${priceStr(d.en)}</div>${fx(priceStr(d.en))}` : `<div class="price-pending">${noPriceTxt()}</div>`}</div></a>`;
 }
 function investorCard() {
   const p = ALB.inves;
@@ -532,7 +533,7 @@ function homeDestCard(en) {
   const i = destInfo(en), t = totalOf(en);
   return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
     <div class="drow">${flagImg(i.cc)}<div class="info"><div class="dname">تأشيرة ${esc(i.ar)}</div><div class="muted">${esc(en)}</div></div></div>${en === 'Serbia' ? '<div style="margin-top:8px"><span class="tag warn">لجنسيات محددة</span></div>' : ''}
-    <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? priceStr(en) : 'السعر يتأكد قبل الدفع'}</div><a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div>${t != null ? `<div class="muted" style="font-size:10.5px;font-weight:600;line-height:1.55;margin-top:4px">${LANG === 'en' ? 'Our service price: the invitation and the filing. The government fee is separate and paid to the authorities.' : 'سعر خدمتنا: الدعوة وتقديم الطلب. الرسم الحكومي منفصل ويُدفع للسلطات مباشرة.'}</div>` : ''}</div>`;
+    <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? priceStr(en) : noPriceTxt()}</div><a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div>${t != null ? `<div class="muted" style="font-size:10.5px;font-weight:600;line-height:1.55;margin-top:4px">${LANG === 'en' ? 'Our service price: the invitation and the filing. The government fee is separate and paid to the authorities.' : 'سعر خدمتنا: الدعوة وتقديم الطلب. الرسم الحكومي منفصل ويُدفع للسلطات مباشرة.'}</div>` : ''}</div>`;
 }
 function vHome() {
   return `${`<div class="hdr"><div class="toprow"><span class="icobtn" style="opacity:0"></span>
@@ -1787,7 +1788,7 @@ function vDest(en) {
   return `${topbar('تأشيرة ' + esc(info.ar), 'المتطلبات حسب الجنسية')}
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(info.cc)}<h2>تأشيرة ${esc(info.ar)}</h2></div>
 
-    ${ke ? `<div class="note" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${t != null ? `<div class="pricebox"><span>${ke ? "للإقامة أكثر من 60 يومًا فقط، شامل كل الرسوم" : 'شامل كل الرسوم'}</span><b>${shownPrice}</b></div>${fx(shownPrice)}${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}${RETAIL_EUR[en] != null ? `<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:400;margin-top:2px;line-height:1.5">${curLine({ eur: RETAIL_EUR[en] }) || (LANG === 'en' ? 'Or the equivalent in your currency at today\'s rate' : 'أو ما يعادلها بعملة بلدك بسعر صرف اليوم')}</div>` : ''}` : en === 'Bahrain' ? '' : (ZERO_FEE[en] && ZERO_FEE[en].includes(state.nat) ? `<div class="pricebox"><span>${LANG === 'en' ? 'No visa fee applies for your nationality' : 'لا توجد رسوم تأشيرة لهذه الجنسية'}</span></div>` : `<div class="pricebox"><span>يتأكد السعر قبل الدفع</span></div>`)}</div>
+    ${ke ? `<div class="note" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${t != null ? `<div class="pricebox"><span>${ke ? "للإقامة أكثر من 60 يومًا فقط، شامل كل الرسوم" : 'شامل كل الرسوم'}</span><b>${shownPrice}</b></div>${fx(shownPrice)}${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}${RETAIL_EUR[en] != null ? `<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:400;margin-top:2px;line-height:1.5">${curLine({ eur: RETAIL_EUR[en] }) || (LANG === 'en' ? 'Or the equivalent in your currency at today\'s rate' : 'أو ما يعادلها بعملة بلدك بسعر صرف اليوم')}</div>` : ''}` : en === 'Bahrain' ? '' : (ZERO_FEE[en] && ZERO_FEE[en].includes(state.nat) ? `<div class="pricebox"><span>${LANG === 'en' ? 'No visa fee applies for your nationality' : 'لا توجد رسوم تأشيرة لهذه الجنسية'}</span></div>` : `<div class="pricebox"><span>${noPriceTxt()}</span></div>`)}</div>
     ${tlist ? `<div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Visa duration' : 'مدة التأشيرة'}</div>${tlist.map(x => `<button type="button" data-tier="${x.k}" data-dest="${esc(en)}" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;margin:7px 0;border-radius:12px;border:2px solid ${selT && selT.k === x.k ? '#C9A961' : '#E3EFE8'};background:${selT && selT.k === x.k ? '#F6F0E1' : '#fff'};font:inherit;font-weight:700;color:#0A3D31;cursor:pointer"><span>${esc(tierName(x))}</span><span style="color:#0B4F3F">$${x.usd + MARGIN}</span></button>`).join('')}</div>` : ''}
     ${en === 'Bahrain' ? bahrainCard(1) : ''}
     ${DETAILS[en] && (DETAILS[en].cond_ar || DETAILS[en].cond_en) ? `<div class="note">${esc(stripUrl(LANG === 'en' ? (DETAILS[en].cond_en || DETAILS[en].cond_ar) : (DETAILS[en].cond_ar || DETAILS[en].cond_en)))}</div>` : ''}
@@ -1896,7 +1897,7 @@ function vApply(kind, en) {
       <button class="bigbtn" type="submit" id="send">إرسال الطلب والانتقال للدفع</button>
       <button class="ghost" type="button" id="prev" style="margin-top:10px">رجوع للبيانات</button></form>`;
   }
-  return `${topbar(p.title, p.ptext ? 'السعر: <bdi>' + p.ptext + '</bdi>' + (p.egp ? ' · ' + usdTxt(p.egp) : '') + (curLine(p) ? ' · ' + curLine(p) : '') + (kind === 'tour' ? ' (دعوة + تقديم)' : kind === 'inv' ? ' · مدة الإصدار: يوم عمل واحد' : '') : 'السعر يتأكد قبل الدفع')}
+  return `${topbar(p.title, p.ptext ? 'السعر: <bdi>' + p.ptext + '</bdi>' + (p.egp ? ' · ' + usdTxt(p.egp) : '') + (kind === 'tour' ? ' (دعوة + تقديم)' : kind === 'inv' ? ' · مدة الإصدار: يوم عمل واحد' : '') : noPriceTxt())}
   <div class="screen">${bar}${kind === 'tour' ? `<div class="note">${LANG === 'en' ? 'The official embassy fee is paid separately and varies by nationality: EUR 35 for Egyptian nationals, EUR 20 to 80 for other nationalities. Processing takes 15 to 30 business days after payment.' : 'رسوم السفارة الرسمية تُدفع بشكل منفصل وتختلف حسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو لغيرهم. ومدة دراسة التأشيرة الإلكترونية من 15 إلى 30 يوم عمل بعد الدفع.'}</div>` : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${kind === 'dest' && en === 'Kenya' && state.nat === 'مصري' ? `<div class="note" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${body}</div>${nav('visas')}`;
 }
 
