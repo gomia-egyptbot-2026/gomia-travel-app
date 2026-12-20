@@ -449,7 +449,7 @@ const NAT_CC = { 'مصري': 'eg', 'يمني': 'ye', 'عراقي': 'iq', 'سور
 Object.assign(NAT_CC, { 'جزائري': 'dz', 'سوداني': 'sd', 'ليبي': 'ly' });
 Object.assign(NAT_CC, { 'بنغلاديش': 'bd' });
 function natChips() {
-  return `<div class="chips nationality-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;white-space:normal;margin-bottom:12px">${[...CAT.nats].sort((a,b)=>a==='مصري'?-1:b==='مصري'?1:0).map(n => `<button style="width:100%;min-height:29px;padding:0 5px;font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:0;border-radius:9px;box-shadow:0 1px 3px #07164408;display:flex;align-items:center;justify-content:center;gap:6px" class="chip ${n === state.nat ? 'on' : ''}" data-nat="${n}">${NAT_CC[n] ? `<img src="${flagUrl(NAT_CC[n])}" alt="" style="width:18px;height:13px;object-fit:cover;border-radius:2px;flex:none">` : ''}<span>${natLabel(n)}</span></button>`).join('')}</div>`;
+  return `<div class="chips nationality-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;white-space:normal;margin-bottom:12px">${CAT.nats.map(n => `<button style="width:100%;min-height:29px;padding:0 5px;font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:0;border-radius:9px;box-shadow:0 1px 3px #07164408;display:flex;align-items:center;justify-content:center;gap:6px" class="chip ${n === state.nat ? 'on' : ''}" data-nat="${n}">${NAT_CC[n] ? `<img src="${flagUrl(NAT_CC[n])}" alt="" style="width:18px;height:13px;object-fit:cover;border-radius:2px;flex:none">` : ''}<span>${natLabel(n)}</span></button>`).join('')}</div>`;
 }
 Object.assign(NAT_LABEL, { 'جزائري': ['جنسية جزائرية', 'Algerian nationality'], 'سوداني': ['جنسية سودانية', 'Sudanese nationality'], 'ليبي': ['جنسية ليبية', 'Libyan nationality'] });
 Object.assign(NAT_LABEL, { 'بنغلاديش': ['جنسية بنغلاديش', 'Bangladeshi nationality'] });
@@ -4282,3 +4282,11 @@ document.addEventListener('click', async function (e) {
   window.addEventListener('hashchange', guard);
   guard();
 })();
+
+
+/* 2026-12-20: Pakistan visa fee from the official DGIP fee table
+   (https://dgip.gov.pk/visa/fee.php, read 21 Dec 2026): visit/tourist, single entry, in USD.
+   Egypt 25, Morocco 20. Other nationalities stay unpriced until read from the same table. */
+try {
+  RETAIL_NAT['Pakistan'] = [{ nats: ['مصري'], usd: 25 }, { nats: ['مغربي'], usd: 20 }];
+} catch (e) { console.error('pakistan fee', e); }
