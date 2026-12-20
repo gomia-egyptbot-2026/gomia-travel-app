@@ -225,9 +225,29 @@ async function load() {
   ]);
   if (!c || !c.dests) throw new Error('catalog timeout');
   CAT = c; FEES = f; STATS = s;
-  await loadOV(); applyOV(); applyApprovedEntries(); removeIraq(); normalizeSriLanka(); applyAudit(); applyCorrections(); applyTrinidad(); applyArmenia(); applyEvisaBatch1(); applyEvisaBatch2();
+  await loadOV(); applyOV(); applyApprovedEntries(); removeIraq(); normalizeSriLanka(); applyAudit(); applyCorrections(); applyTrinidad(); applyArmenia(); applyEvisaBatch1(); applyEvisaBatch2(); applyAzerbaijanAlgeria();
   loadFX().then(() => { if (FXR) route(); });
   I18N_ALL = 0;
+}
+// Azerbaijan: Algeria is on the official ASAN e-visa eligibility list (checked 20 Dec 2026, evisa.gov.az/countries).
+function applyAzerbaijanAlgeria() {
+  const lists = (STATS && STATS.lists) || {};
+  const L = lists['جزائري'];
+  if (!L) return;
+  const BK = ['free', 'voa', 'eta', 'evisa', 'req'];
+  let row = null;
+  BK.forEach(k => { if (!Array.isArray(L[k])) return; const hit = L[k].find(r => r[0] === 'Azerbaijan'); if (hit) { row = hit; L[k] = L[k].filter(r => r[0] !== 'Azerbaijan'); } });
+  if (!row) row = ['Azerbaijan', 'أذربيجان', 'az'];
+  (L.evisa ||= []).push(row);
+  if (STATS.stats && STATS.stats['جزائري']) BK.forEach(k => { STATS.stats['جزائري'][k] = (L[k] || []).length; });
+  const rows = (CAT.byNat && CAT.byNat['جزائري']) || [];
+  const b = rows.find(d => d && d.en === 'Azerbaijan');
+  if (b) {
+    b.st = 'تأشيرة إلكترونية';
+    b.cond = true;
+    b.note = 'الجزائر مشمولة في قائمة الجنسيات المؤهلة للتأشيرة الإلكترونية الرسمية لأذربيجان (بوابة ASAN).';
+    b.noteEn = 'Algeria is on the official Azerbaijan e-visa eligibility list (ASAN portal).';
+  }
 }
 // Iraq is removed at the owner's instruction: destination, lists and page.
 // The Iraqi nationality stays in the selector.
