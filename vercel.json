@@ -22,11 +22,6 @@
       "permanent": true
     },
     {
-      "source": "/fr/albania-visa",
-      "destination": "/fr/visa-albanie-tchad",
-      "permanent": true
-    },
-    {
       "source": "/en/company-formation",
       "destination": "/en/albania-visa",
       "permanent": true
@@ -153,6 +148,14 @@
     {
       "source": "/fr/refund/",
       "destination": "/v2-fr-refund.html"
+    },
+    {
+      "source": "/fr/albania-visa",
+      "destination": "/v2-fr-visa-albanie.html"
+    },
+    {
+      "source": "/fr/albania-visa/",
+      "destination": "/v2-fr-visa-albanie.html"
     }
   ]
 }
