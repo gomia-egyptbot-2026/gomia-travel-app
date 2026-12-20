@@ -2,6 +2,56 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/ar/albania-visa-uae",
+      "destination": "/ar/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/albania-visa-uae",
+      "destination": "/en/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/albania-evisa-steps-uae",
+      "destination": "/ar/albania-evisa-steps",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/albania-evisa-steps-uae",
+      "destination": "/en/albania-evisa-steps",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/albania-visa-cost-uae",
+      "destination": "/ar/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/albania-visa-cost-uae",
+      "destination": "/en/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/invitation-letter-uae",
+      "destination": "/ar/invitation-letter",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/invitation-letter-uae",
+      "destination": "/en/invitation-letter",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/albania-visa-afghanistan",
+      "destination": "/ar/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/albania-visa-afghanistan",
+      "destination": "/en/albania-visa",
+      "statusCode": 301
+    },
+    {
       "source": "/ar-:slug.html",
       "destination": "/ar/:slug",
       "statusCode": 301
