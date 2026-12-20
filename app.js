@@ -4274,7 +4274,7 @@ document.addEventListener('click', async function (e) {
 (function () {
   function guard() {
     var h = location.hash || '';
-    if (/^#\/dest\/(United%20Arab%20Emirates|Afghanistan)/i.test(h) ||
+    if (/^#\/dest\/(United%20Arab%20Emirates|Afghanistan|El%20Salvador|Russia|Pakistan|Mozambique|Sao%20Tome%20and%20Principe)/i.test(h) ||
         h.indexOf('#/dest/الإمارات') === 0 || h.indexOf('#/dest/أفغانستان') === 0) {
       location.replace('#/visas');
     }
