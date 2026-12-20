@@ -22,11 +22,6 @@
       "permanent": true
     },
     {
-      "source": "/en/company-formation",
-      "destination": "/en/albania-visa",
-      "permanent": true
-    },
-    {
       "source": "/albania-visa-egypt",
       "destination": "/ar/albania-visa-egypt",
       "permanent": true
@@ -100,6 +95,14 @@
     {
       "source": "/fr/albania-visa/",
       "destination": "/v2-fr-visa-albanie.html"
+    },
+    {
+      "source": "/en/company-formation",
+      "destination": "/v2-en-company-formation.html"
+    },
+    {
+      "source": "/en/company-formation/",
+      "destination": "/v2-en-company-formation.html"
     },
     {
       "source": "/:lang([a-z]{2})/:slug",
