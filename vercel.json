@@ -2,6 +2,16 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/ar/albania-visa-pakistan",
+      "destination": "/ar/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/albania-visa-pakistan",
+      "destination": "/en/albania-visa",
+      "statusCode": 301
+    },
+    {
       "source": "/ar/albania-visa-uae",
       "destination": "/ar/albania-visa",
       "statusCode": 301
