@@ -537,7 +537,7 @@ function homeDestCard(en) {
 function vHome() {
   return `${`<div class="hdr"><div class="toprow"><span class="icobtn" style="opacity:0"></span>
     <div class="brand"><div class="logo-badge"><img src="logo.png" alt="Gomia Travel"></div><div><div class="brandname-en">Gomia Travel</div><div class="brandname" style="margin-top:2px">جوميا ترافيل</div></div></div>
-    <a class="icobtn" href="#/owner" aria-label="لوحة المالك · Owner dashboard" title="لوحة المالك · Owner dashboard">${'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 12a4.4 4.4 0 100-8.8A4.4 4.4 0 0012 12zm0 2.2c-3 0-8.8 1.5-8.8 4.4V21h17.6v-2.4c0-2.9-5.8-4.4-8.8-4.4z"/></svg>'}</a></div>
+    <span id="ownerEntry" style="display:flex;align-items:center"></span></div>
 
     <div class="hdr-sub"><span class="hdr-pill">للتأشيرات السياحية والدعوات وحجز الطيران والفنادق</span></div></div>`}
   <div class="screen">
@@ -1778,7 +1778,7 @@ function vDest(en) {
   <div class="card"><div class="small">${LANG === 'en' ? 'The airline and the border officer confirm the conditions at travel time.' : 'الشروط تُؤكدها شركة الطيران وضابط الحدود وقت السفر.'}</div></div>
   </div>${nav('visas')}`;
   }
-  const dDocs = (DETAILS[en] && LANG === 'en' && DETAILS[en].docs_en) ? DETAILS[en].docs_en : (DETAILS[en] ? DETAILS[en].docs : []);
+  const dDocs = (DETAILS[en] && LANG === 'en' && Array.isArray(DETAILS[en].docs_en)) ? DETAILS[en].docs_en : (DETAILS[en] && Array.isArray(DETAILS[en].docs) ? DETAILS[en].docs : []);
   const d = destList().find(x => x.en === en) || { en, st: 'تأشيرة إلكترونية', stay: '' };
   const info = destInfo(en), t = totalOf(en), ke = en === 'Kenya' && state.nat === 'مصري';
   const tlist = tiersOf(en);
@@ -4260,3 +4260,30 @@ document.addEventListener('click', async function (e) {
   location.hash = '#/owner';
   setTimeout(() => { location.hash = '#/owner/order/' + oid; }, 60);
 }, true);
+
+
+/* ===== Owner entry, 20 December 2026 =====
+   The person icon is the owner's way into the dashboard, and it must not be visible to a
+   visitor. It is painted only when a real owner session exists, so a normal visitor sees the
+   normal header and the owner still finds the icon on his own device. */
+;(function () {
+  var ICON = '<a class="icobtn" href="#/owner" aria-label="لوحة المالك · Owner dashboard" title="لوحة المالك · Owner dashboard"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 12a4.4 4.4 0 100-8.8A4.4 4.4 0 0012 12zm0 2.2c-3 0-8.8 1.5-8.8 4.4V21h17.6v-2.4c0-2.9-5.8-4.4-8.8-4.4z"/></svg></a>';
+  var busy = false;
+  async function paint() {
+    var slot = document.getElementById('ownerEntry');
+    if (!slot || busy) return;
+    if (slot.getAttribute('data-done') === '1') return;
+    busy = true;
+    var ok = false;
+    try { ok = !!(await ownerSession()); } catch (e) { ok = false; }
+    busy = false;
+    if (!ok) { slot.innerHTML = ''; return; }
+    slot.innerHTML = ICON;
+    slot.setAttribute('data-done', '1');
+  }
+  var t = setInterval(paint, 700);
+  setTimeout(function () { clearInterval(t); }, 15000);
+  document.addEventListener('hashchange', function () { paint(); });
+  document.addEventListener('DOMContentLoaded', paint);
+  paint();
+})();
