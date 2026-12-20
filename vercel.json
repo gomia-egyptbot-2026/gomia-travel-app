@@ -105,10 +105,6 @@
     {
       "source": "/:lang([a-z]{2})/:slug/",
       "destination": "/v2-:lang-:slug.html"
-    },
-    {
-      "source": "/((?!.*\\.(?:js|css|json|png|jpg|jpeg|svg|ico|txt|xml|webmanifest|mp4|pdf)$).*)",
-      "destination": "/pnf.html"
     }
   ]
 }
