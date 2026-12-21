@@ -385,7 +385,7 @@ const RETAIL_NAT = {
 const retailNatOf = en => { const g = RETAIL_NAT[en]; if (!g) return null; const hit = (Array.isArray(g) ? g : [g]).find(x => x.nats.includes(state.nat)); return hit ? hit.usd : null; };
 // Destinations whose visa is free of charge for a nationality: say so instead of asking for a price.
 const ZERO_FEE = { Ghana: ['مصري'] };
-const RETAIL_EGP = { Singapore: 5040, Thailand: 4700 };
+const RETAIL_EGP = { Singapore: 5040, Thailand: 4700, 'Antigua and Barbuda': 13000 };
 const RETAIL_EGP_FROM = { Bahrain: 4500 };
 const RETAIL_EUR = { Serbia: 150, Montenegro: 300 };
 const totalOf = en => { const rn = retailNatOf(en); if (rn != null) return rn; if (RETAIL_EGP_FROM[en] != null) return RETAIL_EGP_FROM[en]; if (RETAIL_EGP[en] != null) return RETAIL_EGP[en]; if (RETAIL_EUR[en] != null) return RETAIL_EUR[en]; if (RETAIL[en] != null) return RETAIL[en]; const f = feeOf(en); return f ? (typeof f.total === 'number' ? f.total : f.usd + MARGIN) : null; };
@@ -2290,7 +2290,7 @@ const ovGet = (k, d) => (OV[k] === undefined || OV[k] === null ? d : OV[k]);
 function applyOV() {
   if (!CAT0) { CAT0 = JSON.parse(JSON.stringify(CAT)); RETAIL0 = Object.assign({}, RETAIL); }
   const prices = ovGet('prices', {}), hidden = ovGet('hidden', {}), custom = ovGet('custom', []); if (prices && prices.Colombia != null) delete prices.Colombia; /* 2026-12-21: Colombia set to 230 in code; stale stored override ignored */
-  Object.keys(prices).forEach(en => { if (typeof prices[en] === 'number') RETAIL[en] = prices[en]; });
+  Object.keys(prices).forEach(en => { if (typeof prices[en] === 'number') { if (RETAIL_EGP[en] != null) RETAIL_EGP[en] = prices[en]; else RETAIL[en] = prices[en]; } });
   custom.forEach(c => {
     if (!c || !c.en) return;
     CAT.dests[c.en] = { ar: c.ar || c.en, region: '', cc: c.cc || '' };
@@ -2311,7 +2311,7 @@ async function ovSave(key, value) {
   if (error) { toast(error.message); return false; }
   OV[key] = value; return true;
 }
-const baseTotal = en => { if (RETAIL0 && RETAIL0[en] != null) return RETAIL0[en]; const f = feeOf(en); return f ? f.usd + MARGIN : null; };
+const baseTotal = en => { if (RETAIL_EGP[en] != null) return RETAIL_EGP[en]; if (RETAIL0 && RETAIL0[en] != null) return RETAIL0[en]; const f = feeOf(en); return f ? f.usd + MARGIN : null; };
 async function vOwnerSite() {
   const s = await ownerSession(); if (!s) return vOwnerLogin();
   await loadOV();
@@ -2321,7 +2321,7 @@ async function vOwnerSite() {
   const ens = Object.keys(all).sort((a, b) => all[a].ar.localeCompare(all[b].ar, 'ar'));
   const rowHtml = en => {
     const base = baseTotal(en), ov = prices[en], cur = ov != null ? ov : base;
-    return `<div class="card ovrow" data-n="${esc((en + ' ' + all[en].ar).toLowerCase())}" style="margin-bottom:8px"><div class="orow"><div><div class="dname">${esc(all[en].ar)}</div><div class="muted">${esc(en)} · ${cur != null ? (RETAIL_EUR[en] != null ? RETAIL_EUR[en] + ' EUR' : '$' + cur) : tr('بدون سعر', 'No price')}${ov != null ? ' ' + tr('(معدّل)', '(edited)') : ''}</div></div>
+    return `<div class="card ovrow" data-n="${esc((en + ' ' + all[en].ar).toLowerCase())}" style="margin-bottom:8px"><div class="orow"><div><div class="dname">${esc(all[en].ar)}</div><div class="muted">${esc(en)} · ${cur != null ? (RETAIL_EGP[en] != null ? cur.toLocaleString('en') + ' EGP' : RETAIL_EUR[en] != null ? RETAIL_EUR[en] + ' EUR' : '$' + cur) : tr('بدون سعر', 'No price')}${ov != null ? ' ' + tr('(معدّل)', '(edited)') : ''}</div></div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><input class="in ltr" type="number" min="0" step="1" data-ovp="${esc(en)}" value="${cur != null ? cur : ''}" placeholder="${RETAIL_EUR[en] != null ? 'EUR' : '$'}" style="width:84px"><label class="muted" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-ovh="${esc(en)}" ${hidden[en] ? 'checked' : ''}>${tr('إخفاء', 'Hide')}</label><button class="sbtn" data-ovsave="${esc(en)}">${tr('حفظ', 'Save')}</button></div></div></div>`;
   };
   return `${topbar(tr('تعديل الموقع', 'Edit site'), tr('الدول والأسعار والصور', 'Countries, prices and images'), { owner: true })}<div class="screen">
