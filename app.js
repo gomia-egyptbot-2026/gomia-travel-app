@@ -1947,7 +1947,9 @@ function orderHasPaymentEvidence(o) {
 }
 const hoursOld = o => { const c = Date.parse(o.created_at); return Number.isFinite(c) ? (Date.now() - c) / 3600000 : 0; };
 const orderArchived = o => o.order_status === 'محذوف';
-const orderOpenUnpaid = o => !orderArchived(o) && !orderHasPaymentEvidence(o) && o.order_status !== 'مرفوض';
+/* agent registrations are not paid orders: no amount, no payment status, no reminder, no cancellation */
+const isAgentReg = o => !!(o && ((o.applicant && o.applicant.kind === 'agent') || String(o.visa_kind || '') === 'agent_registration' || String(o.type || '') === 'agent'));
+const orderOpenUnpaid = o => !orderArchived(o) && !isAgentReg(o) && !orderHasPaymentEvidence(o) && o.order_status !== 'مرفوض';
 function orderExpired(o) { return orderOpenUnpaid(o) && hoursOld(o) >= EXPIRY_HOURS; }
 function orderWarn12(o) { const h = hoursOld(o); return orderOpenUnpaid(o) && h >= BANNER_HOURS && h < EXPIRY_HOURS; }
 function orderForDisplay(o) {
@@ -2392,7 +2394,7 @@ async function vOwnerList() {
   const expiryFailures = [];
   const gone = new Set();
   for (const current of (rawData || [])) {
-    if (orderArchived(current) || orderHasPaymentEvidence(current) || current.order_status === 'مرفوض') continue;
+    if (orderArchived(current) || orderHasPaymentEvidence(current) || current.order_status === 'مرفوض' || isAgentReg(current)) continue;
     const h = hoursOld(current);
     /* an order the owner has touched is never auto-cancelled: a note, a payment request or a reminder protects it */
     const ownerTouched = !!String(current.owner_note || '').trim() || !!(current.payment_requested_at || current.reminder_sent_at || current.owner_touched_at);
@@ -2406,7 +2408,7 @@ async function vOwnerList() {
       if (th) await orderNotify(current, 'warn', th);
     }
   }
-  const data = (rawData || []).filter(o => !gone.has(o.id)).map(orderForDisplay);
+  const data = (rawData || []).filter(o => !gone.has(o.id) && !isAgentReg(o)).map(orderForDisplay);
   if (error) return `${topbar('الطلبات', '', { owner: true })}<div class="screen"><div class="note red">${esc(error.message)}</div><button class="ghost" data-logout>خروج</button></div>`;
   const f = state.ofilter || 'all';
   const act = data.filter(o => o.order_status !== 'محذوف');
@@ -2558,7 +2560,7 @@ async function vOwnerOrder(id) {
   const kv = (k, v) => v ? `<div class="kv"><span class="k">${k}</span><span class="v" style="direction:auto;text-align:right">${esc(v)}</span></div>` : '';
   const seg = (field, cur) => `<div class="seg" data-field="${field}">${ST.map(x => `<button class="${stCls(x)} ${x === cur ? 'on' : ''}" data-val="${x}">${SL(x)}</button>`).join('')}</div>`;
   return `${topbar('طلب ' + o.code, esc(o.destination_ar || 'طيران'), { owner: true })}<div class="screen" data-id="${o.id}">
-    ${cancellationNote(o)}<div class="card"><b>بيانات العميل</b>${kv('الاسم', a.name)}${kv('نوع النشاط', a.activity)}${kv('تاريخ السفر', a.travel_from ? a.travel_from + (a.travel_to ? ' ← ' + a.travel_to : '') : '')}${kv('الموبايل', a.phone)}${kv('رقم الطوارئ', a.emergency_phone)}${kv('ملاحظات العميل', a.notes)}${kv('البريد', a.email)}${a.email_bounced ? '<div class="note red" style="margin-top:6px">البريد الإلكتروني مرتجع — لا يمكن الوصول للعميل على هذا العنوان.</div>' : ''}<button class="ghost" id="obounce" data-oid="${o.id}" data-on="${a.email_bounced ? '1' : '0'}" style="margin-top:6px">${a.email_bounced ? 'إلغاء تعليم البريد المرتجع' : 'تعليم البريد كمرتجع'}</button>${kv('الجنسية', o.nationality)}${kv('رقم الجواز', a.passport_no)}${kv('تاريخ الميلاد', a.birth)}${kv('موعد السفر', a.travel_date)}${kv('المنتج', a.product_title)}${kv('من', a.from)}${kv('إلى', a.to)}${kv('ذهاب', a.date)}${kv('عودة', a.return)}${kv('مسافرين', a.travelers)}${kv('ملاحظات', a.notes)}
+    ${isAgentOrder ? `<div class="note" style="border:2px solid #0B4F3F;background:#F1F8F3;color:#0A3D31;font-weight:700">تسجيل وكيل — قيد المراجعة · لا توجد رسوم على التسجيل</div>` : ''}${cancellationNote(o)}<div class="card"><b>بيانات العميل</b>${kv('الاسم', a.name)}${kv('نوع النشاط', a.activity)}${kv('تاريخ السفر', a.travel_from ? a.travel_from + (a.travel_to ? ' ← ' + a.travel_to : '') : '')}${kv('الموبايل', a.phone)}${kv('رقم الطوارئ', a.emergency_phone)}${kv('ملاحظات العميل', a.notes)}${kv('البريد', a.email)}${a.email_bounced ? '<div class="note red" style="margin-top:6px">البريد الإلكتروني مرتجع — لا يمكن الوصول للعميل على هذا العنوان.</div>' : ''}<button class="ghost" id="obounce" data-oid="${o.id}" data-on="${a.email_bounced ? '1' : '0'}" style="margin-top:6px">${a.email_bounced ? 'إلغاء تعليم البريد المرتجع' : 'تعليم البريد كمرتجع'}</button>${kv('الجنسية', o.nationality)}${kv('رقم الجواز', a.passport_no)}${kv('تاريخ الميلاد', a.birth)}${kv('موعد السفر', a.travel_date)}${kv('المنتج', a.product_title)}${kv('من', a.from)}${kv('إلى', a.to)}${kv('ذهاب', a.date)}${kv('عودة', a.return)}${kv('مسافرين', a.travelers)}${kv('ملاحظات', a.notes)}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <a class="ghost" target="_blank" rel="noopener" href="https://wa.me/${waPhone(a)}">واتساب العميل</a>
       ${isAgentOrder ? '' : `<a class="ghost" style="color:#0B4F3F;border-color:#0B4F3F" target="_blank" rel="noopener" href="https://wa.me/${waPhone(a)}?text=${encodeURIComponent('تم تقديم طلبك، رقم طلبك: ' + o.code)}">أرسل تأكيد الطلب</a>`}
