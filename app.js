@@ -3506,7 +3506,7 @@ document.addEventListener('submit', async e => {
    20 single-entry state fee, which the ministry's own fee table lists for Egypt. */
 ;(function () {
   var NATS12 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
-  var REQ6 = ['Schengen', 'Montenegro', 'Kosovo', 'Saudi Arabia', 'Egypt'];
+  var REQ6 = ['Schengen', 'Montenegro', 'Kosovo', 'Saudi Arabia', 'Egypt', 'Azerbaijan'];
   var BUCKETS = ['free', 'voa', 'eta', 'evisa', 'req'];
 
   function rowOf(nat, en) {
