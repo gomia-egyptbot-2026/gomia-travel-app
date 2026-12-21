@@ -374,7 +374,7 @@ const DEST_AR = { Palestine: 'الأراضي الفلسطينية', Burundi: 'ب
 const destInfo = en => (CAT && CAT.dests && CAT.dests[en]) || { ar: DEST_AR[en] || en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
 const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.audit) { const L = STATS && STATS.lists ? STATS.lists[state.nat] : null; if (L && (L.free || []).some(r => r[0] === en)) return null; return f; } if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
-const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 };
+const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 , Colombia: 230 };
 const RETAIL_NAT = {
   India: [{ nats: ['مغربي', 'فلسطيني'], usd: 75 }],
   'Cape Verde': [{ nats: ['مغربي'], usd: 83.38 }],
@@ -2289,7 +2289,7 @@ let OV = {}; let CAT0 = null; let RETAIL0 = null;
 const ovGet = (k, d) => (OV[k] === undefined || OV[k] === null ? d : OV[k]);
 function applyOV() {
   if (!CAT0) { CAT0 = JSON.parse(JSON.stringify(CAT)); RETAIL0 = Object.assign({}, RETAIL); }
-  const prices = ovGet('prices', {}), hidden = ovGet('hidden', {}), custom = ovGet('custom', []);
+  const prices = ovGet('prices', {}), hidden = ovGet('hidden', {}), custom = ovGet('custom', []); if (prices && prices.Colombia != null) delete prices.Colombia; /* 2026-12-21: Colombia set to 230 in code; stale stored override ignored */
   Object.keys(prices).forEach(en => { if (typeof prices[en] === 'number') RETAIL[en] = prices[en]; });
   custom.forEach(c => {
     if (!c || !c.en) return;
