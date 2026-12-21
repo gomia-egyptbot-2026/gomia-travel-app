@@ -1959,7 +1959,7 @@ function orderForDisplay(o) {
   return o;
 }
 function cancellationNote(o) {
-  const cancelled = o.expired_unpaid || (o.order_status === 'محذوف' && o.owner_note === EXPIRY_REASON);
+  const cancelled = !isAgentReg(o) && (o.expired_unpaid || (o.order_status === 'محذوف' && o.owner_note === EXPIRY_REASON));
   return cancelled ? `<div class="note" data-order-cancelled="true">${LANG === 'en' ? 'The request was cancelled because the documents were not completed and the fees were not paid.' : EXPIRY_REASON}</div>` : '';
 }
 const WARN_MSG_AR = 'تحذير — طلبك رقم (CODE) في انتظار سداد رسوم الطلب. تبقّى (H) ساعة من مدة السداد المحددة ((E) ساعة من تاريخ التقديم).';
@@ -2048,7 +2048,7 @@ function payView(o, phone) {
     const msgA = st === 'مقبول' ? 'تم قبول تسجيل الشركة كوكيل. سنبلغك بخطوات التفعيل على البريد الإلكتروني المسجل.'
       : st === 'مرفوض' ? 'الطلب مرفوض. إذا كان هناك مستند ناقص أو بيانات تحتاج تصحيحًا، تواصل معنا على واتساب.'
       : 'طلبك تحت المراجعة عند جوميا ترافيل. هنرد عليك على البريد أو الواتساب بالقرار.';
-    return `${topbar('طلب تسجيل وكيل', esc((o.applicant.company || '')), { back: false })}<div class="screen"><div class="card"><div class="orow"><b>حالة الطلب</b><span class="badge b-${stCls(st)}">${esc(st)}</span></div><div class="muted" style="margin-top:8px;line-height:1.8">${msgA}</div><div class="muted" style="margin-top:6px;font-size:12px">رقم الطلب: ${esc(o.code)}</div><a class="sbtn" style="display:inline-block;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${WA}">تواصل معنا على واتساب</a></div></div>${nav('orders')}`;
+    return `${topbar('طلب تسجيل وكيل', esc((o.applicant.company || '')), { back: false })}<div class="screen"><div class="card"><div class="orow"><b>حالة الطلب</b><span class="badge ${(st === 'مقبول' || st === 'مرفوض') ? 'b-' + stCls(st) : 'b-wip'}">${(st === 'مقبول' || st === 'مرفوض') ? esc(st) : 'قيد المراجعة'}</span></div><div class="muted" style="margin-top:8px;line-height:1.8">${msgA}</div><div class="muted" style="margin-top:6px;font-size:12px">رقم الطلب: ${esc(o.code)}</div><a class="sbtn" style="display:inline-block;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${WA}">تواصل معنا على واتساب</a></div></div>${nav('orders')}`;
   }
   if (o.order_status === 'محذوف') return `${topbar('طلب ' + o.code, esc(o.destination_ar || ''), {back:false})}<div class="screen"><div class="card"><b>${LANG==='en'?'Cancelled':'ملغي'}</b>${cancellationNote(o)}<div class="muted">${esc(o.code)}</div></div><a class="ghost" href="#/orders">${LANG==='en'?'Customer history':'سجل العميل'}</a></div>${nav('orders')}`;
 
