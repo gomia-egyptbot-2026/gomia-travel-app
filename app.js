@@ -3717,6 +3717,10 @@ document.addEventListener('submit', async e => {
         html = html.replace('<span>شامل كل الرسوم</span>', '<span>إجمالي خدماتنا</span>');
         html = html.replace('<span>All fees included</span>', '<span>Our services total</span>');
       }
+      if (en === 'Brazil' && typeof html === 'string') {
+        html = html.replace('<span>شامل كل الرسوم</span>', '<span>إجمالي خدماتنا</span>');
+        html = html.replace('<span>All fees included</span>', '<span>Our services total</span>');
+      }
     } catch (e) { console.error('albania label', e); }
     return html;
   };
