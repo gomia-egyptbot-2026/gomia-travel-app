@@ -444,7 +444,7 @@ function destCard(d) {
 function investorCard() {
   const p = ALB.inves;
   return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
-    <a href="#/investor" style="display:block;text-decoration:none;color:inherit"><div class="drow">${flagImg('al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${LANG === 'en' && p.sub_en ? p.sub_en : p.sub}</div></div></div>
+    <a href="#/investor" style="display:block;text-decoration:none;color:inherit"><div class="drow">${flagImg('al')}<div class="info"><div class="dname">${p.title}${p.tag && p.tag !== 'خدمة كاملة' && p.tag !== 'Full service' ? `<span class="tag">${p.tag}</span>` : ''}</div><div class="muted">${LANG === 'en' && p.sub_en ? p.sub_en : p.sub}</div></div></div>
     <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${fx(priceText(p))}</div><span class="sbtn">التفاصيل</span></div></a></div>`;
 }
 function poaCard() {
@@ -476,7 +476,7 @@ function vInvestor() {
 }
 function albaniaCard(p) {
   return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
-    <div class="drow">${flagImg(p.cc || 'al')}<div class="info"><div class="dname">${p.title}<span class="tag">${p.tag || 'خدمة كاملة'}</span></div><div class="muted">${LANG === 'en' && p.sub_en ? p.sub_en : p.sub}</div></div></div>
+    <div class="drow">${flagImg(p.cc || 'al')}<div class="info"><div class="dname">${p.title}${p.tag && p.tag !== 'خدمة كاملة' && p.tag !== 'Full service' ? `<span class="tag">${p.tag}</span>` : ''}</div><div class="muted">${LANG === 'en' && p.sub_en ? p.sub_en : p.sub}</div></div></div>
     <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div>${(p.usd || p.eur) && curLine(p) ? `<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:400;margin-top:2px;line-height:1.5">${curLine(p)}</div>` : fx(priceText(p))}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div></div>`;
 }
 
@@ -3866,7 +3866,7 @@ document.addEventListener('submit', async e => {
    rate was taken, so a stale figure cannot be read as today's. */
 ;(function () {
   var FX = { usdEgp: 54.29, asOf: '2026-12-11', source: 'CIB' };
-  var USD = /\$\s?([0-9][0-9]*(?:\.[0-9]+)?)/g;
+  var USD = /\$\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
   var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B4F3F;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
     + '[data-egp-old]{display:none!important}'
     + '#app{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}'
@@ -3988,10 +3988,10 @@ document.addEventListener('submit', async e => {
    this line now gives, and two different EGP numbers on one card invite doubt. */
 ;(function () {
   var FX = { usdEgp: 54.29, eurEgp: 59.1707, asOf: '2026-12-11', source: 'CIB' };
-  var USD = /\$\s?([0-9][0-9]*(?:\.[0-9]+)?)/g;
-  var EUR1 = /€\s?([0-9][0-9]*(?:\.[0-9]+)?)/g;
-  var EUR2 = /([0-9][0-9]*(?:\.[0-9]+)?)\s?EUR\b/g;
-  var EGP = /([0-9][0-9]{2,})\s*جنيه/g;
+  var USD = /\$\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
+  var EUR1 = /€\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
+  var EUR2 = /([0-9][0-9,]*(?:\.[0-9]+)?)\s?EUR\b/g;
+  var EGP = /([0-9][0-9,]*(?:\.[0-9]+)?)\s*جنيه/g;
   var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B4F3F;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
     + '.egpnote{margin:10px 2px 4px;font-size:10.5px;font-weight:600;color:#6B7F76;text-align:center;line-height:1.6}';
   function injectStyle() {
