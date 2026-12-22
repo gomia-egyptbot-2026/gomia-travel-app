@@ -365,7 +365,7 @@ const RETAIL_NAT = {
 const retailNatOf = en => { const g = RETAIL_NAT[en]; if (!g) return null; const hit = (Array.isArray(g) ? g : [g]).find(x => x.nats.includes(state.nat)); return hit ? hit.usd : null; };
 // Destinations whose visa is free of charge for a nationality: say so instead of asking for a price.
 const ZERO_FEE = { Ghana: ['مصري'] };
-const RETAIL_EGP = { Singapore: 5040, Thailand: 4700, 'Antigua and Barbuda': 13000, 'Trinidad and Tobago': 13000, 'Bahamas': 17000 };
+const RETAIL_EGP = { Singapore: 5040, Thailand: 4700, 'Antigua and Barbuda': 13000, 'Trinidad and Tobago': 13000, 'Bahamas': 17000, Brazil: 3000 };
 const RETAIL_EGP_FROM = { Bahrain: 4500 };
 const RETAIL_EUR = { Serbia: 150, Montenegro: 300 };
 const totalOf = en => { const rn = retailNatOf(en); if (rn != null) return rn; if (RETAIL_EGP_FROM[en] != null) return RETAIL_EGP_FROM[en]; if (RETAIL_EGP[en] != null) return RETAIL_EGP[en]; if (RETAIL_EUR[en] != null) return RETAIL_EUR[en]; if (RETAIL[en] != null) return RETAIL[en]; const f = feeOf(en); return f ? (typeof f.total === 'number' ? f.total : f.usd + MARGIN) : null; };
@@ -586,6 +586,12 @@ function vVisas() {
 }
 
 const DETAILS = {
+ "Brazil": {
+  "time": "من خمسة إلى عشرة أيام عمل",
+  "docs": ["صورة واضحة لصفحة بيانات جواز السفر، ساري ستة أشهر على الأقل وفيه صفحتان فارغتان", "صورة شخصية واحدة مقاس 3×4 بخلفية بيضاء", "كشف حساب بنكي لآخر ثلاثة أشهر", "تعريف من جهة العمل، أو السجل التجاري مع البطاقة الضريبية لأصحاب الأعمال", "حجز طيران مبدئي للعودة", "حجز فندق أو دعوة من البرازيل"],
+  "docs_en": ["A clear copy of the passport bio page, valid for at least six months with two blank pages", "One 3x4 photograph on a white background", "Bank statement for the last three months", "Proof of employment, or the commercial register with the tax card for business owners", "Provisional return flight booking", "Hotel booking, or an invitation from Brazil"],
+  "note": "رسم السفارة نحو 80 دولارًا يُدفع منفصلًا عن رسومنا، وقرار القبول أو الرفض يعود إلى الجهة المختصة."
+ },
  "Antigua and Barbuda": {
   "time": "معالجة الطلب عادة 7 أيام عمل، وقد تمتد إلى 15 يومًا (الجهة الرسمية)",
   "docs": [
