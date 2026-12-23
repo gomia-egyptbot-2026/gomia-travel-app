@@ -388,7 +388,7 @@ function bahrainCard(noHead) {
   const r = ['bh14', 'bh3m', 'bh1y'].map(k => ALB[k]);
   return `<div class="card" style="border:1.5px solid #0B3EDF;background:#fff">
     ${noHead ? '' : `<div class="drow">${flagImg('bh')}<div class="info"><div class="dname">تأشيرة البحرين</div><div class="muted">المطلوب: صورة الجواز وصورة شخصية والإيميل</div></div></div>`}
-    ${r.map(p => `<div class="orow" style="margin-top:10px"><div><div style="font-weight:700;font-size:13px">${p.title.replace('تأشيرة البحرين ', '')}</div><div class="price">${priceText(p)}</div>${fx(priceText(p))}${usdEq(p.egp)}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div>`).join('')}</div>`;
+    ${r.map(p => `<div class="orow" style="margin-top:10px"><div><div style="font-weight:700;font-size:13px">${p.title.replace('تأشيرة البحرين ', '')}</div><div class="price">${priceText(p)}</div>${fx(priceText(p))}</div><a class="sbtn" href="#/apply/${p.id}">قدم الآن</a></div>`).join('')}</div>`;
 }
 
 /* ---------- views ---------- */
