@@ -2375,8 +2375,22 @@ function applyOV() {
     Object.keys(CAT.byNat).forEach(n => { CAT.byNat[n] = CAT.byNat[n].filter(d => d.en !== en); });
   });
 }
-async function loadOV() {
-  try { const res = await withDeadline(sb.from('site_overrides').select('key,value'), 3500, null); const data = res && res.data; OV = {}; (data || []).forEach(r => { OV[r.key] = r.value; }); } catch { OV = {}; }
+async function loadOV(waitMs) {
+  const ms = waitMs || 3500;
+  try {
+    const res = await withDeadline(sb.from('site_overrides').select('key,value'), ms, null);
+    const data = res && res.data;
+    OV = {}; (data || []).forEach(r => { OV[r.key] = r.value; });
+    if (!data && !waitMs) {
+      /* a slow cold load: retry in the background and re-apply the saved edits so a page never stays un-edited */
+      sb.from('site_overrides').select('key,value').then(r2 => {
+        const d2 = r2 && r2.data;
+        if (!d2) return;
+        OV = {}; d2.forEach(r => { OV[r.key] = r.value; });
+        try { seApplyPage((location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home'); } catch (e) { }
+      }).catch(() => { });
+    }
+  } catch { OV = {}; }
 }
 async function ovSave(key, value) {
   const { error } = await sb.from('site_overrides').upsert({ key, value, updated_at: new Date().toISOString() });
@@ -2386,7 +2400,7 @@ async function ovSave(key, value) {
 const baseTotal = en => { if (RETAIL_EGP[en] != null) return RETAIL_EGP[en]; if (RETAIL0 && RETAIL0[en] != null) return RETAIL0[en]; const f = feeOf(en); return f ? f.usd + MARGIN : null; };
 async function vOwnerSite() {
   const s = await ownerSession(); if (!s) return vOwnerLogin();
-  await loadOV();
+  await loadOV(8000);
   const tr = (a, e) => (LANG === 'en' ? e : a);
   const prices = ovGet('prices', {}), hidden = ovGet('hidden', {}), custom = ovGet('custom', []), imgs = ovGet('images', {});
   const all = Object.assign({}, (CAT0 && CAT0.dests) || {}); custom.forEach(c => { all[c.en] = { ar: c.ar, cc: c.cc }; });
@@ -2859,7 +2873,7 @@ async function route() {
     else if (a === 'owner' && b === 'agents') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerAgents(); }
     else if (a === 'owner' && b === 'chats') { const s0 = await ownerSession(); if (!s0) { OWNER_RETURN = location.hash; html = await vOwnerLogin(); } else { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerChats(); } }
     else if (a === 'owner' && b === 'chat') { const s1 = await ownerSession(); if (!s1) { OWNER_RETURN = location.hash; html = await vOwnerLogin(); } else { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerChat(c); } }
-    else if (a === 'owner' && b === 'site' && c) { const seg = h.split('/'); SE.page = decodeURIComponent(seg[3] || 'home'); $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = seOwnerPage(c); }
+    else if (a === 'owner' && b === 'site' && c) { const seg = h.split('/'); SE.page = decodeURIComponent(seg[3] || 'home'); $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await seOwnerPage(c); }
     else if (a === 'owner' && b === 'site') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerSite(); }
     else if (a === 'owner' && b === 'order') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerOrder(c); }
     else html = vHome();
@@ -4764,7 +4778,8 @@ function seTabsBar(active) {
 function sePreviewBtn(label) {
   return `<button class="bigbtn" data-se-preview="1" style="margin-top:10px">${label || seL('معاينة وتعديل الموقع', 'Preview and edit the site')}</button>`;
 }
-function seOwnerPage(tab) {
+async function seOwnerPage(tab) {
+  await loadOV(8000);
   const head = topbar(seL('تعديل الموقع', 'Edit site'), seL('محرر الموقع — عربي وإنجليزي', 'Site editor — Arabic and English'), { owner: true });
   let body = '';
   if (tab === 'texts') {
