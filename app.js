@@ -2692,7 +2692,8 @@ async function vOwnerOrder(id) {
     ${isAgentOrder ? '' : `<div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
       <div data-notr><div class="muted" style="margin-top:10px">حالة اللوحة</div>
       <div class="seg" data-field="dash_status">${DASH_ST.map(x => `<button class="${dashCls(x)} ${x === dashStatus(o) ? 'on' : ''}" data-val="${x}">${esc(x)}</button>`).join('')}</div>
-      <label class="f"><span>الخطوة الجاية</span><input class="in" id="dnext" value="${esc(dashOf(o).next || '')}" placeholder="${esc(dashNext(o))}"></label></div>
+      <label class="f"><span>الخطوة الجاية</span><input class="in" id="dnext" value="${esc(dashOf(o).next || '')}"></label>
+      <div class="muted" style="font-size:12px;margin-top:-2px">المقترح: ${esc(dashNext(o))}</div></div>
       <label class="f"><span>ملاحظة تظهر للعميل</span><textarea class="in" id="onote" rows="2">${esc(o.owner_note || '')}</textarea></label>
       <button class="bigbtn" id="osave">حفظ</button></div>`}
     ${o.order_status === 'محذوف' ? `<div class="note">هذا الطلب في أرشيف المحذوفات. العميل لم يتم إخطاره.</div><button class="ghost" id="orestore" style="color:#0B4F3F;border-color:#0B4F3F">استعادة الطلب من الأرشيف</button><button class="ghost" id="odelp" data-paths="${esc(JSON.stringify([...(o.docs||[]).map(d=>d.path),o.receipt_path].filter(Boolean)))}" style="color:#C62828;border-color:#C62828;margin-top:8px">حذف نهائي من الأرشيف</button>` : `<button class="ghost" id="odel" style="color:#C62828;border-color:#C62828">حذف الطلب (نقل إلى أرشيف المحذوفات)</button>`}</div>`;
