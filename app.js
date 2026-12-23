@@ -2398,7 +2398,7 @@ async function vOwnerSite() {
   };
   return `${topbar(tr('تعديل الموقع', 'Edit site'), tr('الدول والأسعار والصور', 'Countries, prices and images'), { owner: true })}<div class="screen">
   <div class="note">${tr('السعر هنا هو السعر النهائي الذي يظهر للعميل بالعملة المحددة لكل دولة. ويظهر التغيير على الموقع فورًا.', 'The price here is the final price the customer sees, in USD. Changes show on the site immediately.')}</div>
-  <div class="card"><b>${tr('إضافة دولة جديدة', 'Add a new country')}</b><form id="fovadd" style="margin-top:8px">
+  ${seTabsBar('prices')}<div class="card"><b>${tr('إضافة دولة جديدة', 'Add a new country')}</b><form id="fovadd" style="margin-top:8px">
     <label class="f"><span>${tr('الاسم بالعربي *', 'Name in Arabic *')}</span><input class="in" name="ar" required></label>
     <label class="f"><span>${tr('الاسم بالإنجليزي *', 'Name in English *')}</span><input class="in ltr" name="en" required></label>
     <label class="f"><span>${tr('كود العلم (حرفين، مثل fr) *', 'Flag code (2 letters, e.g. fr) *')}</span><input class="in ltr" name="cc" maxlength="2" required></label>
@@ -2536,7 +2536,7 @@ async function vOwnerList() {
     ${section('طلبات غير مدفوعة', unpaid, 'cunpaid', '💳', 'unpaid')}
     ${restSections}
     <div class="card" style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
-      <a class="sbtn" style="text-align:center" href="#/owner/site">⚙️ تعديل الموقع: الدول والأسعار والصور</a>
+      <a class="sbtn" style="text-align:center" href="#/owner/site">⚙️ محرر الموقع: النصوص والأقسام والألوان والأسعار</a>
       <a class="sbtn" style="text-align:center" href="#/owner/chats">💬 الدردشة المباشرة</a>
       <a class="sbtn" style="text-align:center" href="#/owner/agents">🤝 طلبات الوكلاء</a>
     </div>
@@ -2830,6 +2830,7 @@ async function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const [a, b, c] = h.split('/').map(decodeURIComponent);
   $app.className = a === 'owner' ? 'owner' : '';
+  try { let rb = document.querySelector('meta[name="robots"][data-gm]'); if (a === 'owner') { if (!rb) { rb = document.createElement('meta'); rb.name = 'robots'; rb.setAttribute('data-gm', '1'); rb.content = 'noindex, nofollow'; document.head.appendChild(rb); } } else if (rb) rb.remove(); } catch (e) { }
   if (a !== 'owner') logVisit(a || 'home');
   let html;
   try {
@@ -2858,6 +2859,7 @@ async function route() {
     else if (a === 'owner' && b === 'agents') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerAgents(); }
     else if (a === 'owner' && b === 'chats') { const s0 = await ownerSession(); if (!s0) { OWNER_RETURN = location.hash; html = await vOwnerLogin(); } else { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerChats(); } }
     else if (a === 'owner' && b === 'chat') { const s1 = await ownerSession(); if (!s1) { OWNER_RETURN = location.hash; html = await vOwnerLogin(); } else { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerChat(c); } }
+    else if (a === 'owner' && b === 'site' && c) { const seg = h.split('/'); SE.page = decodeURIComponent(seg[3] || 'home'); $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = seOwnerPage(c); }
     else if (a === 'owner' && b === 'site') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerSite(); }
     else if (a === 'owner' && b === 'order') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOwnerOrder(c); }
     else html = vHome();
@@ -2866,6 +2868,7 @@ async function route() {
   $app.innerHTML = html;
   if (OV.images && OV.images.logo) $app.querySelectorAll('img[src="logo.png"]').forEach(i => { i.src = OV.images.logo; });
   applyLang();
+  try { seApplyPage(a || 'home'); } catch (e) { console.warn('site-edits', e); }
   if (a !== 'owner') { try { const sess = await ownerSession(); if (sess && my === rendering) $app.insertAdjacentHTML('afterbegin', '<a href="#/owner/orders" style="display:block;background:#0B4F3F;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px;position:sticky;top:0;z-index:50">لوحة المالك · العودة للطلبات</a>'); } catch { } }
   if (!['visas', 'dest'].includes(a) || true) window.scrollTo(0, 0);
 }
@@ -4504,3 +4507,525 @@ document.addEventListener('click', async function (e) {
 try {
   RETAIL_NAT['Pakistan'] = [{ nats: ['مصري'], usd: 25 }, { nats: ['مغربي'], usd: 20 }];
 } catch (e) { console.error('pakistan fee', e); }
+
+
+/* ==========================================================================
+   Owner site editor (2026-12-23)
+   Lets the owner edit the live site himself: texts (AR and EN separately),
+   section visibility and order, page visibility, colours and images.
+   Everything is stored in the existing site_overrides table under new keys,
+   so a page falls back to its built-in text whenever nothing is edited:
+     texts  { "ar|<original>": "new", "en|<original>": "new" }
+     sec    { home: { order: [0,2,1], hidden: [3] } }
+     pages  { hidden: ["flights"] }
+     theme  { map: { "#0b4f3f": "#0d5a47" } }
+     imgmap { "logo.png": "https://…" }
+     hist   [ { at, label, snap: { key: value|null } } ]
+   Nothing here touches orders, create_order or any backend behaviour.
+   ========================================================================== */
+const SE_PAGES = [
+  ['', 'الرئيسية', 'Home'],
+  ['visas', 'التأشيرات', 'Visas'],
+  ['albania', 'ألبانيا', 'Albania'],
+  ['investor', 'تأسيس الشركة', 'Company formation'],
+  ['eu', 'مواعيد الاتحاد الأوروبي', 'EU appointments'],
+  ['exh', 'دعوات المعارض', 'Exhibitions'],
+  ['flights', 'حجز الطيران', 'Flights'],
+  ['trips', 'الرحلات الكاملة', 'Full trips'],
+  ['about', 'تفاصيل عننا', 'About'],
+  ['support', 'خدمة العملاء', 'Support'],
+  ['orders', 'الطلبات', 'Orders'],
+  ['track', 'تتبع الطلب', 'Track'],
+  ['privacy', 'الخصوصية', 'Privacy'],
+  ['stats', 'الإحصائيات', 'Statistics'],
+];
+const SE_TOGGLE_PAGES = ['orders', 'visas', 'about', 'support', 'flights', 'trips', 'eu', 'exh'];
+const SE_PALETTE = [
+  ['#0b4f3f', 'الأخضر الأساسي', 'Primary green'],
+  ['#0a3d31', 'الأخضر الغامق', 'Deep green'],
+  ['#c9a961', 'الذهبي', 'Gold'],
+  ['#6b7f76', 'الرمادي', 'Muted grey'],
+  ['#f6f0e1', 'الكريمي', 'Cream'],
+  ['#ffcc00', 'الأصفر', 'Yellow'],
+];
+let SE = { draft: null, css: null, edit: false, textmode: true, raf: 0, tab: 'prices', page: '' };
+const seL = (a, e) => (LANG === 'en' ? e : a);
+const seN = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+const seIsNum = s => /^[\d\s.,:;%$€£+\-/()٠-٩]+$/.test(s);
+const seSkip = el => !el || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'IFRAME'].includes(el.tagName) || !!(el.closest && (el.closest('[data-se-ui]') || el.closest('#gm-editbar')));
+
+function seDraft() {
+  if (SE.draft === null) { try { SE.draft = JSON.parse(sessionStorage.getItem('gm_draft') || 'null'); } catch { SE.draft = null; } }
+  return SE.draft;
+}
+function seSetDraft(d) { SE.draft = d || null; try { if (d) sessionStorage.setItem('gm_draft', JSON.stringify(d)); else sessionStorage.removeItem('gm_draft'); } catch (e) { } }
+function sePut(k, v) { const dr = Object.assign({}, seDraft() || {}); dr[k] = v; seSetDraft(dr); }
+function seEff(k, d) { const dr = seDraft(); if (dr && dr[k] !== undefined && dr[k] !== null) return dr[k]; const v = ovGet(k, d); return v === undefined || v === null ? d : v; }
+const seHasDraft = () => { const d = seDraft(); return !!(d && Object.keys(d).length); };
+
+/* ---------- texts ---------- */
+function seApplyTexts(root) {
+  const map = seEff('texts', {}) || {};
+  const keys = Object.keys(map); if (!keys.length) return;
+  for (let pass = 0; pass < 3; pass++) {
+    let changed = 0;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      const pe = n.parentElement;
+      if (seSkip(pe)) continue;
+      const t = seN(n.textContent);
+      if (t.length < 2 || seIsNum(t)) continue;
+      const nv = map[LANG + '|' + t];
+      if (nv != null && nv !== n.textContent) {
+        if (pe && !pe.getAttribute('data-se-orig')) pe.setAttribute('data-se-orig', n.textContent);
+        n.textContent = nv; changed++;
+      }
+    }
+    if (!changed) break;
+  }
+  root.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(e => {
+    if (seSkip(e)) return;
+    ['placeholder', 'title', 'aria-label', 'alt'].forEach(a => {
+      const v = e.getAttribute(a); if (!v) return;
+      const nv = map[LANG + '|' + seN(v)];
+      if (nv != null && nv !== v) e.setAttribute(a, nv);
+    });
+  });
+}
+function seTextSet(orig, next) {
+  const texts = Object.assign({}, seEff('texts', {}) || {});
+  const key = LANG + '|' + seN(orig);
+  const nextN = seN(next);
+  let chained = false;
+  for (const k of Object.keys(texts)) {
+    if (k.slice(0, 3) === LANG + '|' && seN(texts[k]) === seN(orig)) { texts[k] = nextN; chained = true; }
+  }
+  if (!chained) {
+    if (nextN && nextN !== seN(orig)) texts[key] = nextN; else delete texts[key];
+  }
+  sePut('texts', texts);
+  seApplyTexts($app);
+}
+function seTextReset(orig) {
+  const texts = Object.assign({}, seEff('texts', {}) || {});
+  delete texts[LANG + '|' + seN(orig)];
+  for (const k of Object.keys(texts)) if (k.slice(0, 3) === LANG + '|' && seN(texts[k]) === seN(orig)) delete texts[k];
+  sePut('texts', texts);
+  if (!Object.keys(texts).length) { const dr = Object.assign({}, seDraft() || {}); delete dr.texts; seSetDraft(Object.keys(dr).length ? dr : null); }
+  location.reload();
+}
+
+/* ---------- theme ---------- */
+function sePairs() {
+  const th = seEff('theme', {}) || {}, map = th.map || {};
+  return Object.keys(map).filter(a => /^#[0-9a-f]{6}$/i.test(a) && /^#[0-9a-f]{6}$/i.test(map[a]) && a.toLowerCase() !== String(map[a]).toLowerCase()).map(a => [a, map[a]]);
+}
+function seThemeInline(root) {
+  const pairs = sePairs(); if (!pairs.length) return;
+  root.querySelectorAll('[style]').forEach(el => {
+    let s = el.getAttribute('style'), o = s;
+    pairs.forEach(([a, b]) => { s = s.replace(new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![0-9a-f])', 'gi'), b); });
+    if (s !== o) el.setAttribute('style', s);
+  });
+}
+let SE_SIG = '';
+function seThemeCss() {
+  const pairs = sePairs();
+  const old = document.getElementById('gm-theme');
+  if (!pairs.length) { if (old) old.remove(); SE_SIG = ''; return; }
+  const sig = pairs.map(p => p.join('>')).join(',');
+  if (sig === SE_SIG && old) return;
+  SE_SIG = sig;
+  if (SE.css == null) {
+    fetch('/style.css').then(r => r.text()).then(css => { SE.css = css; seThemeCss(); }).catch(() => { SE.css = ''; });
+    return;
+  }
+  if (!SE.css) return;
+  let out = SE.css;
+  pairs.forEach(([a, b]) => {
+    out = out.split(a).join(b);
+    out = out.split(a.toUpperCase()).join(b);
+    out = out.split(a.replace('#', '#').toUpperCase()).join(b);
+  });
+  const st = old || document.createElement('style');
+  st.id = 'gm-theme'; st.textContent = out;
+  if (!old) document.head.appendChild(st);
+}
+
+/* ---------- images ---------- */
+function seApplyImages(root) {
+  const map = seEff('imgmap', {}) || {};
+  const keys = Object.keys(map); if (!keys.length) return;
+  root.querySelectorAll('img').forEach(img => {
+    const src = img.getAttribute('src'); if (!src) return;
+    const k = src.replace(/^\.?\//, '');
+    const nv = map[k] || map[src];
+    if (nv && img.getAttribute('src') !== nv) img.setAttribute('src', nv);
+  });
+}
+
+/* ---------- sections and pages ---------- */
+function seSecAll() { return seEff('sec', {}) || {}; }
+function seApplySections(pageKey) {
+  if (!pageKey) return;
+  const sc = $app.querySelector('.screen'); if (!sc) return;
+  const cfg = (seSecAll())[pageKey] || {};
+  const kids = Array.from(sc.children);
+  const hidden = (cfg.hidden || []).map(Number);
+  kids.forEach((el, i) => { if (hidden.includes(i)) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display'); });
+  const order = Array.isArray(cfg.order) ? cfg.order.map(Number) : null;
+  if (order && order.length) {
+    const seq = order.filter(i => i >= 0 && i < kids.length);
+    kids.forEach((el, i) => { if (!seq.includes(i)) seq.push(i); });
+    const cur = Array.from(sc.children);
+    const wanted = seq.map(i => kids[i]);
+    const same = cur.length === wanted.length && wanted.every((el, k) => cur[k] === el);
+    if (!same) seq.forEach(i => sc.appendChild(kids[i]));
+  }
+}
+function seApplyPages(a) {
+  const cfg = seEff('pages', {}) || {};
+  const hidden = cfg.hidden || [];
+  if (!hidden.length) return false;
+  $app.querySelectorAll('.navitem').forEach(el => {
+    const h = (el.getAttribute('href') || '').replace(/^#\/?/, '').split('/')[0];
+    if (hidden.includes(h || 'home')) el.style.display = 'none';
+  });
+  if (hidden.includes(a || 'home')) { location.replace('#/'); return true; }
+  return false;
+}
+function seApplyPage(a) {
+  if (a === 'owner') return;
+  seApplyTexts($app);
+  seApplyImages($app);
+  seThemeInline($app);
+  seThemeCss();
+  if (seApplyPages(a)) return;
+  seApplySections(a || 'home');
+  if (SE.edit) seEditDecorate();
+}
+function seReapply() {
+  if (SE.raf) return;
+  SE.raf = requestAnimationFrame(() => { SE.raf = 0; try { seApplyPage((location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home'); } catch (e) { } });
+}
+const seApplyLangBase = applyLang;
+applyLang = function () { seApplyLangBase(); try { seReapply(); } catch (e) { } };
+
+/* ---------- draft + publish + undo ---------- */
+async function seHistoryPush(label, keys) {
+  const hist = (ovGet('hist', []) || []).slice();
+  const snap = {};
+  keys.forEach(k => { snap[k] = OV[k] === undefined ? null : OV[k]; });
+  hist.push({ at: new Date().toISOString(), label, snap });
+  while (hist.length > 12) hist.shift();
+  await ovSave('hist', hist);
+}
+async function seDropKey(k) {
+  try { const { error } = await sb.from('site_overrides').delete().eq('key', k); if (!error) { delete OV[k]; return true; } } catch (e) { }
+  return await ovSave(k, null);
+}
+async function sePublish() {
+  const dr = seDraft(); if (!dr) { toast(seL('لا يوجد تعديل', 'Nothing to save')); return false; }
+  const keys = Object.keys(dr);
+  if (!keys.length) { toast(seL('لا يوجد تعديل', 'Nothing to save')); return false; }
+  await seHistoryPush(seL('نشر تعديلات الموقع', 'Publish site edits'), keys);
+  let ok = true;
+  for (const k of keys) { if (!(await ovSave(k, dr[k]))) ok = false; }
+  if (!ok) { toast(seL('تعذر الحفظ', 'Save failed')); return false; }
+  seSetDraft(null);
+  toast(seL('تم النشر على الموقع والأبلكيشن', 'Published to the site and the app'));
+  return true;
+}
+async function seUndoTo(idx) {
+  const hist = (ovGet('hist', []) || []).slice();
+  const item = hist[idx]; if (!item) return false;
+  for (const k of Object.keys(item.snap)) {
+    const v = item.snap[k];
+    if (v === null) await seDropKey(k); else await ovSave(k, v);
+  }
+  hist.splice(idx, 1);
+  await ovSave('hist', hist);
+  toast(seL('تم الرجوع للنسخة السابقة', 'Reverted to the previous version'));
+  return true;
+}
+
+/* ---------- editor page ---------- */
+function seTabsBar(active) {
+  const t = (k, a, e) => `<a class="se-tab ${active === k ? 'on' : ''}" href="#/owner/site${k === 'prices' ? '' : '/' + k}">${seL(a, e)}</a>`;
+  return `<div class="se-tabs" data-se-ui="1" data-notr>${t('prices', 'الدول والأسعار', 'Prices')}${t('texts', 'النصوص', 'Texts')}${t('sections', 'الأقسام', 'Sections')}${t('pages', 'الصفحات', 'Pages')}${t('theme', 'الألوان والصور', 'Colours and images')}${t('hist', 'التراجع', 'History')}</div>`;
+}
+function sePreviewBtn(label) {
+  return `<button class="bigbtn" data-se-preview="1" style="margin-top:10px">${label || seL('معاينة وتعديل الموقع', 'Preview and edit the site')}</button>`;
+}
+function seOwnerPage(tab) {
+  const head = topbar(seL('تعديل الموقع', 'Edit site'), seL('محرر الموقع — عربي وإنجليزي', 'Site editor — Arabic and English'), { owner: true });
+  let body = '';
+  if (tab === 'texts') {
+    const texts = seEff('texts', {}) || {};
+    const rows = Object.keys(texts).sort().map(k => {
+      const lang = k.slice(0, 2), orig = k.slice(3);
+      return `<div class="card" style="margin-bottom:8px" data-se-row="${esc(k)}">
+        <div class="muted" style="font-size:11px">${lang === 'ar' ? 'عربي' : 'English'}</div>
+        <div style="font-size:13px;margin:4px 0"><s style="color:#8a8a8a">${esc(orig)}</s></div>
+        <div style="font-size:13.5px;font-weight:700">${esc(texts[k])}</div>
+        <div style="display:flex;gap:6px;margin-top:6px"><button class="sbtn" data-se-edittext="${esc(k)}">${seL('تعديل', 'Edit')}</button><button class="sbtn" data-se-resettext="${esc(k)}">${seL('رجوع للأصل', 'Reset')}</button></div></div>`;
+    }).join('');
+    body = `<div class="note" data-notr>${seL('اضغط «معاينة وتعديل الموقع» واختار أي نص على أي صفحة لتغييره. التعديل يظهر كمعاينة فقط، ولا ينشر إلا لما تضغط «حفظ ونشر».', 'Tap “Preview and edit the site”, then pick any text on any page. Edits show as a preview and are only published when you press Save and publish.')}</div>
+      ${sePreviewBtn()}
+      <div class="card" style="margin-top:12px"><b>${seL('النصوص المعدّلة', 'Edited texts')}</b>
+      <div class="muted" style="margin-top:4px">${seL('كل نص هنا بيستبدل النص الأصلي في كل مكان يظهر فيه على الموقع.', 'Each text here replaces the original wherever it appears on the site.')}</div>
+      <div style="margin-top:8px">${rows || `<div class="muted">${seL('لا يوجد نص معدّل بعد.', 'No edited text yet.')}</div>`}</div></div>`;
+  } else if (tab === 'sections') {
+    const pages = [['home', 'الرئيسية', 'Home'], ['visas', 'التأشيرات', 'Visas'], ['about', 'تفاصيل عننا', 'About'], ['support', 'خدمة العملاء', 'Support'], ['trips', 'الرحلات الكاملة', 'Full trips'], ['flights', 'حجز الطيران', 'Flights']];
+    const cur = pages.some(p => p[0] === SE.page) ? SE.page : 'home';
+    const secs = seSectionList(cur);
+    const cfg = (seSecAll())[cur] || {};
+    const order = Array.isArray(cfg.order) && cfg.order.length ? cfg.order.slice() : secs.map((s, i) => i);
+    const hidden = (cfg.hidden || []).map(Number);
+    const list = order.map((i, pos) => {
+      const s = secs[i]; if (!s) return '';
+      return `<div class="orow" style="border-bottom:1px solid #e6ece9;padding:7px 0" data-se-sec="${i}">
+        <span style="font-size:13px;${hidden.includes(i) ? 'opacity:.45' : ''}">${esc(s.label || ('#' + (i + 1)))}</span>
+        <span style="display:flex;gap:4px"><button class="sbtn" data-se-secmove="up:${pos}">↑</button><button class="sbtn" data-se-secmove="down:${pos}">↓</button>
+        <button class="sbtn" data-se-sechide="${i}">${hidden.includes(i) ? seL('إظهار', 'Show') : seL('إخفاء', 'Hide')}</button></span></div>`;
+    }).join('');
+    body = `<div class="note" data-notr>${seL('رتّب أقسام الصفحة الرئيسية أو أخفي أي قسم. التغيير ينشر مع باقي التعديلات لما تضغط حفظ.', 'Reorder the home page sections or hide any of them. Changes publish with the rest when you save.')}</div>
+      <div class="chips" style="margin-bottom:8px">${pages.map(p => `<a class="chip ${cur === p[0] ? 'on' : ''}" href="#/owner/site/sections/${p[0]}">${seL(p[1], p[2])}</a>`).join('')}</div>
+      <div class="card"><b>${seL('أقسام الصفحة', 'Page sections')}</b><div style="margin-top:6px">${list || `<div class="muted">${seL('لا توجد أقسام', 'No sections')}</div>`}</div></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="bigbtn" data-se-save="1">${seL('حفظ ونشر', 'Save and publish')}</button><button class="ghost" data-se-preview="1">${seL('معاينة', 'Preview')}</button></div>`;
+  } else if (tab === 'pages') {
+    const cfg = seEff('pages', {}) || {}; const hidden = cfg.hidden || [];
+    const rows = SE_TOGGLE_PAGES.map(k => {
+      const p = SE_PAGES.find(x => x[0] === k) || [k, k, k];
+      const on = !hidden.includes(k);
+      return `<div class="orow" style="border-bottom:1px solid #e6ece9;padding:8px 0"><span style="font-size:13.5px">${seL(p[1], p[2])}</span><button class="sbtn" data-se-page="${k}" style="${on ? '' : 'opacity:.5'}">${on ? seL('ظاهرة', 'Visible') : seL('مخفية', 'Hidden')}</button></div>`;
+    }).join('');
+    body = `<div class="note" data-notr>${seL('إخفاء صفحة يشيلها من القائمة السفلية ومن الموقع، وأي حد يفتح رابطها القديم يرجع للرئيسية.', 'Hiding a page removes it from the bottom bar; old links to it open the home page instead.')}</div>
+      <div class="card"><b>${seL('الصفحات', 'Pages')}</b><div style="margin-top:6px">${rows}</div></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="bigbtn" data-se-save="1">${seL('حفظ ونشر', 'Save and publish')}</button></div>`;
+  } else if (tab === 'theme') {
+    const th = seEff('theme', {}) || {}, map = th.map || {};
+    const rows = SE_PALETTE.map(([hex, ar, en]) => {
+      const cur = map[hex] || hex;
+      return `<div class="orow" style="border-bottom:1px solid #e6ece9;padding:8px 0"><span style="font-size:13.5px">${seL(ar, en)}<div class="muted" style="font-size:11px">${hex}</div></span>
+        <span style="display:flex;gap:6px;align-items:center"><input type="color" data-se-color="${hex}" value="${cur}" style="width:46px;height:32px;border:none;background:none"><button class="sbtn" data-se-colorreset="${hex}">${seL('الأصلي', 'Default')}</button></span></div>`;
+    }).join('');
+    const imgs = seEff('imgmap', {}) || {};
+    const imgRows = Object.keys(imgs).map(k => `<div class="orow" style="border-bottom:1px solid #e6ece9;padding:6px 0"><span style="font-size:12.5px">${esc(k)}</span><img src="${esc(imgs[k])}" style="height:26px;border-radius:4px"><button class="sbtn" data-se-imgreset="${esc(k)}">${seL('رجوع للأصلي', 'Reset')}</button></div>`).join('');
+    body = `<div class="note" data-notr>${seL('الألوان تتغير في الموقع والأبلكيشن مع بعض. التعديل يظهر كمعاينة لحد ما تحفظ.', 'Colours change on the site and the app together. Edits stay a preview until you save.')}</div>
+      <div class="card"><b>${seL('الألوان', 'Colours')}</b><div style="margin-top:6px">${rows}</div></div>
+      <div class="card" style="margin-top:10px"><b>${seL('الصور', 'Images')}</b>
+        <div class="muted" style="margin-top:4px">${seL('غيّر أي صورة من الموقع: اضغط «معاينة وتعديل» وبعدين اضغط على الصورة نفسها.', 'Replace any image on the site: open “Preview and edit” and tap the image itself.')}</div>
+        <div style="margin-top:8px">${imgRows || `<div class="muted">${seL('لا توجد صور مبدّلة', 'No replaced images')}</div>`}</div></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="bigbtn" data-se-save="1">${seL('حفظ ونشر', 'Save and publish')}</button><button class="ghost" data-se-preview="1">${seL('معاينة', 'Preview')}</button></div>`;
+  } else if (tab === 'hist') {
+    const hist = (ovGet('hist', []) || []).slice().reverse();
+    const rows = hist.map((h, i) => `<div class="orow" style="border-bottom:1px solid #e6ece9;padding:8px 0"><span style="font-size:12.5px">${esc(new Date(h.at).toLocaleString('en-GB'))}<div class="muted" style="font-size:11px">${esc(h.label || '')}</div></span><button class="sbtn" data-se-undo="${hist.length - 1 - i}">${seL('رجوع لهذه النسخة', 'Restore')}</button></div>`).join('');
+    body = `<div class="note" data-notr>${seL('كل حفظ بيتسجل هنا. اضغط «رجوع لهذه النسخة» لترجع الموقع لحالته قبل التعديل.', 'Every save is recorded here. Restore returns the site to that version.')}</div>
+      <div class="card"><b>${seL('النسخ السابقة', 'Previous versions')}</b><div style="margin-top:6px">${rows || `<div class="muted">${seL('لا توجد نسخ محفوظة بعد.', 'No saved versions yet.')}</div>`}</div></div>`;
+  }
+  return `${head}<div class="screen">${seTabsBar(tab)}${body}</div>`;
+}
+function seSectionList(pageKey) {
+  try {
+    const v = { home: vHome, visas: vVisas, about: vAbout, support: vSupport, trips: vTrips, flights: vFlights }[pageKey];
+    if (!v) return [];
+    const d = document.createElement('div'); d.innerHTML = v();
+    const sc = d.querySelector('.screen'); if (!sc) return [];
+    return Array.from(sc.children).map(el => ({ label: seN(el.textContent).slice(0, 46) }));
+  } catch (e) { return []; }
+}
+
+/* ---------- edit mode on the site itself ---------- */
+function seEditBar() {
+  const old = document.getElementById('gm-editbar');
+  if (!SE.edit) { if (old) old.remove(); document.body.classList.remove('gm-textmode'); return; }
+  const sig = SE.textmode + '|' + location.hash;
+  if (old && old.getAttribute('data-sig') === sig) return;
+  document.body.classList.add('gm-textmode');
+  if (old) old.remove();
+  const pages = SE_PAGES.map(p => `<option value="${p[0]}" ${(location.hash.replace(/^#\/?/, '').split('/')[0] || '') === p[0] ? 'selected' : ''}>${seL(p[1], p[2])}</option>`).join('');
+  const bar = document.createElement('div');
+  bar.id = 'gm-editbar'; bar.setAttribute('data-se-ui', '1'); bar.setAttribute('data-notr', '1'); bar.setAttribute('data-sig', sig); bar.dir = 'rtl';
+  bar.innerHTML = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+    <b style="font-size:12px">${seL('وضع التعديل', 'Edit mode')}</b>
+    <select id="gm-se-page" style="font-family:inherit;font-size:12px;padding:4px;border-radius:8px">${pages}</select>
+    <button data-se-mode="1" style="font-size:12px;padding:5px 9px;border-radius:8px;border:1px solid #ffffff55;background:${SE.textmode ? '#c9a961' : '#ffffff22'};color:#fff">${SE.textmode ? seL('تعديل النصوص: شغّال', 'Text edit: on') : seL('تعديل النصوص: مقفول', 'Text edit: off')}</button>
+    <button data-se-publish="1" style="font-size:12px;padding:5px 9px;border-radius:8px;border:none;background:#c9a961;color:#0a3d31;font-weight:800">${seL('حفظ ونشر', 'Save and publish')}</button>
+    <button data-se-cancel="1" style="font-size:12px;padding:5px 9px;border-radius:8px;border:1px solid #ffffff55;background:transparent;color:#fff">${seL('إلغاء', 'Cancel')}</button>
+    <a href="#/owner/site" style="font-size:12px;padding:5px 9px;border-radius:8px;border:1px solid #ffffff55;color:#fff;text-decoration:none">${seL('لوحة المحرر', 'Editor panel')}</a>
+    <span style="font-size:11px;opacity:.85">${seL('اضغط أي نص لتغييره', 'Tap any text to change it')}</span></div>`;
+  bar.setAttribute('style', 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99998;background:#0a3d31;color:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 10px 30px #0006;font-family:inherit');
+  document.body.appendChild(bar);
+}
+function seEditDecorate() {
+  if (!SE.edit) return;
+  seEditBar();
+}
+function seTextDialog(el) {
+  const pe = el;
+  let node = null;
+  for (const n of Array.from(pe.childNodes)) if (n.nodeType === 3 && seN(n.textContent).length > 1) { node = n; break; }
+  if (!node) return;
+  const orig = pe.getAttribute('data-se-orig') || node.textContent;
+  const cur = node.textContent;
+  const dlg = document.createElement('div');
+  dlg.setAttribute('data-se-ui', '1'); dlg.setAttribute('data-notr', '1'); dlg.dir = LANG === 'en' ? 'ltr' : 'rtl';
+  dlg.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:#0008;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));font-family:inherit;overflow:auto');
+  dlg.innerHTML = `<div style="background:#fff;border-radius:16px;padding:14px;width:100%;max-width:520px;max-height:88vh;overflow:auto">
+    <b style="font-size:14px">${seL('تعديل النص', 'Edit text')}</b>
+    <div class="muted" style="font-size:11.5px;margin:4px 0">${seL('الأصل:', 'Original:')} ${esc(seN(orig))}</div>
+    <textarea id="gm-se-ta" style="width:100%;min-height:84px;font-family:inherit;font-size:15px;padding:8px;border:1px solid #cfd8d3;border-radius:10px" dir="${LANG === 'en' ? 'ltr' : 'rtl'}">${esc(cur)}</textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button data-se-tsave="1" style="flex:1;background:#0b4f3f;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:800;font-family:inherit">${seL('تم', 'Done')}</button>
+      <button data-se-treset="1" style="background:#eee;border:none;border-radius:10px;padding:10px;font-family:inherit">${seL('رجوع للأصل', 'Reset')}</button>
+      <button data-se-tclose="1" style="background:#eee;border:none;border-radius:10px;padding:10px;font-family:inherit">${seL('إلغاء', 'Cancel')}</button></div></div>`;
+  document.body.appendChild(dlg);
+  const ta = dlg.querySelector('#gm-se-ta'); ta.focus(); ta.select();
+  dlg.addEventListener('click', e => {
+    const b = e.target.closest('[data-se-tsave],[data-se-treset],[data-se-tclose]'); if (!b) { if (e.target === dlg) dlg.remove(); return; }
+    if (b.hasAttribute('data-se-tsave')) { seTextSet(seN(orig), ta.value); toast(seL('تم كمعاينة — اضغط حفظ ونشر', 'Preview only — press Save and publish')); }
+    else if (b.hasAttribute('data-se-treset')) { seTextSet(seN(orig), seN(orig)); node.textContent = orig; pe.removeAttribute('data-se-orig'); }
+    dlg.remove(); seEditBar();
+  });
+}
+function seImageDialog(img) {
+  const dlg = document.createElement('div');
+  dlg.setAttribute('data-se-ui', '1'); dlg.setAttribute('data-notr', '1'); dlg.dir = LANG === 'en' ? 'ltr' : 'rtl';
+  dlg.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:#0008;display:flex;align-items:flex-end;justify-content:center;padding:12px;font-family:inherit');
+  dlg.innerHTML = `<div style="background:#fff;border-radius:16px;padding:14px;width:100%;max-width:520px">
+    <b style="font-size:14px">${seL('تغيير الصورة', 'Change image')}</b>
+    <div class="muted" style="font-size:11.5px;margin:4px 0" dir="ltr">${esc(img.getAttribute('src'))}</div>
+    <img src="${esc(img.getAttribute('src'))}" style="max-height:90px;border-radius:8px;margin:6px 0">
+    <input type="file" accept="image/*" id="gm-se-file" style="margin-top:6px">
+    <div style="display:flex;gap:8px;margin-top:10px"><button data-se-iclose="1" style="background:#eee;border:none;border-radius:10px;padding:10px;font-family:inherit">${seL('إغلاق', 'Close')}</button></div></div>`;
+  document.body.appendChild(dlg);
+  dlg.querySelector('#gm-se-file').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const orig = img.getAttribute('src').replace(/^\.?\//, '');
+    const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const path = 'edit-' + Date.now() + '.' + ext;
+    const up = await sb.storage.from('site-images').upload(path, file, { upsert: true, contentType: file.type });
+    if (up.error) { toast(up.error.message); return; }
+    const url = sb.storage.from('site-images').getPublicUrl(path).data.publicUrl;
+    const map = Object.assign({}, seEff('imgmap', {}) || {}); map[orig] = url; sePut('imgmap', map);
+    img.setAttribute('src', url); dlg.remove(); seEditBar();
+    toast(seL('تم كمعاينة — اضغط حفظ ونشر', 'Preview only — press Save and publish'));
+  });
+  dlg.addEventListener('click', e => { if (e.target.closest('[data-se-iclose]') || e.target === dlg) dlg.remove(); });
+}
+
+/* ---------- editor events ---------- */
+document.addEventListener('click', async e => {
+  const bar = e.target.closest('#gm-editbar');
+  if (bar) {
+    if (e.target.closest('[data-se-mode]')) { SE.textmode = !SE.textmode; seEditBar(); return; }
+    if (e.target.closest('[data-se-publish]')) { await sePublish(); seEditBar(); return; }
+    if (e.target.closest('[data-se-cancel]')) { seSetDraft(null); SE.edit = false; try { sessionStorage.removeItem('gm_edit'); } catch (x) { } location.hash = '#/'; location.reload(); return; }
+    return;
+  }
+  if (SE.edit && SE.textmode && e.target.closest('#app')) {
+    const t = e.target.closest('#app *'); if (!t || t.closest('[data-se-ui]')) return;
+    const img = e.target.closest('img');
+    e.preventDefault(); e.stopPropagation();
+    if (img) { seImageDialog(img); return; }
+    seTextDialog(t); return;
+  }
+  const prev = e.target.closest('[data-se-preview]');
+  if (prev) {
+    e.preventDefault();
+    if (!(await ownerSession())) { location.hash = '#/owner/site'; return; }
+    SE.edit = true; try { sessionStorage.setItem('gm_edit', '1'); } catch (x) { }
+    if (!seHasDraft()) { seSetDraft({}); }
+    location.hash = '#/'; route(); return;
+  }
+  const tabEl = e.target.closest('[data-se-save]');
+  if (tabEl) { if (await sePublish()) location.reload(); return; }
+  const ed = e.target.closest('[data-se-edittext]');
+  if (ed) {
+    const k = ed.getAttribute('data-se-edittext'), texts = seEff('texts', {}) || {};
+    const val = window.prompt(seL('النص الجديد', 'New text'), texts[k] || '');
+    if (val == null) return;
+    const next = Object.assign({}, texts); if (seN(val)) next[k] = val; else delete next[k];
+    sePut('texts', next); await sePublish(); location.reload(); return;
+  }
+  const rs = e.target.closest('[data-se-resettext]');
+  if (rs) {
+    const k = rs.getAttribute('data-se-resettext');
+    const texts = Object.assign({}, seEff('texts', {}) || {}); delete texts[k];
+    sePut('texts', texts); await sePublish(); location.reload(); return;
+  }
+  const mv = e.target.closest('[data-se-secmove]');
+  if (mv) {
+    const [dir, posS] = mv.getAttribute('data-se-secmove').split(':'), pos = Number(posS);
+    const page = (seSectionList(SE.page).length ? SE.page : 'home');
+    const secs = seSectionList(page); const all = Object.assign({}, seSecAll());
+    const cfg = Object.assign({ order: secs.map((s, i) => i), hidden: [] }, all[page] || {});
+    const order = cfg.order.slice(); const to = dir === 'up' ? pos - 1 : pos + 1;
+    if (to < 0 || to >= order.length) return;
+    const tmp = order[pos]; order[pos] = order[to]; order[to] = tmp;
+    cfg.order = order; all[page] = cfg; sePut('sec', all); location.reload(); return;
+  }
+  const hd = e.target.closest('[data-se-sechide]');
+  if (hd) {
+    const i = Number(hd.getAttribute('data-se-sechide'));
+    const page = (seSectionList(SE.page).length ? SE.page : 'home');
+    const all = Object.assign({}, seSecAll());
+    const cfg = Object.assign({ order: [], hidden: [] }, all[page] || {});
+    const hid = (cfg.hidden || []).map(Number);
+    cfg.hidden = hid.includes(i) ? hid.filter(x => x !== i) : hid.concat([i]);
+    all[page] = cfg; sePut('sec', all); location.reload(); return;
+  }
+  const pg = e.target.closest('[data-se-page]');
+  if (pg) {
+    const k = pg.getAttribute('data-se-page');
+    const cfg = Object.assign({ hidden: [] }, seEff('pages', {}) || {});
+    const hid = (cfg.hidden || []).slice();
+    cfg.hidden = hid.includes(k) ? hid.filter(x => x !== k) : hid.concat([k]);
+    sePut('pages', cfg); location.reload(); return;
+  }
+  const und = e.target.closest('[data-se-undo]');
+  if (und) { if (await seUndoTo(Number(und.getAttribute('data-se-undo')))) location.reload(); return; }
+  const ir = e.target.closest('[data-se-imgreset]');
+  if (ir) {
+    const k = ir.getAttribute('data-se-imgreset');
+    const map = Object.assign({}, seEff('imgmap', {}) || {}); delete map[k]; sePut('imgmap', map); location.reload(); return;
+  }
+  const cr = e.target.closest('[data-se-colorreset]');
+  if (cr) {
+    const hex = cr.getAttribute('data-se-colorreset');
+    const th = Object.assign({ map: {} }, seEff('theme', {}) || {});
+    delete th.map[hex]; sePut('theme', th); location.reload(); return;
+  }
+});
+document.addEventListener('input', e => {
+  const c = e.target.closest('[data-se-color]'); if (!c) return;
+  const hex = c.getAttribute('data-se-color');
+  const th = Object.assign({ map: {} }, seEff('theme', {}) || {});
+  th.map = Object.assign({}, th.map); th.map[hex] = c.value.toLowerCase();
+  sePut('theme', th); seThemeInline($app); seThemeCss();
+});
+document.addEventListener('change', e => {
+  const sel = e.target.closest('#gm-se-page');
+  if (sel) { location.hash = '#/' + sel.value; }
+});
+
+/* editor chrome styles + boot state */
+(function seChrome() {
+  if (document.getElementById('gm-se-style')) return;
+  const st = document.createElement('style'); st.id = 'gm-se-style';
+  st.textContent = '.se-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 9px;margin-bottom:6px}'
+    + '.se-tab{flex:0 0 auto;padding:7px 11px;border-radius:999px;border:1px solid #cfd8d3;background:#fff;color:#0b4f3f;font-size:12.5px;font-weight:700;text-decoration:none;font-family:inherit;white-space:nowrap}'
+    + '.se-tab.on{background:#0b4f3f;color:#fff;border-color:#0b4f3f}'
+    + 'body.gm-textmode #app *:hover{outline:1.5px dashed #c9a961!important;outline-offset:2px;cursor:text}'
+    + 'body.gm-textmode #gm-a2hs,body.gm-textmode #gm-rate,body.gm-textmode .gm-update{display:none!important}'
+    + 'body.gm-textmode{padding-bottom:84px}';
+  document.head.appendChild(st);
+})();
+try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar(); } } catch (e) { }
+(async () => {
+  try {
+    if (SE.edit) { const s = await ownerSession(); if (!s) { SE.edit = false; sessionStorage.removeItem('gm_edit'); seEditBar(); } else { seEditBar(); seApplyPage((location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home'); } }
+  } catch (e) { }
+})();
