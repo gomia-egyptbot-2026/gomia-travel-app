@@ -2812,7 +2812,7 @@ function i18nInit() {
 function mountLang() {
   const b = LANGBTN || document.getElementById('langbtn'); if (!b) return;
   LANGBTN = b;
-  const hdr = document.querySelector('.hdr'); if (!hdr) return;
+  b.setAttribute('data-notr', ''); const wantLang = LANG === 'en' ? 'عربي' : 'English'; if (b.textContent !== wantLang) b.textContent = wantLang; document.querySelectorAll('.site-index h2').forEach(h => { const s = h.textContent.trim(); let w = null; if (s === 'Visa pages' || s === 'صفحات التأشيرة المفصلة') w = LANG === 'en' ? 'Visa pages' : 'صفحات التأشيرة المفصلة'; else if (s === 'صفحات أخرى · Other pages' || s === 'Other pages on the site' || s === 'صفحات أخرى') w = LANG === 'en' ? 'Other pages on the site' : 'صفحات أخرى'; if (w && h.textContent !== w) h.textContent = w; }); const hdr = document.querySelector('.hdr'); if (!hdr) return;
   let sub = hdr.querySelector('.hdr-sub');
   if (!sub) { sub = document.createElement('div'); sub.className = 'hdr-sub'; hdr.appendChild(sub); }
   if (b.parentElement !== sub) sub.appendChild(b);
