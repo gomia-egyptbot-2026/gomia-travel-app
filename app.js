@@ -5158,7 +5158,7 @@ try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar
         let note = '';
         if (status === 'rejected') {
           note = window.prompt('سبب الرفض وملحوظة للعميل (مثال: الصورة غير واضحة، أو هذا لقطة شاشة وليس مستندًا، أعد الرفع بصورة واضحة أو PDF)', '');
-          if (note === null) return;
+          if (note === null) return; if (!String(note).trim()) { window.alert('اكتب سبب الرفض أولًا، حتى يصل إلى العميل بالبريد الإلكتروني.'); return; }
         }
         b.disabled = true;
         try {
@@ -5169,7 +5169,7 @@ try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar
           ap._dash.docs = Object.assign({}, ap._dash.docs || {}, { [key]: { status, note: String(note || '').trim(), at: new Date().toISOString() } });
           const { error: e2 } = await sb.from('orders').update({ applicant: ap, updated_at: new Date().toISOString() }).eq('id', id);
           if (e2) throw e2;
-          div.remove(); busy = false; inject();
+          if (status === 'rejected') { try { const rowD = rows.find(r => r.key === key) || {}; const { data: mailD, error: mailE } = await sb.functions.invoke('notify-order', { body: { event: 'doc_rejected', order_id: id, doc_key: key, doc_label: rowD.label || key, note: String(note || '').trim() } }); if (mailE || !mailD || mailD.sent !== true) window.alert('حُفظ رفض الورقة، لكن تعذر إرسال البريد الإلكتروني إلى العميل' + (mailD && mailD.skipped ? ' (' + mailD.skipped + ')' : '') + '.'); else window.alert('حُفظ رفض الورقة، وأُرسل البريد الإلكتروني إلى العميل.'); } catch (mailErr) { window.alert('حُفظ رفض الورقة، لكن تعذر إرسال البريد الإلكتروني إلى العميل.'); } } div.remove(); busy = false; inject();
         } catch (err) { b.disabled = false; window.alert('تعذر حفظ المراجعة: ' + (err.message || err)); }
       });
       screen.insertBefore(div, screen.firstChild);
