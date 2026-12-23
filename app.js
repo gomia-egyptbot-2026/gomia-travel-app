@@ -1923,7 +1923,7 @@ function vApply(kind, en) {
   const key = kind + '|' + (en || '');
   const keepTier = (tiersOf(en) || []).some(x => x.k === draft.data.tier) ? draft.data.tier : undefined;
   draft.kind = kind; draft.en = en;
-  if (draft.key !== key) { Object.assign(draft, { key, step: 1, data: { nationality: state.nat, tier: keepTier }, files: {} }); }
+  if (draft.key !== key) { Object.assign(draft, { key, step: kind === 'inv' ? 1 : 0, data: { nationality: state.nat, tier: keepTier }, files: {} }); }
   const p = productFor(kind, en);
   const bar = kind === 'inv' ? '' : `<div class="steps-bar"><div class="${draft.step >= 1 ? 'on' : ''}">١ بياناتك</div><div class="${draft.step >= 2 ? 'on' : ''}">٢ المستندات</div><div class="">٣ دفع وتتبع</div></div>`;
   const d = draft.data;
@@ -1937,7 +1937,7 @@ function vApply(kind, en) {
       <label class="f"><span>البريد الإلكتروني *</span><input class="in ltr" name="email" type="email" required value="${esc(d.email)}"></label>
       <label class="f"><span>تأكيد البريد الإلكتروني *</span><input class="in ltr" name="email2" type="email" required value="${esc(d.email)}"></label>
       <button class="bigbtn" type="submit" id="send">إرسال الطلب والانتقال للدفع</button></form>`;
-  } else if (draft.step === 1) {
+  } else if (draft.step === 0) { body = `<form id="f0"><div class="note">تأهيل سريع قبل التقديم: أكّد بياناتك الأساسية وتوفر الورق، حتى لا يُنشأ طلب ناقص.</div>${d.notready ? `<div class="note red">${esc(d.notready)}<br><a href="https://wa.me/${WA}" target="_blank" rel="noopener">تواصل معنا واتساب لمعرفة البدائل</a></div>` : ''}<label class="f"><span>الجنسية *</span><input class="in" name="nationality" required value="${esc(d.nationality || state.nat)}"></label><label class="f"><span>تاريخ السفر المخطط *</span><input class="in ltr" name="travel_from" type="date" required value="${esc(d.travel_from)}"></label><label class="f"><span>حالتك *</span><select class="in" name="emptype" required><option value="employee" ${d.emptype==='employee'?'selected':''}>موظف</option><option value="owner" ${d.emptype==='owner'?'selected':''}>صاحب عمل</option><option value="student" ${d.emptype==='student'?'selected':''}>طالب</option><option value="other" ${d.emptype==='other'?'selected':''}>أخرى</option></select></label><label class="f"><span>هل معك كشف حساب بنكي حديث؟ *</span><select class="in" name="hasbank" required><option value="yes">نعم</option><option value="no">لا</option></select></label><label class="f"><span>هل معك إثبات عمل / سجل تجاري / شهادة قيد حسب حالتك؟ *</span><select class="in" name="haswork" required><option value="yes">نعم</option><option value="no">لا</option></select></label><div class="note">السعر النهائي ظاهر في أعلى الصفحة قبل أي دفع، ولا يُنشأ طلب إلا بعد اكتمال الورق والانتقال للدفع.</div><button class="bigbtn" type="submit">متابعة التقديم</button></form>`; } else if (draft.step === 1) {
     body = `<form id="f1">
       <label class="f"><span>الاسم الكامل *</span><input class="in" name="name" required value="${esc(d.name)}"></label>
       <label class="f"><span>رقم التواصل (اتصال واتساب) *</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(d.phone)}"></label>
@@ -2146,7 +2146,7 @@ function payView(o, phone) {
     <div class="card"><div class="orow" style="margin-bottom:6px"><b>المبلغ المطلوب</b><span class="price" style="font-size:22px">${amt}</span></div>${fx(amt)}${mdetail}</div>
     ${method === 'card' ? cardBlock : `<div class="card"><div class="sec-title" style="margin:0 0 8px">ارفع إيصال التحويل</div>
       <div class="upl" style="margin:0"><input type="file" id="rcpt" accept="image/*,application/pdf"><div class="ok" id="rcpt-ok"></div></div>
-      <button class="bigbtn" id="subrcpt" style="margin-top:12px" ${o.has_receipt ? '' : ''}>${o.has_receipt ? 'استبدال الإيصال' : 'إرسال الإيصال'}</button>
+      <button class="bigbtn" id="subrcpt" style="margin-top:12px" ${o.has_receipt ? '' : ''}>${o.has_receipt ? 'استبدال الإيصال' : 'دفعت، هذا الإيصال'}</button>
       <div class="small" style="margin-top:8px">بعد الإرسال تراجع جوميا التحويل وتؤكد الدفع. حالة الطلب تتغير فقط بعد التأكد.</div></div>`}`;
   else pay = `<div class="note green">تم تأكيد الدفع. شكرًا لك.</div>`;
   return `${topbar('دفع وتتبع', 'طلب رقم ' + o.code)}<div class="screen" data-code="${o.code}" data-phone="${esc(phone)}">
@@ -3033,18 +3033,18 @@ document.addEventListener('click', async e => {
 document.addEventListener('input', e => { if (e.target.id === 'q') { state.q = e.target.value; const pos = e.target.selectionStart; route().then?.(() => { }); setTimeout(() => { const q = document.getElementById('q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }, 0); } });
 document.addEventListener('change', e => {
   if (e.target.id === 'rcpt') document.getElementById('rcpt-ok').textContent = e.target.files[0] ? '✓ ' + e.target.files[0].name : '';
-  if (e.target.matches('input[type=file][data-k]')) { const k = e.target.dataset.k, f = e.target.files[0]; draft.files[k] = f || undefined; document.getElementById('ok-' + k).textContent = f ? '✓ ' + f.name : ''; }
+  if (e.target.matches('input[type=file][data-k]')) { const k = e.target.dataset.k, f = e.target.files[0]; if (f && !/^(image\/|application\/pdf)/.test(f.type)) { e.target.value=''; return toast('الملف لازم يكون صورة واضحة أو PDF'); } if (f && f.size > 8*1024*1024) { e.target.value=''; return toast('حجم الملف أكبر من 8 ميجا'); } draft.files[k] = f || undefined; document.getElementById('ok-' + k).textContent = f ? '✓ ' + f.name : ''; }
 });
 document.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, fd = Object.fromEntries(new FormData(f));
-  if (f.id === 'f1') {
+  if (f.id === 'f0') { Object.assign(draft.data, fd); if (fd.hasbank !== 'yes' || fd.haswork !== 'yes') { draft.data.notready = 'المطلوب لاستكمال التقديم: كشف حساب بنكي حديث وإثبات عمل أو سجل تجاري وبطاقة ضريبية أو شهادة قيد حسب حالتك. جهّز الورق ثم ارجع، أو تواصل معنا لمعرفة البدائل.'; route(); return; } draft.data.notready = ''; state.nat = fd.nationality; draft.step = 1; route(); } else if (f.id === 'f1') { if (String(fd.email||'').trim().toLowerCase() !== String(fd.email2||'').trim().toLowerCase()) return toast('البريد الإلكتروني وتأكيده غير متطابقين');
     if ((fd.phone || '').replace(/\D/g, '').length < 8) return toast('رقم الموبايل غير صحيح');
     if (fd.activity !== undefined && fd.activity.split(/[\n,،]+/).map(x => x.trim()).filter(Boolean).length > 3) return toast('اكتب 3 أنشطة كحد أقصى');
     Object.assign(draft.data, fd); draft.step = 2; route();
   } else if (f.id === 'f2') {
     const p = productFor(draft.kind, draft.en);
-    const missing = p.docs.filter(([k, , req]) => req && !draft.files[k]);
+    const effReq = ([k, , req]) => k === 'salary' ? draft.data.emptype === 'employee' : k === 'biz' ? draft.data.emptype === 'owner' : k === 'student' ? draft.data.emptype === 'student' : req; const missing = p.docs.filter(d0 => effReq(d0) && !draft.files[d0[0]]);
     if (missing.length) return toast('ارفع: ' + missing.map(m => m[1]).join(LANG === 'en' ? ', ' : '، '));
     const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'جارٍ الرفع…';
     try {
