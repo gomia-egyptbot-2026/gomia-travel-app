@@ -2795,9 +2795,9 @@ function applyLang() {
     });
   } finally { i18nBusy = false; }
 }
-const i18nObs = new MutationObserver(() => { mountLang(); fixLicenceDisplay(); if (LANG === 'en' && !i18nBusy) applyLang(); });
+const i18nObs = new MutationObserver(() => { mountLang(); fixLicenceDisplay(); reorderHome(); if (LANG === 'en' && !i18nBusy) applyLang(); });
 let LANGBTN = null;
-function fixLicenceDisplay() { try { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const nodes = []; let n; while ((n = w.nextNode())) { if (n.textContent.includes('M12030013O')) nodes.push(n); } for (const nd of nodes) nd.textContent = nd.textContent.split('M12030013O').join('M12030013o'); const en = document.querySelector('#splash .sp-lic-en'); if (en && !en.querySelector('[data-lic-no]')) en.innerHTML = 'Licence No. <span data-lic-no style="text-transform:none">M12030013o</span>'; } catch (e) {} } function i18nInit() {
+function fixLicenceDisplay() { try { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const nodes = []; let n; while ((n = w.nextNode())) { if (n.textContent.includes('M12030013O')) nodes.push(n); } for (const nd of nodes) nd.textContent = nd.textContent.split('M12030013O').join('M12030013o'); const en = document.querySelector('#splash .sp-lic-en'); if (en && !en.querySelector('[data-lic-no]')) en.innerHTML = 'Licence No. <span data-lic-no style="text-transform:none">M12030013o</span>'; } catch (e) {} } function reorderHome() { try { const h = location.hash; if (h && h !== '#/' && h !== '#') return; const screen = document.querySelector('.screen'); if (!screen || screen.dataset.reordered) return; const eu = screen.querySelector('a[href="#/eu"]'); const exh = screen.querySelector('a[href="#/exh"]'); const squares = screen.querySelector('.squares'); if (!eu || !exh || !squares) return; const company = [...screen.children].find(el => el.textContent.includes('M12030013o') && el.textContent.includes('Rruga e Barrikadave')); const grid = eu.parentElement; if (company && grid) screen.insertBefore(company, grid); if (grid) grid.style.gridTemplateColumns = '1fr'; eu.style.margin = '12px 0 0'; exh.style.margin = '12px auto 0'; screen.appendChild(eu); screen.appendChild(exh); screen.dataset.reordered = '1'; } catch (e) {} } function i18nInit() {
   if (document.getElementById('langbtn')) return;
   const b = document.createElement('button');
   b.id = 'langbtn'; b.type = 'button'; b.dir = 'ltr';
@@ -2805,7 +2805,7 @@ function fixLicenceDisplay() { try { const w = document.createTreeWalker(documen
   b.setAttribute('style', 'position:static!important;inset:auto!important;display:block;width:max-content;margin:6px auto 0;padding:3px 11px!important;font-size:10.5px!important;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);box-shadow:none;opacity:1!important;font-weight:700');
   b.addEventListener('click', () => { LANG = LANG === 'ar' ? 'en' : 'ar'; ls.set('gm_lang', LANG); if (LANG === 'ar') { location.reload(); return; } route(); const _ab = document.getElementById('gm-a2hs'); if (_ab) { _ab.remove(); try { gmShowA2HS(); } catch (e) { } } });
   LANGBTN = b;
-  document.body.appendChild(b); fixLicenceDisplay();
+  document.body.appendChild(b); fixLicenceDisplay(); reorderHome();
   mountLang();
   i18nObs.observe(document.body, { childList: true, subtree: true, characterData: true });
 }
