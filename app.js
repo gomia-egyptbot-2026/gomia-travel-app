@@ -2273,7 +2273,7 @@ function vFlights() {
 
 /* ----- about ----- */
 function vAbout() {
-  return `${topbar('تفاصيل عننا', 'جوميا ترافيل', { back: false })}<div class="screen">
+  return `${topbar('تفاصيل عننا', 'جوميا ترافيل', { back: false })}<style>.about-screen{font-size:12.5px;line-height:1.65}.about-screen .card{padding:12px 14px;text-align:left}.about-screen .list{margin:6px 0 0;padding:0;list-style:none}.about-screen .list li{padding:5px 0;border-bottom:1px solid #E3EFE8;overflow-wrap:anywhere;text-align:left}.about-screen .list li:last-child{border-bottom:0}</style><div class="screen about-screen">
     <div class="card"><b>نبذة عن الشركة</b><ul class="list" style="margin-top:6px">
       <li>جوميا ترافيل تأسست عام 2021 (مسجلة رسميًا في أغسطس 2021)</li>
       <li>المقر الرئيسي: تيرانا، ألبانيا - Rruga e Barrikadave, Nr.2/3-N2</li>
@@ -2795,7 +2795,7 @@ function applyLang() {
     });
   } finally { i18nBusy = false; }
 }
-const i18nObs = new MutationObserver(() => { mountLang(); fixLicenceDisplay(); reorderHome(); reorderHome(); if (LANG === 'en' && !i18nBusy) applyLang(); });
+const i18nObs = new MutationObserver(() => { mountLang(); fixLicenceDisplay(); reorderHome(); if (LANG === 'en' && !i18nBusy) applyLang(); });
 let LANGBTN = null;
 function fixLicenceDisplay() { try { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const nodes = []; let n; while ((n = w.nextNode())) { if (n.textContent.includes('M12030013O')) nodes.push(n); } for (const nd of nodes) nd.textContent = nd.textContent.split('M12030013O').join('M12030013o'); const en = document.querySelector('#splash .sp-lic-en'); if (en && !en.querySelector('[data-lic-no]')) en.innerHTML = 'Licence No. <span data-lic-no style="text-transform:none">M12030013o</span>'; } catch (e) {} } function reorderHome() { try { const h = location.hash; if (h && h !== '#/' && h !== '#') return; const screen = document.querySelector('.screen'); if (!screen || screen.dataset.reordered) return; const eu = screen.querySelector('a[href="#/eu"]'); const exh = screen.querySelector('a[href="#/exh"]'); const squares = screen.querySelector('.squares'); if (!eu || !exh || !squares) return; const company = [...screen.children].find(el => el.textContent.includes('M12030013o') && el.textContent.includes('Rruga e Barrikadave')); const grid = eu.parentElement; if (company && grid) screen.insertBefore(company, grid); if (grid) grid.style.gridTemplateColumns = '1fr'; eu.style.margin = '12px 0 0'; exh.style.margin = '12px auto 0'; screen.appendChild(eu); screen.appendChild(exh); screen.dataset.reordered = '1'; } catch (e) {} } function reorderHome() { try { const h = location.hash; if (h && h !== '#/' && h !== '#') return; const screen = document.querySelector('.screen'); if (!screen || screen.dataset.reordered) return; const eu = screen.querySelector('a[href="#/eu"]'); const exh = screen.querySelector('a[href="#/exh"]'); const squares = screen.querySelector('.squares'); if (!eu || !exh || !squares) return; const company = [...screen.children].find(el => el.textContent.includes('M12030013o') && el.textContent.includes('Rruga e Barrikadave')); const grid = eu.parentElement; if (company && grid) screen.insertBefore(company, grid); if (grid) grid.style.gridTemplateColumns = '1fr'; eu.style.margin = '12px 0 0'; exh.style.margin = '12px auto 0'; screen.appendChild(eu); screen.appendChild(exh); screen.dataset.reordered = '1'; } catch (e) {} } function i18nInit() {
   if (document.getElementById('langbtn')) return;
