@@ -5063,7 +5063,7 @@ try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar
 /* owner order stat cards (display only) */
 (() => {
   let busy = false;
-  const cards = [['إجمالي الطلبات','#0A3D31','all'],['جديد / متقدمة','#1565C0','جديد'],['بانتظار الإيصال','#E65100','بانتظار إيصال الدفع'],['اتدفعت','#2E7D32','اتدفع'],['قيد التنفيذ / المعمولة','#6A1B9A','قيد التنفيذ'],['خلصت','#00897B','خلص'],['ملغية','#C62828','ملغي'],['محتاج قرارك','#AD1457','needs'],['غير مدفوعة','#8D6E00','unpaid']];
+  const cards = [['إجمالي الطلبات','#fff','all'],['جديدة','#fff','جديد'],['بانتظار الإيصال','#fff','بانتظار إيصال الدفع'],['مدفوعة','#fff','اتدفع'],['قيد التنفيذ','#fff','قيد التنفيذ'],['منتهية','#fff','خلص'],['ملغاة','#fff','ملغي'],['تحتاج قرارك','#fff','needs'],['غير مدفوعة','#fff','unpaid']];
   async function inject() {
     try {
       if (busy || document.querySelector('.dstats') || !document.querySelector('#dashq')) return;
@@ -5083,7 +5083,7 @@ try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar
       if (!chips || document.querySelector('.dstats')) { busy = false; return; }
       const div = document.createElement('div');
       div.className = 'dstats';
-      div.innerHTML = '<style>.dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}@media(min-width:700px){.dstats{grid-template-columns:repeat(5,1fr)}}.dstat{border:0;border-radius:14px;color:#fff;padding:10px 6px;font:inherit;cursor:pointer;text-align:center}.dstat b{display:block;font-size:22px;line-height:1.2}.dstat span{font-size:12px}</style>'
+      div.innerHTML = '<style>.dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}@media(min-width:700px){.dstats{grid-template-columns:repeat(9,1fr)}}.dstat{background:#fff;border:1px solid #1565C0;border-radius:10px;color:#1565C0;padding:6px 4px;font:inherit;cursor:pointer;text-align:center}.dstat b{display:block;font-size:16px;line-height:1.2}.dstat span{font-size:11px}</style>'
         + cards.map(c => '<button type="button" class="dstat" data-k="' + c[2] + '" style="background:' + c[1] + '"><b>' + (cnt[c[2]] || 0) + '</b><span>' + c[0] + '</span></button>').join('');
       div.addEventListener('click', e => {
         const b = e.target.closest('.dstat'); if (!b) return;
