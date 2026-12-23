@@ -2497,7 +2497,7 @@ async function vOwnerList() {
   const flt = state.dashf || 'all';
   const hay = o => (String(o.code || '') + ' ' + String((o.applicant && o.applicant.name) || '') + ' ' + String(o.destination_ar || '')).toLowerCase();
   const searched = all.filter(o => !q || hay(o).includes(q));
-  const shown = searched.filter(o => flt === 'all' || dashStatus(o) === flt);
+  const shown = searched.filter(o => flt === 'all' || dashStatus(o) === flt);   shown.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));   const ST_AR = { 'جديد': 'جديدة', 'بانتظار إيصال الدفع': 'بانتظار الإيصال', 'اتدفع': 'مدفوعة', 'قيد التنفيذ': 'قيد التنفيذ', 'خلص': 'منتهية', 'ملغي': 'ملغاة' };
 
   const needs = shown.filter(dashNeeds);
   const open = shown.filter(o => !dashNeeds(o) && dashOpen(o));
@@ -2509,15 +2509,15 @@ async function vOwnerList() {
     return `<div class="ocard" data-ocard data-ocode="${esc(String(o.code || ''))}" data-oname="${esc(String(a.name || ''))}">
       <div class="orow"><div><div class="dname">${esc(o.code || '—')} · ${esc(a.name || a.phone || a.email || '—')}</div>
       <div class="muted">${esc(o.destination_ar || 'طيران')}${a.product_title ? ' · ' + esc(a.product_title) : ''}${o.type === 'manual' ? ' · طلب يدوي' : ''}</div></div>
-      <span class="badge b-${dashCls(st)}">${esc(st)}</span></div>
+      <span class="badge b-${dashCls(st)}">${esc(ST_AR[st] || st)}</span></div>
       <div class="okv"><span>المبلغ</span><b>${esc(dashAmount(o))}</b></div>
       <div class="okv"><span>تاريخ الطلب</span><b>${String(o.created_at || '').slice(0, 10)}</b></div>
-      <div class="okv"><span>الخطوة الجاية</span><b>${esc(dashNext(o))}</b></div>
+      <div class="okv"><span>الخطوة التالية</span><b>${esc(dashNext(o))}</b></div>
       ${o.receipt_path ? '<div class="okv"><span>الإيصال</span><b style="color:#0B4F3F">مرفوع — افتح التفاصيل</b></div>' : ''}
       <div class="oactions">
         <a class="sbtn" href="#/owner/order/${o.id}">التفاصيل</a>
-        ${st !== 'اتدفع' && st !== 'خلص' && st !== 'ملغي' ? `<button class="sbtn" data-dash="paid" data-id="${o.id}">اتدفع</button>` : ''}
-        ${st !== 'خلص' && st !== 'ملغي' ? `<button class="sbtn" data-dash="done" data-id="${o.id}">خلص</button>` : ''}
+        ${st !== 'اتدفع' && st !== 'خلص' && st !== 'ملغي' ? `<button class="sbtn" data-dash="paid" data-id="${o.id}">تأكيد الدفع</button>` : ''}
+        ${st !== 'خلص' && st !== 'ملغي' ? `<button class="sbtn" data-dash="done" data-id="${o.id}">إنهاء</button>` : ''}
         <button class="ghost" data-dash="next" data-id="${o.id}">تعديل الخطوة</button>
         ${st !== 'ملغي' ? `<button class="ghost" style="color:#C62828;border-color:#C62828" data-dash="del" data-id="${o.id}">حذف</button>` : ''}
       </div></div>`;
@@ -2525,14 +2525,14 @@ async function vOwnerList() {
   const section = (title, rows, id, icon, kind, extra = '') => `<section class="dgroup" data-kind="${kind}"><div class="dsec"><div class="dtitle"><span class="dgicon" aria-hidden="true">${icon}</span><span>${title}</span></div><span class="dcount" id="${id}">${rows.length}</span></div><div class="ditems">${rows.length ? rows.map(card).join('') : '<div class="dempty" data-empty>لا يوجد شيء هنا</div>'}${extra}</div></section>`;
   const restVisible = rest.slice(0, 8);
   const statusIcons = { 'جديد': '🆕', 'بانتظار إيصال الدفع': '🧾', 'اتدفع': '💳', 'قيد التنفيذ': '🛠️', 'خلص': '✅', 'ملغي': '🗂️' };
-  const restGroups = DASH_ST.filter(st => st === 'خلص' || st === 'ملغي').map(st => [st, restVisible.filter(o => dashStatus(o) === st)]);
+  const restGroups = DASH_ST.map(st => [st, (st === 'خلص' || st === 'ملغي' ? restVisible : shown).filter(o => dashStatus(o) === st)]);
   const restExtra = rest.length > 8 ? `<div class="dempty" data-more>و${rest.length - 8} طلبًا آخر في الأرشيف — استخدم البحث أو فلتر الحالة</div>` : '';
-  const restSections = restGroups.map(([st, rows], i) => section(st, rows, 'crest' + i, statusIcons[st] || '📁', 'status', i === restGroups.length - 1 ? restExtra : '')).join('');
+  const restSections = restGroups.map(([st, rows], i) => section(ST_AR[st] || st, rows, 'crest' + i, statusIcons[st] || '📁', 'status', i === restGroups.length - 1 ? restExtra : '')).join('');
 
   return `${topbar('لوحة التحكم', '', { owner: true })}${DASH_CSS}<div class="screen" data-notr>
     <div class="muted" style="margin:2px 0 4px">ابحث برقم الطلب أو اسم العميل</div>
     <input class="in" id="dashq" value="${esc(state.dashq || '')}">
-    <div class="chips" style="margin-top:8px">${[['all', 'الكل']].concat(DASH_ST.map(x => [x, x])).map(([k, t]) => `<button class="chip ${flt === k ? 'on' : ''}" data-dashf="${k}">${t}</button>`).join('')}</div>
+    <div class="chips" style="margin-top:8px">${[['all', 'إجمالي الطلبات']].concat(DASH_ST.map(x => [x, ST_AR[x] || x])).map(([k, t]) => `<button class="chip ${flt === k ? 'on' : ''}" data-dashf="${k}">${t}</button>`).join('')}</div>
     ${expiryFailures.length ? `<div class="note red">تعذر حفظ إلغاء الطلبات: ${expiryFailures.map(esc).join(', ')}</div>` : ''}
     ${state.dashNew ? `<form id="fadd" class="card" style="margin-top:12px">
       <b>إضافة طلب يدوي</b>
@@ -2542,7 +2542,7 @@ async function vOwnerList() {
       <label class="f"><span>المبلغ</span><input class="in ltr" name="amount" type="number" step="0.01"></label>
       <label class="f"><span>العملة</span><select class="in" name="cur"><option>USD</option><option>EGP</option><option>EUR</option></select></label>
       <label class="f"><span>الحالة</span><select class="in" name="status">${DASH_ST.map(x => `<option>${x}</option>`).join('')}</select></label>
-      <label class="f"><span>ملحوظة / الخطوة الجاية</span><input class="in" name="note"></label>
+      <label class="f"><span>ملحوظة / الخطوة التالية</span><input class="in" name="note"></label>
       <div style="display:flex;gap:8px"><button class="bigbtn" type="submit" id="faddsave">حفظ الطلب</button><button class="ghost" type="button" data-dash="cancelnew">إلغاء</button></div>
     </form>` : `<button class="sbtn" data-dash="new" style="margin-top:12px">+ إضافة طلب يدوي</button>`}
     ${section('محتاج قرارك', needs, 'cneeds', '⚠️', 'needs')}
@@ -2706,7 +2706,7 @@ async function vOwnerOrder(id) {
     ${isAgentOrder ? '' : `<div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
       <div data-notr><div class="muted" style="margin-top:10px">حالة اللوحة</div>
       <div class="seg" data-field="dash_status">${DASH_ST.map(x => `<button class="${dashCls(x)} ${x === dashStatus(o) ? 'on' : ''}" data-val="${x}">${esc(x)}</button>`).join('')}</div>
-      <label class="f"><span>الخطوة الجاية</span><input class="in" id="dnext" value="${esc(dashOf(o).next || '')}"></label>
+      <label class="f"><span>الخطوة التالية</span><input class="in" id="dnext" value="${esc(dashOf(o).next || '')}"></label>
       <div class="muted" style="font-size:12px;margin-top:-2px">المقترح: ${esc(dashNext(o))}</div></div>
       <label class="f"><span>ملاحظة تظهر للعميل</span><textarea class="in" id="onote" rows="2">${esc(o.owner_note || '')}</textarea></label>
       <button class="bigbtn" id="osave">حفظ</button></div>`}
@@ -2904,10 +2904,10 @@ document.addEventListener('click', async e => {
     else if (act === 'done') { await dashSet(id, {}, { status: 'خلص', next: 'الطلب مكتمل', touched: true }); toast('تم تعليم الطلب كمكتمل'); }
     else if (act === 'next') {
       const cur = t.closest('[data-ocard]')?.querySelector('.okv:last-of-type b')?.textContent || '';
-      const v = window.prompt('الخطوة الجاية', cur);
+      const v = window.prompt('الخطوة التالية', cur);
       if (v === null) { t.disabled = false; return; }
       await dashSet(id, {}, { next: String(v).trim(), touched: true });
-      toast('تم تحديث الخطوة الجاية');
+      toast('تم تحديث الخطوة التالية');
     } else if (act === 'del') {
       if (!window.confirm('نقل الطلب إلى أرشيف المحذوفات؟')) { t.disabled = false; return; }
       await dashSet(id, { order_status: 'محذوف' }, { status: 'ملغي', next: 'حذفه المالك من اللوحة', touched: true });
@@ -5089,8 +5089,8 @@ try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar
         const b = e.target.closest('.dstat'); if (!b) return;
         const k = b.dataset.k;
         if (k === 'needs' || k === 'unpaid') {
-          const txt = k === 'needs' ? 'محتاج قرارك' : 'طلبات غير مدفوعة';
-          const el = [...document.querySelectorAll('h2,h3')].find(x => x.textContent.trim().startsWith(txt));
+          const txt = k === 'needs' ? 'تحتاج قرارك' : 'طلبات غير مدفوعة';
+          const el = [...document.querySelectorAll('.dtitle,h2,h3')].find(x => x.textContent.trim().startsWith(txt));
           if (el) el.scrollIntoView({ behavior: 'smooth' });
           return;
         }
@@ -5098,6 +5098,81 @@ try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar
         if (chip) chip.click();
       });
       chips.parentNode.insertBefore(div, chips);
+      busy = false;
+    } catch (e) { busy = false; }
+  }
+  setInterval(inject, 1200);
+  document.addEventListener('hashchange', () => setTimeout(inject, 400));
+  inject();
+})();
+
+/* owner required-documents review (display + review state in applicant._dash.docs) */
+(() => {
+  const REQ = [['passport','صورة جواز السفر',/passport|جواز/i],['bank','كشف حساب بنكي',/bank|حساب بنكي|كشف/i],['photo','صورة شخصية',/photo|شخصية/i],['work','إثبات عمل',/work|employment|إثبات عمل|وظيفة/i],['receipt','إيصال الدفع',/receipt|إيصال/i]];
+  const LBL = { missing:'لم تُرفع', pending:'مرفوعة بانتظار المراجعة', accepted:'مقبولة', rejected:'مرفوضة' };
+  let busy = false;
+  async function inject() {
+    try {
+      const m = location.hash.match(/owner\/order\/([^/?#]+)/);
+      if (!m || busy || document.querySelector('.docrev')) return;
+      const screen = document.querySelector('.screen[data-id]');
+      if (!screen) return;
+      busy = true;
+      const id = decodeURIComponent(m[1]);
+      const { data: o, error } = await sb.from('orders').select('*').eq('id', id).single();
+      if (error || !o || document.querySelector('.docrev')) { busy = false; return; }
+      const docs = (Array.isArray(o.docs) ? o.docs : []).filter(d => d && d.path).slice();
+      if (o.receipt_path && !docs.some(d => d.path === o.receipt_path)) docs.push({ name: 'إيصال الدفع', path: o.receipt_path });
+      const review = ((o.applicant || {})._dash || {}).docs || {};
+      const rows = [];
+      for (const [key, label, re] of REQ) {
+        const doc = docs.find(d => re.test(String(d.name || '') + ' ' + String(d.path || '')));
+        const rv = review[key] || {};
+        const st = doc ? (rv.status || 'pending') : 'missing';
+        let warn = '';
+        if (doc) {
+          const ext = (String(doc.path).split('.').pop() || '').toLowerCase();
+          if (!['pdf','jpg','jpeg','png','webp'].includes(ext)) warn = 'تنبيه: نوع الملف غير معتاد (' + ext + ')، تحقق منه قبل القبول.';
+          if (/screenshot|screen|لقطة/i.test(String(doc.name || '') + ' ' + String(doc.path || ''))) warn = 'تنبيه: يبدو الملف لقطة شاشة وليس مستندًا، تحقق منه قبل القبول.';
+        }
+        let url = null;
+        if (doc) { try { url = await signed(doc.path); } catch (e) {} }
+        rows.push({ key, label, doc, st, note: rv.note || '', warn, url });
+      }
+      const notAccepted = rows.filter(r => r.st !== 'accepted');
+      const div = document.createElement('div');
+      div.className = 'card docrev';
+      div.innerHTML = '<b>مراجعة الأوراق المطلوبة</b>'
+        + (notAccepted.length ? '<div class="note red" style="margin-top:8px">تنبيه: لا ينتقل الطلب إلى مرحلة قيد التنفيذ قبل قبول جميع الأوراق المطلوبة. غير المقبولة حتى الآن: ' + notAccepted.map(r => r.label).join('، ') + '.</div>' : '<div class="note" style="margin-top:8px">جميع الأوراق المطلوبة مقبولة، يمكن بدء التنفيذ.</div>')
+        + rows.map(r => '<div style="margin-top:10px;border-top:1px solid #e3ece6;padding-top:8px"><b>' + r.label + '</b> — ' + LBL[r.st]
+          + (r.doc ? '<div class="muted">الملف: ' + esc(r.doc.name || r.doc.path) + '</div>' : '')
+          + (r.warn ? '<div class="note red">' + r.warn + '</div>' : '')
+          + (r.note ? '<div class="muted">ملحوظة للعميل: ' + esc(r.note) + '</div>' : '')
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'
+          + (r.url ? '<a class="ghost" target="_blank" rel="noopener" href="' + r.url + '">فتح الورقة</a>' : '')
+          + (r.doc ? '<button class="sbtn" data-docrev="accepted" data-k="' + r.key + '">مقبولة</button><button class="ghost" style="color:#C62828;border-color:#C62828" data-docrev="rejected" data-k="' + r.key + '">مرفوضة</button>' : '')
+          + '</div></div>').join('');
+      div.addEventListener('click', async e => {
+        const b = e.target.closest('[data-docrev]'); if (!b) return;
+        const status = b.dataset.docrev, key = b.dataset.k;
+        let note = '';
+        if (status === 'rejected') {
+          note = window.prompt('سبب الرفض وملحوظة للعميل (مثال: الصورة غير واضحة، أو هذا لقطة شاشة وليس مستندًا، أعد الرفع بصورة واضحة أو PDF)', '');
+          if (note === null) return;
+        }
+        b.disabled = true;
+        try {
+          const { data: row, error: e1 } = await sb.from('orders').select('applicant').eq('id', id).single();
+          if (e1) throw e1;
+          const ap = Object.assign({}, row.applicant || {});
+          ap._dash = Object.assign({}, ap._dash || {});
+          ap._dash.docs = Object.assign({}, ap._dash.docs || {}, { [key]: { status, note: String(note || '').trim(), at: new Date().toISOString() } });
+          const { error: e2 } = await sb.from('orders').update({ applicant: ap, updated_at: new Date().toISOString() }).eq('id', id);
+          if (e2) throw e2;
+          div.remove(); busy = false; inject();
+        } catch (err) { b.disabled = false; window.alert('تعذر حفظ المراجعة: ' + (err.message || err)); }
+      });
+      screen.insertBefore(div, screen.firstChild);
       busy = false;
     } catch (e) { busy = false; }
   }
