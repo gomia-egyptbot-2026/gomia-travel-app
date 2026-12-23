@@ -2879,7 +2879,7 @@ async function route() {
     else html = vHome();
   } catch (e) { html = `<div class="screen"><div class="note red">حدث خطأ: ${esc(e.message)}</div><a class="ghost" href="#/">الرئيسية</a></div>`; }
   if (my !== rendering) return;
-  $app.innerHTML = html;
+  $app.innerHTML = html; try { fixLicenceDisplay(); reorderHome(); if (a === 'dest') { $app.querySelectorAll('.sec-title').forEach(el => { if (/Price breakdown|تفاصيل السعر/.test(el.textContent)) { const card = el.closest('.card'); if (card) card.remove(); } }); $app.querySelectorAll('.note:not(.red)').forEach(el => { const s = el.textContent; let w; if (b === 'Moldova') w = LANG === 'en' ? 'Choose the option that fits you.' : 'اختر الطريقة المناسبة لك.'; else if (b === 'Kenya') w = LANG === 'en' ? 'An electronic travel authorisation (eTA) applied for before travel.' : 'تصريح سفر إلكتروني eTA يُقدَّم قبل السفر.'; else if (/بدون تأشيرة|Visa-free|visa-free/.test(s)) w = LANG === 'en' ? 'Visa-free for your nationality.' : 'بدون تأشيرة لجنسيتك.'; else if (/عند الوصول|on arrival/.test(s)) w = LANG === 'en' ? 'Visa on arrival for your nationality.' : 'تأشيرة عند الوصول لجنسيتك.'; else if (/من السفارة|at the embassy/.test(s)) w = LANG === 'en' ? 'Applied for at the embassy for your nationality.' : 'تُطلب من السفارة لجنسيتك.'; else w = LANG === 'en' ? 'An e-visa applied for before travel.' : 'تأشيرة إلكترونية تُقدَّم قبل السفر.'; el.textContent = w; }); } } catch (e) { console.error('post-render', e); }
   try { seTagSections(); } catch (e) { }
   if (OV.images && OV.images.logo) $app.querySelectorAll('img[src="logo.png"]').forEach(i => { i.src = OV.images.logo; });
   applyLang();
@@ -3162,7 +3162,7 @@ window.addEventListener('appinstalled', () => { const b = document.getElementByI
     try { const { error } = await sb.auth.setSession({ access_token: decodeURIComponent(m[1]), refresh_token: decodeURIComponent(m[2]) }); if (!error) { recoveryMode = true; history.replaceState(null, '', location.pathname + '#/owner'); } } catch (e) { }
   }
 })().then(() => { try { route(); } catch (e) { } });
-i18nInit(); LOAD_P = load(); LOAD_P.then(() => { DATA_READY = true; i18nRebuild(); route(); }).catch(e => { DATA_READY = true; const sp = document.getElementById('splash'); if (sp) sp.remove(); $app.innerHTML = `<div class="screen"><div class="note red">تعذر تحميل البيانات: ${esc(e.message)}<div style="margin-top:16px"><button onclick="location.reload()" style="background:#C9A961;color:#0B4F3F;border:0;padding:12px 20px;border-radius:8px;font:inherit;font-weight:700">إعادة المحاولة · Retry</button></div></div></div>`; });
+try { i18nInit(); } catch (e) { console.error('i18nInit', e); } LOAD_P = load(); LOAD_P.then(() => { DATA_READY = true; i18nRebuild(); route(); }).catch(e => { DATA_READY = true; const sp = document.getElementById('splash'); if (sp) sp.remove(); $app.innerHTML = `<div class="screen"><div class="note red">تعذر تحميل البيانات: ${esc(e.message)}<div style="margin-top:16px"><button onclick="location.reload()" style="background:#C9A961;color:#0B4F3F;border:0;padding:12px 20px;border-radius:8px;font:inherit;font-weight:700">إعادة المحاولة · Retry</button></div></div></div>`; });
 
 document.addEventListener('input', e => {
   const n = e.target && e.target.name;
