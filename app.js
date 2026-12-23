@@ -4966,8 +4966,10 @@ document.addEventListener('click', async e => {
     const [dir, posS] = mv.getAttribute('data-se-secmove').split(':'), pos = Number(posS);
     const page = (seSectionList(SE.page).length ? SE.page : 'home');
     const secs = seSectionList(page); const all = Object.assign({}, seSecAll());
-    const cfg = Object.assign({ order: secs.map((s, i) => i), hidden: [] }, all[page] || {});
-    const order = cfg.order.slice(); const to = dir === 'up' ? pos - 1 : pos + 1;
+    const base = secs.map((s, i) => i);
+    const cfg = Object.assign({ hidden: [] }, all[page] || {});
+    const order = (Array.isArray(cfg.order) && cfg.order.length ? cfg.order.slice() : base.slice());
+    const to = dir === 'up' ? pos - 1 : pos + 1;
     if (to < 0 || to >= order.length) return;
     const tmp = order[pos]; order[pos] = order[to]; order[to] = tmp;
     cfg.order = order; all[page] = cfg; sePut('sec', all); location.reload(); return;
@@ -4977,7 +4979,9 @@ document.addEventListener('click', async e => {
     const i = Number(hd.getAttribute('data-se-sechide'));
     const page = (seSectionList(SE.page).length ? SE.page : 'home');
     const all = Object.assign({}, seSecAll());
-    const cfg = Object.assign({ order: [], hidden: [] }, all[page] || {});
+    const cfg = Object.assign({ hidden: [] }, all[page] || {});
+    const base = seSectionList(page).map((s, k) => k);
+    if (!Array.isArray(cfg.order) || !cfg.order.length) cfg.order = base;
     const hid = (cfg.hidden || []).map(Number);
     cfg.hidden = hid.includes(i) ? hid.filter(x => x !== i) : hid.concat([i]);
     all[page] = cfg; sePut('sec', all); location.reload(); return;
