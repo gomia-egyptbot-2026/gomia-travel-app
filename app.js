@@ -2511,7 +2511,7 @@ async function vOwnerList() {
   const section = (title, rows, id, icon, kind, extra = '') => `<section class="dgroup" data-kind="${kind}"><div class="dsec"><div class="dtitle"><span class="dgicon" aria-hidden="true">${icon}</span><span>${title}</span></div><span class="dcount" id="${id}">${rows.length}</span></div><div class="ditems">${rows.length ? rows.map(card).join('') : '<div class="dempty" data-empty>لا يوجد شيء هنا</div>'}${extra}</div></section>`;
   const restVisible = rest.slice(0, 8);
   const statusIcons = { 'جديد': '🆕', 'بانتظار إيصال الدفع': '🧾', 'اتدفع': '💳', 'قيد التنفيذ': '🛠️', 'خلص': '✅', 'ملغي': '🗂️' };
-  const restGroups = DASH_ST.map(st => [st, restVisible.filter(o => dashStatus(o) === st)]).filter(([, rows]) => rows.length);
+  const restGroups = DASH_ST.filter(st => st === 'خلص' || st === 'ملغي').map(st => [st, restVisible.filter(o => dashStatus(o) === st)]);
   const restExtra = rest.length > 8 ? `<div class="dempty" data-more>و${rest.length - 8} طلبًا آخر في الأرشيف — استخدم البحث أو فلتر الحالة</div>` : '';
   const restSections = restGroups.map(([st, rows], i) => section(st, rows, 'crest' + i, statusIcons[st] || '📁', 'status', i === restGroups.length - 1 ? restExtra : '')).join('');
 
