@@ -2866,6 +2866,7 @@ async function route() {
   } catch (e) { html = `<div class="screen"><div class="note red">حدث خطأ: ${esc(e.message)}</div><a class="ghost" href="#/">الرئيسية</a></div>`; }
   if (my !== rendering) return;
   $app.innerHTML = html;
+  try { seTagSections(); } catch (e) { }
   if (OV.images && OV.images.logo) $app.querySelectorAll('img[src="logo.png"]').forEach(i => { i.src = OV.images.logo; });
   applyLang();
   try { seApplyPage(a || 'home'); } catch (e) { console.warn('site-edits', e); }
@@ -4667,22 +4668,27 @@ function seApplyImages(root) {
 
 /* ---------- sections and pages ---------- */
 function seSecAll() { return seEff('sec', {}) || {}; }
+function seTagSections() {
+  const sc = $app.querySelector('.screen'); if (!sc) return;
+  Array.from(sc.children).forEach((el, i) => el.setAttribute('data-se-sec', String(i)));
+}
 function seApplySections(pageKey) {
   if (!pageKey) return;
   const sc = $app.querySelector('.screen'); if (!sc) return;
   const cfg = (seSecAll())[pageKey] || {};
   const kids = Array.from(sc.children);
+  if (!kids.length) return;
+  const idxOf = el => { const v = el.getAttribute('data-se-sec'); return v === null ? kids.indexOf(el) : Number(v); };
   const hidden = (cfg.hidden || []).map(Number);
-  kids.forEach((el, i) => { if (hidden.includes(i)) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display'); });
+  kids.forEach(el => { if (hidden.includes(idxOf(el))) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display'); });
   const order = Array.isArray(cfg.order) ? cfg.order.map(Number) : null;
-  if (order && order.length) {
-    const seq = order.filter(i => i >= 0 && i < kids.length);
-    kids.forEach((el, i) => { if (!seq.includes(i)) seq.push(i); });
-    const cur = Array.from(sc.children);
-    const wanted = seq.map(i => kids[i]);
-    const same = cur.length === wanted.length && wanted.every((el, k) => cur[k] === el);
-    if (!same) seq.forEach(i => sc.appendChild(kids[i]));
-  }
+  if (!order || !order.length) return;
+  const byIdx = new Map(kids.map(el => [idxOf(el), el]));
+  const seq = order.filter(i => byIdx.has(i));
+  kids.forEach(el => { const i = idxOf(el); if (!seq.includes(i)) seq.push(i); });
+  const wanted = seq.map(i => byIdx.get(i)).filter(Boolean);
+  const same = wanted.length === kids.length && wanted.every((el, k) => kids[k] === el);
+  if (!same) wanted.forEach(el => sc.appendChild(el));
 }
 function seApplyPages(a) {
   const cfg = seEff('pages', {}) || {};
