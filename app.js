@@ -592,7 +592,7 @@ function vHome() {
       <a class="sq" href="#/agents">${I.agents}<span>${LANG === 'en' ? 'Agents' : 'الوكلاء'}</span></a>
       <a class="sq" href="#/support">${I.support}<span>${ctr('خدمة العملاء', 'Customer Service')}</span></a>
     </div>
-    <div class="card" style="display:block;border:1.5px solid #0B4F3F;padding:11px 14px 0;margin:0 0 12px;text-align:center"><div style="font-size:12.5px;line-height:1.7;text-align:center;overflow-wrap:anywhere"><div style="font-weight:700;font-size:13px">${LANG === 'en' ? 'Licensed company in Albania' : 'شركة مرخصة بدولة ألبانيا'}</div><div><b>${LANG === 'en' ? 'License No.:' : 'رقم الترخيص:'}</b> <span dir="ltr">M12030013o</span></div><div><b>${LANG === 'en' ? 'Address:' : 'العنوان:'}</b> <span dir="ltr">Rruga e Barrikadave Nr. 2/3-N2, Tirana 1054, Albania</span></div></div><div style="display:flex;align-items:flex-end;margin-top:1px;line-height:1" aria-hidden="true"><span style="flex:1"></span><span style="flex:1"></span><span style="flex:1"></span><span style="flex:1;color:#0B4F3F;display:flex;justify-content:center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span style="flex:1"></span></div></div>
+    <div class="card" style="display:block;border:1.5px solid #0B4F3F;padding:11px 14px 0;margin:0 0 12px;text-align:center"><div style="font-size:12.5px;line-height:1.7;text-align:center;overflow-wrap:anywhere"><div style="font-weight:700;font-size:13px">${LANG === 'en' ? 'Licensed company in Albania' : 'شركة مرخصة بدولة ألبانيا'}</div><div><b>${LANG === 'en' ? 'License No.:' : 'رقم الترخيص:'}</b> <span dir="ltr" style="text-transform:none">M12030013o</span></div><div><b>${LANG === 'en' ? 'Address:' : 'العنوان:'}</b> <span dir="ltr">Rruga e Barrikadave Nr. 2/3-N2, Tirana 1054, Albania</span></div></div><div style="display:flex;align-items:flex-end;margin-top:1px;line-height:1" aria-hidden="true"><span style="flex:1"></span><span style="flex:1"></span><span style="flex:1"></span><span style="flex:1;color:#0B4F3F;display:flex;justify-content:center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span style="flex:1"></span></div></div>
     <div class="sec-title">التأشيرات المتاحة</div>
     ${albaniaCard(ALB.tour)}${investorCard()}${['Serbia', 'Moldova', 'Montenegro'].map(homeDestCard).join('')}${state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}${state.nat === 'مصري' ? albaniaCard(ALB.br1) : ''}${bahrainCard()}${albaniaCard(ALB.qa)}
   </div>${nav('home')}`;
@@ -2277,7 +2277,7 @@ function vAbout() {
     <div class="card"><b>نبذة عن الشركة</b><ul class="list" style="margin-top:6px">
       <li>جوميا ترافيل تأسست عام 2021 (مسجلة رسميًا في أغسطس 2021)</li>
       <li>المقر الرئيسي: تيرانا، ألبانيا - Rruga e Barrikadave, Nr.2/3-N2</li>
-      <li>رقم الترخيص (NUIS): M12030013o</li>
+      <li>رقم الترخيص (NUIS): <span style="text-transform:none">M12030013o</span></li>
       <li>فرع مصر: محافظة دمياط</li>
       <li>وكلاء في المغرب والأردن واليمن والإمارات وتركيا</li>
       <li>المدير المسؤول: عبد الله عبد الرازق (Abdalla Abdelrazak)</li><li><span>البريد الإلكتروني</span>: <a href="mailto:info@gomiatravel.net" style="direction:ltr;unicode-bidi:embed">info@gomiatravel.net</a></li><li><span>الموقع الإلكتروني</span>: <a href="https://www.gomiatravel.net" target="_blank" rel="noopener" style="direction:ltr;unicode-bidi:embed">www.gomiatravel.net</a></li></ul></div>
@@ -2329,7 +2329,7 @@ function vSupport() {
     ${contactBtns()}
     <div class="card"><b>جوميا ترافيل</b>
       <div class="kv"><span class="k">العنوان</span><span class="v" style="direction:ltr">Rruga e Barrikadave, Nr. 2/3-N2, Tirana</span></div>
-      <div class="kv"><span class="k">NUIS</span><span class="v">M12030013o</span></div>
+      <div class="kv"><span class="k">NUIS</span><span class="v" style="text-transform:none">M12030013o</span></div>
       <div class="kv"><span class="k">${LANG === 'en' ? 'Phone' : 'الهاتف'}</span><span class="v" dir="ltr">+${WA}</span><span class="acts">${contactActs(WA, '')}</span></div>
       <div class="kv"><span class="k">${LANG === 'en' ? 'Email' : 'البريد'}</span><span class="v"><a href="mailto:info@gomiatravel.net">info@gomiatravel.net</a></span><span class="acts">${contactActs('', 'info@gomiatravel.net')}</span></div>
       <div class="kv"><span class="k">الموقع الإلكتروني</span><span class="v"><a href="https://www.gomiatravel.net" target="_blank" rel="noopener">www.gomiatravel.net</a></span></div></div>
