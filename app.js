@@ -2493,11 +2493,11 @@ async function vOwnerList() {
   const card = o => {
     const st = dashStatus(o), a = o.applicant || {};
     return `<div class="ocard" data-ocard data-ocode="${esc(String(o.code || ''))}" data-oname="${esc(String(a.name || ''))}">
-      <div class="orow"><div><div class="dname">${esc(o.code || '—')} · ${esc(a.name || '—')}</div>
+      <div class="orow"><div><div class="dname">${esc(o.code || '—')} · ${esc(a.name || a.phone || a.email || '—')}</div>
       <div class="muted">${esc(o.destination_ar || 'طيران')}${a.product_title ? ' · ' + esc(a.product_title) : ''}${o.type === 'manual' ? ' · طلب يدوي' : ''}</div></div>
       <span class="badge b-${dashCls(st)}">${esc(st)}</span></div>
       <div class="okv"><span>المبلغ</span><b>${esc(dashAmount(o))}</b></div>
-      <div class="okv"><span>تاريخ الطلب</span><b>${new Date(o.created_at).toLocaleDateString('ar-EG')}</b></div>
+      <div class="okv"><span>تاريخ الطلب</span><b>${String(o.created_at || '').slice(0, 10)}</b></div>
       <div class="okv"><span>الخطوة الجاية</span><b>${esc(dashNext(o))}</b></div>
       ${o.receipt_path ? '<div class="okv"><span>الإيصال</span><b style="color:#0B4F3F">مرفوع — افتح التفاصيل</b></div>' : ''}
       <div class="oactions">
@@ -2510,13 +2510,13 @@ async function vOwnerList() {
   };
   const section = (title, rows, id) => `<div class="dsec">${title} <i id="${id}">${rows.length}</i></div>${rows.length ? rows.map(card).join('') : '<div class="dempty">لا يوجد شيء هنا</div>'}`;
 
-  return `${topbar('لوحة التحكم', 'طلبات الموقع', { owner: true })}${DASH_CSS}<div class="screen" data-notr>
+  return `${topbar('لوحة التحكم', '', { owner: true })}${DASH_CSS}<div class="screen" data-notr>
     <div class="d3">
       <div class="dst warn"><b>${cNeeds}</b><span>محتاج قرارك</span></div>
       <div class="dst"><b>${cOpen}</b><span>تأشيرات قيد المتابعة</span></div>
       <div class="dst"><b>${cUnpaid}</b><span>طلبات غير مدفوعة</span></div>
     </div>
-    <input class="in" id="dashq" placeholder="ابحث برقم الطلب أو اسم العميل" value="${esc(state.dashq || '')}">
+    <input class="in" id="dashq" value="${esc(state.dashq || '')}">
     <div class="chips" style="margin-top:8px">${[['all', 'الكل']].concat(DASH_ST.map(x => [x, x])).map(([k, t]) => `<button class="chip ${flt === k ? 'on' : ''}" data-dashf="${k}">${t}</button>`).join('')}</div>
     ${expiryFailures.length ? `<div class="note red">تعذر حفظ إلغاء الطلبات: ${expiryFailures.map(esc).join(', ')}</div>` : ''}
     ${state.dashNew ? `<form id="fadd" class="card" style="margin-top:12px">
@@ -2533,7 +2533,7 @@ async function vOwnerList() {
     ${section('محتاج قرارك', needs, 'cneeds')}
     ${section('تأشيرات قيد المتابعة', open, 'copen')}
     ${section('طلبات غير مدفوعة', unpaid, 'cunpaid')}
-    ${rest.length ? section('مكتملة وملغية', rest, 'crest') : ''}
+    ${rest.length ? section('مكتملة وملغية', rest.slice(0, 8), 'crest') + (rest.length > 8 ? `<div class="dempty">و${rest.length - 8} طلبًا آخر في الأرشيف — استخدم البحث أو فلتر الحالة</div>` : '') : ''}
     <div class="card" style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
       <a class="sbtn" style="text-align:center" href="#/owner/site">⚙️ تعديل الموقع: الدول والأسعار والصور</a>
       <a class="sbtn" style="text-align:center" href="#/owner/chats">💬 الدردشة المباشرة</a>
