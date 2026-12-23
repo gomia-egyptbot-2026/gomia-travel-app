@@ -3137,10 +3137,10 @@ document.addEventListener('submit', async e => {
   }
 });
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => { });
 /* Install banner: we take over Chrome's automatic prompt so the banner is ours, in Arabic, and dismissible. */
 let GM_A2HS = null;
-function gmShowA2HS() {
+function gmShowA2HS() { return; /* superseded by /pwa.js install invite */
   if (document.getElementById('gm-a2hs') || ls.get('gm_a2hs_hide') === '1') return;
   const bar = document.createElement('div');
   const _a2en = (typeof LANG !== 'undefined' && LANG === 'en');
