@@ -1,0 +1,79 @@
+name: Restore missing site files
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Copy newest numbered variant to each missing real filename
+        run: |
+          python3 - <<'PY'
+          import os, re, json, shutil, subprocess, xml.etree.ElementTree as ET
+          files=[f for f in os.listdir('.') if os.path.isfile(f)]
+          targets=set()
+          # All v2 language pages that exist in any numbered variant
+          for f in files:
+              b=re.sub(r'^[0-9]+-','',f)
+              if re.match(r'^v2-(ar|en|fr|tr)-.+\.html$',b):
+                  targets.add(b)
+          # Sitemap destinations
+          special={'/':'index.html','/ar/albania-visa':'v2-ar-albania-visa.html','/ar/invitation-letter':'ar-invitation-letter.html','/ar/company-formation':'ar-company-formation.html','/fr/albania-visa':'v2-fr-visa-albanie.html','/en/company-formation':'v2-en-company-formation.html','/agents':'agents.html','/ar/agents':'agents.html','/owner':'owner.html'}
+          try:
+              root=ET.parse('sitemap.xml').getroot()
+              ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+              for loc in root.findall('.//s:loc',ns):
+                  p=re.sub(r'^https?://[^/]+','',loc.text.strip()).rstrip('/') or '/'
+                  if p in special:
+                      targets.add(special[p])
+                  else:
+                      m=re.match(r'^/([a-z]{2})/([^/]+)$',p)
+                      if m: targets.add('v2-%s-%s.html'%(m.group(1),m.group(2)))
+          except Exception as e:
+              print('sitemap parse:',e)
+          # vercel.json rewrite destinations (non-pattern)
+          try:
+              v=json.load(open('vercel.json'))
+              for r in v.get('rewrites',[]):
+                  d=r.get('destination','').lstrip('/')
+                  if d and ':' not in d: targets.add(d)
+          except Exception as e:
+              print('vercel parse:',e)
+          # Core assets referenced by the site
+          targets.update(['agents.html','ar-albania-visa.html','ar-company-formation.html','v2-en-company-formation.html','v2-fr-visa-albanie.html','config.js','i18n.js','style.css','logo.png','og-image.jpg','icon-192.png','icon-512.png','manifest.json','sw.js','pwa.js','app.js','index.html','owner.html','sitemap.xml','robots.txt','llms.txt','fees.json'])
+          def commit_time(path):
+              try:
+                  out=subprocess.check_output(['git','log','-1','--format=%ct','--',path],text=True).strip()
+                  return int(out) if out else 0
+              except Exception:
+                  return 0
+          restored=[]; still=[]
+          for t in sorted(targets):
+              if os.path.exists(t): continue
+              cands=[f for f in files if f.endswith('-'+t)]
+              if not cands:
+                  still.append(t); continue
+              # Newest committed variant wins; larger file breaks ties
+              src=max(cands,key=lambda f:(commit_time(f),os.path.getsize(f)))
+              shutil.copyfile(src,t)
+              restored.append((src,t))
+          print('RESTORED',len(restored))
+          for s,t in restored: print('COPY',s,'->',t)
+          print('STILL_MISSING',len(still))
+          for t in still: print('MISSING',t)
+          with open(os.environ.get('GITHUB_STEP_SUMMARY','/dev/null'),'a') as fh:
+              fh.write('## Restored %d files\n\n'%len(restored))
+              for s,t in restored: fh.write('- `%s` -> `%s`\n'%(s,t))
+              fh.write('\n## Still missing %d\n\n'%len(still))
+              for t in still: fh.write('- `%s`\n'%t)
+          PY
+      - name: Commit restored files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to restore"; else git commit -m "Restore missing site files from newest numbered variants (copy only, no content changes)"; git push; fi
