@@ -4,5 +4,6 @@ Allow: /
 
 # Owner console and payment pages are not content; keep them out of search results.
 Disallow: /pay/
+Disallow: /owner
 
 Sitemap: https://www.gomiatravel.net/sitemap.xml

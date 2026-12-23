@@ -2510,7 +2510,7 @@ async function vOwnerList() {
   };
   const section = (title, rows, id) => `<div class="dsec">${title} <i id="${id}">${rows.length}</i></div>${rows.length ? rows.map(card).join('') : '<div class="dempty">لا يوجد شيء هنا</div>'}`;
 
-  return `${topbar('لوحة التحكم', 'طلبات الموقع', { owner: true })}${DASH_CSS}<div class="screen">
+  return `${topbar('لوحة التحكم', 'طلبات الموقع', { owner: true })}${DASH_CSS}<div class="screen" data-notr>
     <div class="d3">
       <div class="dst warn"><b>${cNeeds}</b><span>محتاج قرارك</span></div>
       <div class="dst"><b>${cOpen}</b><span>تأشيرات قيد المتابعة</span></div>
@@ -2689,9 +2689,9 @@ async function vOwnerOrder(id) {
       <div class="muted">حالة الدفع</div>${seg('payment_status', o.payment_status)}
       <div class="small">لا تختار "تم الدفع" إلا بعد التأكد من وصول التحويل.</div></div>`}
     ${isAgentOrder ? '' : `<div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
-      <div class="muted" style="margin-top:10px">حالة اللوحة</div>
+      <div data-notr><div class="muted" style="margin-top:10px">حالة اللوحة</div>
       <div class="seg" data-field="dash_status">${DASH_ST.map(x => `<button class="${dashCls(x)} ${x === dashStatus(o) ? 'on' : ''}" data-val="${x}">${esc(x)}</button>`).join('')}</div>
-      <label class="f"><span>الخطوة الجاية</span><input class="in" id="dnext" value="${esc(dashOf(o).next || '')}" placeholder="${esc(dashNext(o))}"></label>
+      <label class="f"><span>الخطوة الجاية</span><input class="in" id="dnext" value="${esc(dashOf(o).next || '')}" placeholder="${esc(dashNext(o))}"></label></div>
       <label class="f"><span>ملاحظة تظهر للعميل</span><textarea class="in" id="onote" rows="2">${esc(o.owner_note || '')}</textarea></label>
       <button class="bigbtn" id="osave">حفظ</button></div>`}
     ${o.order_status === 'محذوف' ? `<div class="note">هذا الطلب في أرشيف المحذوفات. العميل لم يتم إخطاره.</div><button class="ghost" id="orestore" style="color:#0B4F3F;border-color:#0B4F3F">استعادة الطلب من الأرشيف</button><button class="ghost" id="odelp" data-paths="${esc(JSON.stringify([...(o.docs||[]).map(d=>d.path),o.receipt_path].filter(Boolean)))}" style="color:#C62828;border-color:#C62828;margin-top:8px">حذف نهائي من الأرشيف</button>` : `<button class="ghost" id="odel" style="color:#C62828;border-color:#C62828">حذف الطلب (نقل إلى أرشيف المحذوفات)</button>`}</div>`;
