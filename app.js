@@ -348,7 +348,7 @@ function applyCorrections() {
 
 const flagUrl = cc => (cc ? ((OV.images && OV.images.flags && OV.images.flags[cc]) || `https://flagcdn.com/w80/${cc}.png`) : '');
 const flagImg = cc => `<img class="flag" loading="lazy" alt="" src="${flagUrl(cc)}" onerror="this.style.visibility='hidden'">`;
-const DEST_PRICE = { Montenegro: { ar: '300 يورو', en: 'EUR 300' }, Schengen: { ar: 'من 3,500 إلى 5,000 جنيه', en: 'EGP 3,500 to 5,000' } };
+const DEST_PRICE = { Montenegro: { ar: '300 يورو', en: 'EUR 300' }, Moldova: { ar: 'من 130 إلى 400 يورو', en: 'EUR 130 to 400' }, Schengen: { ar: 'من 3,500 إلى 5,000 جنيه', en: 'EGP 3,500 to 5,000' } };
 const destPriceTxt = en => { const p = DEST_PRICE[en]; return p ? (LANG === 'en' ? p.en : p.ar) : null; };
 const destList = () => ((CAT && CAT.byNat && CAT.byNat[state.nat]) || []).filter(d => d && ['Kosovo', 'Azerbaijan'].indexOf(d.en) === -1);
 const natCat = en => { const L = (STATS && STATS.lists && STATS.lists[state.nat]) || {}; for (const k of ['free', 'voa', 'eta', 'evisa']) if ((L[k] || []).some(r => r[0] === en)) return k; return null; };
@@ -356,7 +356,7 @@ const DEST_AR = { Palestine: 'الأراضي الفلسطينية', Burundi: 'ب
 const destInfo = en => (CAT && CAT.dests && CAT.dests[en]) || { ar: DEST_AR[en] || en, region: '' };
 // Single blended total: official fee + 100. Null when official fee is not confirmed.
 const feeOf = en => { const f = FEES[en]; if (!f || typeof f.usd !== 'number') return null; if (f.audit) { const L = STATS && STATS.lists ? STATS.lists[state.nat] : null; if (L && (L.free || []).some(r => r[0] === en)) return null; return f; } if (f.nats && !f.nats.includes(state.nat)) return null; return f; };
-const RETAIL = { Moldova: 370, Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 , Colombia: 230 };
+const RETAIL = { Serbia: 150, Montenegro: 300, Philippines: 90, Taiwan: 100, Rwanda: 100 , Colombia: 230 };
 const RETAIL_NAT = {
   India: [{ nats: ['مغربي', 'فلسطيني'], usd: 75 }],
   'Cape Verde': [{ nats: ['مغربي'], usd: 83.38 }],
@@ -369,7 +369,7 @@ const retailNatOf = en => { const g = RETAIL_NAT[en]; if (!g) return null; const
 const ZERO_FEE = { Ghana: ['مصري'] };
 const RETAIL_EGP = { Singapore: 5040, Thailand: 4700, 'Antigua and Barbuda': 13000, 'Trinidad and Tobago': 13000, 'Bahamas': 17000, Brazil: 3000 };
 const RETAIL_EGP_FROM = { Bahrain: 4500 };
-const RETAIL_EUR = { Serbia: 150, Montenegro: 300 };
+const RETAIL_EUR = { Serbia: 150, Montenegro: 300, Moldova: 130 };
 const totalOf = en => { const rn = retailNatOf(en); if (rn != null) return rn; if (RETAIL_EGP_FROM[en] != null) return RETAIL_EGP_FROM[en]; if (RETAIL_EGP[en] != null) return RETAIL_EGP[en]; if (RETAIL_EUR[en] != null) return RETAIL_EUR[en]; if (RETAIL[en] != null) return RETAIL[en]; const f = feeOf(en); return f ? (typeof f.total === 'number' ? f.total : f.usd + MARGIN) : null; };
 // Price text: single blended total, or a from-to range when the official fee itself is a range (usd..usd_max).
 const tiersOf = en => { if (retailNatOf(en) != null) return null; const f = RETAIL_EGP[en] == null && RETAIL[en] == null ? feeOf(en) : null; return f && Array.isArray(f.tiers) ? f.tiers : null; };
@@ -390,6 +390,8 @@ const ALB = {
   bh3m: { id: 'bh3m', title: 'تأشيرة البحرين 3 شهور', egp: 7500, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب منك: صورة الجواز وصورة شخصية وكشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا. علينا: حجز الفندق وتذكرة العودة وتقديم الطلب.', docs: [['passport', 'صورة الجواز', true, 'Copy of your passport'], ['photo', 'صورة شخصية', true, 'Personal photo'], ['bank', 'كشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا (٣٠٠ إلى ٥٠٠ دينار بحريني شهريًا أو ما يعادلها)', true, 'A three-month bank statement in English showing a regular income (BD 300 to 500 a month, or the equivalent)']], sub_en: 'You provide: a copy of your passport, a personal photo, and a three-month bank statement in English showing a regular income. We provide: the hotel reservation, the return ticket, and the application.', travel: false },
   bh1y: { id: 'bh1y', title: 'تأشيرة البحرين سنة', egp: 10000, tag: 'البحرين', cc: 'bh', dest_en: 'Bahrain', dest_ar: 'البحرين', sub: 'المطلوب منك: صورة الجواز وصورة شخصية وكشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا. علينا: حجز الفندق وتذكرة العودة وتقديم الطلب.', docs: [['passport', 'صورة الجواز', true, 'Copy of your passport'], ['photo', 'صورة شخصية', true, 'Personal photo'], ['bank', 'كشف حساب بنكي لثلاثة أشهر بالإنجليزية يوضح دخلًا منتظمًا (٣٠٠ إلى ٥٠٠ دينار بحريني شهريًا أو ما يعادلها)', true, 'A three-month bank statement in English showing a regular income (BD 300 to 500 a month, or the equivalent)']], sub_en: 'You provide: a copy of your passport, a personal photo, and a three-month bank statement in English showing a regular income. We provide: the hotel reservation, the return ticket, and the application.', travel: false },
   qa: { id: 'qa', title: 'تأشيرة قطر (هيّا)', usd: 77, tag: 'قطر', cc: 'qa', dest_en: 'Qatar', dest_ar: 'قطر', sub: 'تأشيرة سياحية إلكترونية عبر هيّا، دخول واحد وإقامة 30 يومًا. المعالجة عادة خلال أسبوع تقريبًا أو أقل. عليك: جواز ساري 3 أشهر وصورة شخصية رقمية. علينا: حجز الفندق وتفاصيل السفر.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية رقمية', true]], travel: false },
+  md130: { id: 'md130', title: 'تأشيرة مولدوفا — بدون دعوة', title_en: 'Moldova visa — without an invitation', eur: 130, tag: 'مولدوفا', cc: 'md', dest_en: 'Moldova', dest_ar: 'مولدوفا', sub: 'الطلب ومراجعة المستندات والمتابعة، بدون خطاب دعوة.', sub_en: 'The application, the document review and the follow-up, without an invitation letter.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية بخلفية بيضاء', true], ['bank', 'كشف حساب بنكي لآخر 3 أشهر', true]], travel: false },
+  md400: { id: 'md400', title: 'تأشيرة مولدوفا — مع دعوة', title_en: 'Moldova visa — with an invitation', eur: 400, tag: 'شاملة الدعوة', cc: 'md', dest_en: 'Moldova', dest_ar: 'مولدوفا', sub: 'السعر الكامل: الدعوة والطلب ومراجعة المستندات والمتابعة.', sub_en: 'The full price: the invitation, the application, the document review and the follow-up.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية بخلفية بيضاء', true], ['bank', 'كشف حساب بنكي لآخر 3 أشهر', true]], travel: true },
   me: { id: 'me', title: 'تأشيرة الجبل الأسود', eur: 300, tag: 'الجبل الأسود', cc: 'me', dest_en: 'Montenegro', dest_ar: 'الجبل الأسود', sub: 'تأشيرة مطلوبة. نراجع شروط الإعفاء لحاملي تأشيرة شنغن أو أمريكا أو بريطانيا أو أيرلندا سارية قبل أي دفع.', docs: [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية بخلفية بيضاء', true], ['bank', 'كشف حساب بنكي لآخر 3 أشهر', false]], travel: false },
   inves: { id: 'inves', title: 'تأشيرة ألبانيا المستثمر', eur: 5000, sub: 'تأسيس شركة وتصريح إقامة', docs: [['passport', 'صورة جواز السفر', true], ['poa', 'التوكيل الخاص بتأسيس الشركة موثقًا من الجهات الحكومية المختصة', true]], travel: false },
 };
@@ -1730,7 +1732,15 @@ const DETAILS = {
 };;
 window.keConfirm = () => confirm(LANG === 'en' ? "Egyptians are exempt from the Kenya eTA for stays up to 60 days. Continue only if you will stay longer than 60 days. Continue?" : "المصريون معفون من تصريح السفر الإلكتروني لكينيا للإقامة حتى 60 يومًا. تابع فقط إذا كنت ستقيم أكثر من 60 يومًا. هل تريد المتابعة؟");
 const stripUrl = x => String(x == null ? '' : x).replace(/https?:\/\/\S+/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\s+([.,،])/g, '$1').trim();
+function moldovaCard(p) {
+  return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
+    <div class="drow">${flagImg('md')}<div class="info"><div class="dname">${LANG === 'en' && p.title_en ? p.title_en : p.title}</div><div class="muted">${LANG === 'en' && p.sub_en ? p.sub_en : p.sub}</div></div></div>
+    <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div></div><a class="sbtn" href="#/apply/${p.id}">${LANG === 'en' ? 'Apply now' : 'قدم الآن'}</a></div></div>`;
+}
 function vDest(en) {
+  if (en === 'Moldova') {
+    return `${topbar(LANG === 'en' ? 'Moldova visa' : 'تأشيرة مولدوفا', LANG === 'en' ? 'Two ways to apply' : 'طريقتان للتقديم')}<div class="screen"><div class="note">${LANG === 'en' ? 'Choose the option that fits you. The price shown is the whole price; the government fee is separate where the authorities charge one.' : 'اختر الطريقة المناسبة لك. السعر المعروض هو السعر الكامل، والرسم الحكومي منفصل إن كانت السلطات تفرضه.'}</div>${moldovaCard(ALB.md130)}${moldovaCard(ALB.md400)}</div>${nav('visas')}`;
+  }
   if (en === 'Iraq') return vVisas();
   const ncat = natCat(en);
   const _rl = (STATS && STATS.lists && STATS.lists[state.nat]) || {};
