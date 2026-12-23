@@ -28,6 +28,69 @@ const ST = ['تمام', 'تحت الإجراء', 'مرفوض'];
 const SL = s => (s === 'تمام' ? 'تم الدفع' : s);
 const stCls = s => (s === 'تمام' ? 'ok' : s === 'مرفوض' ? 'no' : 'wip');
 
+/* ---------- owner admin dashboard: statuses, buckets, helpers ---------- */
+const DASH_ST = ['جديد', 'بانتظار إيصال الدفع', 'اتدفع', 'قيد التنفيذ', 'خلص', 'ملغي'];
+const dashOf = o => (o && o.applicant && o.applicant._dash) || {};
+function dashStatus(o) {
+  if (!o) return 'جديد';
+  if (o.order_status === 'محذوف' || o.order_status === 'مرفوض' || o.order_status === 'ملغي') return 'ملغي';
+  const paid = o.payment_status === 'تمام' || o.order_status === 'تمام';
+  let st = DASH_ST.indexOf(dashOf(o).status) >= 0 ? dashOf(o).status : null;
+  if (!st) st = paid ? 'اتدفع' : (o.receipt_path ? 'قيد التنفيذ' : 'بانتظار إيصال الدفع');
+  if (paid && (st === 'بانتظار إيصال الدفع' || st === 'جديد')) st = 'اتدفع';
+  return st;
+}
+const dashCls = st => (st === 'اتدفع' || st === 'خلص') ? 'ok' : st === 'ملغي' ? 'no' : 'wip';
+/* the ball is in the owner's court: a fresh order, or a receipt waiting to be checked */
+const dashNeeds = o => { const st = dashStatus(o); return st === 'جديد' || (!!o.receipt_path && o.payment_status !== 'تمام' && st !== 'ملغي' && st !== 'خلص'); };
+const dashUnpaid = o => dashStatus(o) === 'بانتظار إيصال الدفع';
+const dashOpen = o => { const st = dashStatus(o); return st === 'اتدفع' || st === 'قيد التنفيذ'; };
+function dashNext(o) {
+  const d = dashOf(o);
+  if (d.next) return d.next;
+  const st = dashStatus(o);
+  if (st === 'ملغي') return 'الطلب ملغي — لا إجراء مطلوب';
+  if (st === 'خلص') return 'الطلب مكتمل';
+  if (st === 'اتدفع') return 'الدفع مؤكد — ابدأ التنفيذ';
+  if (st === 'قيد التنفيذ') return o.payment_status === 'تمام' ? 'جاري التنفيذ — حدّث الحالة عند الانتهاء' : (o.receipt_path ? 'راجع الإيصال وأكّد الدفع' : 'جاري التنفيذ');
+  if (st === 'جديد') return 'طلب جديد — راجعه وحدّد الخطوة';
+  if (o.type === 'manual') return 'طلب مضاف يدويًا — راجعه';
+  const h = Math.max(0, Math.floor(EXPIRY_HOURS - hoursOld(o)));
+  return 'في انتظار إيصال الدفع من العميل (يتبقى ' + h + ' ساعة قبل الإلغاء التلقائي)';
+}
+function dashAmount(o) {
+  const d = dashOf(o);
+  if (d.amount != null && d.cur) return Number(d.amount).toLocaleString('en') + ' ' + d.cur;
+  return amountOf(o) || '—';
+}
+async function dashSet(id, patch, dashPatch) {
+  const { data: row, error: e1 } = await sb.from('orders').select('applicant').eq('id', id).single();
+  if (e1) throw new Error(e1.message);
+  const ap = Object.assign({}, (row && row.applicant) || {});
+  ap._dash = Object.assign({}, ap._dash || {}, dashPatch || {});
+  const upd = Object.assign({ applicant: ap, updated_at: new Date().toISOString() }, patch || {});
+  const { error } = await sb.from('orders').update(upd).eq('id', id);
+  if (error) throw new Error(error.message);
+}
+const DASH_CSS = `<style>
+.d3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.dst{background:#fff;border:1px solid #CFE0D6;border-radius:14px;padding:10px 6px;text-align:center}
+.dst b{display:block;font-size:22px;color:#0A3D31;line-height:1.2}
+.dst span{font-size:11px;color:#5C7169;line-height:1.35;display:block;margin-top:3px}
+.dst.warn b{color:#B45309}
+.dsec{margin:16px 0 8px;font-weight:800;color:#0A3D31;font-size:14px;display:flex;align-items:center;justify-content:space-between}
+.dsec i{font-style:normal;background:#0A3D31;color:#fff;border-radius:20px;padding:1px 9px;font-size:12px}
+.ocard{background:#fff;border:1px solid #CFE0D6;border-radius:14px;padding:11px;margin-bottom:9px}
+.okv{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-top:6px;color:#4A5F57}
+.okv b{font-weight:700;color:#0A3D31;text-align:left}
+.oactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.oactions .sbtn,.oactions .ghost{font-size:12px;padding:6px 10px;margin:0}
+.chips{flex-wrap:wrap}
+.dempty{background:#fff;border:1px dashed #CFE0D6;border-radius:12px;padding:12px;text-align:center;color:#6B7F76;font-size:12px}
+</style>`;
+
+
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ls = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -2392,18 +2455,16 @@ document.addEventListener('submit', async e => {
 });
 
 async function vOwnerList() {
-  const s = await ownerSession(); if (!s) return vOwnerLogin();
+  const sess = await ownerSession(); if (!sess) return vOwnerLogin();
   const { data: rawData, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
   const expiryFailures = [];
-  const gone = new Set();
   for (const current of (rawData || [])) {
     if (orderArchived(current) || orderHasPaymentEvidence(current) || current.order_status === 'مرفوض' || isAgentReg(current)) continue;
     const h = hoursOld(current);
     /* an order the owner has touched is never auto-cancelled: a note, a payment request or a reminder protects it */
-    const ownerTouched = !!String(current.owner_note || '').trim() || !!(current.payment_requested_at || current.reminder_sent_at || current.owner_touched_at);
+    const ownerTouched = !!String(current.owner_note || '').trim() || !!(current.payment_requested_at || current.reminder_sent_at || current.owner_touched_at || dashOf(current).touched);
     if (ownerTouched) continue;
     if (h >= EXPIRY_HOURS) {
-      /* archive, never delete: the row stays in the database and can be restored from the owner panel */
       const { error: archErr } = await sb.from('orders').update({ order_status: 'محذوف', owner_note: EXPIRY_REASON, updated_at: new Date().toISOString() }).eq('id', current.id);
       if (archErr) expiryFailures.push(current.code);
     } else {
@@ -2411,20 +2472,73 @@ async function vOwnerList() {
       if (th) await orderNotify(current, 'warn', th);
     }
   }
-  const data = (rawData || []).filter(o => !gone.has(o.id) && !isAgentReg(o)).map(orderForDisplay);
-  if (error) return `${topbar('الطلبات', '', { owner: true })}<div class="screen"><div class="note red">${esc(error.message)}</div><button class="ghost" data-logout>خروج</button></div>`;
-  const f = state.ofilter || 'all';
-  const act = data.filter(o => o.order_status !== 'محذوف');
-  const rows = act.filter(o => f === 'all' || (f === 'verify' ? o.receipt_path && o.payment_status === 'تحت الإجراء' : (f === 'warn' ? !!o.expired_warning : (o.order_status === f && !o.expired_warning))));
-  return `${topbar('الطلبات', '', { owner: true })}<div class="screen">
-    <div class="chips">${[['all', 'الكل'], ['verify', 'إيصال للتحقق'], ['تحت الإجراء', 'تحت الإجراء'], ['تمام', 'تم الدفع'], ['مرفوض', 'مرفوض'], ['warn', 'تحذير ١٢ ساعة']].map(([k, t]) => `<button class="chip ${f === k ? 'on' : ''}" data-of="${k}">${t}</button>`).join('')}</div>
-    
-    <a class="card" style="display:block;font-weight:800" href="#/owner/chats">💬 ${LANG==='en'?'Direct chat':'الدردشة المباشرة'}</a>
-    <a class="card" style="display:block;font-weight:800" href="#/owner/site">⚙️ تعديل الموقع: الدول والأسعار والصور</a>
-    ${expiryFailures.length ? `<div class="note red">${LANG==='en'?'Cancellation could not be saved for: ':'تعذر حفظ إلغاء الطلبات: '}${expiryFailures.map(esc).join(', ')}</div>` : ''}
-    ${rows.map(o => { const unpaid24 = false; return `<a class="card" style="display:block" href="#/owner/order/${o.id}"><div class="orow"><div><div class="dname">${esc(o.applicant?.name || '—')} · ${esc(o.destination_ar || 'طيران')}</div><div class="muted">${o.code} · ${new Date(o.created_at).toLocaleString('ar-EG')}</div></div><span class="badge b-${stCls(o.order_status)}">${esc(SL(o.order_status))}</span></div>
-      <div class="muted" style="margin-top:6px">${o.type === 'flight' ? 'طلب طيران · ' : ''}الدفع: <b>${esc(o.payment_status)}</b>${o.receipt_path ? ' · إيصال مرفوع' : ' · بدون إيصال'}</div>${o.applicant && o.applicant.email_bounced ? '<div class="muted" style="margin-top:4px"><span class="badge b-no">بريد مرتجع</span></div>' : ''}${cancellationNote(o)}${warningNote(o)}</a>`; }).join('') || '<div class="card muted" style="text-align:center">لا توجد طلبات</div>'}
-    <a class="sbtn" href="#/owner/agents" style="display:block;text-align:center;margin-bottom:8px">طلبات الوكلاء</a>
+  if (error) return `${topbar('لوحة التحكم', '', { owner: true })}<div class="screen"><div class="note red">${esc(error.message)}</div><button class="ghost" data-logout>خروج</button></div>`;
+
+  const all = (rawData || []).filter(o => !isAgentReg(o)).map(orderForDisplay);
+  const q = String(state.dashq || '').trim().toLowerCase();
+  const flt = state.dashf || 'all';
+  const hay = o => (String(o.code || '') + ' ' + String((o.applicant && o.applicant.name) || '') + ' ' + String(o.destination_ar || '')).toLowerCase();
+  const searched = all.filter(o => !q || hay(o).includes(q));
+  const shown = searched.filter(o => flt === 'all' || dashStatus(o) === flt);
+
+  const cNeeds = all.filter(dashNeeds).length;
+  const cOpen = all.filter(o => !dashNeeds(o) && dashOpen(o)).length;
+  const cUnpaid = all.filter(o => !dashNeeds(o) && dashUnpaid(o)).length;
+
+  const needs = shown.filter(dashNeeds);
+  const open = shown.filter(o => !dashNeeds(o) && dashOpen(o));
+  const unpaid = shown.filter(o => !dashNeeds(o) && dashUnpaid(o));
+  const rest = shown.filter(o => !dashNeeds(o) && !dashOpen(o) && !dashUnpaid(o));
+
+  const card = o => {
+    const st = dashStatus(o), a = o.applicant || {};
+    return `<div class="ocard" data-ocard data-ocode="${esc(String(o.code || ''))}" data-oname="${esc(String(a.name || ''))}">
+      <div class="orow"><div><div class="dname">${esc(o.code || '—')} · ${esc(a.name || '—')}</div>
+      <div class="muted">${esc(o.destination_ar || 'طيران')}${a.product_title ? ' · ' + esc(a.product_title) : ''}${o.type === 'manual' ? ' · طلب يدوي' : ''}</div></div>
+      <span class="badge b-${dashCls(st)}">${esc(st)}</span></div>
+      <div class="okv"><span>المبلغ</span><b>${esc(dashAmount(o))}</b></div>
+      <div class="okv"><span>تاريخ الطلب</span><b>${new Date(o.created_at).toLocaleDateString('ar-EG')}</b></div>
+      <div class="okv"><span>الخطوة الجاية</span><b>${esc(dashNext(o))}</b></div>
+      ${o.receipt_path ? '<div class="okv"><span>الإيصال</span><b style="color:#0B4F3F">مرفوع — افتح التفاصيل</b></div>' : ''}
+      <div class="oactions">
+        <a class="sbtn" href="#/owner/order/${o.id}">التفاصيل</a>
+        ${st !== 'اتدفع' && st !== 'خلص' && st !== 'ملغي' ? `<button class="sbtn" data-dash="paid" data-id="${o.id}">اتدفع</button>` : ''}
+        ${st !== 'خلص' && st !== 'ملغي' ? `<button class="sbtn" data-dash="done" data-id="${o.id}">خلص</button>` : ''}
+        <button class="ghost" data-dash="next" data-id="${o.id}">تعديل الخطوة</button>
+        ${st !== 'ملغي' ? `<button class="ghost" style="color:#C62828;border-color:#C62828" data-dash="del" data-id="${o.id}">حذف</button>` : ''}
+      </div></div>`;
+  };
+  const section = (title, rows, id) => `<div class="dsec">${title} <i id="${id}">${rows.length}</i></div>${rows.length ? rows.map(card).join('') : '<div class="dempty">لا يوجد شيء هنا</div>'}`;
+
+  return `${topbar('لوحة التحكم', 'طلبات الموقع', { owner: true })}${DASH_CSS}<div class="screen">
+    <div class="d3">
+      <div class="dst warn"><b>${cNeeds}</b><span>محتاج قرارك</span></div>
+      <div class="dst"><b>${cOpen}</b><span>تأشيرات قيد المتابعة</span></div>
+      <div class="dst"><b>${cUnpaid}</b><span>طلبات غير مدفوعة</span></div>
+    </div>
+    <input class="in" id="dashq" placeholder="ابحث برقم الطلب أو اسم العميل" value="${esc(state.dashq || '')}">
+    <div class="chips" style="margin-top:8px">${[['all', 'الكل']].concat(DASH_ST.map(x => [x, x])).map(([k, t]) => `<button class="chip ${flt === k ? 'on' : ''}" data-dashf="${k}">${t}</button>`).join('')}</div>
+    ${expiryFailures.length ? `<div class="note red">تعذر حفظ إلغاء الطلبات: ${expiryFailures.map(esc).join(', ')}</div>` : ''}
+    ${state.dashNew ? `<form id="fadd" class="card" style="margin-top:12px">
+      <b>إضافة طلب يدوي</b>
+      <label class="f"><span>رقم الطلب (اتركه فارغًا ليُولَّد)</span><input class="in ltr" name="code" placeholder="GM-XXXXXX"></label>
+      <label class="f"><span>اسم العميل</span><input class="in" name="name" required></label>
+      <label class="f"><span>الخدمة / الدولة</span><input class="in" name="service" required></label>
+      <label class="f"><span>المبلغ</span><input class="in ltr" name="amount" type="number" step="0.01"></label>
+      <label class="f"><span>العملة</span><select class="in" name="cur"><option>USD</option><option>EGP</option><option>EUR</option></select></label>
+      <label class="f"><span>الحالة</span><select class="in" name="status">${DASH_ST.map(x => `<option>${x}</option>`).join('')}</select></label>
+      <label class="f"><span>ملحوظة / الخطوة الجاية</span><input class="in" name="note"></label>
+      <div style="display:flex;gap:8px"><button class="bigbtn" type="submit" id="faddsave">حفظ الطلب</button><button class="ghost" type="button" data-dash="cancelnew">إلغاء</button></div>
+    </form>` : `<button class="sbtn" data-dash="new" style="margin-top:12px">+ إضافة طلب يدوي</button>`}
+    ${section('محتاج قرارك', needs, 'cneeds')}
+    ${section('تأشيرات قيد المتابعة', open, 'copen')}
+    ${section('طلبات غير مدفوعة', unpaid, 'cunpaid')}
+    ${rest.length ? section('مكتملة وملغية', rest, 'crest') : ''}
+    <div class="card" style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+      <a class="sbtn" style="text-align:center" href="#/owner/site">⚙️ تعديل الموقع: الدول والأسعار والصور</a>
+      <a class="sbtn" style="text-align:center" href="#/owner/chats">💬 الدردشة المباشرة</a>
+      <a class="sbtn" style="text-align:center" href="#/owner/agents">🤝 طلبات الوكلاء</a>
+    </div>
     <button class="ghost" data-logout>تسجيل الخروج</button></div>`;
 }
 async function signed(path) { const { data } = await sb.storage.from('docs').createSignedUrl(path, 600); return data?.signedUrl; }
@@ -2575,6 +2689,9 @@ async function vOwnerOrder(id) {
       <div class="muted">حالة الدفع</div>${seg('payment_status', o.payment_status)}
       <div class="small">لا تختار "تم الدفع" إلا بعد التأكد من وصول التحويل.</div></div>`}
     ${isAgentOrder ? '' : `<div class="card"><b>حالة الطلب</b>${seg('order_status', o.order_status)}
+      <div class="muted" style="margin-top:10px">حالة اللوحة</div>
+      <div class="seg" data-field="dash_status">${DASH_ST.map(x => `<button class="${dashCls(x)} ${x === dashStatus(o) ? 'on' : ''}" data-val="${x}">${esc(x)}</button>`).join('')}</div>
+      <label class="f"><span>الخطوة الجاية</span><input class="in" id="dnext" value="${esc(dashOf(o).next || '')}" placeholder="${esc(dashNext(o))}"></label>
       <label class="f"><span>ملاحظة تظهر للعميل</span><textarea class="in" id="onote" rows="2">${esc(o.owner_note || '')}</textarea></label>
       <button class="bigbtn" id="osave">حفظ</button></div>`}
     ${o.order_status === 'محذوف' ? `<div class="note">هذا الطلب في أرشيف المحذوفات. العميل لم يتم إخطاره.</div><button class="ghost" id="orestore" style="color:#0B4F3F;border-color:#0B4F3F">استعادة الطلب من الأرشيف</button><button class="ghost" id="odelp" data-paths="${esc(JSON.stringify([...(o.docs||[]).map(d=>d.path),o.receipt_path].filter(Boolean)))}" style="color:#C62828;border-color:#C62828;margin-top:8px">حذف نهائي من الأرشيف</button>` : `<button class="ghost" id="odel" style="color:#C62828;border-color:#C62828">حذف الطلب (نقل إلى أرشيف المحذوفات)</button>`}</div>`;
@@ -2752,6 +2869,73 @@ async function route() {
 }
 window.addEventListener('hashchange', route);
 
+/* ---------- owner dashboard events ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-dash],[data-dashf]');
+  if (!t) return;
+  if (t.dataset.dashf) { state.dashf = t.dataset.dashf; route(); return; }
+  const act = t.dataset.dash, id = t.dataset.id;
+  if (act === 'new') { state.dashNew = true; route(); return; }
+  if (act === 'cancelnew') { state.dashNew = false; route(); return; }
+  if (!id) return;
+  t.disabled = true;
+  try {
+    if (act === 'paid') { await dashSet(id, { payment_status: 'تمام' }, { status: 'اتدفع', next: 'الدفع مؤكد — ابدأ التنفيذ', touched: true }); toast('تم تعليم الطلب كمدفوع'); }
+    else if (act === 'done') { await dashSet(id, {}, { status: 'خلص', next: 'الطلب مكتمل', touched: true }); toast('تم تعليم الطلب كمكتمل'); }
+    else if (act === 'next') {
+      const cur = t.closest('[data-ocard]')?.querySelector('.okv:last-of-type b')?.textContent || '';
+      const v = window.prompt('الخطوة الجاية', cur);
+      if (v === null) { t.disabled = false; return; }
+      await dashSet(id, {}, { next: String(v).trim(), touched: true });
+      toast('تم تحديث الخطوة الجاية');
+    } else if (act === 'del') {
+      if (!window.confirm('نقل الطلب إلى أرشيف المحذوفات؟')) { t.disabled = false; return; }
+      await dashSet(id, { order_status: 'محذوف' }, { status: 'ملغي', next: 'حذفه المالك من اللوحة', touched: true });
+      toast('تم حذف الطلب');
+    }
+    route();
+  } catch (err) { toast('تعذر الحفظ: ' + err.message); t.disabled = false; }
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'dashq') return;
+  const q = e.target.value.trim().toLowerCase();
+  state.dashq = e.target.value;
+  const visible = { cneeds: 0, copen: 0, cunpaid: 0, crest: 0 };
+  document.querySelectorAll('[data-ocard]').forEach(el => {
+    const hay = ((el.dataset.ocode || '') + ' ' + (el.dataset.oname || '')).toLowerCase();
+    const ok = !q || hay.includes(q);
+    el.style.display = ok ? '' : 'none';
+  });
+  ['cneeds', 'copen', 'cunpaid', 'crest'].forEach(k => {
+    const el = document.getElementById(k); if (!el) return;
+    const sec = el.closest('.dsec'); let n = 0, node = sec ? sec.nextElementSibling : null;
+    while (node && node.hasAttribute && node.hasAttribute('data-ocard')) { if (node.style.display !== 'none') n++; node = node.nextElementSibling; }
+    el.textContent = n;
+  });
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'fadd') return;
+  e.preventDefault();
+  const f = e.target, fd = Object.fromEntries(new FormData(f));
+  const btn = document.getElementById('faddsave'); btn.disabled = true;
+  try {
+    const st = DASH_ST.indexOf(fd.status) >= 0 ? fd.status : 'جديد';
+    const code = String(fd.code || '').trim().toUpperCase() || ('GM-' + Math.random().toString(36).slice(2, 8).toUpperCase());
+    const row = {
+      code, created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+      order_status: st === 'ملغي' ? 'محذوف' : ((st === 'اتدفع' || st === 'خلص') ? 'تمام' : 'تحت الإجراء'),
+      payment_status: (st === 'اتدفع' || st === 'خلص') ? 'تمام' : 'تحت الإجراء',
+      destination_ar: String(fd.service || ''), destination_en: String(fd.service || ''),
+      type: 'manual', price_usd: null, docs: [],
+      applicant: { name: String(fd.name || ''), phone: '', _dash: { status: st, next: String(fd.note || '').trim(), amount: fd.amount === '' ? null : Number(fd.amount), cur: fd.cur || 'USD', manual: true, touched: true } }
+    };
+    const { error } = await sb.from('orders').insert(row);
+    if (error) throw new Error(error.message);
+    state.dashNew = false; toast('تم إضافة الطلب'); route();
+  } catch (err) { toast('تعذر إضافة الطلب: ' + err.message); btn.disabled = false; }
+});
+
+
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-nat],[data-copy],[data-method],[data-tier],[data-logout],[data-of],.seg button,#osave,#odel,#odelp,#orestore,#subrcpt,#paycard,#prev');
@@ -2767,6 +2951,19 @@ document.addEventListener('click', async e => {
     const root = document.querySelector('[data-id]'); const get = f => root.querySelector(`.seg[data-field=${f}] button.on`)?.dataset.val;
     const price = document.getElementById('price').value;
     const upd = { order_status: get('order_status'), payment_status: get('payment_status'), owner_note: document.getElementById('onote').value || null, price_usd: price === '' ? null : Number(price), updated_at: new Date().toISOString() };
+    const dsel = root.querySelector('.seg[data-field=dash_status] button.on')?.dataset.val;
+    const dnextEl = document.getElementById('dnext');
+    if (dsel || dnextEl) {
+      const { data: rowx } = await sb.from('orders').select('applicant').eq('id', root.dataset.id).single();
+      const ap = Object.assign({}, (rowx && rowx.applicant) || {});
+      ap._dash = Object.assign({}, ap._dash || {});
+      if (dsel) ap._dash.status = dsel;
+      if (dnextEl) ap._dash.next = String(dnextEl.value || '').trim();
+      ap._dash.touched = true;
+      upd.applicant = ap;
+      if (dsel === 'اتدفع' || dsel === 'خلص') upd.payment_status = 'تمام';
+      if (dsel === 'ملغي') upd.order_status = 'محذوف';
+    }
     if (document.getElementById('price').disabled) delete upd.price_usd;
     if (!upd.order_status) delete upd.order_status;
     if (!upd.payment_status) delete upd.payment_status;

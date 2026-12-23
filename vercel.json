@@ -129,6 +129,14 @@
   ],
   "rewrites": [
     {
+      "source": "/owner",
+      "destination": "/owner.html"
+    },
+    {
+      "source": "/owner/",
+      "destination": "/owner.html"
+    },
+    {
       "source": "/agents",
       "destination": "/agents.html"
     },
@@ -239,6 +247,34 @@
     {
       "source": "/fr/refund/",
       "destination": "/v2-fr-refund.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/owner",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/owner.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }
