@@ -560,12 +560,12 @@ const LIST_PAID_ONLY = true;
 const LIST_CATS = LIST_PAID_ONLY ? CAT_ORDER.filter(k => k === 'evisa') : CAT_ORDER;
 const CAT_LABEL = { evisa: ['تأشيرة إلكترونية', 'E-visa'], eta: ['تصريح ETA', 'ETA permit'], voa: ['عند الوصول', 'Visa on arrival'], free: ['بدون تأشيرة', 'Visa-free'], req: ['تتطلب تأشيرة', 'Visa required'] };
 const catLabel = k => (CAT_LABEL[k] || [CATS[k] || k, CATS[k] || k])[LANG === 'en' ? 1 : 0];
-function visaRow(r, online, k) {
+const DEST_PRICE = { Azerbaijan: { ar: '70 دولار', en: 'USD 70' }, Montenegro: { ar: '300 يورو', en: 'EUR 300' }, Schengen: { ar: 'من 3,500 إلى 5,000 جنيه', en: 'EGP 3,500 to 5,000' } }; const destPriceTxt = en => { const p = DEST_PRICE[en]; return p ? (LANG === 'en' ? p.en : p.ar) : null; }; function visaRow(r, online, k) {
   const en = r[0], ar = r[1], cc = r[2];
   const _cr = ((CAT.byNat || {})[state.nat] || []).find(x => x.en === en);
   const _note = _cr ? (LANG === 'en' ? (_cr.noteEn || _cr.note) : _cr.note) : '';
   const paid = k === 'evisa' || k === 'eta';
-  const pr = paid ? (en === 'Albania' ? '$80' : priceStr(en)) : null;
+  const pr = (paid || DEST_PRICE[en]) ? (en === 'Albania' ? '$80' : (destPriceTxt(en) || priceStr(en))) : null;
   const canApply = (paid || !!DEST_PRICE[en]) && (online.has(en) || en === 'Albania' || totalOf(en) != null);
   return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;direction:${LANG === 'en' ? 'ltr' : 'rtl'};box-sizing:border-box;width:100%;background:#fff;border:1px solid #E4EFE9;border-radius:12px;padding:8px 8px;margin-bottom:7px"><a href="${en === 'Albania' ? '#/albania' : '#/dest/' + encodeURIComponent(en)}" style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;direction:${LANG === 'en' ? 'ltr' : 'rtl'};color:inherit;text-decoration:none">${cc ? flagImg(cc) : ''}<div class="info" style="min-width:0"><div class="dname" style="line-height:1.25">${esc(LANG === 'en' ? en : ar)}</div>${LANG === 'en' ? '' : `<div style="font-size:10px;color:#6B7F76;font-weight:600;line-height:1.2">${esc(en)}</div>`}${pr ? `<div style="font-size:11.5px;font-weight:800;color:#0B4F3F;margin-top:2px">${pr}</div>${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}` : ''}</div></a>${canApply ? `<a href="${en === 'Albania' ? '#/albania' : '#/apply/dest/' + encodeURIComponent(en)}" style="flex:0 0 100px;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B4F3F;border-radius:9px;padding:5px 3px;margin:0 2px;color:#0B4F3F;font-size:10px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;background:#F4FAF6"><span style="flex:0 0 auto;font-size:12px">${LANG === 'en' ? '&larr;' : '&rarr;'}</span><span style="flex:1;min-width:0">${LANG === 'en' ? 'Apply for this visa here' : 'قدم لطلب التأشيرة من هنا'}</span></a>` : ''}${_note ? `<div style="flex:1 0 100%;font-size:10.5px;line-height:1.55;color:#6B7F76;margin-top:3px;direction:${LANG === 'en' ? 'ltr' : 'rtl'}">${esc(_note)}</div>` : ''}</div>`;
 }
@@ -3675,7 +3675,7 @@ document.addEventListener('submit', async e => {
    the USD selling rate published by CIB. Every EGP line and the rate note carry the date the
    rate was taken, so a stale figure cannot be read as today's. */
 ;(function () {
-  var FX = { usdEgp: 54.29, asOf: '2026-12-11', source: 'CIB' };
+  var FX = { usdEgp: 54.15, asOf: '2026-12-20', source: 'CIB' };
   var USD = /\$\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
   var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B4F3F;margin-top:2px;line-height:1.5}'
     + '[data-egp-old]{display:none!important}'
@@ -3796,7 +3796,7 @@ document.addEventListener('submit', async e => {
    The older "in your country's currency" approximation line is removed: it is the same figure
    this line now gives, and two different EGP numbers on one card invite doubt. */
 ;(function () {
-  var FX = { usdEgp: 54.29, eurEgp: 59.1707, asOf: '2026-12-11', source: 'CIB' };
+  var FX = { usdEgp: 54.15, eurEgp: 57.87, asOf: '2026-12-20', source: 'CIB' };
   var USD = /\$\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
   var EUR1 = /€\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
   var EUR2 = /([0-9][0-9,]*(?:\.[0-9]+)?)\s?EUR\b/g;
