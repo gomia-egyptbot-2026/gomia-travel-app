@@ -4863,10 +4863,12 @@ function seEditDecorate() {
   if (!SE.edit) return;
   seEditBar();
 }
-function seTextDialog(el) {
+function seTextDialog(el, node) {
   const pe = el;
-  let node = null;
-  for (const n of Array.from(pe.childNodes)) if (n.nodeType === 3 && seN(n.textContent).length > 1) { node = n; break; }
+  if (!node || node.nodeType !== 3) {
+    node = null;
+    for (const n of Array.from(pe.childNodes)) if (n.nodeType === 3 && seN(n.textContent).length > 1) { node = n; break; }
+  }
   if (!node) return;
   const orig = pe.getAttribute('data-se-orig') || node.textContent;
   const cur = node.textContent;
@@ -4930,7 +4932,9 @@ document.addEventListener('click', async e => {
     const img = e.target.closest('img');
     e.preventDefault(); e.stopPropagation();
     if (img) { seImageDialog(img); return; }
-    seTextDialog(t); return;
+    let tn = null;
+    try { const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null; if (r && r.startContainer && r.startContainer.nodeType === 3) tn = r.startContainer; } catch (x) { }
+    seTextDialog(tn ? tn.parentElement : t, tn); return;
   }
   const prev = e.target.closest('[data-se-preview]');
   if (prev) {
