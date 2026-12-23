@@ -414,7 +414,7 @@ const priceText = p => (p.egp ? (LANG === 'en' ? 'EGP ' + p.egp.toLocaleString('
 /* ---------- layout ---------- */
 function topbar(title, sub, { back = true, owner = false } = {}) {
   return `<div class="hdr"><div class="toprow">
-    ${back ? `<a class="icobtn" href="javascript:history.back()" aria-label="رجوع">${I.back}</a>` : `<span class="icobtn" style="opacity:0"></span>`}
+    ${back ? `<a class="icobtn" href="${owner ? '#/owner/orders' : '#/visas'}" aria-label="رجوع">${I.back}</a>` : `<span class="icobtn" style="opacity:0"></span>`}
     <div class="hdr-title">${title}</div>
     ${owner ? `<a class="icobtn" href="#/owner/orders" aria-label="لوحة المالك · Owner dashboard" title="لوحة المالك · Owner dashboard">${I.doc}</a>` : `<a class="icobtn" href="#/">${I.home}</a>`}
   </div>${sub ? `<div class="hdr-sub">${sub}</div>` : ''}</div>`;
@@ -519,7 +519,7 @@ function vHome() {
       <a class="sq" href="#/flights">${I.plane}<span>قسم حجز الطيران</span></a>
       <a class="sq" href="#/trips">${I.trips}<span>${LANG === 'en' ? 'Full Trips Section' : 'قسم الرحلات الكاملة'}</span></a>
       <a class="sq" href="#/agents">${I.agents}<span>${LANG === 'en' ? 'Agents' : 'الوكلاء'}</span></a>
-      <a class="sq" href="#" data-chat="1">${I.support}<span>${ctr('خدمة العملاء', 'Customer Service')}</span></a>
+      <a class="sq" href="#/support">${I.support}<span>${ctr('خدمة العملاء', 'Customer Service')}</span></a>
     </div>
     <div class="card" style="display:block;border:1.5px solid #0B4F3F;padding:11px 14px 0;margin:0 0 12px;text-align:center"><div class="dname" style="font-size:15.5px;line-height:1.55">${LANG === 'en' ? 'Find your approved agent in your country here' : 'ابحث هنا عن وكيلك المعتمد في دولتك'}</div><div style="display:flex;align-items:flex-end;margin-top:1px;line-height:1" aria-hidden="true"><span style="flex:1"></span><span style="flex:1"></span><span style="flex:1"></span><span style="flex:1;color:#0B4F3F;display:flex;justify-content:center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span style="flex:1"></span></div></div>
     <div class="sec-title">التأشيرات المتاحة</div>
@@ -1833,6 +1833,9 @@ function vExh() {
 const draft = { step: 1, data: {}, files: {} };
 function productFor(kind, en) {
   if (ALB[kind]) { const p = ALB[kind]; return { title: p.title, docs: p.docs, travel: p.travel, usd: p.usd ?? null, eur: p.eur ?? null, egp: p.egp ?? null, ptext: priceText(p), dest_en: p.dest_en || 'Albania', dest_ar: p.dest_ar || 'ألبانيا', visa_kind: p.id }; }
+  /* a shared or bookmarked /#/apply/dest/<country> link must price like the country's own product */
+  const _ALIAS = { Albania: 'tour', Turkey: 'tr45' };
+  if (!ALB[kind] && _ALIAS[en] && ALB[_ALIAS[en]]) { const p = ALB[_ALIAS[en]]; return { title: p.title, docs: p.docs, travel: p.travel, usd: p.usd ?? null, eur: p.eur ?? null, egp: p.egp ?? null, ptext: priceText(p), dest_en: p.dest_en || en, dest_ar: p.dest_ar || destInfo(en).ar, visa_kind: p.id }; }
   const info = destInfo(en), t = totalOf(en), tiers = tiersOf(en);
   if (tiers) { const k = (draft.en === en && draft.data.tier) || (defTier(en) || tiers[0]).k, x = tiers.find(y => y.k === k) || defTier(en) || tiers[0], tot = x.usd + MARGIN; return { title: 'تأشيرة ' + info.ar + ' - ' + tierName(x), docs: (DETAILS[en] && DETAILS[en].form) || [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية بخلفية بيضاء', true]], travel: false, usd: tot, ptext: '$' + tot, dest_en: en, dest_ar: info.ar, visa_kind: 'catalog' }; }
   return { title: 'تأشيرة ' + info.ar, docs: (DETAILS[en] && DETAILS[en].form) || [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية بخلفية بيضاء', true], ['other', 'مستندات أخرى (إن طُلبت)', false]], travel: false, usd: (t != null && priceStr(en) !== '$' + t) ? null : t, ptext: t != null ? priceStr(en) : '', dest_en: en, dest_ar: info.ar, visa_kind: 'catalog' };
@@ -1873,7 +1876,7 @@ function vApply(kind, en) {
       <button class="ghost" type="button" id="prev" style="margin-top:10px">رجوع للبيانات</button></form>`;
   }
   return `${topbar(p.title, p.ptext ? 'السعر: <bdi>' + p.ptext + '</bdi>' + (p.egp ? ' · ' + usdTxt(p.egp) : (function(){ var m = String(p.ptext || '').match(/^([\d,]+)\s*(?:جنيه|EGP)/); return m ? ' · ' + usdTxt(Number(m[1].replace(/,/g, ''))) : ''; })()) + (kind === 'tour' ? ' (دعوة + تقديم)' : kind === 'inv' ? ' · مدة الإصدار: يوم عمل واحد' : '') : noPriceTxt())}
-  <div class="screen">${bar}${kind === 'tour' ? `<div class="note">${LANG === 'en' ? 'The official embassy fee is paid separately and varies by nationality: EUR 35 for Egyptian nationals, EUR 20 to 80 for other nationalities. Processing takes 15 to 30 business days after payment.' : 'رسوم السفارة الرسمية تُدفع بشكل منفصل وتختلف حسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو لغيرهم. ومدة دراسة التأشيرة الإلكترونية من 15 إلى 30 يوم عمل بعد الدفع.'}</div>` : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${kind === 'dest' && en === 'Kenya' && state.nat === 'مصري' ? `<div class="note" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${body}</div>${nav('visas')}`;
+  <div class="screen">${bar}${kind === 'tour' ? `<div class="note">${LANG === 'en' ? 'The official embassy fee is paid separately and varies by nationality: EUR 35 for Egyptian nationals, EUR 20 to 80 for other nationalities. Processing takes 21 to 30 business days once your file is complete.' : 'رسوم السفارة الرسمية تُدفع بشكل منفصل وتختلف حسب الجنسية: 35 يورو للمصريين، ومن 20 إلى 80 يورو لغيرهم. ومدة دراسة التأشيرة الإلكترونية من 21 إلى 30 يوم عمل بعد اكتمال الملف.'}</div>` : ''}${kind === 'tr45' ? `<div class="note">${ALB.tr45.sub}</div>` : ''}${kind === 'dest' && en === 'Kenya' && state.nat === 'مصري' ? `<div class="note" style="border:2px solid #C9A961;background:#F6F0E1;color:#0A3D31;font-weight:700;margin-bottom:10px">${"المصري لا يحتاج تصريح eTA لكينيا حتى 60 يومًا"}</div>` : ''}${body}</div>${nav('visas')}`;
 }
 
 async function compress(file) {
@@ -2220,7 +2223,7 @@ function vPrivacy() {
 
 function contactBtns(msg) {
   const wa = 'https://wa.me/' + WA + (msg ? '?text=' + encodeURIComponent(msg) : '');
-  return `<div class="cbtns"><a class="wabtn" href="${wa}" target="_blank" rel="noopener">تواصل معنا على واتساب</a><a class="wabtn" style="background:#C9A961;color:#0A3D31;margin-top:8px" href="mailto:info@gomiatravel.net">تواصل معنا عبر البريد</a><a class="wabtn" style="background:#0A3D31;color:#fff;margin-top:8px;cursor:pointer" href="#" data-chat="1">${ctr('خدمة العملاء', 'Customer Service')}</a><a class="wabtn" style="background:#fff;color:#0A3D31;border:1.5px solid #0A3D31;margin-top:8px" href="tel:+201068222064">${ctr('اتصل بنا الآن', 'Call us now')}</a></div>`;
+  return `<div class="cbtns"><a class="wabtn" href="${wa}" target="_blank" rel="noopener">تواصل معنا على واتساب</a><a class="wabtn" style="background:#C9A961;color:#0A3D31;margin-top:8px" href="mailto:info@gomiatravel.net">تواصل معنا عبر البريد</a><a class="wabtn" style="background:#0A3D31;color:#fff;margin-top:8px" href="#/support">${ctr('خدمة العملاء', 'Customer Service')}</a><a class="wabtn" style="background:#fff;color:#0A3D31;border:1.5px solid #0A3D31;margin-top:8px" href="tel:+201068222064">${ctr('اتصل بنا الآن', 'Call us now')}</a></div>`;
 }
 
 /* ----- support ----- */
@@ -2232,7 +2235,8 @@ const SVGI = {
 };
 function contactActs(phone, email) {
   const T = (a, e) => (LANG === 'en' ? e : a);
-  const tel = String(phone || '').replace(/[^0-9+]/g, '');
+  const _telRaw = String(phone || '').replace(/[^0-9+]/g, '');
+  const tel = _telRaw.indexOf('+') === 0 ? _telRaw : ('+' + _telRaw.replace(/^00/, ''));
   const waN = String(phone || '').replace(/[^0-9]/g, '').replace(/^0+/, '');
   const ST = 'display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;border:1px solid #CFE0D6;background:#fff;color:#0A3D31;cursor:pointer;padding:0;margin-inline-start:6px;vertical-align:middle';
   const a = (href, t, ic, extra) => `<a href="${href}" ${extra || ''} title="${t}" aria-label="${t}" style="${ST}">${ic}</a>`;
@@ -2598,7 +2602,7 @@ async function visitStats() {
 
 /* I18N START */
 
-let LANG = (function(){ try { const d=(document.documentElement.getAttribute('lang')||'').slice(0,2); const r=document.documentElement.getAttribute('dir'); if (d==='ar' || r==='rtl') return 'ar'; } catch(e){} return ls.get('gm_lang') || 'ar'; })();
+let LANG = (function(){ try { const sv=ls.get('gm_lang'); if (sv==='en' || sv==='ar') return sv; } catch(e){} try { const d=(document.documentElement.getAttribute('lang')||'').slice(0,2); const r=document.documentElement.getAttribute('dir'); if (d==='en' || r==='ltr') return 'en'; } catch(e){} return 'ar'; })();
 // One-time switch to Arabic as the default everywhere; after this the language toggle decides.
 try { if (!ls.get('gm_lang_ar_default')) { LANG = 'ar'; ls.set('gm_lang', 'ar'); ls.set('gm_lang_ar_default', '1'); } } catch { }
 let I18N_DYN = {}, I18N_ALL = null, I18N_KEYS = [];
@@ -2703,8 +2707,8 @@ async function route() {
     else if (a === 'albania') html = vAlbania();
     else if (a === 'investor') html = vInvestor();
     else if (a === 'where') html = vWhere();
-    else if (a === 'dest') html = vDest(b);
-    else if (a === 'apply') html = vApply(b, c);
+    else if (a === 'dest') { if (!b) { location.replace('#/visas'); return; } html = vDest(b); }
+    else if (a === 'apply') { if (!b) { location.replace('#/visas'); return; } html = vApply(b, c); }
     else if (a === 'pay') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vPay(b); }
     else if (a === 'eu') html = vEU();
     else if (a === 'exh') html = vExh();
@@ -2913,7 +2917,7 @@ function gmShowA2HS() {
   const bar = document.createElement('div');
   const _a2en = (typeof LANG !== 'undefined' && LANG === 'en');
   bar.id = 'gm-a2hs'; bar.dir = _a2en ? 'ltr' : 'rtl';
-  bar.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:78px;z-index:9999;background:#0B4F3F;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.28);font-family:inherit;font-size:13px');
+  bar.setAttribute('style', 'position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:calc(100% - 24px);box-sizing:border-box;z-index:9999;background:#0B4F3F;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.28);font-family:inherit;font-size:13px');
   bar.innerHTML = '<span style="flex:1;line-height:1.45">' + (_a2en ? 'Install the Gomia Travel app on your phone for faster access' : 'ثبّت تطبيق جوميا ترافيل على جهازك للوصول الأسرع') + '</span>'
     + '<button id="gm-a2hs-yes" style="background:#C9A961;color:#0B4F3F;border:0;border-radius:9px;padding:8px 12px;font-weight:800;font-family:inherit;font-size:13px">' + (_a2en ? 'Install' : 'تثبيت') + '</button>'
     + '<button id="gm-a2hs-no" aria-label="' + (_a2en ? 'Close' : 'إغلاق') + '" style="background:transparent;color:#fff;border:0;font-size:20px;line-height:1;padding:2px 6px">\u00d7</button>';
@@ -3236,8 +3240,8 @@ document.addEventListener('submit', async e => {
     var AL_MISSION_EN = {"مصري": "Cairo", "يمني": "Riyadh and Abu Dhabi", "عراقي": "Ankara and Istanbul", "سوري": "Cairo and Istanbul", "لبناني": "Cairo and Istanbul", "فلسطيني": "Ankara, Istanbul and Cairo", "مغربي": "Bucharest and Paris", "تونسي": "Cairo and Istanbul", "جزائري": "Paris", "سوداني": "Cairo", "ليبي": "Cairo and Istanbul", "بنغلاديش": "Beijing"};
     var AL_COND_AR = "تأشيرة قصيرة المدة (C) مطلوبة لجميع الجنسيات التي نخدمها على الجواز العادي. التقديم إلكتروني بالكامل، والمهمة الألبانية التي تتابع ملفك هي {m}. تقييم الطلب يستغرق خمسة عشر يوم عمل على الأقل وقد يصل إلى ثلاثين يوم عمل، والرسوم غير قابلة للاسترداد. لا تُطلب التأشيرة من حاملي تأشيرة شنغن متعددة الدخول سارية ومستخدمة من قبل، أو تأشيرة أمريكا أو بريطانيا متعددة الدخول سارية، أو تصريح إقامة ساري في شنغن أو أمريكا أو بريطانيا، ولا من حاملي إقامة إماراتية لمدة عشر سنوات سارية لمدة سنة على الأقل من تاريخ الدخول. القرار للجهة المختصة وحدها، ولا يوجد ضمان للحصول على التأشيرة.";
     var AL_COND_EN = "A short-stay (C) visa is required for every nationality we serve on an ordinary passport, applied for through the Albanian mission that covers your nationality: {m}. Assessment takes at least fifteen working days and can reach thirty, and the fee is non-refundable. The visa is not required from holders of a valid, previously used multiple-entry Schengen visa, a valid multiple-entry US or UK visa, or a valid residence permit in the Schengen area, the US or the UK, nor from holders of a ten-year UAE residence permit valid for at least one year from entry. The decision rests with the authority alone, with no guarantee of a visa.";
-    var AL_NOTE_AR = "تأشيرة قصيرة المدة (C) مطلوبة على الجواز العادي. التقديم من بعثة ألبانيا في {m}.";
-    var AL_NOTE_EN = "A short-stay (C) visa is required on an ordinary passport. Apply through the Albanian mission in {m}.";
+    var AL_NOTE_AR = "تأشيرة قصيرة المدة (C) مطلوبة على الجواز العادي، والتقديم إلكتروني.";
+    var AL_NOTE_EN = "A short-stay (C) visa is required on an ordinary passport, applied for online.";
     var AL_DOCS = ["صورة ملوّنة واضحة لصفحة بيانات جواز السفر", "صورة شخصية حديثة بخلفية بيضاء مقاس 47 × 36 مم"];
     var AL_DOCS_EN = ["A clear colour scan of the passport bio page", "A recent personal photograph on a white background, 47 x 36 mm"];
     var AL_NATS = ["مصري", "يمني", "عراقي", "سوري", "لبناني", "فلسطيني", "مغربي", "تونسي", "جزائري", "سوداني", "ليبي", "بنغلاديش"];
@@ -3878,10 +3882,10 @@ document.addEventListener('submit', async e => {
 ;(function () {
   var FX = { usdEgp: 54.29, asOf: '2026-12-11', source: 'CIB' };
   var USD = /\$\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
-  var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B4F3F;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
+  var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:inherit;opacity:.85;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
     + '[data-egp-old]{display:none!important}'
     + '#app{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}'
-    + 'body:has(#gm-a2hs) #app{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}'
+    + 'body:has(#gm-a2hs) #app{padding-bottom:calc(215px + env(safe-area-inset-bottom))!important}'
     + '.egpnote{margin:10px 2px 4px;font-size:10.5px;font-weight:600;color:#6B7F76;text-align:center;line-height:1.6}';
   function injectStyle() {
     if (document.querySelector('style[data-egp]')) return;
@@ -3971,6 +3975,7 @@ document.addEventListener('submit', async e => {
       var holder = root.querySelector('.screen') || root;
       var note = document.createElement('div');
       note.className = 'egpnote';
+      note.setAttribute('data-egp-note', '1');
       note.textContent = noteText();
       holder.appendChild(note);
     }
@@ -4003,7 +4008,7 @@ document.addEventListener('submit', async e => {
   var EUR1 = /€\s?([0-9][0-9,]*(?:\.[0-9]+)?)/g;
   var EUR2 = /([0-9][0-9,]*(?:\.[0-9]+)?)\s?EUR\b/g;
   var EGP = /([0-9][0-9,]*(?:\.[0-9]+)?)\s*جنيه/g;
-  var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:#0B4F3F;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
+  var STYLE = '.egpunder{display:block;font-size:11.5px;font-weight:600;color:inherit;opacity:.85;margin-top:2px;line-height:1.5}' + '.hdr .egpunder,.hdr-sub .egpunder{color:rgba(255,255,255,.92);font-size:11px;margin-top:5px;line-height:1.6}'
     + '.egpnote{margin:10px 2px 4px;font-size:10.5px;font-weight:600;color:#6B7F76;text-align:center;line-height:1.6}';
   function injectStyle() {
     if (document.querySelector('style[data-egp]')) return;
@@ -4064,8 +4069,12 @@ document.addEventListener('submit', async e => {
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'OPTION' || tag === 'INPUT' || tag === 'TEXTAREA') continue;
       if (parent.getAttribute('data-egp') === '1' || parent.closest('[data-egp="1"]')) continue;
       if (parent.closest('[data-egp-old="1"]')) continue;
+      if (parent.closest('.egpnote,[data-egp-note]')) continue;
+      if (parent.querySelector('.egpunder')) continue;
       var txt = node.nodeValue || '';
       if (txt.indexOf('$') < 0 && txt.indexOf('€') < 0 && txt.indexOf('EUR') < 0 && txt.indexOf('جنيه') < 0) continue;
+      /* the rate note is not a price: converting it printed "≈ 1 USD" under it */
+      if (/سعر الصرف|rate published|1 USD =|1 EUR =|الدولار =|اليورو =/.test(txt)) continue;
       var usd = pick(USD, txt), eur = pick(EUR1, txt).concat(pick(EUR2, txt));
       if (!usd.length && !eur.length) {
         /* the mirror case: a price that is already in pounds gets its dollar equivalent */
@@ -4102,6 +4111,7 @@ document.addEventListener('submit', async e => {
       var holder = root.querySelector('.screen') || root;
       var note = document.createElement('div');
       note.className = 'egpnote';
+      note.setAttribute('data-egp-note', '1');
       note.textContent = noteText();
       holder.appendChild(note);
     }
