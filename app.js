@@ -10,7 +10,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSessio
 const $app = document.getElementById('app'); const _fix=document.createElement('style'); _fix.textContent='html,body{overflow-x:hidden!important;width:100%}#app{width:100%;max-width:480px;margin:0 auto;box-sizing:border-box}.screen{width:100%;box-sizing:border-box;overflow-x:hidden}input,select,textarea{font-size:16px!important}.screen *{max-width:100%;box-sizing:border-box}'; document.head.appendChild(_fix);
 const WA = '201068222064';
 const PAY = {
-  number: '01016667714', instapay: '01068222064', instapayUser: 'abdallah500600@instapay', instapayLink: 'https://ipn.eg/S/abdallah500600/instapay/80AJuq',
+  number: '01016667714', instapay: '01016667714', instapayUser: 'abdallah500600@instapay', instapayLink: 'https://ipn.eg/S/abdallah500600/instapay/80AJuq',
   bank: { name: 'Commercial International Bank (CIB Egypt)', holder: 'Abdalla Moshref Elgareb Abdelrazak', iban: 'EG760010021700000100067288267', swift: 'CIBEEGCXXXX' },
 };
 /* Paymob card payments. Only the public key + integration ID reach the browser.
