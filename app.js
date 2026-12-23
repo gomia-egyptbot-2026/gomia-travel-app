@@ -4840,6 +4840,7 @@ function seSectionList(pageKey) {
 /* ---------- edit mode on the site itself ---------- */
 function seEditBar() {
   const old = document.getElementById('gm-editbar');
+  if (SE.edit && /^#\/owner/.test(location.hash || '')) { if (old) old.remove(); document.body.classList.remove('gm-textmode'); return; }
   if (!SE.edit) { if (old) old.remove(); document.body.classList.remove('gm-textmode'); return; }
   const sig = SE.textmode + '|' + location.hash;
   if (old && old.getAttribute('data-sig') === sig) return;
@@ -4927,7 +4928,7 @@ document.addEventListener('click', async e => {
     if (e.target.closest('[data-se-cancel]')) { seSetDraft(null); SE.edit = false; try { sessionStorage.removeItem('gm_edit'); } catch (x) { } location.hash = '#/'; location.reload(); return; }
     return;
   }
-  if (SE.edit && SE.textmode && e.target.closest('#app')) {
+  if (SE.edit && SE.textmode && e.target.closest('#app') && !/^#\/owner/.test(location.hash || '')) {
     const t = e.target.closest('#app *'); if (!t || t.closest('[data-se-ui]')) return;
     const img = e.target.closest('img');
     e.preventDefault(); e.stopPropagation();
