@@ -7,7 +7,7 @@ import { I18N_DICT } from './i18n.js';
 // Every network call gets a deadline: a stalled request must never freeze the app.
 const withDeadline = (p, ms, fallback) => Promise.race([p, new Promise(r => setTimeout(() => r(fallback), ms))]);
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
-const $app = document.getElementById('app'); const _fix=document.createElement('style'); _fix.textContent='html,body{overflow-x:hidden!important;width:100%}#app{width:100%;max-width:480px;margin:0 auto;box-sizing:border-box}.screen{width:100%;box-sizing:border-box;overflow-x:hidden}input,select,textarea{font-size:16px!important}'; document.head.appendChild(_fix);
+const $app = document.getElementById('app'); const _fix=document.createElement('style'); _fix.textContent='html,body{overflow-x:hidden!important;width:100%}#app{width:100%;max-width:480px;margin:0 auto;box-sizing:border-box}.screen{width:100%;box-sizing:border-box;overflow-x:hidden}input,select,textarea{font-size:16px!important}.screen *{max-width:100%;box-sizing:border-box}'; document.head.appendChild(_fix);
 const WA = '201068222064';
 const PAY = {
   number: '01016667714', instapay: '01068222064', instapayUser: 'abdallah500600@instapay', instapayLink: 'https://ipn.eg/S/abdallah500600/instapay/80AJuq',
