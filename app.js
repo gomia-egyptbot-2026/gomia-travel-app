@@ -73,20 +73,24 @@ async function dashSet(id, patch, dashPatch) {
   if (error) throw new Error(error.message);
 }
 const DASH_CSS = `<style>
-.d3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
-.dst{background:#fff;border:1px solid #CFE0D6;border-radius:14px;padding:10px 6px;text-align:center}
-.dst b{display:block;font-size:22px;color:#0A3D31;line-height:1.2}
-.dst span{font-size:11px;color:#5C7169;line-height:1.35;display:block;margin-top:3px}
-.dst.warn b{color:#B45309}
-.dsec{margin:16px 0 8px;font-weight:800;color:#0A3D31;font-size:14px;display:flex;align-items:center;justify-content:space-between}
-.dsec i{font-style:normal;background:#0A3D31;color:#fff;border-radius:20px;padding:1px 9px;font-size:12px}
-.ocard{background:#fff;border:1px solid #CFE0D6;border-radius:14px;padding:11px;margin-bottom:9px}
+.dgroup{background:#fff;border:1px solid #CFE0D6;border-radius:18px;padding:10px;margin:12px 0;box-shadow:0 4px 14px rgba(10,61,49,.06)}
+.dsec{margin:0 0 9px;padding:9px 10px;border-radius:14px;background:#EAF3EE;font-weight:800;color:#0A3D31;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dgroup[data-kind="needs"] .dsec{background:#FFF4E5}
+.dgroup[data-kind="unpaid"] .dsec{background:#F6F2E8}
+.dtitle{display:flex;align-items:center;gap:9px;min-width:0}
+.dgicon{width:34px;height:34px;border-radius:12px;background:#DCEBE3;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.dgroup[data-kind="needs"] .dgicon{background:#FFE6C2}
+.dgroup[data-kind="unpaid"] .dgicon{background:#F0E4C6}
+.dcount{font-style:normal;background:#0A3D31;color:#fff;border-radius:20px;min-width:30px;padding:4px 9px;text-align:center;font-size:12px;line-height:1.2}
+.ditems{display:flex;flex-direction:column;gap:8px}
+.ocard{background:#fff;border:1px solid #CFE0D6;border-radius:14px;padding:11px;margin:0}
 .okv{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-top:6px;color:#4A5F57}
 .okv b{font-weight:700;color:#0A3D31;text-align:left}
 .oactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .oactions .sbtn,.oactions .ghost{font-size:12px;padding:6px 10px;margin:0}
 .chips{flex-wrap:wrap}
-.dempty{background:#fff;border:1px dashed #CFE0D6;border-radius:12px;padding:12px;text-align:center;color:#6B7F76;font-size:12px}
+.dempty{background:#F8FBF9;border:1px dashed #CFE0D6;border-radius:12px;padding:12px;text-align:center;color:#6B7F76;font-size:12px}
+@media(max-width:600px){.dgroup{padding:8px;margin:10px 0}.dsec{padding:8px}.dgicon{width:32px;height:32px}}
 </style>`;
 
 
@@ -2481,10 +2485,6 @@ async function vOwnerList() {
   const searched = all.filter(o => !q || hay(o).includes(q));
   const shown = searched.filter(o => flt === 'all' || dashStatus(o) === flt);
 
-  const cNeeds = all.filter(dashNeeds).length;
-  const cOpen = all.filter(o => !dashNeeds(o) && dashOpen(o)).length;
-  const cUnpaid = all.filter(o => !dashNeeds(o) && dashUnpaid(o)).length;
-
   const needs = shown.filter(dashNeeds);
   const open = shown.filter(o => !dashNeeds(o) && dashOpen(o));
   const unpaid = shown.filter(o => !dashNeeds(o) && dashUnpaid(o));
@@ -2508,14 +2508,14 @@ async function vOwnerList() {
         ${st !== 'ملغي' ? `<button class="ghost" style="color:#C62828;border-color:#C62828" data-dash="del" data-id="${o.id}">حذف</button>` : ''}
       </div></div>`;
   };
-  const section = (title, rows, id) => `<div class="dsec">${title} <i id="${id}">${rows.length}</i></div>${rows.length ? rows.map(card).join('') : '<div class="dempty">لا يوجد شيء هنا</div>'}`;
+  const section = (title, rows, id, icon, kind, extra = '') => `<section class="dgroup" data-kind="${kind}"><div class="dsec"><div class="dtitle"><span class="dgicon" aria-hidden="true">${icon}</span><span>${title}</span></div><span class="dcount" id="${id}">${rows.length}</span></div><div class="ditems">${rows.length ? rows.map(card).join('') : '<div class="dempty" data-empty>لا يوجد شيء هنا</div>'}${extra}</div></section>`;
+  const restVisible = rest.slice(0, 8);
+  const statusIcons = { 'جديد': '🆕', 'بانتظار إيصال الدفع': '🧾', 'اتدفع': '💳', 'قيد التنفيذ': '🛠️', 'خلص': '✅', 'ملغي': '🗂️' };
+  const restGroups = DASH_ST.map(st => [st, restVisible.filter(o => dashStatus(o) === st)]).filter(([, rows]) => rows.length);
+  const restExtra = rest.length > 8 ? `<div class="dempty" data-more>و${rest.length - 8} طلبًا آخر في الأرشيف — استخدم البحث أو فلتر الحالة</div>` : '';
+  const restSections = restGroups.map(([st, rows], i) => section(st, rows, 'crest' + i, statusIcons[st] || '📁', 'status', i === restGroups.length - 1 ? restExtra : '')).join('');
 
   return `${topbar('لوحة التحكم', '', { owner: true })}${DASH_CSS}<div class="screen" data-notr>
-    <div class="d3">
-      <div class="dst warn"><b>${cNeeds}</b><span>محتاج قرارك</span></div>
-      <div class="dst"><b>${cOpen}</b><span>تأشيرات قيد المتابعة</span></div>
-      <div class="dst"><b>${cUnpaid}</b><span>طلبات غير مدفوعة</span></div>
-    </div>
     <div class="muted" style="margin:2px 0 4px">ابحث برقم الطلب أو اسم العميل</div>
     <input class="in" id="dashq" value="${esc(state.dashq || '')}">
     <div class="chips" style="margin-top:8px">${[['all', 'الكل']].concat(DASH_ST.map(x => [x, x])).map(([k, t]) => `<button class="chip ${flt === k ? 'on' : ''}" data-dashf="${k}">${t}</button>`).join('')}</div>
@@ -2531,10 +2531,10 @@ async function vOwnerList() {
       <label class="f"><span>ملحوظة / الخطوة الجاية</span><input class="in" name="note"></label>
       <div style="display:flex;gap:8px"><button class="bigbtn" type="submit" id="faddsave">حفظ الطلب</button><button class="ghost" type="button" data-dash="cancelnew">إلغاء</button></div>
     </form>` : `<button class="sbtn" data-dash="new" style="margin-top:12px">+ إضافة طلب يدوي</button>`}
-    ${section('محتاج قرارك', needs, 'cneeds')}
-    ${section('تأشيرات قيد المتابعة', open, 'copen')}
-    ${section('طلبات غير مدفوعة', unpaid, 'cunpaid')}
-    ${rest.length ? section('مكتملة وملغية', rest.slice(0, 8), 'crest') + (rest.length > 8 ? `<div class="dempty">و${rest.length - 8} طلبًا آخر في الأرشيف — استخدم البحث أو فلتر الحالة</div>` : '') : ''}
+    ${section('محتاج قرارك', needs, 'cneeds', '⚠️', 'needs')}
+    ${section('تأشيرات قيد المتابعة', open, 'copen', '🛂', 'open')}
+    ${section('طلبات غير مدفوعة', unpaid, 'cunpaid', '💳', 'unpaid')}
+    ${restSections}
     <div class="card" style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
       <a class="sbtn" style="text-align:center" href="#/owner/site">⚙️ تعديل الموقع: الدول والأسعار والصور</a>
       <a class="sbtn" style="text-align:center" href="#/owner/chats">💬 الدردشة المباشرة</a>
@@ -2902,17 +2902,16 @@ document.addEventListener('input', e => {
   if (e.target.id !== 'dashq') return;
   const q = e.target.value.trim().toLowerCase();
   state.dashq = e.target.value;
-  const visible = { cneeds: 0, copen: 0, cunpaid: 0, crest: 0 };
   document.querySelectorAll('[data-ocard]').forEach(el => {
     const hay = ((el.dataset.ocode || '') + ' ' + (el.dataset.oname || '')).toLowerCase();
     const ok = !q || hay.includes(q);
     el.style.display = ok ? '' : 'none';
   });
-  ['cneeds', 'copen', 'cunpaid', 'crest'].forEach(k => {
-    const el = document.getElementById(k); if (!el) return;
-    const sec = el.closest('.dsec'); let n = 0, node = sec ? sec.nextElementSibling : null;
-    while (node && node.hasAttribute && node.hasAttribute('data-ocard')) { if (node.style.display !== 'none') n++; node = node.nextElementSibling; }
-    el.textContent = n;
+  document.querySelectorAll('.dgroup').forEach(group => {
+    const visibleCount = [...group.querySelectorAll('[data-ocard]')].filter(el => el.style.display !== 'none').length;
+    const badge = group.querySelector('.dcount'); if (badge) badge.textContent = visibleCount;
+    const empty = group.querySelector('[data-empty]'); if (empty) empty.style.display = visibleCount ? 'none' : '';
+    group.style.display = q && !visibleCount ? 'none' : '';
   });
 });
 document.addEventListener('submit', async e => {
