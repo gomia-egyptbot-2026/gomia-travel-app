@@ -1904,7 +1904,7 @@ function vExh() {
     <label class="f"><span>${tr('البريد الإلكتروني (تُرسل إليه الدعوة) *', 'Email (the invitation is sent here) *')}</span><input class="in ltr" name="email" type="email" required></label>
     <label class="f"><span>${tr('تأكيد البريد الإلكتروني *', 'Confirm email *')}</span><input class="in ltr" name="email2" type="email" required></label>
     <div class="pricebox" style="margin-bottom:10px"><span>${tr('السعر', 'Price')}</span><b>${tr('يتأكد بعد التواصل', 'Confirmed after we contact you')}</b></div>${FXN}
-    <div class="note">${tr('المدى الاسترشادي من 100 إلى 200 دولار. بعد الإرسال نتواصل معك، ونراجع المواعيد المتاحة، ونؤكد السعر النهائي قبل أي دفع.', 'The indicative range is USD 100 to 200. After you submit we contact you, check the available appointments and confirm the final price before anything is paid.')}</div>
+    <div class="note">${tr('من 100 إلى 200 دولار حسب المعرض والدولة ومجال الشخص، والسعر النهائي يتأكد بعد التواصل قبل الدفع. لا تدفع أي مبلغ قبل تأكيد السعر النهائي.', 'USD 100 to 200 depending on the exhibition, country and your field; the final price is confirmed after we contact you, before payment. Do not pay anything before the final price is confirmed.')}</div>
     <button class="bigbtn" type="submit" id="send">${tr('إرسال الطلب', 'Submit request')}</button></form></div>${nav('home')}`;
 }
 
