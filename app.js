@@ -3504,7 +3504,7 @@ document.addEventListener('submit', async e => {
     <div class="pricebox"><span>${LANG === 'en' ? 'Applied for at the embassy' : 'تُطلب من السفارة'}</span><b>${LANG === 'en' ? 'No fixed price' : 'بدون سعر ثابت'}</b></div>
     ${note ? `<div class="note">${esc(note)}</div>` : ''}</div>
   <div class="card"><div class="small">${LANG === 'en' ? 'This visa is applied for at the embassy or the visa centre before travel. We check your requirements and confirm the papers and the fee before anything is paid.' : 'تُطلب هذه التأشيرة من السفارة أو مركز التأشيرات قبل السفر. نراجع متطلباتك، ونؤكد لك المستندات والرسوم قبل أي دفع.'}</div></div>
-  <a class="bigbtn" href="#/support">${LANG === 'en' ? 'Ask about this visa' : 'اسأل عن هذه التأشيرة'}</a>
+  <a class="bigbtn" href="${pr ? '#/apply/dest/' + encodeURIComponent(en) : '#/support'}">${pr ? (LANG === 'en' ? 'Apply now' : 'قدم الآن') : (LANG === 'en' ? 'Ask about this visa' : 'اسأل عن هذه التأشيرة')}</a>
   <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'The embassy and the airline confirm the conditions at travel time.' : 'الشروط تُؤكدها السفارة وشركة الطيران وقت السفر.'}</div>
   </div>${nav('visas')}`;
       }
@@ -3583,14 +3583,14 @@ document.addEventListener('submit', async e => {
         var info = (CAT && CAT.dests && CAT.dests[en]) || { ar: en, cc: '' };
         var row = rowOf(state.nat, en);
         var note = row ? (LANG === 'en' ? (row.noteEn || row.note) : (row.note || row.noteEn)) : '';
-        var pr = priceStr(en);
+        var pr = destPriceTxt(en) || priceStr(en);
         var title = LANG === 'en' ? ('Visa for ' + en) : ('تأشيرة ' + info.ar);
         html = topbar(title, LANG === 'en' ? 'Requirements by nationality' : 'المتطلبات حسب الجنسية') + `
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(info.cc)}<h2>${esc(title)}</h2></div>
     <div class="pricebox"><span>${pr ? (LANG === 'en' ? 'All fees included' : 'شامل كل الرسوم') : (LANG === 'en' ? 'Applied for at the embassy' : 'تُطلب من السفارة')}</span><b>${pr ? esc(pr) : (LANG === 'en' ? 'No fixed price' : 'بدون سعر ثابت')}</b>${fx(pr)}</div>
     ${note ? `<div class="note">${esc(note)}</div>` : ''}</div>
   <div class="card"><div class="small">${LANG === 'en' ? 'This visa is applied for at the embassy or the visa centre before travel. We check your requirements and confirm the papers and the fee before anything is paid.' : 'تُطلب هذه التأشيرة من السفارة أو مركز التأشيرات قبل السفر. نراجع متطلباتك، ونؤكد لك المستندات والرسوم قبل أي دفع.'}</div></div>
-  <a class="bigbtn" href="#/support">${LANG === 'en' ? 'Ask about this visa' : 'اسأل عن هذه التأشيرة'}</a>
+  <a class="bigbtn" href="${pr ? '#/apply/dest/' + encodeURIComponent(en) : '#/support'}">${pr ? (LANG === 'en' ? 'Apply now' : 'قدم الآن') : (LANG === 'en' ? 'Ask about this visa' : 'اسأل عن هذه التأشيرة')}</a>
   <div class="small" style="text-align:center;margin-top:10px">${LANG === 'en' ? 'The embassy and the airline confirm the conditions at travel time.' : 'الشروط تُؤكدها السفارة وشركة الطيران وقت السفر.'}</div>
   </div>${nav('visas')}`;
       }
