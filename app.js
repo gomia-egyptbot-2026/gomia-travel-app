@@ -2516,6 +2516,7 @@ async function vOwnerList() {
       <div class="dst"><b>${cOpen}</b><span>تأشيرات قيد المتابعة</span></div>
       <div class="dst"><b>${cUnpaid}</b><span>طلبات غير مدفوعة</span></div>
     </div>
+    <div class="muted" style="margin:2px 0 4px">ابحث برقم الطلب أو اسم العميل</div>
     <input class="in" id="dashq" value="${esc(state.dashq || '')}">
     <div class="chips" style="margin-top:8px">${[['all', 'الكل']].concat(DASH_ST.map(x => [x, x])).map(([k, t]) => `<button class="chip ${flt === k ? 'on' : ''}" data-dashf="${k}">${t}</button>`).join('')}</div>
     ${expiryFailures.length ? `<div class="note red">تعذر حفظ إلغاء الطلبات: ${expiryFailures.map(esc).join(', ')}</div>` : ''}
