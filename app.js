@@ -4440,10 +4440,10 @@ document.addEventListener('submit', function (e) {
   if (!f || !f.querySelector) return;
   const em = f.querySelector('input[name="email"]');
   const em2 = f.querySelector('input[name="email2"]');
-  if (!em || !em2) return;
+  if (!em) return;
   if (f.dataset.emailChecked === '1') { delete f.dataset.emailChecked; return; }
   const a = String(em.value || '').trim().toLowerCase();
-  const b = String(em2.value || '').trim().toLowerCase();
+  const b = a;
   if (!a && !b) return;
   e.preventDefault(); e.stopImmediatePropagation();
   const msg = k => (typeof LANG !== 'undefined' && LANG === 'en' ? EMAIL_MSG[k][1] : EMAIL_MSG[k][0]);
