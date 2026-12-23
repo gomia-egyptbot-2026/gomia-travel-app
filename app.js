@@ -416,7 +416,7 @@ function topbar(title, sub, { back = true, owner = false } = {}) {
   return `<div class="hdr"><div class="toprow">
     ${back ? `<a class="icobtn" href="${owner ? '#/owner/orders' : '#/visas'}" aria-label="رجوع">${I.back}</a>` : `<span class="icobtn" style="opacity:0"></span>`}
     <div class="hdr-title">${title}</div>
-    ${owner ? `<a class="icobtn" href="#/owner/orders" aria-label="لوحة المالك · Owner dashboard" title="لوحة المالك · Owner dashboard">${I.doc}</a>` : `<a class="icobtn" href="#/">${I.home}</a>`}
+    ${owner ? `<a class="icobtn" href="#/owner/orders" aria-label="لوحة المالك · Owner dashboard" title="لوحة المالك · Owner dashboard">${I.doc}</a>` : `<a class="icobtn" href="#/" aria-label="الرئيسية · Home">${I.home}</a>`}
   </div>${sub ? `<div class="hdr-sub">${sub}</div>` : ''}</div>`;
 }
 function nav(active) {
@@ -517,7 +517,6 @@ function vHome() {
     <div class="squares">
       <a class="sq" href="#/visas">${I.doc}<span>قسم التأشيرات</span></a>
       <a class="sq" href="#/flights">${I.plane}<span>قسم حجز الطيران</span></a>
-      <a class="sq" href="#/trips">${I.trips}<span>${LANG === 'en' ? 'Full Trips Section' : 'قسم الرحلات الكاملة'}</span></a>
       <a class="sq" href="#/agents">${I.agents}<span>${LANG === 'en' ? 'Agents' : 'الوكلاء'}</span></a>
       <a class="sq" href="#/support">${I.support}<span>${ctr('خدمة العملاء', 'Customer Service')}</span></a>
     </div>
@@ -2109,7 +2108,7 @@ function vTrips() {
   return `${topbar(tr('الرحلات الكاملة', 'Full trips'), tr('باقات الرحلات التي نوفّرها', 'The trips we provide'))}
   <div class="screen">
     <div class="muted" style="font-size:13.5px;font-weight:700;margin:2px 2px 10px">${tr('اختر رحلتك من الدول الموجودة بالأسفل', 'Choose your trip from the countries below.')}</div>
-    <div class="trip-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">${TRIP_COUNTRIES.map(c => `<a href="#/trips/${c.id}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:128px;padding:16px 10px;border-radius:18px;background:#0B3B30;color:#fff;text-decoration:none;box-shadow:0 2px 8px rgba(11,31,77,.18)"><img class="flag" alt="" src="${flagUrl(c.cc)}" style="width:48px;height:34px;object-fit:cover;border-radius:5px" onerror="this.style.visibility='hidden'"><span style="font-weight:800;font-size:15px;text-align:center">${LANG === 'en' ? c.en : c.ar}</span></a>`).join('')}</div>
+    <div class="card" style="text-align:center;padding:22px 14px"><div class="muted" style="font-size:13.5px;line-height:1.9">${tr('الرحلات الكاملة تُرتَّب حسب طلبك: ابعث لنا الدولة والتواريخ وعدد المسافرين على واتساب، ونرسل لك البرنامج والسعر.', 'Full trips are arranged on request: send us the country, the dates and the number of travellers on WhatsApp, and we send you the programme and the price.')}</div><a class="wabtn" style="background:#0A3D31;color:#fff;margin-top:12px;display:inline-block" href="https://wa.me/201068222064" target="_blank" rel="noopener">${tr('تواصل معنا على واتساب', 'Talk to us on WhatsApp')}</a></div>
   </div>${nav('trips')}`;
 }
 function vTrack() {
@@ -2656,7 +2655,7 @@ function i18nInit() {
   if (document.getElementById('langbtn')) return;
   const b = document.createElement('button');
   b.id = 'langbtn'; b.type = 'button'; b.dir = 'ltr';
-  b.textContent = LANG === 'en' ? 'English' : 'لغة عربي / English';
+  b.textContent = LANG === 'en' ? 'عربي' : 'English';
   b.setAttribute('style', 'position:static!important;inset:auto!important;display:block;width:max-content;margin:6px auto 0;padding:3px 11px!important;font-size:10.5px!important;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);box-shadow:none;opacity:1!important;font-weight:700');
   b.addEventListener('click', () => { LANG = LANG === 'ar' ? 'en' : 'ar'; ls.set('gm_lang', LANG); route(); const _ab = document.getElementById('gm-a2hs'); if (_ab) { _ab.remove(); try { gmShowA2HS(); } catch (e) { } } });
   LANGBTN = b;
@@ -3146,7 +3145,7 @@ document.addEventListener('submit', async e => {
   var apply = function () {
     promoteH1();
     if (!SEO) return;
-    var e = SEO[keyOf()] || SEO[HOME];
+    var _k = keyOf(); var e = SEO[_k] || SEO['/' + _k.split('/')[1]] || SEO[HOME];
     if (!e) return;
     var en = LANG === 'en';
     var title = en ? e.t_en : e.t_ar;
