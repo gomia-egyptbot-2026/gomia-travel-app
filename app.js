@@ -501,7 +501,7 @@ const NAT_CC = { 'مصري': 'eg', 'يمني': 'ye', 'عراقي': 'iq', 'سور
 Object.assign(NAT_CC, { 'جزائري': 'dz', 'سوداني': 'sd', 'ليبي': 'ly' });
 Object.assign(NAT_CC, { 'بنغلاديش': 'bd' });
 function natChips() {
-  return `<div class="chips nationality-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;white-space:normal;margin-bottom:12px">${CAT.nats.map(n => `<button style="width:100%;min-height:29px;padding:0 5px;font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:0;border-radius:9px;box-shadow:0 1px 3px #07164408;display:flex;align-items:center;justify-content:center;gap:6px" class="chip ${n === state.nat ? 'on' : ''}" data-nat="${n}">${NAT_CC[n] ? `<img src="${flagUrl(NAT_CC[n])}" alt="" style="width:18px;height:13px;object-fit:cover;border-radius:2px;flex:none">` : ''}<span>${natLabel(n)}</span></button>`).join('')}</div>`;
+  const NATS12 = ['مصري','يمني','عراقي','سوري','لبناني','فلسطيني','مغربي','تونسي','جزائري','سوداني','ليبي','بنغلاديش']; if (!NATS12.includes(state.nat)) state.nat = 'مصري'; const SHORT_EN = {'مصري':'Egyptian','يمني':'Yemeni','عراقي':'Iraqi','سوري':'Syrian','لبناني':'Lebanese','فلسطيني':'Palestinian','مغربي':'Moroccan','تونسي':'Tunisian','جزائري':'Algerian','سوداني':'Sudanese','ليبي':'Libyan','بنغلاديش':'Bangladeshi'}; return `<div class="chips nationality-grid" style="display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px;overflow:visible!important;white-space:normal!important;margin-bottom:12px;width:100%">${NATS12.map(n => `<button type="button" aria-pressed="${n === state.nat}" style="width:100%!important;min-width:0!important;min-height:42px;padding:5px 2px;font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:0;border-radius:9px;box-shadow:0 1px 3px #07164408;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:normal!important;background:${n === state.nat ? '#0A3D31' : '#DDEBE2'};color:${n === state.nat ? '#fff' : '#0A3D31'};border:${n === state.nat ? '2px solid #C9A961' : '1px solid #CFE0D6'}" class="chip ${n === state.nat ? 'on' : ''}" data-nat="${n}">${NAT_CC[n] ? `<img src="${flagUrl(NAT_CC[n])}" alt="" style="width:18px;height:13px;object-fit:cover;border-radius:2px;flex:none">` : ''}<span>${LANG === 'en' ? SHORT_EN[n] : (n === 'بنغلاديش' ? 'بنغلاديشي' : n)}</span></button>`).join('')}</div>`;
 }
 Object.assign(NAT_LABEL, { 'جزائري': ['جنسية جزائرية', 'Algerian nationality'], 'سوداني': ['جنسية سودانية', 'Sudanese nationality'], 'ليبي': ['جنسية ليبية', 'Libyan nationality'] });
 Object.assign(NAT_LABEL, { 'بنغلاديش': ['جنسية بنغلاديش', 'Bangladeshi nationality'] });
@@ -636,7 +636,7 @@ function visaRow(r, online, k) {
 }
 function vCat() { return vVisas(); }
 function vVisas() {
-  const raw = state.q.trim();
+  state.q = ''; const raw = '';
   const q = raw.toLowerCase();
   const lists = STATS?.lists?.[state.nat] || {};
   const online = new Set(destList().map(d => d.en));
@@ -647,8 +647,8 @@ function vVisas() {
   const total = groups.reduce((n, g) => n + g.rows.length, 0);
   return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
   <div class="screen">${natChips()}
-    <div class="search">${I.search}<input id="q" placeholder="ابحث عن دولة" value="${esc(state.q)}" autocomplete="off"></div>
-    ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
+    
+    <div class="sec-title">${LANG === 'en' ? total + ' destinations for ' + natLabel(state.nat) : total + ' وجهة متاحة للجنسية ' + (state.nat === 'بنغلاديش' ? 'البنغلاديشية' : 'ال' + state.nat + 'ة')}</div>
     ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
       <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
       <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>`).join('')}
@@ -3681,7 +3681,7 @@ document.addEventListener('submit', async e => {
 
   /* ---- the visa list: one extra section for the verified embassy rows ---- */
   vVisas = function () {
-    const raw = state.q.trim();
+    state.q = ''; const raw = '';
     const q = raw.toLowerCase();
     const lists = STATS?.lists?.[state.nat] || {};
     const online = new Set(destList().map(d => d.en));
@@ -3694,8 +3694,8 @@ document.addEventListener('submit', async e => {
     const total = groups.reduce((n, g) => n + g.rows.length, 0);
     return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
   <div class="screen">${natChips()}
-    <div class="search">${I.search}<input id="q" placeholder="ابحث عن دولة" value="${esc(state.q)}" autocomplete="off"></div>
-    ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
+    
+    <div class="sec-title">${LANG === 'en' ? total + ' destinations for ' + natLabel(state.nat) : total + ' وجهة متاحة للجنسية ' + (state.nat === 'بنغلاديش' ? 'البنغلاديشية' : 'ال' + state.nat + 'ة')}</div>
     ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
       <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
       <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>${g.k === 'req' ? `<div class="small" style="margin:2px 2px 6px;line-height:1.65">${LANG === 'en' ? 'These visas are applied for at the embassy or the visa centre. No fixed price, and we confirm the papers and the price before anything is paid.' : 'هذه التأشيرات تُطلب من السفارة أو مركز التأشيرات. الرسوم الرسمية تختلف بحسب الجنسية، ونؤكد المستندات والسعر قبل أي دفع.'}</div>` : ''}`).join('')}
@@ -3721,7 +3721,7 @@ document.addEventListener('submit', async e => {
   vDest = function (en) {
     var html = _vDest3.apply(this, arguments);
     try {
-      if (EMBASSY.indexOf(en) !== -1 && typeof html === 'string' && html.indexOf('ابحث عن دولة') !== -1) {
+      if (EMBASSY.indexOf(en) !== -1 && typeof html === 'string' && html.indexOf('nationality-grid') !== -1) {
         var info = (CAT && CAT.dests && CAT.dests[en]) || { ar: en, cc: '' };
         var row = rowOf2(state.nat, en);
         var note = row ? (LANG === 'en' ? (row.noteEn || row.note) : (row.note || row.noteEn)) : '';
@@ -3806,7 +3806,7 @@ document.addEventListener('submit', async e => {
   vDest = function (en) {
     var html = _vDest5.apply(this, arguments);
     try {
-      if (REQ6.indexOf(en) !== -1 && typeof html === 'string' && html.indexOf('ابحث عن دولة') !== -1) {
+      if (REQ6.indexOf(en) !== -1 && typeof html === 'string' && html.indexOf('nationality-grid') !== -1) {
         var info = (CAT && CAT.dests && CAT.dests[en]) || { ar: en, cc: '' };
         var row = rowOf(state.nat, en);
         var note = row ? (LANG === 'en' ? (row.noteEn || row.note) : (row.note || row.noteEn)) : '';
@@ -3827,7 +3827,7 @@ document.addEventListener('submit', async e => {
 
   /* ---- the visa list: the embassy section now carries the sixth destination ---- */
   vVisas = function () {
-    const raw = state.q.trim();
+    state.q = ''; const raw = '';
     const q = raw.toLowerCase();
     const lists = STATS?.lists?.[state.nat] || {};
     const online = new Set(destList().map(d => d.en));
@@ -3840,8 +3840,8 @@ document.addEventListener('submit', async e => {
     const total = groups.reduce((n, g) => n + g.rows.length, 0);
     return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
   <div class="screen">${natChips()}
-    <div class="search">${I.search}<input id="q" placeholder="ابحث عن دولة" value="${esc(state.q)}" autocomplete="off"></div>
-    ${q ? `<div class="sec-title">${total} وجهة بجواز ${esc(state.nat)}</div>` : ''}
+    
+    <div class="sec-title">${LANG === 'en' ? total + ' destinations for ' + natLabel(state.nat) : total + ' وجهة متاحة للجنسية ' + (state.nat === 'بنغلاديش' ? 'البنغلاديشية' : 'ال' + state.nat + 'ة')}</div>
     ${groups.map((g, i) => `${i ? '<div style="height:1px;background:#D5E5DB;margin:18px 0 2px"></div>' : ''}
       <div class="sec-title" style="margin-top:${i ? 14 : 2}px;display:flex;align-items:center;justify-content:space-between"><span>${catLabel(g.k)}</span><span class="muted" style="font-size:12px">${g.rows.length}</span></div>
       <div class="items" style="margin-bottom:4px">${g.rows.map(x => visaRow(x.r, online, x.k)).join('')}</div>${g.k === 'req' ? `<div class="small" style="margin:2px 2px 6px;line-height:1.65">${LANG === 'en' ? 'These visas are applied for at the embassy or the visa centre. No fixed price, and we confirm the papers and the price before anything is paid.' : 'هذه التأشيرات تُطلب من السفارة أو مركز التأشيرات. الرسوم الرسمية تختلف بحسب الجنسية، ونؤكد المستندات والسعر قبل أي دفع.'}</div>` : ''}`).join('')}
