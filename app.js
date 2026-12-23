@@ -5059,3 +5059,49 @@ try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar
     if (SE.edit) { const s = await ownerSession(); if (!s) { SE.edit = false; sessionStorage.removeItem('gm_edit'); seEditBar(); } else { seEditBar(); seApplyPage((location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home'); } }
   } catch (e) { }
 })();
+
+/* owner order stat cards (display only) */
+(() => {
+  let busy = false;
+  const cards = [['إجمالي الطلبات','#0A3D31','all'],['جديد / متقدمة','#1565C0','جديد'],['بانتظار الإيصال','#E65100','بانتظار إيصال الدفع'],['اتدفعت','#2E7D32','اتدفع'],['قيد التنفيذ / المعمولة','#6A1B9A','قيد التنفيذ'],['خلصت','#00897B','خلص'],['ملغية','#C62828','ملغي'],['محتاج قرارك','#AD1457','needs'],['غير مدفوعة','#8D6E00','unpaid']];
+  async function inject() {
+    try {
+      if (busy || document.querySelector('.dstats') || !document.querySelector('#dashq')) return;
+      busy = true;
+      const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
+      if (error || !data) { busy = false; return; }
+      let rows = data.filter(o => { try { return !isAgentReg(o); } catch (e) { return true; } });
+      try { rows = rows.map(o => orderForDisplay(o)); } catch (e) {}
+      const cnt = { all: rows.length, needs: 0, unpaid: 0 };
+      DASH_ST.forEach(s => cnt[s] = 0);
+      rows.forEach(o => {
+        const s = dashStatus(o); if (cnt[s] != null) cnt[s]++;
+        try { if (dashNeeds(o)) cnt.needs++; } catch (e) {}
+        try { if (dashUnpaid(o)) cnt.unpaid++; } catch (e) {}
+      });
+      const chips = document.querySelector('.chips');
+      if (!chips || document.querySelector('.dstats')) { busy = false; return; }
+      const div = document.createElement('div');
+      div.className = 'dstats';
+      div.innerHTML = '<style>.dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}@media(min-width:700px){.dstats{grid-template-columns:repeat(5,1fr)}}.dstat{border:0;border-radius:14px;color:#fff;padding:10px 6px;font:inherit;cursor:pointer;text-align:center}.dstat b{display:block;font-size:22px;line-height:1.2}.dstat span{font-size:12px}</style>'
+        + cards.map(c => '<button type="button" class="dstat" data-k="' + c[2] + '" style="background:' + c[1] + '"><b>' + (cnt[c[2]] || 0) + '</b><span>' + c[0] + '</span></button>').join('');
+      div.addEventListener('click', e => {
+        const b = e.target.closest('.dstat'); if (!b) return;
+        const k = b.dataset.k;
+        if (k === 'needs' || k === 'unpaid') {
+          const txt = k === 'needs' ? 'محتاج قرارك' : 'طلبات غير مدفوعة';
+          const el = [...document.querySelectorAll('h2,h3')].find(x => x.textContent.trim().startsWith(txt));
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+        const chip = document.querySelector('[data-dashf="' + k + '"]');
+        if (chip) chip.click();
+      });
+      chips.parentNode.insertBefore(div, chips);
+      busy = false;
+    } catch (e) { busy = false; }
+  }
+  setInterval(inject, 1200);
+  document.addEventListener('hashchange', () => setTimeout(inject, 400));
+  inject();
+})();
