@@ -348,7 +348,9 @@ function applyCorrections() {
 
 const flagUrl = cc => (cc ? ((OV.images && OV.images.flags && OV.images.flags[cc]) || `https://flagcdn.com/w80/${cc}.png`) : '');
 const flagImg = cc => `<img class="flag" loading="lazy" alt="" src="${flagUrl(cc)}" onerror="this.style.visibility='hidden'">`;
-const destList = () => ((CAT && CAT.byNat && CAT.byNat[state.nat]) || []);
+const DEST_PRICE = { Montenegro: { ar: '300 يورو', en: 'EUR 300' }, Schengen: { ar: 'من 3,500 إلى 5,000 جنيه', en: 'EGP 3,500 to 5,000' } };
+const destPriceTxt = en => { const p = DEST_PRICE[en]; return p ? (LANG === 'en' ? p.en : p.ar) : null; };
+const destList = () => ((CAT && CAT.byNat && CAT.byNat[state.nat]) || []).filter(d => d && ['Kosovo', 'Azerbaijan'].indexOf(d.en) === -1);
 const natCat = en => { const L = (STATS && STATS.lists && STATS.lists[state.nat]) || {}; for (const k of ['free', 'voa', 'eta', 'evisa']) if ((L[k] || []).some(r => r[0] === en)) return k; return null; };
 const DEST_AR = { Palestine: 'الأراضي الفلسطينية', Burundi: 'بوروندي' };
 const destInfo = en => (CAT && CAT.dests && CAT.dests[en]) || { ar: DEST_AR[en] || en, region: '' };
@@ -558,8 +560,8 @@ function visaRow(r, online, k) {
   const _cr = ((CAT.byNat || {})[state.nat] || []).find(x => x.en === en);
   const _note = _cr ? (LANG === 'en' ? (_cr.noteEn || _cr.note) : _cr.note) : '';
   const paid = k === 'evisa' || k === 'eta';
-  const pr = paid ? (en === 'Albania' ? '$80' : priceStr(en)) : null;
-  const canApply = paid && (online.has(en) || en === 'Albania' || totalOf(en) != null || (typeof DETAILS !== 'undefined' && !!DETAILS[en]) || (STATS && STATS.lists && STATS.lists[state.nat] && Array.isArray(STATS.lists[state.nat][k]) && STATS.lists[state.nat][k].some(x => x[0] === en)));
+  const pr = paid ? (en === 'Albania' ? '$80' : (destPriceTxt(en) || priceStr(en))) : null;
+  const canApply = paid && (online.has(en) || en === 'Albania' || !!DEST_PRICE[en] || totalOf(en) != null || (typeof DETAILS !== 'undefined' && !!DETAILS[en]) || (STATS && STATS.lists && STATS.lists[state.nat] && Array.isArray(STATS.lists[state.nat][k]) && STATS.lists[state.nat][k].some(x => x[0] === en)));
   return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;direction:${LANG === 'en' ? 'ltr' : 'rtl'};box-sizing:border-box;width:100%;background:#fff;border:1px solid #E4EFE9;border-radius:12px;padding:8px 8px;margin-bottom:7px"><a href="${en === 'Albania' ? '#/albania' : '#/dest/' + encodeURIComponent(en)}" style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;direction:${LANG === 'en' ? 'ltr' : 'rtl'};color:inherit;text-decoration:none">${cc ? flagImg(cc) : ''}<div class="info" style="min-width:0"><div class="dname" style="line-height:1.25">${esc(LANG === 'en' ? en : ar)}</div>${LANG === 'en' ? '' : `<div style="font-size:10px;color:#6B7F76;font-weight:600;line-height:1.2">${esc(en)}</div>`}${pr ? `<div style="font-size:11.5px;font-weight:800;color:#0B4F3F;margin-top:2px">${pr}</div>${RETAIL_EGP[en] != null ? usdEq(RETAIL_EGP[en]) : (RETAIL_EGP_FROM[en] != null ? usdEq(RETAIL_EGP_FROM[en]) : '')}` : ''}</div></a>${canApply ? `<a href="${en === 'Albania' ? '#/albania' : '#/apply/dest/' + encodeURIComponent(en)}" style="flex:0 0 100px;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B4F3F;border-radius:9px;padding:5px 3px;margin:0 2px;color:#0B4F3F;font-size:10px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;background:#F4FAF6"><span style="flex:0 0 auto;font-size:12px">${LANG === 'en' ? '&larr;' : '&rarr;'}</span><span style="flex:1;min-width:0">${LANG === 'en' ? 'Apply for this visa here' : 'قدم لطلب التأشيرة من هنا'}</span></a>` : ''}${_note ? `<div style="flex:1 0 100%;font-size:10.5px;line-height:1.55;color:#6B7F76;margin-top:3px;direction:${LANG === 'en' ? 'ltr' : 'rtl'}">${esc(_note)}</div>` : ''}</div>`;
 }
 function vCat() { return vVisas(); }
@@ -1732,7 +1734,7 @@ function vDest(en) {
   const ncat = natCat(en);
   const _rl = (STATS && STATS.lists && STATS.lists[state.nat]) || {};
   if (!ncat && (_rl.req || []).some(r => r[0] === en)) return vVisas();
-  if (ncat === 'req' && totalOf(en) == null) {
+  if (ncat === 'req' && totalOf(en) == null && !DEST_PRICE[en]) {
     const inf3 = destInfo(en), ttl3 = 'تأشيرة ' + inf3.ar;
     return `${topbar(ttl3, 'المتطلبات حسب الجنسية')}
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(inf3.cc)}<h2>${esc(ttl3)}</h2></div>
@@ -1755,10 +1757,10 @@ function vDest(en) {
   }
   const dDocs = (DETAILS[en] && LANG === 'en' && Array.isArray(DETAILS[en].docs_en)) ? DETAILS[en].docs_en : (DETAILS[en] && Array.isArray(DETAILS[en].docs) ? DETAILS[en].docs : []);
   const d = destList().find(x => x.en === en) || { en, st: 'تأشيرة إلكترونية', stay: '' };
-  const info = destInfo(en), t = totalOf(en), ke = en === 'Kenya' && state.nat === 'مصري';
+  const info = destInfo(en), t = (totalOf(en) != null ? totalOf(en) : (DEST_PRICE[en] ? 1 : null)), ke = en === 'Kenya' && state.nat === 'مصري';
   const tlist = tiersOf(en);
   const selT = tlist ? ((draft.en === en && draft.data.tier) ? (tlist.find(x => x.k === draft.data.tier) || defTier(en) || tlist[0]) : (defTier(en) || tlist[0])) : null;
-  const shownPrice = selT ? ('$' + (selT.usd + MARGIN)) : priceStr(en);
+  const shownPrice = selT ? ('$' + (selT.usd + MARGIN)) : (destPriceTxt(en) || priceStr(en));
   return `${topbar('تأشيرة ' + esc(info.ar), 'المتطلبات حسب الجنسية')}
   <div class="screen"><div class="dest-hero"><div class="drow">${flagImg(info.cc)}<h2>تأشيرة ${esc(info.ar)}</h2></div>
 
@@ -3392,7 +3394,7 @@ document.addEventListener('submit', async e => {
    without turning the page back into a list of every embassy visa in the catalogue. */
 ;(function () {
   var NATS12 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
-  var REQ_SHOWN = ['Schengen', 'Montenegro', 'Kosovo', 'Saudi Arabia', 'Egypt'];
+  var REQ_SHOWN = ['Schengen', 'Montenegro', 'Saudi Arabia', 'Egypt'];
   var BUCKETS = ['free', 'voa', 'eta', 'evisa', 'req'];
 
   function rowOf(nat, en) {
@@ -3459,7 +3461,8 @@ document.addEventListener('submit', async e => {
     const rowsOf = k => (k === 'evisa'
       ? [...(lists.evisa || []).map(r => ({ r, k: 'evisa' })), ...(lists.eta || []).map(r => ({ r, k: 'eta' }))]
       : (lists[k] || []).map(r => ({ r, k })));
-    const rowsIn = k => { const all = rowsOf(k); return k === 'req' ? all.filter(x => REQ_SHOWN.indexOf(x.r[0]) !== -1) : all; };
+    const _GONE = ['Kosovo', 'Azerbaijan'];
+  const rowsIn = k => { const all = rowsOf(k).filter(x => _GONE.indexOf(x.r[0]) === -1); return k === 'req' ? all.filter(x => REQ_SHOWN.indexOf(x.r[0]) !== -1) : all; };
     const groups = LIST_CATS.concat(['req']).map(k => ({ k, rows: rowsIn(k).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
     const total = groups.reduce((n, g) => n + g.rows.length, 0);
     return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
@@ -3479,7 +3482,7 @@ document.addEventListener('submit', async e => {
    the verified embassy destinations a real page: the flag, the heading, the note for the chosen
    nationality, and a way to ask about it. */
 ;(function () {
-  var EMBASSY = ['Schengen', 'Montenegro', 'Kosovo', 'Saudi Arabia', 'Egypt'];
+  var EMBASSY = ['Schengen', 'Montenegro', 'Saudi Arabia', 'Egypt'];
 
   function rowOf2(nat, en) {
     var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
@@ -3516,7 +3519,7 @@ document.addEventListener('submit', async e => {
    20 single-entry state fee, which the ministry's own fee table lists for Egypt. */
 ;(function () {
   var NATS12 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
-  var REQ6 = ['Schengen', 'Montenegro', 'Kosovo', 'Saudi Arabia', 'Egypt', 'Azerbaijan'];
+  var REQ6 = ['Schengen', 'Montenegro', 'Saudi Arabia', 'Egypt'];
   var BUCKETS = ['free', 'voa', 'eta', 'evisa', 'req'];
 
   function rowOf(nat, en) {
@@ -3604,7 +3607,8 @@ document.addEventListener('submit', async e => {
     const rowsOf = k => (k === 'evisa'
       ? [...(lists.evisa || []).map(r => ({ r, k: 'evisa' })), ...(lists.eta || []).map(r => ({ r, k: 'eta' }))]
       : (lists[k] || []).map(r => ({ r, k })));
-    const rowsIn = k => { const all = rowsOf(k); return k === 'req' ? all.filter(x => REQ6.indexOf(x.r[0]) !== -1) : all; };
+    const _GONE2 = ['Kosovo', 'Azerbaijan'];
+  const rowsIn = k => { const all = rowsOf(k).filter(x => _GONE2.indexOf(x.r[0]) === -1); return k === 'req' ? all.filter(x => REQ6.indexOf(x.r[0]) !== -1) : all; };
     const groups = LIST_CATS.concat(['req']).map(k => ({ k, rows: rowsIn(k).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
     const total = groups.reduce((n, g) => n + g.rows.length, 0);
     return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
@@ -3898,11 +3902,11 @@ document.addEventListener('submit', async e => {
   }
   function label(list) {
     if (LANG === 'en') {
-      return list.length > 1 ? ('≈ EGP ' + fmtEgp(list[0]) + ' - ' + fmtEgp(list[list.length - 1]))
-                             : ('≈ EGP ' + fmtEgp(list[0]));
+      return list.length > 1 ? ('= EGP ' + fmtEgp(list[0]) + ' - ' + fmtEgp(list[list.length - 1]))
+                             : ('= EGP ' + fmtEgp(list[0]));
     }
-    return list.length > 1 ? ('≈ ' + fmtEgp(list[0]) + ' إلى ' + fmtEgp(list[list.length - 1]) + ' جنيه')
-                           : ('≈ ' + fmtEgp(list[0]) + ' جنيه');
+    return list.length > 1 ? ('ما يعادل ' + fmtEgp(list[0]) + ' إلى ' + fmtEgp(list[list.length - 1]) + ' جنيه')
+                           : ('ما يعادل ' + fmtEgp(list[0]) + ' جنيه');
   }
   function noteText() {
     var d = FX.asOf.split('-');
@@ -4275,7 +4279,7 @@ document.addEventListener('click', async function (e) {
 (function () {
   function guard() {
     var h = location.hash || '';
-    if (/^#\/dest\/(United%20Arab%20Emirates|Afghanistan|El%20Salvador|Russia|Pakistan|Mozambique|Sao%20Tome%20and%20Principe)/i.test(h) ||
+    if (/^#\/dest\/(United%20Arab%20Emirates|Afghanistan|Kosovo|Azerbaijan|El%20Salvador|Russia|Pakistan|Mozambique|Sao%20Tome%20and%20Principe)/i.test(h) ||
         h.indexOf('#/dest/الإمارات') === 0 || h.indexOf('#/dest/أفغانستان') === 0) {
       location.replace('#/visas');
     }
