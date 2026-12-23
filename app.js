@@ -2129,7 +2129,7 @@ function payView(o, phone) {
       <div class="kv"><span class="k">اسم الحساب</span><span class="v">${maskName(PAY.bank.holder)}</span></div>
       <div class="kv"><span class="k">IBAN</span><span class="v">${PAY.bank.iban}</span><button class="copy" data-copy="${PAY.bank.iban}">نسخ</button></div>
       <div class="kv"><span class="k">SWIFT</span><span class="v">${PAY.bank.swift}</span><button class="copy" data-copy="${PAY.bank.swift}">نسخ</button></div>`
-    : `<div class="kv"><span class="k">${method === 'vodafone' ? 'رقم فودافون كاش' : 'رقم إنستا باي'}</span><span class="v">${PAY.number}</span><button class="copy" data-copy="${PAY.number}">نسخ</button></div>
+    : `<div class="kv"><span class="k">${method === 'vodafone' ? 'رقم فودافون كاش' : method === 'orange' ? 'رقم محفظة أورنج كاش' : method === 'etisalat' ? 'رقم محفظة اتصالات كاش' : 'رقم إنستا باي'}</span><span class="v">${PAY.number}</span><button class="copy" data-copy="${PAY.number}">نسخ</button></div>
        <div class="kv"><span class="k">الاسم</span><span class="v">${maskName(PAY.bank.holder)}</span></div>`;
   const status = `<div class="card"><div class="orow"><b>حالة الدفع</b><span class="badge b-${stCls(o.payment_status)}">${paid ? 'تم الدفع' : rej ? 'مرفوض' : o.has_receipt ? 'تحت الإجراء (الإيصال قيد التحقق)' : 'بانتظار الدفع'}</span></div>
     ${o.owner_note ? `<div class="small" style="margin-top:8px">ملاحظة من جوميا: ${esc(o.owner_note)}</div>` : ''}${warningNote(o)}<div class="small" style="margin-top:8px">${LANG === 'en' ? 'An order that is not paid and completed within ' + EXPIRY_HOURS + ' hours of submission is cancelled.' : 'يُلغى الطلب إذا لم يكتمل سداده وأوراقه خلال ' + EXPIRY_HOURS + ' ساعة من تاريخ التقديم.'}</div></div>`;
@@ -2142,7 +2142,7 @@ function payView(o, phone) {
     <div class="methods">
       <button class="method ${method === 'bank' ? 'on' : ''}" data-method="bank"><span class="ic">🏦</span>تحويل بنكي</button>
       <button class="method ${method === 'vodafone' ? 'on' : ''}" data-method="vodafone"><span class="ic">📱</span>فودافون كاش</button>
-      <button class="method ${method === 'instapay' ? 'on' : ''}" data-method="instapay"><span class="ic">⚡</span>إنستا باي</button>${PAYMOB.enabled ? `<button class="method ${method === 'card' ? 'on' : ''}" data-method="card"><span class="ic">💳</span>${LANG === 'en' ? 'Card' : 'بطاقة بنكية'}</button>` : ''}</div>
+      <button class="method ${method === 'orange' ? 'on' : ''}" data-method="orange"><span class="ic">🟠</span>أورنج كاش</button><button class="method ${method === 'etisalat' ? 'on' : ''}" data-method="etisalat"><span class="ic">🟢</span>اتصالات كاش</button><button class="method ${method === 'instapay' ? 'on' : ''}" data-method="instapay"><span class="ic">⚡</span>إنستا باي</button>${PAYMOB.enabled ? `<button class="method ${method === 'card' ? 'on' : ''}" data-method="card"><span class="ic">💳</span>${LANG === 'en' ? 'Card' : 'بطاقة بنكية'}</button>` : ''}</div>
     <div class="card"><div class="orow" style="margin-bottom:6px"><b>المبلغ المطلوب</b><span class="price" style="font-size:22px">${amt}</span></div>${fx(amt)}${mdetail}</div>
     ${method === 'card' ? cardBlock : `<div class="card"><div class="sec-title" style="margin:0 0 8px">ارفع إيصال التحويل</div>
       <div class="upl" style="margin:0"><input type="file" id="rcpt" accept="image/*,application/pdf"><div class="ok" id="rcpt-ok"></div></div>
