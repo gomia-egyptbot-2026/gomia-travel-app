@@ -154,11 +154,11 @@
     },
     {
       "source": "/ar/albania-visa",
-      "destination": "/ar-albania-visa.html"
+      "destination": "/v2-ar-albania-visa.html"
     },
     {
       "source": "/ar/albania-visa/",
-      "destination": "/ar-albania-visa.html"
+      "destination": "/v2-ar-albania-visa.html"
     },
     {
       "source": "/ar/invitation-letter",
