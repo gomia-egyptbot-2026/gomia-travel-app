@@ -4887,7 +4887,7 @@ function seEditBar() {
   document.body.appendChild(bar);
 }
 function seEditDecorate() {
-  if (!SE.edit || !SE.verified) { $app.querySelectorAll("[data-secmove]").forEach(e=>e.remove()); return; }
+  { $app.querySelectorAll("[data-secmove]").forEach(e=>e.remove()); return; }
   seEditBar();
 }
 function seTextDialog(el, node) {
