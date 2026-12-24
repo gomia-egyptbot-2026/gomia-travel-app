@@ -5201,3 +5201,63 @@ set('Uzbekistan',['صورة شخصية بمواصفات ICAO DOC9303','نسخة 
 
 /* Re-apply priority-11 docs after legacy e-visa batches re-run on render. */
 ;(function(){try{var K=['Bahamas','Australia','Kazakhstan','Sri Lanka','South Korea','Suriname','New Zealand','Tajikistan','Uzbekistan'];var S={};K.forEach(function(k){if(DETAILS[k])S[k]=JSON.parse(JSON.stringify({docs:DETAILS[k].docs,docs_en:DETAILS[k].docs_en,form:DETAILS[k].form,note:DETAILS[k].note,noteEn:DETAILS[k].noteEn,cond_ar:DETAILS[k].cond_ar,cond_en:DETAILS[k].cond_en}));});function re(){K.forEach(function(k){if(S[k])DETAILS[k]=Object.assign({},DETAILS[k]||{},JSON.parse(JSON.stringify(S[k])));});}if(typeof applyEvisaBatch2==='function'){var _p=applyEvisaBatch2;applyEvisaBatch2=function(){var r=_p.apply(this,arguments);re();return r;};}re();}catch(e){}})();
+
+/* Owner 2026-12-24: Back/Next pair in apply steps; visa-list dedupe for every nationality; Saudi Arabia in e-visas at EGP 17,000 incl. visa + barcode, docs passport photo + personal photo + travel date only; Brazil with Montenegro and Schengen, embassy-visa text. */
+;(function(){try{
+var SA='Saudi Arabia';
+var saPrice=function(){return LANG==='en'?'EGP 17,000 including the visa + barcode':'17,000 جنيه شامل التأشيرة + الباركود';};
+var saDocs=function(){try{RETAIL_EGP[SA]=17000;DETAILS[SA]=Object.assign({},DETAILS[SA]||{},{docs:['صورة الجواز','الصورة الشخصية','موعد السفر'],docs_en:['Passport photo','Personal photo','Travel date'],form:[['passport','صورة الجواز',true,'Passport photo'],['photo','الصورة الشخصية',true,'Personal photo']]});}catch(e){}};
+saDocs();
+var _pf=productFor;productFor=function(kind,en){saDocs();var p=_pf.apply(this,arguments);if(en===SA){p.ptext=saPrice();p.usd=null;p.egp=null;p.docs=DETAILS[SA].form;}return p;};
+var _va=vApply;vApply=function(kind,en){saDocs();var html=_va.apply(this,arguments);try{
+if(typeof html!=='string'||kind==='inv')return html;
+if(en===SA){html=html.replace(/<label class="f"><span>هل لديك كشف حساب بنكي حديث؟<\/span>[\s\S]*?<\/label>/,'<input type="hidden" name="hasbank" value="yes">').replace(/<label class="f"><span>هل لديك إثبات عمل \/ تعريف راتب؟<\/span>[\s\S]*?<\/label>/,'<input type="hidden" name="haswork" value="yes">');html=html.replace(/(17,000 جنيه شامل التأشيرة \+ الباركود) · \$[\d,]+/,'$1');}
+var back='<button class="ghost" type="button" data-backstep="1" style="flex:1;margin:0">'+(LANG==='en'?'Back':'الخلف')+'</button>';
+var row=function(n){return '<div style="display:flex;gap:10px;direction:rtl">'+back+n+'</div>';};
+if(html.indexOf('id="prev"')>-1){html=html.replace(/<button class="bigbtn" type="submit" id="send">([\s\S]*?)<\/button>\s*<button class="ghost" type="button" id="prev"[^>]*>[\s\S]*?<\/button>/,function(m,label){return row('<button class="bigbtn" type="submit" id="send" style="flex:2;margin:0">'+(LANG==='en'?'Submit the application and proceed to payment':label)+'</button>');});}
+else{html=html.replace(/<button class="bigbtn" type="submit">([\s\S]*?)<\/button>/,function(){return row('<button class="bigbtn" type="submit" style="flex:2;margin:0">'+(LANG==='en'?'Next':'التالي')+'</button>');});}
+}catch(e){}return html;};
+var _vd=vDest;vDest=function(en){saDocs();var html=_vd.apply(this,arguments);try{
+if(typeof html!=='string')return html;
+if(en==='Brazil'){var txt=LANG==='en'?'Embassy visa required':'مطلوب تأشيرة من السفارة';html=html.split('تتطلب تأشيرة').join('مطلوب تأشيرة من السفارة');if(html.indexOf(txt)===-1)html=html.replace('</h2>','</h2><div class="muted" style="font-weight:700;margin-top:4px">'+txt+'</div>');}
+if(en===SA){var doc=new DOMParser().parseFromString(html,'text/html');var heads=doc.querySelectorAll('.sec-title,b,h2,h3');heads.forEach(function(h){if(/Required documents|المستندات المطلوبة/.test(h.textContent)){var ul=h.parentElement?h.parentElement.querySelector('ul'):null;if(ul)ul.innerHTML=(LANG==='en'?['Passport photo','Personal photo','Travel date']:['صورة الجواز','الصورة الشخصية','موعد السفر']).map(function(x){return '<li>'+x+'</li>';}).join('');}});
+var pb=doc.querySelector('.pricebox');if(pb){var sp=pb.querySelector('span');if(sp)sp.textContent=LANG==='en'?'Price':'السعر';var b=pb.querySelector('b');if(b)b.textContent=saPrice();pb.querySelectorAll('.fxn').forEach(function(x){x.remove();});}
+if(!doc.querySelector('a[href="#/apply/dest/Saudi%20Arabia"]')){var a=doc.createElement('a');a.className='bigbtn';a.href='#/apply/dest/Saudi%20Arabia';a.style.cssText='display:block;text-align:center;margin-top:12px';a.textContent=LANG==='en'?'Apply now':'قدم الآن';var hero=doc.querySelector('.dest-hero');if(hero&&hero.parentElement)hero.parentElement.insertBefore(a,hero.nextSibling);}
+html=doc.body.innerHTML;}
+}catch(e){}return html;};
+var _vv=vVisas;vVisas=function(){saDocs();var html=_vv.apply(this,arguments);try{
+var doc=new DOMParser().parseFromString(html,'text/html');var screen=doc.querySelector('.screen');if(!screen)return html;
+var groups=[].slice.call(screen.querySelectorAll('.items'));if(groups.length<2)return html;
+var evisa=groups[0],req=groups[groups.length-1];
+var rows=function(g){return [].slice.call(g.children);};
+var rowEn=function(r){var a=r.querySelector('a[href]');if(!a)return '';var h=a.getAttribute('href')||'';if(h==='#/albania')return 'Albania';var m=h.match(/^#\/dest\/(.+)$/);return m?decodeURIComponent(m[1]):'';};
+var pinned=[].slice.call(screen.querySelectorAll(':scope > .card'));
+var pinnedEn=function(c){var a=c.querySelector('a[href^="#/apply/dest/"]');if(a)return decodeURIComponent(a.getAttribute('href').slice(13));var t=c.textContent;if(/البرازيل|Brazil/.test(t))return 'Brazil';if(/البحرين|Bahrain/.test(t))return 'Bahrain';if(/قطر|Qatar/.test(t))return 'Qatar';if(/تركيا|Turkey/.test(t))return 'Turkey';if(/ألبانيا|Albania/.test(t))return 'Albania';return '';};
+var hasRow=function(en){return rows(evisa).concat(rows(req)).some(function(r){return rowEn(r)===en;});};
+pinned.forEach(function(c){var en=pinnedEn(c);if((en==='Montenegro'||en==='Brazil')&&hasRow(en))c.remove();});
+var kept={};pinned.forEach(function(c){if(c.isConnected){var en=pinnedEn(c);if(en)kept[en]=1;}});
+rows(req).forEach(function(r){if(rowEn(r)===SA)evisa.appendChild(r);});
+rows(evisa).forEach(function(r){if(rowEn(r)==='Brazil')req.appendChild(r);});
+var seen={};[evisa,req].forEach(function(g){rows(g).forEach(function(r){var en=rowEn(r);if(!en)return;if(kept[en]||seen[en])r.remove();else seen[en]=1;});});
+var order=['Schengen','Montenegro','Brazil','Egypt'];rows(req).sort(function(x,y){var i=order.indexOf(rowEn(x)),j=order.indexOf(rowEn(y));return (i<0?9:i)-(j<0?9:j);}).forEach(function(r){req.appendChild(r);});
+var applyLink=function(r,en){if(r.querySelector('a[href^="#/apply/"]'))return;var src=screen.querySelector('.items a[href^="#/apply/dest/"]');if(!src)return;var a=src.cloneNode(true);a.href='#/apply/dest/'+encodeURIComponent(en);r.appendChild(a);};
+var priceDiv=function(r,txt){var info=r.querySelector('.info');if(!info||info.textContent.indexOf(txt)>-1)return;var d=doc.createElement('div');d.style.cssText='font-size:11.5px;font-weight:800;color:#0B4F3F;margin-top:2px';d.textContent=txt;info.appendChild(d);};
+rows(evisa).concat(rows(req)).forEach(function(r){var en=rowEn(r);
+if(en===SA){priceDiv(r,saPrice());applyLink(r,SA);var notes=r.querySelectorAll('div');notes.forEach(function(n){if(n.children.length===0&&n.textContent.length>40)n.textContent=LANG==='en'?'Documents: passport photo, personal photo and travel date only.':'المستندات: صورة الجواز والصورة الشخصية وموعد السفر فقط.';});}
+if(en==='Brazil'){var t=LANG==='en'?'Embassy visa required':'مطلوب تأشيرة من السفارة';r.querySelectorAll('div').forEach(function(n){if(n.children.length===0){n.textContent=n.textContent.split('تتطلب تأشيرة').join('مطلوب تأشيرة من السفارة').replace('تأشيرة من السفارة','مطلوب تأشيرة من السفارة').replace('Visa from the embassy','Embassy visa required');}});if(r.textContent.indexOf(t)===-1){var d=doc.createElement('div');d.style.cssText='flex:1 0 100%;font-size:11px;font-weight:700;color:#0B4F3F;margin-top:3px';d.textContent=t;r.appendChild(d);}applyLink(r,'Brazil');}
+if(en==='Montenegro'){priceDiv(r,LANG==='en'?'EUR 300':'300 يورو');applyLink(r,'Montenegro');}});
+var titles=[].slice.call(screen.querySelectorAll(':scope > .sec-title'));
+var total=rows(evisa).length+rows(req).length+Object.keys(kept).length;
+if(titles[0])titles[0].textContent=titles[0].textContent.replace(/^\d+/,String(total));
+var gt=titles.filter(function(x){return x.querySelector('span');});
+if(gt[0]){var s=gt[0].querySelectorAll('span');if(s[1])s[1].textContent=String(rows(evisa).length);}
+if(gt[1]){var s2=gt[1].querySelectorAll('span');if(s2[0])s2[0].textContent=LANG==='en'?'Embassy visa required':'مطلوب تأشيرة من السفارة';if(s2[1])s2[1].textContent=String(rows(req).length);}
+return doc.body.innerHTML;
+}catch(e){}return html;};
+}catch(e){}})();
+
+/* Saudi price also shows its USD equivalent at the site exchange rate. */
+;(function(){try{var SA='Saudi Arabia';var _pf2=productFor;productFor=function(kind,en){var p=_pf2.apply(this,arguments);if(en===SA)p.egp=17000;return p;};
+var _vd2=vDest;vDest=function(en){var html=_vd2.apply(this,arguments);try{if(en===SA&&typeof html==='string'&&html.indexOf('17,000')>-1){var doc=new DOMParser().parseFromString(html,'text/html');var pb=doc.querySelector('.pricebox');if(pb&&!pb.querySelector('.gm-usd-eq')){var d=doc.createElement('div');d.className='gm-usd-eq';d.innerHTML=usdEq(17000);pb.appendChild(d);}html=doc.body.innerHTML;}}catch(e){}return html;};
+var _vv2=vVisas;vVisas=function(){var html=_vv2.apply(this,arguments);try{var doc=new DOMParser().parseFromString(html,'text/html');doc.querySelectorAll('.items > div').forEach(function(r){var a=r.querySelector('a[href]');if(a&&(a.getAttribute('href')||'')==='#/dest/Saudi%20Arabia'){var info=r.querySelector('.info');if(info&&!info.querySelector('.gm-usd-eq')){var d=doc.createElement('div');d.className='gm-usd-eq';d.innerHTML=usdEq(17000);info.appendChild(d);}}});html=doc.body.innerHTML;}catch(e){}return html;};
+}catch(e){}})();
