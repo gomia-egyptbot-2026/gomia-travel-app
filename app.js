@@ -2879,7 +2879,12 @@ async function route() {
     else html = vHome();
   } catch (e) { html = `<div class="screen"><div class="note red">حدث خطأ: ${esc(e.message)}</div><a class="ghost" href="#/">الرئيسية</a></div>`; }
   if (my !== rendering) return;
-  $app.innerHTML = html; try { fixLicenceDisplay(); reorderHome(); if (a === 'dest') { $app.querySelectorAll('.sec-title').forEach(el => { if (/Price breakdown|تفاصيل السعر/.test(el.textContent)) { const card = el.closest('.card'); if (card) card.remove(); } }); $app.querySelectorAll('.note:not(.red)').forEach(el => { const s = el.textContent; let w; if (b === 'Moldova') w = LANG === 'en' ? 'Choose the option that fits you.' : 'اختر الطريقة المناسبة لك.'; else if (b === 'Kenya') w = LANG === 'en' ? 'An electronic travel authorisation (eTA) applied for before travel.' : 'تصريح سفر إلكتروني eTA يُقدَّم قبل السفر.'; else if (/بدون تأشيرة|Visa-free|visa-free/.test(s)) w = LANG === 'en' ? 'Visa-free for your nationality.' : 'بدون تأشيرة لجنسيتك.'; else if (/عند الوصول|on arrival/.test(s)) w = LANG === 'en' ? 'Visa on arrival for your nationality.' : 'تأشيرة عند الوصول لجنسيتك.'; else if (/من السفارة|at the embassy/.test(s)) w = LANG === 'en' ? 'Applied for at the embassy for your nationality.' : 'تُطلب من السفارة لجنسيتك.'; else w = LANG === 'en' ? 'An e-visa applied for before travel.' : 'تأشيرة إلكترونية تُقدَّم قبل السفر.'; el.textContent = w; }); } } catch (e) { console.error('post-render', e); }
+  $app.innerHTML = html; try { fixLicenceDisplay(); reorderHome();
+    if (!a) { const scr=$app.querySelector('.screen'); if (scr) ['#/eu','#/exh'].forEach(h=>{ const l=scr.querySelector('a[href="'+h+'"]'); const card=l&&(l.closest('.card')||l); if (card) scr.appendChild(card); }); }
+    if (a==='about') { const scr=$app.querySelector('.screen'); if (scr) { scr.style.textAlign='left'; scr.style.fontSize='13px'; scr.style.lineHeight='1.7'; scr.querySelectorAll('p,li').forEach(e=>{e.style.textAlign='left';}); } }
+    if (a==='albania') { $app.querySelectorAll('.note').forEach(e=>{ if (/government fee/i.test(e.textContent) || e.textContent.includes('\u0627\u0644\u0631\u0633\u0645 \u0627\u0644\u062d\u0643\u0648\u0645\u064a')) e.remove(); }); }
+    if ((a==='dest'||a==='albania') && !/Required documents/.test($app.textContent) && !$app.textContent.includes('\u0627\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629')) { const en=LANG==='en'; const docs=en?['A valid passport (clear photo of the data page)','A recent personal photo','Travel dates and itinerary','Accommodation details','Contact details (WhatsApp and email)']:['\u062c\u0648\u0627\u0632 \u0633\u0641\u0631 \u0633\u0627\u0631\u064d (\u0635\u0648\u0631\u0629 \u0648\u0627\u0636\u062d\u0629 \u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a)','\u0635\u0648\u0631\u0629 \u0634\u062e\u0635\u064a\u0629 \u062d\u062f\u064a\u062b\u0629','\u062a\u0648\u0627\u0631\u064a\u062e \u0627\u0644\u0633\u0641\u0631 \u0648\u062e\u0637 \u0627\u0644\u0631\u062d\u0644\u0629','\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0625\u0642\u0627\u0645\u0629','\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062a\u0648\u0627\u0635\u0644 (\u0648\u0627\u062a\u0633\u0627\u0628 \u0648\u0628\u0631\u064a\u062f \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a)']; const card=document.createElement('div'); card.className='card'; card.innerHTML='<div class="sec-title">'+(en?'Required documents':'\u0627\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629')+'</div><ul style="margin:6px 0;padding-inline-start:18px;line-height:1.9">'+docs.map(d=>'<li>'+d+'</li>').join('')+'</ul>'; const cta=$app.querySelector('a[href^="#/apply"]'); if (cta && cta.parentNode) cta.parentNode.insertBefore(card,cta); else { const scr=$app.querySelector('.screen'); if (scr) scr.appendChild(card); } }
+ if (a === 'dest') { $app.querySelectorAll('.sec-title').forEach(el => { if (/Price breakdown|تفاصيل السعر/.test(el.textContent)) { const card = el.closest('.card'); if (card) card.remove(); } }); $app.querySelectorAll('.note:not(.red)').forEach(el => { const s = el.textContent; let w; if (b === 'Moldova') w = LANG === 'en' ? 'Choose the option that fits you.' : 'اختر الطريقة المناسبة لك.'; else if (b === 'Kenya') w = LANG === 'en' ? 'An electronic travel authorisation (eTA) applied for before travel.' : 'تصريح سفر إلكتروني eTA يُقدَّم قبل السفر.'; else if (/بدون تأشيرة|Visa-free|visa-free/.test(s)) w = LANG === 'en' ? 'Visa-free for your nationality.' : 'بدون تأشيرة لجنسيتك.'; else if (/عند الوصول|on arrival/.test(s)) w = LANG === 'en' ? 'Visa on arrival for your nationality.' : 'تأشيرة عند الوصول لجنسيتك.'; else if (/من السفارة|at the embassy/.test(s)) w = LANG === 'en' ? 'Applied for at the embassy for your nationality.' : 'تُطلب من السفارة لجنسيتك.'; else w = LANG === 'en' ? 'An e-visa applied for before travel.' : 'تأشيرة إلكترونية تُقدَّم قبل السفر.'; el.textContent = w; }); } } catch (e) { console.error('post-render', e); }
   try { seTagSections(); } catch (e) { }
   if (OV.images && OV.images.logo) $app.querySelectorAll('img[src="logo.png"]').forEach(i => { i.src = OV.images.logo; });
   applyLang();
@@ -4882,7 +4887,7 @@ function seEditBar() {
   document.body.appendChild(bar);
 }
 function seEditDecorate() {
-  if (!SE.edit) return;
+  if (!SE.edit || !SE.verified) { $app.querySelectorAll("[data-secmove]").forEach(e=>e.remove()); return; }
   seEditBar();
 }
 function seTextDialog(el, node) {
@@ -5056,7 +5061,7 @@ document.addEventListener('change', e => {
 try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar(); } } catch (e) { }
 (async () => {
   try {
-    if (SE.edit) { const s = await ownerSession(); if (!s) { SE.edit = false; sessionStorage.removeItem('gm_edit'); seEditBar(); } else { seEditBar(); seApplyPage((location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home'); } }
+    if (SE.edit) { const s = await ownerSession(); SE.verified = !!s; if (!s) { SE.edit = false; sessionStorage.removeItem('gm_edit'); seEditBar(); } else { seEditBar(); seApplyPage((location.hash.replace(/^#\/?/, '').split('/')[0]) || 'home'); } }
   } catch (e) { }
 })();
 
