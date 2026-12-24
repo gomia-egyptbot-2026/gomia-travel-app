@@ -5327,3 +5327,26 @@ w.appendChild(selD);days();if(selD.value)sync();else inp.value='';
 });}catch(e){}}
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();
 }catch(e){}})();
+
+/* Check fixes: Saudi page docs/USD once for every nationality; clean English footer links;
+   English file-picker buttons; no Arabic line in the English exhibition price. */
+;(function(){try{
+var FOOT={'/ar/albania-visa':'Albania visa guide','/ar/albania-visa-all-nationalities':'Albania visa for all nationalities','/ar/invitation-letter':'Albania invitation letter','/ar/albania-evisa-steps':'Albania e-visa steps','/ar/albania-visa-cost':'Albania visa cost and processing time','/ar/albania-visa-egypt':'Albania visa for Egyptians','/ar/albania-visa-saudi':'Albania visa from Saudi Arabia','/ar/albania-visa-uae':'Albania visa from the UAE','/ar/albania-visa-kuwait':'Albania visa from Kuwait','/ar/albania-visa-qatar':'Albania visa from Qatar','/ar/albania-visa-bahrain':'Albania visa for Bahrainis and Bahrain residents','/ar/albania-visa-oman':'Albania visa for Omanis and Oman residents','/ar/albania-visa-gulf-residents':'Albania visa for Gulf residents','/ar/albania-visa-morocco':'Albania visa for Moroccans','/ar/albania-visa-algeria':'Albania visa for Algerians','/ar/albania-visa-tunisia':'Albania visa for Tunisians','/ar/albania-visa-iraq':'Albania visa for Iraqis','/ar/albania-visa-lebanon':'Albania visa for Lebanese','/ar/albania-visa-sudan':'Albania visa for Sudanese','/ar/albania-visa-yemen':'Albania visa for Yemenis','/ar/albania-visa-syria':'Albania visa for Syrians','/ar/albania-visa-jordan':'Albania visa for Jordanians','/ar/albania-travel-iraq':'Travelling from Iraq to Albania','/ar/albania-travel-lebanon':'Travelling from Lebanon to Albania','/ar/albania-travel-saudi':'Travelling from Saudi Arabia to Albania','/ar/albania-travel-services':'Travel services in Albania','/ar/albania-travel-sudan':'Travelling from Sudan to Albania','/ar/albania-travel-syria':'Travelling from Syria to Albania','/ar/albania-travel-yemen':'Travelling from Yemen to Albania'};
+function fix(){try{
+var en=document.documentElement.lang==='en';
+if(en){document.querySelectorAll('.site-index').forEach(function(sec,i){if(sec.getAttribute('data-enfoot'))return;sec.setAttribute('data-enfoot','1');sec.setAttribute('dir','ltr');var h=sec.querySelector('h2');if(h)h.textContent=['Visa pages','Detailed visa pages','Other pages'][i]||'Visa pages';sec.querySelectorAll('a').forEach(function(a){var t=FOOT[a.getAttribute('href')];if(t)a.textContent=t;});});
+document.querySelectorAll('input[type="file"]:not([data-enfile])').forEach(function(inp){inp.setAttribute('data-enfile','1');inp.style.display='none';var b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='Choose files';var s=document.createElement('span');s.textContent=' No file chosen';s.style.marginInlineStart='8px';b.addEventListener('click',function(){inp.click();});inp.addEventListener('change',function(){s.textContent=inp.files&&inp.files.length?(' '+Array.prototype.map.call(inp.files,function(f){return f.name;}).join(', ')):' No file chosen';});inp.parentNode.insertBefore(b,inp.nextSibling);inp.parentNode.insertBefore(s,b.nextSibling);});
+var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var node;while(node=walker.nextNode()){if(node.nodeValue.indexOf('أو ما يعادلها بعملة بلدك بسعر الصرف المعلن')>-1)node.nodeValue=node.nodeValue.replace('أو ما يعادلها بعملة بلدك بسعر الصرف المعلن','or the equivalent in your country currency at the published exchange rate');}}
+if(location.hash.indexOf('Saudi')>-1&&location.hash.indexOf('/dest/')>-1){
+var extra=/خط سير|إثبات إقامة|حجز إقامة|وسيلة تواصل|itinerary|accommodation|proof of stay|contact method/i;
+document.querySelectorAll('li,div,p').forEach(function(el){if(el.children.length===0&&extra.test(el.textContent)&&el.textContent.length<140){var row=el.closest('li')||el;row.remove();}});
+var seen=false;document.querySelectorAll('div,span,p,small').forEach(function(el){if(el.children.length)return;var t=el.textContent.trim();if(/USD\s*[\d,]+\s*\(approx\.\)/.test(t)||/^ما يعادل .*دولار/.test(t)){if(seen)el.remove();else seen=true;}});}
+}catch(e){}}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();
+}catch(e){}})();
+
+/* Thailand: EGP 4,700 everywhere (list, destination page and form), one price inside and out. */
+;(function(){try{function fix(){try{var en=document.documentElement.lang==='en';var price=en?'EGP 4,700':'4,700 جنيه';
+document.querySelectorAll('a[href="#/dest/Thailand"]').forEach(function(a){var row=a.parentElement;for(var i=0;i<2&&row;i++){row.querySelectorAll('div,span,b,strong').forEach(function(el){if(!el.children.length&&/^\$\s*[\d,]+$/.test(el.textContent.trim()))el.textContent=price;});row=row.parentElement;}});
+if(location.hash.indexOf('/dest/Thailand')>-1){document.querySelectorAll('div,span,b,strong').forEach(function(el){if(!el.children.length&&/^\$\s*[\d,]+$/.test(el.textContent.trim()))el.textContent=price;});}
+}catch(e){}}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();}catch(e){}})();
