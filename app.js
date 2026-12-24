@@ -5306,7 +5306,7 @@ w.style.display='flex';w.style.flexDirection='column';w.style.gap='8px';
 selY.style.width='100%';selM.style.width='100%';
 w.appendChild(selY);w.appendChild(selM);
 var lab=inp.closest('label'),sp=lab?lab.querySelector('span'):null;
-if(fid==='finv'){if(sp)sp.textContent=en?'Which month do you want the invitation? *':'الدعوة عايزها في شهر كام؟ *';return;}
+if(fid==='finv'){if(sp)sp.textContent=en?'Which month do you want the invitation? *':'الدعوة عايزها في شهر كام؟ *';}
 if(fid==='fexh'){if(sp)sp.textContent=inp.name==='travel_to'?(en?'Up to which month at the latest? (maximum search range)':'لحد شهر كام كحد أقصى؟ (أقصى مدى للبحث)'):(en?'From which month do you want it? *':'عايزها من شهر كام؟ *');return;}
 var selD=document.createElement('select');selD.className='in';selD.style.width='100%';
 selD.setAttribute('aria-label',en?'Day':'اليوم');
