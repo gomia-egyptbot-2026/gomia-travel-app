@@ -1,0 +1,96 @@
+name: SEO fixes and IndexNow
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/seo-fixes.yml']
+permissions:
+  contents: write
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply SEO fixes
+        run: |
+          python3 - <<'PY'
+          import re, glob, html
+          def rw(path, fn):
+              try:
+                  s = open(path, encoding='utf-8').read()
+              except Exception:
+                  return
+              n = fn(s)
+              if n != s:
+                  open(path, 'w', encoding='utf-8').write(n)
+                  print('updated', path)
+          def llms(s):
+              s = s.replace('+20 106 822 064', '+201068222064')
+              s = s.replace('M120300130', 'M12030013o').replace('M12030013O', 'M12030013o')
+              if '21' not in s or 'working days' not in s:
+                  s = s.replace('## Contact', '- Processing time: 21-30 working days for the Albania e-Visa / invitation file, after complete documents.\n\n## Contact')
+              return s
+          for p in glob.glob('*llms.txt'):
+              rw(p, llms)
+          def index_fix(s):
+              s = re.sub(r'("price"\s*:\s*")100("\s*,\s*"priceCurrency"\s*:\s*"USD"\s*,\s*"itemOffered"\s*:\s*\{"@type"\s*:\s*"Service"\s*,\s*"name"\s*:\s*"Albania e-Visa application support)', r'\g<1>30\g<2>', s)
+              s = s.replace('app.js?v=20261224s', 'app.js?v=20261224t')
+              return s
+          for p in glob.glob('*index.html'):
+              rw(p, index_fix)
+          for p in glob.glob('*.html'):
+              rw(p, lambda s: s.replace('M120300130', 'M12030013o').replace('M12030013O', 'M12030013o'))
+          def contact(lang, title):
+              t = html.escape(title.strip())
+              if lang == 'ar':
+                  return ('<section class="gomia-contact" dir="rtl" style="max-width:900px;margin:24px auto;padding:18px;border:1px solid #cfe3d8;border-radius:14px;background:#f4faf6;text-align:right">'
+                          '<h2>Gomia Travel — جوميا ترافيل</h2>'
+                          '<p>إحنا في Gomia Travel بنوفر التأشيرة دي وخدمة التقديم عليها: ' + t + '.</p>'
+                          '<p>واتساب: <a href="https://wa.me/201068222064">+20 1068222064</a> · البريد الإلكتروني: <a href="mailto:info@gomiatravel.net">info@gomiatravel.net</a></p></section>')
+              return ('<section class="gomia-contact" dir="ltr" style="max-width:900px;margin:24px auto;padding:18px;border:1px solid #cfe3d8;border-radius:14px;background:#f4faf6;text-align:left">'
+                      '<h2>Gomia Travel</h2>'
+                      '<p>We at Gomia Travel provide this visa and the application service for it: ' + t + '.</p>'
+                      '<p>WhatsApp: <a href="https://wa.me/201068222064">+20 1068222064</a> · Email: <a href="mailto:info@gomiatravel.net">info@gomiatravel.net</a></p></section>')
+          pages = []
+          for pat in ('v2-ar-*.html', 'v2-en-*.html', 'ar-*.html', 'en-*.html'):
+              pages += [p for p in glob.glob(pat) if 'visa' in p]
+          for p in sorted(set(pages)):
+              lang = 'ar' if ('-ar-' in p or p.startswith('ar-')) else 'en'
+              def add(s, lang=lang):
+                  if 'gomia-contact' in s:
+                      return s
+                  m = re.search(r'<title>(.*?)</title>', s, re.S | re.I)
+                  title = re.sub(r'<[^>]+>', '', m.group(1)) if m else 'this visa'
+                  block = contact(lang, title)
+                  if '</footer>' in s:
+                      return s.replace('</footer>', block + '</footer>', 1)
+                  if '</body>' in s:
+                      return s.replace('</body>', block + '</body>', 1)
+                  return s + block
+              rw(p, add)
+          open('gomia20261224indexnow.txt', 'w').write('gomia20261224indexnow')
+          PY
+      - name: Commit SEO fixes
+        run: |
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "SEO: llms.txt, structured data price, licence, contact blocks, IndexNow key" && git push; fi
+      - name: Notify IndexNow (Bing and Yandex)
+        run: |
+          sleep 100
+          python3 - <<'PY'
+          import re, json, urllib.request
+          key = 'gomia20261224indexnow'
+          sm = urllib.request.urlopen('https://www.gomiatravel.net/sitemap.xml', timeout=30).read().decode('utf-8', 'ignore')
+          urls = re.findall(r'<loc>(https://www\.gomiatravel\.net/[^<]*)</loc>', sm)
+          print('urls', len(urls))
+          body = json.dumps({'host': 'www.gomiatravel.net', 'key': key, 'keyLocation': 'https://www.gomiatravel.net/' + key + '.txt', 'urlList': urls}).encode()
+          for ep in ('https://api.indexnow.org/indexnow', 'https://www.bing.com/indexnow', 'https://yandex.com/indexnow'):
+              req = urllib.request.Request(ep, data=body, headers={'Content-Type': 'application/json; charset=utf-8'})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      print(ep, r.status)
+              except Exception as e:
+                  print(ep, 'error', e)
+          PY
