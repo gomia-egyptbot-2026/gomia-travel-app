@@ -5347,6 +5347,6 @@ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});f
 
 /* Thailand: EGP 4,700 everywhere (list, destination page and form), one price inside and out. */
 ;(function(){try{function fix(){try{var en=document.documentElement.lang==='en';var price=en?'EGP 4,700':'4,700 جنيه';
-document.querySelectorAll('a[href="#/dest/Thailand"]').forEach(function(a){var row=a.parentElement;for(var i=0;i<2&&row;i++){row.querySelectorAll('div,span,b,strong').forEach(function(el){if(!el.children.length&&/^\$\s*[\d,]+$/.test(el.textContent.trim()))el.textContent=price;});row=row.parentElement;}});
+document.querySelectorAll('a[href="#/dest/Thailand"]').forEach(function(a){a.querySelectorAll('div,span,b,strong').forEach(function(el){if(!el.children.length&&/^\$\s*[\d,]+$/.test(el.textContent.trim()))el.textContent=price;});});
 if(location.hash.indexOf('/dest/Thailand')>-1){document.querySelectorAll('div,span,b,strong').forEach(function(el){if(!el.children.length&&/^\$\s*[\d,]+$/.test(el.textContent.trim()))el.textContent=price;});}
 }catch(e){}}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();}catch(e){}})();
