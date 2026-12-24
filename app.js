@@ -5289,3 +5289,41 @@ document.addEventListener('click',function(e){try{var t=e.target.closest('[data-
 
 /* One travel month/year field only: the planned travel date month/year selects stay, the duplicate month/year input is removed in every apply form. */
 ;(function(){try{var _va4=vApply;vApply=function(kind,en){var html=_va4.apply(this,arguments);try{if(typeof html==='string'&&html.indexOf('travel_month')>-1){var doc=new DOMParser().parseFromString(html,'text/html');doc.querySelectorAll('[name="travel_month"]').forEach(function(i){var l=i.closest('label');if(l)l.remove();else i.remove();});html=doc.body.innerHTML;}}catch(e){}return html;};}catch(e){}})();
+
+/* Simplified date picker, once only: year, then month below it, then the days of that month below.
+   Visas (all countries): full day/month/year in one field; the duplicate month/year input is removed above.
+   Albania invitation: month + year only, no country question. Exhibition/conference invitations
+   (EU, Canada, Australia, others): country + search range from month to month (maximum). */
+;(function(){try{
+function fix(){try{document.querySelectorAll('.mmy:not([data-ymd])').forEach(function(w){
+var inp=w.previousElementSibling;if(!inp||inp.type!=='date')return;
+var sels=w.querySelectorAll('select');if(sels.length<2)return;
+w.setAttribute('data-ymd','1');
+var form=inp.closest('form'),fid=form?form.id:'';
+var en=document.documentElement.lang==='en';
+var selM=sels[0],selY=sels[1];
+w.style.display='flex';w.style.flexDirection='column';w.style.gap='8px';
+selY.style.width='100%';selM.style.width='100%';
+w.appendChild(selY);w.appendChild(selM);
+var lab=inp.closest('label'),sp=lab?lab.querySelector('span'):null;
+if(fid==='finv'){if(sp)sp.textContent=en?'Which month do you want the invitation? *':'الدعوة عايزها في شهر كام؟ *';return;}
+if(fid==='fexh'){if(sp)sp.textContent=inp.name==='travel_to'?(en?'Up to which month at the latest? (maximum search range)':'لحد شهر كام كحد أقصى؟ (أقصى مدى للبحث)'):(en?'From which month do you want it? *':'عايزها من شهر كام؟ *');return;}
+var selD=document.createElement('select');selD.className='in';selD.style.width='100%';
+selD.setAttribute('aria-label',en?'Day':'اليوم');
+var initDay=inp.value?parseInt(inp.value.slice(8,10),10):0;
+function days(){var y=+selY.value,m=+selM.value;
+if(!y||!m){selD.style.display='none';selD.innerHTML='';return;}
+var n=new Date(y,m,0).getDate(),cur=+selD.value||initDay;
+selD.innerHTML='<option value="">'+(en?'Day':'اليوم')+'</option>';
+for(var d=1;d<=n;d++)selD.innerHTML+='<option value="'+d+'">'+d+'</option>';
+if(cur&&cur<=n)selD.value=String(cur);
+selD.style.display='';}
+function sync(){days();
+if(selY.value&&selM.value&&selD.value){inp.value=selY.value+'-'+String(selM.value).padStart(2,'0')+'-'+String(selD.value).padStart(2,'0');}
+else{inp.value='';}
+inp.dispatchEvent(new Event('change',{bubbles:true}));}
+selY.addEventListener('change',sync);selM.addEventListener('change',sync);selD.addEventListener('change',sync);
+w.appendChild(selD);days();if(selD.value)sync();else inp.value='';
+});}catch(e){}}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();
+}catch(e){}})();
