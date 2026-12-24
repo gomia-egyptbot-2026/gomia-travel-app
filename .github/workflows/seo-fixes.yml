@@ -26,7 +26,7 @@ jobs:
                   print('updated', path)
           def llms(s):
               s = s.replace('+20 106 822 064', '+201068222064')
-              s = s.replace('M120300130', 'M12030013o').replace('M12030013O', 'M12030013o')
+              s = s.replace('at least 15 working days', '21-30 working days'); s = s.replace('M120300130', 'M12030013o').replace('M12030013O', 'M12030013o')
               s = s if '21-30 working days' in s else s.rstrip() + chr(10) + '- Processing time: 21-30 working days for the Albania e-Visa / invitation file, after complete documents.' + chr(10)
               s = s.replace('## Contact', '- Processing time: 21-30 working days for the Albania e-Visa / invitation file, after complete documents.\n\n## Contact')
               return s
