@@ -5338,7 +5338,7 @@ if(en){document.querySelectorAll('.site-index').forEach(function(sec,i){if(sec.g
 document.querySelectorAll('input[type="file"]:not([data-enfile])').forEach(function(inp){inp.setAttribute('data-enfile','1');inp.style.display='none';var b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='Choose files';var s=document.createElement('span');s.textContent=' No file chosen';s.style.marginInlineStart='8px';b.addEventListener('click',function(){inp.click();});inp.addEventListener('change',function(){s.textContent=inp.files&&inp.files.length?(' '+Array.prototype.map.call(inp.files,function(f){return f.name;}).join(', ')):' No file chosen';});inp.parentNode.insertBefore(b,inp.nextSibling);inp.parentNode.insertBefore(s,b.nextSibling);});
 var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var node;while(node=walker.nextNode()){if(node.nodeValue.indexOf('أو ما يعادلها بعملة بلدك بسعر الصرف المعلن')>-1)node.nodeValue=node.nodeValue.replace('أو ما يعادلها بعملة بلدك بسعر الصرف المعلن','or the equivalent in your country currency at the published exchange rate');}}
 if(location.hash.indexOf('Saudi')>-1&&location.hash.indexOf('/dest/')>-1){
-var extra=/خط سير|إثبات إقامة|حجز إقامة|وسيلة تواصل|itinerary|accommodation|proof of stay|contact method/i;
+var extra=/خط سير|إثبات إقامة|حجز إقامة|itinerary|accommodation|proof of stay|contact method/i;
 document.querySelectorAll('li,div,p').forEach(function(el){if(el.children.length===0&&extra.test(el.textContent)&&el.textContent.length<140){var row=el.closest('li')||el;row.remove();}});
 var seen=false;document.querySelectorAll('div,span,p,small').forEach(function(el){if(el.children.length)return;var t=el.textContent.trim();if(/USD\s*[\d,]+\s*\(approx\.\)/.test(t)||/^ما يعادل .*دولار/.test(t)){if(seen)el.remove();else seen=true;}});}
 }catch(e){}}
@@ -5350,3 +5350,6 @@ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});f
 document.querySelectorAll('a[href="#/dest/Thailand"]').forEach(function(a){a.querySelectorAll('div,span,b,strong').forEach(function(el){if(!el.children.length&&/^\$\s*[\d,]+$/.test(el.textContent.trim()))el.textContent=price;});});
 if(location.hash.indexOf('/dest/Thailand')>-1){document.querySelectorAll('div,span,b,strong').forEach(function(el){if(!el.children.length&&/^\$\s*[\d,]+$/.test(el.textContent.trim()))el.textContent=price;});}
 }catch(e){}}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();}catch(e){}})();
+
+/* Saudi page: documents are passport photo, personal photo and travel date only, every nationality. */
+;(function(){try{function fix(){try{if(location.hash.indexOf('/dest/Saudi')<0)return;var en=document.documentElement.lang==='en';document.querySelectorAll('li,div,p,span').forEach(function(el){if(el.children.length)return;var t=el.textContent.trim();if(/^(Contact details|وسيلة تواصل|بيانات التواصل)/.test(t))el.textContent=en?'Travel date':'موعد السفر';});}catch(e){}}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();}catch(e){}})();
