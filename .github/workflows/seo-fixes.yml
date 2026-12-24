@@ -34,7 +34,7 @@ jobs:
               rw(p, llms)
           def index_fix(s):
               s = re.sub(r'("price"\s*:\s*")100("\s*,\s*"priceCurrency"\s*:\s*"USD"\s*,\s*"itemOffered"\s*:\s*\{"@type"\s*:\s*"Service"\s*,\s*"name"\s*:\s*"Albania e-Visa application support)', r'\g<1>30\g<2>', s)
-              s = s.replace('app.js?v=20261224s', 'app.js?v=20261224t')
+              s = s.replace('app.js?v=20261224s', 'app.js?v=20261224t'); s = s if '/_vercel/insights/script.js' in s else s.replace('</head>', '<script defer src="/_vercel/insights/script.js"></script></head>', 1)                  s = s.replace('</head>', '<script defer src="/_vercel/insights/script.js"></script></head>', 1)
               return s
           for p in glob.glob('*index.html'):
               rw(p, index_fix)
