@@ -27,7 +27,7 @@ jobs:
           def llms(s):
               s = s.replace('+20 106 822 064', '+201068222064')
               s = s.replace('M120300130', 'M12030013o').replace('M12030013O', 'M12030013o')
-              if '21' not in s or 'working days' not in s:
+              s = s if '21-30 working days' in s else s.rstrip() + chr(10) + '- Processing time: 21-30 working days for the Albania e-Visa / invitation file, after complete documents.' + chr(10)              if False:
                   s = s.replace('## Contact', '- Processing time: 21-30 working days for the Albania e-Visa / invitation file, after complete documents.\n\n## Contact')
               return s
           for p in glob.glob('*llms.txt'):
@@ -51,24 +51,24 @@ jobs:
                       '<h2>Gomia Travel</h2>'
                       '<p>We at Gomia Travel provide this visa and the application service for it: ' + t + '.</p>'
                       '<p>WhatsApp: <a href="https://wa.me/201068222064">+20 1068222064</a> · Email: <a href="mailto:info@gomiatravel.net">info@gomiatravel.net</a></p></section>')
-          pages = []
+          KW = '<section class="gomia-keywords" style="max-width:900px;margin:24px auto;padding:18px;border:1px solid #cfe3d8;border-radius:14px;background:#fff"><h2>Albania visa for Bangladeshi, Indian, Pakistani, Kenyan, Ethiopian, Ghanaian and Nigerian nationals</h2><p>Gomia Travel helps Bangladeshi, Indian, Pakistani, Kenyan, Ethiopian, Ghanaian, Nigerian and other African and Asian nationals apply for the Albania e-Visa and the Albania tourist visa invitation letter, and provides the other visas listed on this site. Clear requirements, document review and application support — the visa decision is always made by the authorities, with no guaranteed outcome. WhatsApp: <a href="https://wa.me/201068222064">+20 1068222064</a> · Email: <a href="mailto:info@gomiatravel.net">info@gomiatravel.net</a></p><p dir="rtl">جوميا ترافيل Gomia Travel تساعد مواطني بنجلاديش والهند وباكستان وكينيا وإثيوبيا وغانا ونيجيريا وباقي دول أفريقيا وآسيا في التقديم على تأشيرة ألبانيا الإلكترونية ودعوة ألبانيا السياحية والتأشيرات المتاحة في الموقع، بمتطلبات واضحة ومراجعة مستندات، وقرار التأشيرة دائمًا للسلطات من غير أي وعد بالنتيجة.</p></section>'; KWALB = KW + '<section class="gomia-langs" style="max-width:900px;margin:24px auto;padding:18px;border:1px solid #cfe3d8;border-radius:14px;background:#f4faf6"><h2 lang="am">የአልባኒያ ቪዛ ለኢትዮጵያውያን</h2><p lang="am">Gomia Travel ለኢትዮጵያ ዜጎች የአልባኒያ ኢ-ቪዛ እና የቱሪስት ግብዣ ደብዳቤ ማመልከቻ ድጋፍ ይሰጣል። WhatsApp: +20 1068222064 · info@gomiatravel.net</p><h2 lang="bn">বাংলাদেশিদের জন্য আলবেনিয়া ভিসা</h2><p lang="bn">Gomia Travel বাংলাদেশি নাগরিকদের আলবেনিয়া ই-ভিসা ও পর্যটন আমন্ত্রণপত্রের আবেদনে সহায়তা করে। WhatsApp: +20 1068222064 · info@gomiatravel.net</p><h2 lang="ur" dir="rtl">پاکستانیوں کے لیے البانیہ ویزا</h2><p lang="ur" dir="rtl">Gomia Travel پاکستانی شہریوں کو البانیہ ای ویزا اور سیاحتی دعوت نامے کی درخواست میں مدد فراہم کرتی ہے۔ WhatsApp: +20 1068222064 · info@gomiatravel.net</p></section>'; pages = []
           for pat in ('v2-ar-*.html', 'v2-en-*.html', 'ar-*.html', 'en-*.html'):
-              pages += [p for p in glob.glob(pat) if 'visa' in p]
+              pages = [p for pat2 in ('v2-ar-*.html', 'v2-en-*.html', 'ar-*.html', 'en-*.html') for p in glob.glob(pat2) if 'visa' in p]
           for p in sorted(set(pages)):
               lang = 'ar' if ('-ar-' in p or p.startswith('ar-')) else 'en'
               def add(s, lang=lang):
-                  if 'gomia-contact' in s:
+                  if 'gomia-contact' in s and 'Bangladeshi' in s:
                       return s
                   m = re.search(r'<title>(.*?)</title>', s, re.S | re.I)
                   title = re.sub(r'<[^>]+>', '', m.group(1)) if m else 'this visa'
-                  block = contact(lang, title)
+                  block = (contact(lang, title) + (KWALB if 'albania' in p else KW)) if 'gomia-contact' not in s else (KWALB if 'albania' in p else KW)
                   if '</footer>' in s:
                       return s.replace('</footer>', block + '</footer>', 1)
                   if '</body>' in s:
                       return s.replace('</body>', block + '</body>', 1)
                   return s + block
               rw(p, add)
-          open('gomia20261224indexnow.txt', 'w').write('gomia20261224indexnow')
+          HL = '<link rel="alternate" hreflang="ar" href="https://www.gomiatravel.net/ar/albania-visa"><link rel="alternate" hreflang="en" href="https://www.gomiatravel.net/en/albania-visa"><link rel="alternate" hreflang="am" href="https://www.gomiatravel.net/am/albania-visa"><link rel="alternate" hreflang="bn" href="https://www.gomiatravel.net/bn/albania-visa"><link rel="alternate" hreflang="ur" href="https://www.gomiatravel.net/ur/albania-visa"><link rel="alternate" hreflang="x-default" href="https://www.gomiatravel.net/en/albania-visa">'; [rw(p, lambda s: s if 'hreflang="am"' in s else s.replace('</head>', HL + '</head>', 1)) for p in glob.glob('v2-*-albania-visa*.html') + glob.glob('ar-albania-visa*.html') + glob.glob('en-albania-visa*.html')]; rw('sitemap.xml', lambda s: s if '/am/albania-visa' in s else s.replace('</urlset>', ''.join('<url><loc>https://www.gomiatravel.net/' + l + '/albania-visa</loc></url>' for l in ('am', 'bn', 'ur')) + '</urlset>')); open('gomia20261224indexnow.txt', 'w').write('gomia20261224indexnow')
           PY
       - name: Commit SEO fixes
         run: |
