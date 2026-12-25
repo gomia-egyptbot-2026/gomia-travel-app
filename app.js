@@ -5449,3 +5449,6 @@ function fix(){try{document.querySelectorAll('select').forEach(function(s){try{v
 var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){try{if(n.parentElement&&/OPTION|SCRIPT|STYLE/.test(n.parentElement.tagName))continue;var v=n.nodeValue;var nv=v.replace('Embassy visa required; we prepare the file and book the appointment. Prices are fixed as shown.','Embassy visa required, with full embassy papers; we prepare the file and book the appointment. EUR 300 fixed.');if(nv!==v)n.nodeValue=nv;}catch(e){}}
 }catch(e){}}
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});fix();}catch(e){}})();
+
+/* Qatar Arabic: no approx duplicate. */
+;(function(){try{function fix(){try{if(location.hash.indexOf('/apply/qa')<0)return;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){var v=n.nodeValue;var nv=v.replace(/\s*·\s*83\s*دولار\s*\(تقريبي\)/g,'');if(nv!==v)n.nodeValue=nv;}}catch(e){}}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});fix();}catch(e){}})();
