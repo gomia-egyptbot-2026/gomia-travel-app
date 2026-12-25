@@ -5466,3 +5466,128 @@ if(dS){var m=+mS.value;[].forEach.call(dS.options,function(o){if(o.value)o.disab
 window.addEventListener('change',function(){setTimeout(fix,0);},true);
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();
 }catch(e){}})();
+
+
+/* Vodafone Cash receipt: strict OCR check (fail closed).
+   A receipt is accepted only when the screenshot itself shows ALL of:
+   Vodafone Cash branding, a successful-transfer phrase, our full number
+   01016667714, the order total in EGP, a transaction/reference number,
+   and a recent date. Any other image is cleared and cannot be submitted. */
+;(function () {
+  var VF_NUMBER = '01016667714';
+  var okSig = '';
+  function sig(f) { return f ? [f.name, f.size, f.lastModified].join(':') : ''; }
+  function normDigits(s) {
+    return String(s || '')
+      .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); });
+  }
+  function recentDate(t) {
+    if (/اليوم|الآن|الان|today/i.test(t)) return true;
+    var now = new Date(); now.setHours(23, 59, 59, 999);
+    var min = new Date(now.getTime() - 7 * 864e5); min.setHours(0, 0, 0, 0);
+    var re = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})|(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/g, m;
+    while ((m = re.exec(t))) {
+      var y, mo, d;
+      if (m[4]) { y = +m[4]; mo = +m[5]; d = +m[6]; }
+      else { d = +m[1]; mo = +m[2]; y = +m[3]; if (y < 100) y += 2000; }
+      if (mo > 12 && d <= 12) { var tmp = d; d = mo; mo = tmp; }
+      var dt = new Date(y, mo - 1, d);
+      if (!isNaN(dt) && dt >= min && dt <= new Date(now.getTime() + 864e5)) return true;
+    }
+    return false;
+  }
+  function textOk(raw, expectedEgp) {
+    var t = normDigits(raw).toLowerCase();
+    var missing = [];
+    if (!/فودافون\s*كاش|vodafone\s*cash/.test(t)) missing.push('فودافون كاش');
+    if (!/تم\s*(التحويل|تحويل|الدفع)|تمت\s*(العملية|العمليه)|تحويل\s*ناجح|عملية\s*ناجحة|عمليه\s*ناجحه|successful|successfully|transfer\s*completed/.test(t)) missing.push('تم التحويل');
+    var digitsOnly = t.replace(/[^0-9+]/g, '');
+    if (digitsOnly.indexOf(VF_NUMBER) < 0 && digitsOnly.indexOf('20' + VF_NUMBER.slice(1)) < 0) missing.push('الرقم ' + VF_NUMBER);
+    var expected = Number(expectedEgp) || 0;
+    var amounts = (t.match(/[0-9][0-9,٬]*(?:\.[0-9]{1,2})?/g) || []).map(function (x) { return Number(x.replace(/[,٬]/g, '')); });
+    if (!expected || !amounts.some(function (n) { return Math.abs(n - expected) <= 2; })) missing.push('المبلغ ' + expected + ' جنيه');
+    var noPhone = t.replace(/\+?20\s*1016667714/g, ' ').replace(/01016667714/g, ' ');
+    if (!/(?:رقم\s*(?:العملية|العمليه)|transaction|reference|مرجع|ref)[^0-9]{0,25}[0-9]{8,}/.test(noPhone) && !/\b[0-9]{12,}\b/.test(noPhone.replace(/[^0-9a-z\s]/g, ' '))) missing.push('رقم العملية');
+    if (!recentDate(t)) missing.push('تاريخ حديث');
+    return { ok: missing.length === 0, missing: missing };
+  }
+  window.__gmVodafoneReceiptTextOk = textOk;
+  function isVodafone() { return !!document.querySelector('[data-method="vodafone"].on'); }
+  function expectedEgp() {
+    var scopes = [document.querySelector('.pay-detail'), document.body];
+    for (var i = 0; i < scopes.length; i++) {
+      if (!scopes[i]) continue;
+      var txt = normDigits(scopes[i].textContent || '');
+      var m = txt.match(/([0-9][0-9,٬]*(?:\.[0-9]+)?)\s*(?:جنيه|EGP)/i);
+      if (m) return Math.round(Number(m[1].replace(/[,٬]/g, '')));
+    }
+    return 0;
+  }
+  function note(msg, bad) {
+    var el = document.getElementById('rcpt-ok');
+    if (el) { el.textContent = msg; el.style.color = bad ? '#C62828' : ''; el.style.fontWeight = bad ? '700' : ''; }
+  }
+  function gate() {
+    var btn = document.getElementById('subrcpt');
+    var input = document.getElementById('rcpt');
+    if (!btn) return;
+    if (isVodafone()) btn.disabled = !(input && input.files[0] && okSig === sig(input.files[0]));
+    else if (btn.disabled && btn.dataset.gmVfGate) btn.disabled = false;
+    btn.dataset.gmVfGate = isVodafone() ? '1' : '';
+  }
+  async function validate(file) {
+    var expected = expectedEgp();
+    if (!expected) return 'تعذر تحديد مبلغ الطلب بالجنيه، تواصل معنا على واتساب قبل الدفع.';
+    if (!file || !/^image\//.test(file.type || '')) return 'ارفع سكرين شوت إيصال فودافون كاش كصورة، وليس ملفًا آخر.';
+    if (file.size < 15000) return 'الصورة صغيرة وغير واضحة، ارفع سكرين شوت إيصال فودافون كاش كاملًا وواضحًا.';
+    var bmp;
+    try { bmp = await createImageBitmap(file); } catch (e) { return 'تعذر قراءة الصورة، ارفع سكرين شوت إيصال فودافون كاش واضحًا.'; }
+    if (bmp.width < 600 || bmp.height < bmp.width * 1.1) return 'الصورة لا تبدو سكرين شوت إيصال فودافون كاش كاملًا، ارفع الإيصال كله بصورة عمودية واضحة.';
+    try {
+      if (!window.Tesseract) await new Promise(function (res, rej) { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      var worker = await Tesseract.createWorker('ara+eng');
+      var texts = [];
+      try {
+        var r1 = await worker.recognize(bmp); texts.push(String(r1.data.text || ''));
+        var sc = Math.min(2.5, Math.max(1, 1600 / bmp.width));
+        var c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+        var r2 = await worker.recognize(c); texts.push(String(r2.data.text || ''));
+      } finally { await worker.terminate(); }
+      var res = textOk(texts.join(' \n '), expected);
+      if (!res.ok) return 'الإيصال مرفوض: لا يظهر فيه ' + res.missing.join('، ') + '. ارفع سكرين شوت إيصال فودافون كاش الحقيقي للتحويل إلى ' + VF_NUMBER + ' بمبلغ ' + expected.toLocaleString('en') + ' جنيه.';
+      return null;
+    } catch (e) {
+      return 'تعذر التحقق من الإيصال الآن، جرّب صورة أوضح أو أعد المحاولة بعد قليل.';
+    }
+  }
+  window.__gmValidateVodafoneReceipt = validate;
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'rcpt' || !isVodafone()) return;
+    var input = e.target, file = input.files[0];
+    okSig = ''; gate();
+    if (!file) return;
+    note('جاري التحقق من إيصال فودافون كاش…', false);
+    validate(file).then(function (msg) {
+      if (msg) { input.value = ''; okSig = ''; note(msg, true); gate(); }
+      else { okSig = sig(file); note('✓ تم التحقق من إيصال فودافون كاش: ' + file.name, false); gate(); }
+    });
+  }, true);
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('#subrcpt') : null;
+    if (!btn || !isVodafone()) return;
+    var input = document.getElementById('rcpt');
+    var file = input && input.files[0];
+    if (file && okSig === sig(file)) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    if (!file) { note('اختر سكرين شوت إيصال فودافون كاش أولًا.', true); return; }
+    note('جاري التحقق من إيصال فودافون كاش قبل الإرسال…', false);
+    validate(file).then(function (msg) {
+      if (msg) { input.value = ''; okSig = ''; note(msg, true); gate(); }
+      else { okSig = sig(file); note('✓ تم التحقق من إيصال فودافون كاش، اضغط إرسال الإيصال.', false); gate(); }
+    });
+  }, true);
+  new MutationObserver(gate).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  gate();
+})();
