@@ -5409,3 +5409,6 @@ if(isDay){opts.forEach(function(o){if(o.value&&y===ty&&mo===tm&&+o.value<td)o.di
 }catch(e){}}
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();
 }catch(e){}})();
+
+/* Home: only the three outer sections; hide the extra squares below them. */
+;(function(){try{function fix(){try{var h=location.hash||'';if(h&&h!=='#'&&h!=='#/')return;document.querySelectorAll('a[href="#/apply/inv"],a[href="#/eu"],a[href="#/exh"]').forEach(function(a){a.style.display='';});document.querySelectorAll('.squares').forEach(function(s){s.style.display='none';});}catch(e){}}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();}catch(e){}})();
