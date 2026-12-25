@@ -5412,3 +5412,18 @@ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});f
 
 /* Home: only the three outer sections; hide the extra squares below them. */
 ;(function(){try{function fix(){try{var h=location.hash||'';if(h&&h!=='#'&&h!=='#/')return;document.querySelectorAll('a[href="#/apply/inv"],a[href="#/eu"],a[href="#/exh"]').forEach(function(a){a.style.display='';});document.querySelectorAll('.squares').forEach(function(s){s.style.display='none';});}catch(e){}}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();}catch(e){}})();
+
+/* Defect fixes follow-up: approx duplicates, Qatar job field, Montenegro wording, home squares removed. */
+;(function(){try{function near(el,words){var c=el;for(var i=0;i<6&&c;i++){var tx=c.textContent||'';if(tx.length>700)break;for(var j=0;j<words.length;j++)if(tx.indexOf(words[j])>-1)return true;c=c.parentElement;}return false;}
+function fix(){try{var h=location.hash||'';
+if(!h||h==='#'||h==='#/'){document.querySelectorAll('.squares').forEach(function(s){s.remove();});document.querySelectorAll('a[href="#/visas"],a[href="#/flights"],a[href="#/agents"],a[href="#/support"]').forEach(function(a){if(/Visas section|Flights section|Customer Service|Agents|قسم التأشيرات|قسم حجز الطيران|خدمة العملاء|الوكلاء/.test(a.textContent))a.remove();});}
+if(h.indexOf('/apply/qa')>-1){document.querySelectorAll('label').forEach(function(l){if(/select your job|your job|اختر وظيفتك|وظيفتك|الوظيفة/i.test(l.textContent))l.remove();});}
+var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;var arr=[];while(n=w.nextNode())arr.push(n);
+arr.forEach(function(node){try{if(node.parentElement&&/OPTION|SCRIPT|STYLE/.test(node.parentElement.tagName))return;var v=node.nodeValue;var o=v;
+if(h.indexOf('Saudi')>-1||near(node.parentElement,['Saudi Arabia','المملكة العربية السعودية']))v=v.replace(/\s*·?\s*≈?\s*USD\s*314\s*\(approx\.\)/g,'').replace(/≈\s*314\s*دولار\s*\(تقريبي\)/g,'');
+if(h.indexOf('Thailand')>-1||near(node.parentElement,['Thailand','تايلاند']))v=v.replace(/\s*·?\s*≈?\s*USD\s*87\s*\(approx\.\)/g,'').replace(/≈\s*87\s*دولار\s*\(تقريبي\)/g,'');
+if(h.indexOf('/apply/qa')>-1||near(node.parentElement,['Qatar visa','تأشيرة قطر']))v=v.replace(/\s*·\s*USD\s*83\s*\(approx\.\)/g,'').replace(/≈\s*83\s*دولار\s*\(تقريبي\)/g,'');
+v=v.replace('Embassy visa required — we prepare the file and book the appointment. Prices are fixed as shown.','Embassy visa required, with full embassy papers — we prepare the file and book the appointment. EUR 300 fixed.');
+if(v!==o)node.nodeValue=v;}catch(e){}});
+}catch(e){}}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();}catch(e){}})();
