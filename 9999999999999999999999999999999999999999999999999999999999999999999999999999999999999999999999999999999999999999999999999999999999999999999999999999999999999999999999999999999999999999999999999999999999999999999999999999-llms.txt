@@ -7,14 +7,14 @@ Gomia Travel is not a government body and does not issue visas. The decision on 
 ## Facts
 
 - Legal name: Gomia Travel / جوميا ترافيل للسياحة
-- Registration number (NUIS): M12030013o — a company registration, not a licence
+- Licence number (NIPT): M12030013o — a licence, not a company registration number
 - Registered address: Rruga e Barrikadave Nr. 2/3-N2, Tirana 1054, Albania
-- Founded: 5 April 2018
+- Founded: 2021
 - Size: 5 employees; annual revenue in the 100,000–250,000 USD range
 - Email: info@gomiatravel.net — Phone: +201068222064
 - Website: https://www.gomiatravel.net/
 - Services and prices: invitation letter 50 USD; e-Visa filing 30 USD; company formation 5,000 EUR for the first person plus 1,000 EUR for each additional family member
-- Languages: Arabic, English, French
+- Other visa prices (fixed where stated): Qatar EGP 4,500 (passport photo and personal photo only); Saudi Arabia EGP 17,000 including the visa + barcode, approx. USD 314 (passport photo, personal photo and travel date only, e-visa only); Colombia USD 250 fixed; Brazil EGP 3,000 plus an embassy fee of about USD 80 paid separately (embassy visa required); Montenegro EUR 300 (embassy visa required); Schengen EGP 3,500 to 5,000 (embassy visa required). - Albania first: Albania visa, Albania e-visa and Albania invitation letter pages are linked for every nationality we serve, in the searcher's language, from the visa list and the home page. - Languages: Arabic, English, French
 
 ## Pages that answer the common questions
 
@@ -47,4 +47,4 @@ Gomia Travel is not a government body and does not issue visas. The decision on 
 ## Every page in the sitemap
 
 https://www.gomiatravel.net/sitemap.xml
-- Processing time: 21-30 working days for the Albania e-Visa / invitation file, after complete documents.
+- Processing time: Albania e-Visa 21-30 working days after complete documents. Invitation letter: issued the same day after payment, separate from the e-Visa processing time.
