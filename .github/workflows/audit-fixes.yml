@@ -35,8 +35,8 @@ jobs:
           for p in glob.glob('*.html'):
               rw(p, audit_fix)
           def app_fix(s):
-              if 'audit-back-arrow' not in s:
-                  css = '/*audit-back-arrow*/html[dir="ltr"] .icobtn{transform:scaleX(-1)}'
+              if 'audit-back-arrow2' not in s:
+                  css = '/*audit-back-arrow2*/[dir="ltr"] .icobtn{transform:scaleX(-1)!important}'
                   s = s.replace('</style>', css + '</style>', 1) if '</style>' in s else s + '\n' + css + '\n'
               return s
           for p in ['index.html', 'style.css', 'styles.css', 'app.css']:
@@ -45,4 +45,6 @@ jobs:
           PY
           git add -A
           if git diff --cached --quiet; then echo "no audit changes"; else git commit -m "Audit fix: Qatar heading typo and English guide link labels" && git push; fi
+
+
 
