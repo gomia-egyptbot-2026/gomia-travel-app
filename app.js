@@ -5452,3 +5452,17 @@ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,cha
 
 /* Qatar Arabic: no approx duplicate. */
 ;(function(){try{function fix(){try{if(location.hash.indexOf('/apply/qa')<0)return;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){var v=n.nodeValue;var nv=v.replace(/\s*·\s*83\s*دولار\s*\(تقريبي\)/g,'');if(nv!==v)n.nodeValue=nv;}}catch(e){}}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});fix();}catch(e){}})();
+
+
+/* Travel month fix: past months are disabled only in the current year; changing the year re-enables its months (Arabic and English). */
+;(function(){try{
+function kind(s){var v=[].map.call(s.options,function(o){return o.value;});if(v.indexOf('2030')>-1)return'y';if([].some.call(s.options,function(o){return/December|ديسمبر/.test(o.textContent);}))return'm';if(v.indexOf('31')>-1)return'd';return'';}
+function fix(){try{var now=new Date(),ty=now.getFullYear(),tm=now.getMonth()+1,td=now.getDate();
+document.querySelectorAll('.mmy').forEach(function(w){var sels=[].slice.call(w.querySelectorAll('select'));var yS=sels.find(function(s){return kind(s)==='y';}),mS=sels.find(function(s){return kind(s)==='m';}),dS=sels.find(function(s){return kind(s)==='d';});if(!yS||!mS)return;var y=+yS.value||ty;
+[].forEach.call(mS.options,function(o){if(o.value)o.disabled=(y<ty)||(y===ty&&+o.value<tm);});
+if(mS.value&&mS.options[mS.selectedIndex]&&mS.options[mS.selectedIndex].disabled){mS.value='';mS.dispatchEvent(new Event('change',{bubbles:true}));}
+if(dS){var m=+mS.value;[].forEach.call(dS.options,function(o){if(o.value)o.disabled=(y===ty&&m===tm&&+o.value<td);});if(dS.value&&dS.options[dS.selectedIndex]&&dS.options[dS.selectedIndex].disabled){dS.value='';dS.dispatchEvent(new Event('change',{bubbles:true}));}}
+});}catch(e){}}
+window.addEventListener('change',function(){setTimeout(fix,0);},true);
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();
+}catch(e){}})();
