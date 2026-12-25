@@ -5630,3 +5630,16 @@ if(en==='Schengen'){h=h.replace(/تأشيرة إلكترونية[^<]*قبل ال
 var _vv2=vVisas;vVisas=function(){var h=_vv2.apply(this,arguments);try{if(typeof h!=='string')return h;h=h.replace(/(تأشيرة إلكترونية|مطلوب تأشيرة من السفارة|E-visa|Embassy visa required)(\d+)/g,'$1 $2');h=h.replace(/مطلوب\s+مطلوب/g,'مطلوب');}catch(e){}return h;};
 var _va2=vApply;vApply=function(kind,en){var h=_va2.apply(this,arguments);try{if(typeof h!=='string')return h;if(en==='Brazil'&&h.indexOf('80 دولار')===-1)h=h.replace('3,000 جنيه','3,000 جنيه + نحو 80 دولارًا رسم سفارة منفصل');if(en==='Brazil'&&h.indexOf('USD 80')===-1)h=h.replace('EGP 3,000','EGP 3,000 + about USD 80 separate embassy fee');}catch(e){}return h;};
 }catch(e){}})();
+
+/* gm-fix4-20261225: dest renderer + heading count spacing */
+;(function(){try{
+var fix=function(en,h){try{if(typeof h!=='string')return h;
+if(en==='Saudi Arabia'){h=h.replace(/عند الوصول[^<.]*لجنسيتك/,'إلكترونية قبل السفر');h=h.replace(/Visa on arrival for your nationality\./,'An e-visa applied for before travel.');h=h.replace(/تُطلب هذه التأشيرة من السفارة[^<]*قبل أي دفع\./,'');h=h.replace(/This visa is applied for at the embassy[^<]*before anything is paid\./,'');h=h.replace(/<li[^>]*>[^<]*تواريخ السفر وخط الرحلة[^<]*<\/li>/g,'');h=h.replace(/<li[^>]*>[^<]*بيانات الإقامة[^<]*<\/li>/g,'');}
+if(en==='Thailand'){var seen=0;h=h.replace(/تأشيرة إلكترونية[^<]*قبل السفر\./g,function(m){seen++;return seen>1?'':m;});var seenEn=0;h=h.replace(/An e-visa applied for before travel\./g,function(m){seenEn++;return seenEn>1?'':m;});}
+if(en==='Montenegro'){h=h.replace(/بدون[^<.]*لجنسيتك\.?/,'مطلوب تأشيرة من السفارة.');h=h.replace(/Visa-free for your nationality\./,'Embassy visa required.');if(h.indexOf('كشف حساب بنكي</li>')===-1)h=h.replace('بيانات التواصل','كشف حساب بنكي</li><li>إثبات عمل</li><li>بيانات التواصل');if(h.indexOf('Bank statement</li>')===-1)h=h.replace('Contact details','Bank statement</li><li>Proof of employment</li><li>Contact details');}
+if(en==='Schengen'){h=h.replace(/شامل كل الرسوم/g,'حجز موعد سفارة');h=h.replace(/All fees included/g,'Embassy appointment booking');h=h.replace(/تأشيرة إلكترونية[^<]*قبل السفر\./,'حجز موعد في السفارة، ومطلوب تأشيرة من السفارة.');h=h.replace(/An e-visa applied for before travel\./,'Embassy appointment booking; an embassy visa is required.');}
+}catch(e){}return h;};
+if(typeof vDest5==='function'){var _v5=vDest5;vDest5=function(en){return fix(en,_v5.apply(this,arguments));};}
+var _vd4=vDest;vDest=function(en){return fix(en,_vd4.apply(this,arguments));};
+var _vv4=vVisas;vVisas=function(){var h=_vv4.apply(this,arguments);try{if(typeof h==='string')h=h.replace(/(تأشيرة إلكترونية|مطلوب تأشيرة من السفارة|E-visa|Embassy visa required)(<\/span><span[^>]*>)(\d+)/g,'$1 $2$3');}catch(e){}return h;};
+}catch(e){}})();
