@@ -5591,3 +5591,30 @@ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});f
   new MutationObserver(gate).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   gate();
 })();
+
+/* gm-fix-20261225: Saudi/Thailand/Montenegro/Schengen/Brazil/Colombia/visas headings/footer links (prices unchanged) */
+;(function(){try{
+var R=function(h,a,b){return h.split(a).join(b);};
+var dedupe=function(h,s){var p=h.split(s);if(p.length>2)return p[0]+s+p.slice(1).join('');return h;};
+try{var co=DETAILS.Colombia;if(co){co.docs=['جواز سفر ساري بحالة جيدة وبه صفحتان فارغتان على الأقل','صورتان شخصيتان حديثتان 3x3 ملونتان بخلفية بيضاء','إثبات قدرة مالية كافية للإقامة كسائح (كشف حساب بنكي)','إثبات عمل','تذكرة عودة أو متابعة','إذا كانت هناك دعوة: خطاب دعوة ومستند يثبت الملاءة المالية للمضيف'];co.docs_en=['A valid passport in good condition with at least two blank pages','Two recent 3x3 colour photos on a white background','Proof of sufficient funds for a tourist stay (bank statement)','Proof of employment','Return or onward ticket','If invited: an invitation letter and proof of the host solvency'];if(co.form&&!co.form.some(function(f){return f[0]==='employment';}))co.form.push(['employment','إثبات العمل',true,'Proof of employment']);}}catch(e){}
+var _vd=vDest;vDest=function(en){var h=_vd.apply(this,arguments);try{if(typeof h!=='string')return h;
+if(en==='Saudi Arabia'){h=R(h,'تأشيرة عند الوصول لجنسيتك.','تأشيرة إلكترونية تُقدَّم قبل السفر.');h=R(h,'Visa on arrival for your nationality.','An e-visa applied for before travel.');h=R(h,'تُطلب هذه التأشيرة من السفارة أو مركز التأشيرات قبل السفر. نراجع متطلباتك، ونؤكد لك المستندات والرسوم قبل أي دفع.','');h=R(h,'This visa is applied for at the embassy or the visa centre before travel. We check your requirements and confirm the papers and the fee before anything is paid.','');h=R(h,'الشروط تُؤكدها السفارة وشركة الطيران وقت السفر.','الشروط تؤكدها شركة الطيران وقت السفر.');h=R(h,'The embassy and the airline confirm the conditions at travel time.','The airline confirms the conditions at travel time.');}
+if(en==='Thailand'){h=dedupe(h,'تأشيرة إلكترونية تُقدَّم قبل السفر.');h=dedupe(h,'An e-visa applied for before travel.');}
+if(en==='Montenegro'){h=R(h,'بدون تأشيرة لجنسيتك.','مطلوب تأشيرة من السفارة.');h=R(h,'Visa-free for your nationality.','Embassy visa required.');h=R(h,'<li>بيانات التواصل (واتساب وبريد إلكتروني)</li>','<li>كشف حساب بنكي</li><li>إثبات عمل</li><li>بيانات التواصل (واتساب وبريد إلكتروني)</li>');h=R(h,'<li>Contact details (WhatsApp and email)</li>','<li>Bank statement</li><li>Proof of employment</li><li>Contact details (WhatsApp and email)</li>');}
+if(en==='Schengen'){h=R(h,'شامل كل الرسوم','حجز موعد سفارة');h=R(h,'All fees included','Embassy appointment booking');h=R(h,'تأشيرة إلكترونية تُقدَّم قبل السفر.','حجز موعد في السفارة، ومطلوب تأشيرة من السفارة.');h=R(h,'An e-visa applied for before travel.','Embassy appointment booking; an embassy visa is required.');}
+}catch(e){}return h;};
+var _vv=vVisas;vVisas=function(){var h=_vv.apply(this,arguments);try{if(typeof h!=='string')return h;
+h=h.replace(/<\/span><span class="muted" style="font-size:12px">(\d+)<\/span>/g,'</span> <span class="muted" style="font-size:12px">$1</span>');
+h=R(h,'مطلوب مطلوب تأشيرة من السفارة','مطلوب تأشيرة من السفارة');
+h=R(h,'Required Embassy visa required','Embassy visa required');
+if(h.indexOf('#/apply/dest/Schengen')===-1){var link='<a class="apply-link" href="#/apply/dest/Schengen">\u2192 '+(LANG==='en'?'Apply for the visa here':'قدم لطلب التأشيرة من هنا')+'</a>';var m=h.indexOf('#/dest/Montenegro');if(m>-1){var cut=h.lastIndexOf('<a',m);if(cut>-1)h=h.slice(0,cut)+link+h.slice(cut);}}
+}catch(e){}return h;};
+var _va=vApply;vApply=function(kind,en){var h=_va.apply(this,arguments);try{if(typeof h!=='string')return h;
+if(en==='Brazil'){h=R(h,'السعر: 3,000 جنيه','السعر: 3,000 جنيه + نحو 80 دولارًا رسم سفارة منفصل');h=R(h,'Price: EGP 3,000','Price: EGP 3,000 + about USD 80 separate embassy fee');}
+if(en==='Schengen'){h=R(h,'تُطلب من السفارة — السعر يُؤكَّد قبل الدفع','حجز موعد سفارة — السعر: 3,500–5,000 جنيه');h=R(h,'Embassy visa \u2014 price confirmed before payment','Embassy appointment booking \u2014 Price: EGP 3,500\u20135,000');}
+}catch(e){}return h;};
+var _al=applyLang;applyLang=function(){var r=_al.apply(this,arguments);try{
+document.querySelectorAll('.site-index a[href^="/ar/"], .site-index a[href^="/en/"]').forEach(function(a){var href=a.getAttribute('href');a.setAttribute('href',LANG==='en'?href.replace(/^\/ar\//,'/en/'):href.replace(/^\/en\//,'/ar/'));});
+document.querySelectorAll('.site-index .lang a').forEach(function(a){a.setAttribute('href',LANG==='en'?'/ar/albania-visa':'/en/albania-visa');});
+}catch(e){}return r;};
+}catch(e){}})();
