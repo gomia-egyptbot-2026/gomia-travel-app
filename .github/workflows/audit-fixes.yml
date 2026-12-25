@@ -1,0 +1,39 @@
+name: audit-fixes
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-fixes.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit fixes ar/en
+        run: |
+          git config user.name "gomia-audit"
+          git config user.email "audit@gomiatravel.net"
+          python3 - <<'PY'
+          import re, glob
+          def rw(path, fn):
+              try:
+                  s = open(path, encoding='utf-8').read()
+              except Exception:
+                  return
+              n = fn(s)
+              if n != s:
+                  open(path, 'w', encoding='utf-8').write(n)
+                  print('updated', path)
+          def audit_fix(s):
+              s = s.replace('اللمواطن', 'المواطن').replace('بجواز ال', 'بالجواز ال')
+              s = re.sub(r'(href="/en/albania-evisa-steps-[^"]*">)Albania visa — ', r'\1Albania e-Visa steps — ', s)
+              s = re.sub(r'(href="/en/albania-visa-cost-[^"]*">)Albania visa — ', r'\1Albania visa cost — ', s)
+              s = re.sub(r'(href="/en/invitation-letter-[^"]*">)Albania visa — ', r'\1Invitation letter — ', s)
+              return s
+          for p in glob.glob('*.html'):
+              rw(p, audit_fix)
+          PY
+          git add -A
+          if git diff --cached --quiet; then echo "no audit changes"; else git commit -m "Audit fix: Qatar heading typo and English guide link labels" && git push; fi
