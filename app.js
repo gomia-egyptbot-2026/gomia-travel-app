@@ -5643,3 +5643,11 @@ if(typeof vDest5==='function'){var _v5=vDest5;vDest5=function(en){return fix(en,
 var _vd4=vDest;vDest=function(en){return fix(en,_vd4.apply(this,arguments));};
 var _vv4=vVisas;vVisas=function(){var h=_vv4.apply(this,arguments);try{if(typeof h==='string')h=h.replace(/(تأشيرة إلكترونية|مطلوب تأشيرة من السفارة|E-visa|Embassy visa required)(<\/span><span[^>]*>)(\d+)/g,'$1 $2$3');}catch(e){}return h;};
 }catch(e){}})();
+
+/* gm-fix5-20261225: post-render dest note/docs correction */
+;(function(){try{var _al5=applyLang;applyLang=function(){var r=_al5.apply(this,arguments);try{var hsh=decodeURIComponent(location.hash||'');var en=LANG==='en';var notes=document.querySelectorAll('#app .note:not(.red)');var setNote=function(txt){notes.forEach(function(el){el.textContent=txt;});};
+if(hsh.indexOf('#/dest/Saudi Arabia')>-1){setNote(en?'An e-visa applied for before travel.':'تأشيرة إلكترونية تُقدَّم قبل السفر.');document.querySelectorAll('#app li').forEach(function(li){if(/تواريخ السفر وخط الرحلة|بيانات الإقامة|Travel dates and itinerary|Accommodation details/.test(li.textContent))li.remove();});}
+if(hsh.indexOf('#/dest/Thailand')>-1&&notes.length>1){for(var i=1;i<notes.length;i++)notes[i].remove();}
+if(hsh.indexOf('#/dest/Montenegro')>-1){setNote(en?'Embassy visa required.':'مطلوب تأشيرة من السفارة.');var lis=document.querySelectorAll('#app li');var hasBank=false;lis.forEach(function(li){if(/كشف حساب بنكي|Bank statement/.test(li.textContent))hasBank=true;});if(!hasBank)lis.forEach(function(li){if(/بيانات التواصل|Contact details/.test(li.textContent)){var b=document.createElement('li');b.textContent=en?'Bank statement':'كشف حساب بنكي';var j=document.createElement('li');j.textContent=en?'Proof of employment':'إثبات عمل';li.parentNode.insertBefore(b,li);li.parentNode.insertBefore(j,li);}});}
+if(hsh.indexOf('#/dest/Schengen')>-1){setNote(en?'Embassy appointment booking; an embassy visa is required.':'حجز موعد في السفارة، ومطلوب تأشيرة من السفارة.');}
+}catch(e){}return r;};}catch(e){}})();
