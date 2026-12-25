@@ -250,3 +250,5 @@ input[type=file]::file-selector-button{color:#0A3D31;font-family:inherit;font-we
 /*audit-back-arrow*/html[dir="ltr"] .icobtn{transform:scaleX(-1)}
 
 /*audit-back-arrow2*/[dir="ltr"] .icobtn{transform:scaleX(-1)!important}
+
+/*audit-back-arrow3*/[dir="ltr"] .icobtn,[lang="en"] .icobtn{display:inline-flex;transform:scaleX(-1)!important}
