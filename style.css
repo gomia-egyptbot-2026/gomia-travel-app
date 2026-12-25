@@ -254,3 +254,4 @@ input[type=file]::file-selector-button{color:#0A3D31;font-family:inherit;font-we
 /*audit-back-arrow3*/[dir="ltr"] .icobtn,[lang="en"] .icobtn{display:inline-flex;transform:scaleX(-1)!important}
 
 /*audit-mobile*/html,body{overflow-x:hidden}img,svg,video{max-width:100%}table{display:block;max-width:100%;overflow-x:auto}.pricebox,.drow,.orow{flex-wrap:wrap}
+/*audit-responsive*/@media (max-width:899px){#app{width:100%;max-width:480px}.navbar{width:100%;max-width:480px}.screen{padding:14px 16px}}@media (min-width:900px){#app{max-width:1180px}.navbar{max-width:1180px}.screen{padding:24px 32px}.chips{display:grid;grid-template-columns:repeat(6,1fr);overflow:visible}.chip{justify-content:center}.hdr-title{font-size:20px}}@media (max-width:380px){.screen{padding:12px}.card{padding:12px}.pricebox{flex-wrap:wrap;gap:6px}}
