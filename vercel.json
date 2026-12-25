@@ -1,6 +1,6 @@
 {
   "trailingSlash": false,
-  "redirects": [
+  "redirects": [{"source":"/ar/canada-visa","destination":"/#/visas","statusCode":301},{"source":"/en/canada-visa","destination":"/#/visas","statusCode":301},{"source":"/canada-visa","destination":"/#/visas","statusCode":301},
     {
       "source": "/ar/albania-visa-pakistan",
       "destination": "/ar/albania-visa",
