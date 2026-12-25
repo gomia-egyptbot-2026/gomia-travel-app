@@ -26,29 +26,35 @@ jobs:
               if n != s:
                   open(path, 'w', encoding='utf-8').write(n)
                   print('updated', path)
+          MOB = '/*audit-mobile*/html,body{overflow-x:hidden}img,svg,video{max-width:100%}table{display:block;max-width:100%;overflow-x:auto}.pricebox,.drow,.orow{flex-wrap:wrap}'
           def audit_fix(s):
               s = s.replace('اللمواطن', 'المواطن').replace('بجواز ال', 'بالجواز ال')
               s = re.sub(r'(href="/en/albania-evisa-steps-[^"]*">)Albania visa — ', r'\1Albania e-Visa steps — ', s)
               s = re.sub(r'(href="/en/albania-visa-cost-[^"]*">)Albania visa — ', r'\1Albania visa cost — ', s)
               s = re.sub(r'(href="/en/invitation-letter-[^"]*">)Albania visa — ', r'\1Invitation letter — ', s)
+              if 'Frequently asked questions' in s:
+                  s = re.sub(r'<h2[^>]*>\s*Questions\s*</h2>.*?(?=<h2)', '', s, flags=re.S)
+              if 'أسئلة متكررة' in s or 'الأسئلة الشائعة' in s:
+                  s = re.sub(r'<h2[^>]*>\s*الأسئلة\s*</h2>.*?(?=<h2)', '', s, flags=re.S)
+              if 'audit-mobile' not in s and '</style>' in s:
+                  s = s.replace('</style>', MOB + '</style>', 1)
               return s
           for p in glob.glob('*.html'):
               rw(p, audit_fix)
-          def app_fix(s):
+          def css_fix(s):
+              if 'audit-mobile' not in s:
+                  s = s + '\n' + MOB + '\n'
               if 'audit-back-arrow3' not in s:
-                  css = '/*audit-back-arrow3*/[dir="ltr"] .icobtn,[lang="en"] .icobtn{display:inline-flex;transform:scaleX(-1)!important}'
-                  s = s.replace('</style>', css + '</style>', 1) if '</style>' in s else s + '\n' + css + '\n'
+                  s = s + '/*audit-back-arrow3*/[dir="ltr"] .icobtn,[lang="en"] .icobtn{display:inline-flex;transform:scaleX(-1)!important}\n'
               return s
-          for p in ['index.html', 'style.css', 'styles.css', 'app.css']:
-              rw(p, app_fix)
-          rw('app.js', lambda s: s.replace('aria-label="رجوع"', 'aria-label="رجوع / Back"'))
+          rw('style.css', css_fix)
+          def js_fix(s):
+              s = s.replace('${I.back}</a>', '<span style="display:inline-flex;${LANG === \'en\' ? \'transform:scaleX(-1)\' : \'\'}">${I.back}</span></a>')
+              s = s.replace('const near = v => Math.round(v / 100) * 100;', 'const near = v => Math.round(v);')
+              s = s.replace('<option value="business">${tr(\'بيزنس\', \'Business\')}</option><option value="tourism">${tr(\'سياحة\', \'Tourism\')}</option>', '<option value="tourism">${tr(\'سياحة\', \'Tourism\')}</option><option value="business">${tr(\'بيزنس\', \'Business\')}</option>')
+              s = s.replace('rows: rowsOf(k).filter', 'rows: rowsOf(k).slice().sort((a, b) => String(a.r[0]).localeCompare(String(b.r[0]))).filter')
+              return s
+          rw('app.js', js_fix)
           PY
           git add -A
-          if git diff --cached --quiet; then echo "no audit changes"; else git commit -m "Audit fix: Qatar heading typo and English guide link labels" && git push; fi
-
-
-
-
-
-
-
+          if git diff --cached --quiet; then echo "no audit changes"; else git commit -m "Audit fix: back arrow, FAQ dup, currency, EU default, country order, mobile" && git push; fi
