@@ -5376,7 +5376,7 @@ if(typeof ALB!=='undefined'&&ALB.me){ALB.me.eur=300;ALB.me.title_en='Montenegro 
 try{delete DETAILS['Canada'];}catch(e){}
 var keepDay='';var restoring=false;
 window.addEventListener('change',function(e){try{var s=e.target;if(s&&s.tagName==='SELECT'){var vals=[].map.call(s.options,function(o){return o.value;});if(vals.indexOf('31')>-1&&vals.indexOf('2026')<0&&s.value)keepDay=s.value;}}catch(err){}},true);
-window.addEventListener('click',function(e){try{var t=e.target.closest&&e.target.closest('[data-backstep],#prev');if(!t)return;var seg=location.hash.replace(/^#\/?/,'').split('/');e.preventDefault();e.stopImmediatePropagation();if(seg[0]==='apply'){if(typeof draft!=='undefined'&&draft.step>0){draft.step--;route();}else location.hash='#/visas';}else if(seg[0]==='pay'&&typeof draft!=='undefined'&&draft.kind){draft.step=draft.kind==='inv'?1:2;var target='#/apply/'+draft.kind+(draft.en?'/'+encodeURIComponent(draft.en):'');if(location.hash===target)route();else location.hash=target;}else location.hash='#/visas';}catch(err){}},true);
+window.addEventListener('click',function(e){try{var t=e.target.closest&&e.target.closest('[data-backstep],#prev');if(!t)return;var seg=location.hash.replace(/^#\/?/,'').split('/');e.preventDefault();e.stopImmediatePropagation();if(seg[0]==='apply'){if(typeof draft!=='undefined'&&draft.step>0){var _ks='';try{_ks=(productFor(draft.kind,draft.en).docs||[]).map(function(d){return d[0];}).sort().join(',');}catch(e){}draft.step=(draft.step===2&&(_ks==='passport,photo'||draft.kind==='qa'))?0:draft.step-1;route();}else location.hash='#/visas';}else if(seg[0]==='pay'&&typeof draft!=='undefined'&&draft.kind){draft.step=draft.kind==='inv'?1:2;var target='#/apply/'+draft.kind+(draft.en?'/'+encodeURIComponent(draft.en):'');if(location.hash===target)route();else location.hash=target;}else location.hash='#/visas';}catch(err){}},true);
 function ctx(el,words){var c=el;for(var i=0;i<7&&c;i++){var tx=c.textContent||'';for(var j=0;j<words.length;j++)if(tx.indexOf(words[j])>-1)return true;c=c.parentElement;}return false;}
 function fix(){try{
 var h=location.hash||'';var en=document.documentElement.lang==='en';
@@ -5654,3 +5654,68 @@ if(hsh.indexOf('#/dest/Schengen')>-1){setNote(en?'Embassy appointment booking; a
 
 /* gm-fix6-20261225: visas section heading count spacing */
 ;(function(){try{var _al6=applyLang;applyLang=function(){var r=_al6.apply(this,arguments);try{document.querySelectorAll('#app .sec-title').forEach(function(el){el.childNodes.forEach(function(n){if(n.nodeType===3)n.textContent=n.textContent.replace(/(E-visa|Embassy visa required|تأشيرة إلكترونية|مطلوب تأشيرة من السفارة)(\d+)/g,'$1 $2');});var spans=el.querySelectorAll('span');if(spans.length>1&&/^\d+$/.test(spans[spans.length-1].textContent.trim())&&!/\s$/.test(spans[0].textContent))spans[0].textContent=spans[0].textContent+' ';});}catch(e){}return r;};}catch(e){}})();
+
+/* gm-fix7-20261225: Qatar/contact once; every country docs complete in page+form ar/en;
+   passport+photo-only countries have no extra docs slot and no job/bank/work questions;
+   Bangladeshi nationality in form; Turkey title for all nationalities; Madagascar tier price;
+   approx duplicates removed for Qatar/Saudi/Thailand/Brazil/Turkey; invitation month+year only. */
+;(function(){try{
+var PAS=['passport','صورة الجواز (صفحة البيانات)',true,'Passport photo (bio page)'];
+var PHO=['photo','صورة شخصية حديثة بخلفية بيضاء',true,'Recent personal photo on a white background'];
+var BAN=['bank','كشف حساب بنكي حديث يوضح القدرة المالية',true,'Recent bank statement showing sufficient funds'];
+var WRK=['work','إثبات عمل أو سجل تجاري',true,'Proof of employment or commercial register'];
+var FLI=['flight','حجز طيران ذهاب وعودة أو تذكرة مغادرة',true,'Return flight reservation or onward ticket'];
+var HOT=['hotel','حجز إقامة أو خطاب دعوة',true,'Accommodation booking or invitation letter'];
+var INS=['insurance','تأمين سفر طبي ساري',true,'Valid travel medical insurance'];
+var VAC=['vaccination','شهادة تطعيم دولية سارية (الحمى الصفراء عند الانطباق)',false,'Valid international vaccination certificate (yellow fever if applicable)'];
+var PP=[PAS,PHO];
+var FULL=[PAS,PHO,BAN,WRK,FLI,HOT,INS];
+var DOCS={
+'Serbia':[['passport','جواز سفر ساري 90 يومًا على الأقل بعد مغادرة صربيا، به صفحتان فارغتان متتاليتان وصادر خلال آخر 10 سنوات',true,'Valid passport (at least 90 days after leaving Serbia, two consecutive blank pages, issued within the last 10 years)'],['photo','صورة شخصية 3.5×4.5 سم',true,'Photo 3.5x4.5 cm'],['purpose','إثبات غرض وسبب الإقامة في صربيا',true,'Proof of the purpose and reasons for the stay in Serbia'],['invitation','خطاب دعوة مصدق للزيارة الخاصة، أو خطاب دعوة من شركة لزيارة العمل، أو قسيمة/إيصال دفع رحلة سياحية من وكالة سفر',true,'Certified invitation letter for a private visit, company invitation for a business visit, or travel agency voucher/payment receipt for a tourist trip'],BAN,HOT,FLI,INS],
+'Moldova':FULL,'Bhutan':[PAS,PHO,FLI,HOT,INS],'Burkina Faso':[PAS,PHO,BAN,FLI,HOT,VAC],
+'DR Congo':[PAS,PHO,HOT,FLI,VAC],'Equatorial Guinea':[PAS,PHO,BAN,FLI,HOT],
+'Guinea':[PAS,PHO,FLI,HOT,VAC],'Ivory Coast':[PAS,PHO,FLI,HOT],
+'Lesotho':[PAS,PHO,BAN,FLI,HOT],'Malawi':[PAS,PHO,BAN,FLI,HOT],
+'Nicaragua':[PAS,PHO,BAN,WRK,FLI,HOT],'Papua New Guinea':[PAS,PHO,BAN,FLI,HOT],
+'Sierra Leone':[PAS,PHO,BAN,FLI,HOT,VAC],'South Sudan':[PAS,PHO,FLI,HOT,VAC],
+'Somalia':[PAS,PHO,FLI,HOT],'Chad':[PAS,PHO,FLI,HOT,VAC],
+'Solomon Islands':[PAS,PHO,BAN,FLI,HOT],'Brazil':FULL,'Malaysia':FULL,
+'Montserrat':[PAS,PHO,BAN,FLI,HOT],'Philippines':[['form','نموذج طلب موقع، والأسماء مطابقة لجواز السفر',true,'Signed application form, names matching the passport'],PAS,PHO,['bank','كشف حساب بنكي برصيد 3,000 دولار أمريكي على الأقل أو ما يعادله، يوضح اسم صاحب الحساب ورقمه والرصيد والعملة',true,'Bank statement with at least USD 3,000 or equivalent, showing account holder name, number, balance and currency'],FLI,HOT],
+'South Korea':[PAS,PHO,BAN,WRK,FLI,HOT,['residence','إقامة قانونية عند التقديم من خارج بلد الجنسية',false,'Legal residence when applying outside the country of nationality']],
+'Georgia':PP,'Oman':PP,'India':PP,'Myanmar':PP,'Kyrgyzstan':PP,'Cuba':PP,'Madagascar':PP,'Benin':PP,
+'Turkey':[PAS,PHO,['supporting','تأشيرة أو إقامة سارية من شنغن أو أمريكا أو بريطانيا أو أيرلندا إن كانت مطلوبة لجنسيتك وسنك',false,'Valid Schengen, US, UK or Ireland visa or residence permit if required for your nationality and age']] };
+try{if(typeof DETAILS!=='undefined'){Object.keys(DOCS).forEach(function(k){DETAILS[k]=Object.assign({},DETAILS[k]||{},{docs:DOCS[k].map(function(d){return d[1];}),docs_en:DOCS[k].map(function(d){return d[3];}),form:DOCS[k]});});}}catch(e){}
+var _pf7=productFor;productFor=function(kind,en){var p=_pf7.apply(this,arguments);try{if(p&&DOCS[en])p.docs=DOCS[en].map(function(d){return d.slice();});
+if(p&&en==='Turkey'){p.title='تأشيرة تركيا الإلكترونية';p.title_en='Turkey e-visa';}
+if(p&&en==='Madagascar'){p.ptext=(typeof LANG!=='undefined'&&LANG==='en')?'from $91 to $97':'من $91 إلى $97';}
+}catch(e){}return p;};
+var _va7=vApply;vApply=function(kind,en){var h=_va7.apply(this,arguments);try{if(typeof h!=='string')return h;
+var doc=new DOMParser().parseFromString(h,'text/html');var ar=typeof LANG==='undefined'||LANG!=='en';
+var nat=doc.querySelector('select[name="nationality"]');
+if(nat&&!nat.querySelector('option[value="بنغلاديشي"]')){var o=doc.createElement('option');o.value='بنغلاديشي';o.textContent=ar?'بنغلاديشي':'Bangladeshi';if(typeof state!=='undefined'&&state.nat==='بنغلاديشي')o.selected=true;nat.appendChild(o);}
+var f=doc.querySelector('#f0');
+if(f&&DOCS[en]){var ks=DOCS[en].map(function(d){return d[0];}).sort().join(',');
+  if(ks==='passport,photo'){f.querySelectorAll('label').forEach(function(l){if(/الوظيفة|كشف حساب|إثبات عمل|سجل تجاري|job|bank statement|proof of employment/i.test(l.textContent))l.remove();});}
+  var note=f.querySelector('.note');if(note)note.textContent=(ar?'المستندات المطلوبة: ':'Required documents: ')+DOCS[en].map(function(d){return ar?d[1]:d[3];}).join(ar?'، ':', ')+'.';}
+if(f&&kind==='qa'&&!f.querySelector('[name="name"]')){
+  f.querySelectorAll('label').forEach(function(l){if(/الوظيفة|كشف حساب|إثبات عمل|سجل تجاري|job|bank statement|proof of employment/i.test(l.textContent))l.remove();});
+  var extra='<label class="f"><span>'+(ar?'الاسم الكامل *':'Full name *')+'</span><input class="in" name="name" required value="'+esc(draft.data.name||'')+'"></label><label class="f"><span>'+(ar?'رقم التواصل (اتصال واتساب) *':'Contact number (calls and WhatsApp) *')+'</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" value="'+esc(draft.data.phone||'')+'"></label><label class="f"><span>'+(ar?'البريد الإلكتروني *':'Email *')+'</span><input class="in ltr" name="email" type="email" required value="'+esc(draft.data.email||'')+'"></label>';
+  var btn=f.querySelector('div[style*="display:flex"]');if(btn)btn.insertAdjacentHTML('beforebegin',extra);else f.insertAdjacentHTML('beforeend',extra);
+  var qn=f.querySelector('.note');if(qn)qn.textContent=ar?'المستندات المطلوبة: صورة الجواز، الصورة الشخصية.':'Required documents: Passport photo, Personal photo.';}
+if(f&&en==='Madagascar'&&!f.querySelector('[name="tier"]')){
+  var tier='<label class="f"><span>'+(ar?'مدة التأشيرة *':'Visa duration *')+'</span><select class="in" name="tier" required><option value="30">'+(ar?'حتى 30 يومًا - $91':'Up to 30 days - $91')+'</option><option value="60">'+(ar?'من 31 إلى 60 يومًا - $97':'31 to 60 days - $97')+'</option></select></label>';
+  var b2=f.querySelector('div[style*="display:flex"]');if(b2)b2.insertAdjacentHTML('beforebegin',tier);}
+h=doc.body.innerHTML;}catch(e){}return h;};
+document.addEventListener('submit',function(e){try{if(e.target.id==='f0'&&draft.kind==='qa'){e.preventDefault();e.stopImmediatePropagation();var fd=Object.fromEntries(new FormData(e.target));if((fd.phone||'').replace(/\D/g,'').length<8){toast(LANG==='en'?'Invalid mobile number':'رقم الموبايل غير صحيح');return;}Object.assign(draft.data,fd);draft.data.notready='';state.nat=fd.nationality;draft.step=2;route();}}catch(err){}},true);
+function fix(){try{var en=document.documentElement.lang==='en';var hsh=location.hash||'';
+if(hsh.indexOf('/apply/inv')>-1){document.querySelectorAll('select[aria-label="اليوم"],select[aria-label="Day"]').forEach(function(s){if(!s.value){s.value='1';s.dispatchEvent(new Event('change',{bubbles:true}));}var l=s.closest('label');s.style.display='none';});}
+var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;var arr=[];while(n=w.nextNode())arr.push(n);
+arr.forEach(function(node){try{if(node.parentElement&&/OPTION|SCRIPT|STYLE/.test(node.parentElement.tagName))return;var v=node.nodeValue;var o=v;
+v=v.replace(/NIPT(M12030013o)/g,'NIPT $1');
+v=v.replace(/(تأشيرة إلكترونية|مطلوب تأشيرة من السفارة|E-visa|Embassy visa required)(\d+)/g,'$1 $2');
+if(/apply\/(qa|dest\/(Qatar|Saudi|Thailand|Brazil|Turkey))/.test(hsh))v=v.replace(/\s*·\s*(83|87|314|55)\s*(دولار|USD)\s*\(تقريبي\)/g,'').replace(/\s*·\s*USD\s*(83|87|314|55)\s*\(approx\.\)/g,'');
+if(v!==o)node.nodeValue=v;}catch(e){}});
+}catch(e){}}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});fix();
+}catch(e){}})();
+
