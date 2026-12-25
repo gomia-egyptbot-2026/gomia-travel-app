@@ -473,7 +473,7 @@ const usdEq = egp => { const t = usdTxt(egp); return t ? `<div class="muted" sty
 const curLine = p => {
   if (!FXR) return '';
   const r = c => (c === 'EUR' ? FXR.eur : FXR.usd);
-  const near = v => Math.round(v / 100) * 100;
+  const near = v => Math.round(v);
   const b = p.eur ? [p.eur, 'EUR'] : p.usd ? [p.usd, 'USD'] : null;
   if (!b) return '';
   const l = near(b[0] / r(b[1]));
@@ -486,7 +486,7 @@ const priceText = p => (p.egp ? (LANG === 'en' ? 'EGP ' + p.egp.toLocaleString('
 /* ---------- layout ---------- */
 function topbar(title, sub, { back = true, owner = false } = {}) {
   return `<div class="hdr"><div class="toprow">
-    ${back ? `<a class="icobtn" href="${owner ? '#/owner/orders' : '#/visas'}" ${owner ? '' : 'data-backstep="1"'} aria-label="${LANG === 'en' ? 'Back' : 'رجوع'}">${I.back}</a>` : `<span class="icobtn" style="opacity:0"></span>`}
+    ${back ? `<a class="icobtn" href="${owner ? '#/owner/orders' : '#/visas'}" ${owner ? '' : 'data-backstep="1"'} aria-label="${LANG === 'en' ? 'Back' : 'رجوع'}"><span style="display:inline-flex;${LANG === 'en' ? 'transform:scaleX(-1)' : ''}">${I.back}</span></a>` : `<span class="icobtn" style="opacity:0"></span>`}
     <div class="hdr-title">${title}</div>
     ${owner ? `<a class="icobtn" href="#/owner/orders" aria-label="لوحة المالك · Owner dashboard" title="لوحة المالك · Owner dashboard">${I.doc}</a>` : `<a class="icobtn" href="#/" aria-label="${LANG === 'en' ? 'Home' : 'الرئيسية'}" data-notr="">${I.home}</a>`}
   </div>${sub ? `<div class="hdr-sub">${sub}</div>` : ''}</div>`;
@@ -643,7 +643,7 @@ function vVisas() {
   const rowsOf = k => (k === 'evisa'
     ? [...(lists.evisa || []).map(r => ({ r, k: 'evisa' })), ...(lists.eta || []).map(r => ({ r, k: 'eta' }))]
     : (lists[k] || []).map(r => ({ r, k })));
-  const groups = LIST_CATS.map(k => ({ k, rows: rowsOf(k).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
+  const groups = LIST_CATS.map(k => ({ k, rows: rowsOf(k).slice().sort((a, b) => String(a.r[0]).localeCompare(String(b.r[0]))).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
   const total = groups.reduce((n, g) => n + g.rows.length, 0);
   return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
   <div class="screen">${natChips()}
@@ -1870,7 +1870,7 @@ function vEU() {
     <label class="f"><span>${tr('مكان الموعد *', 'Appointment city *')}</span><select class="in" name="city" required><option value="Cairo">${tr('القاهرة', 'Cairo')}</option><option value="Alexandria">${tr('الإسكندرية', 'Alexandria')}</option></select></label>
     <label class="f"><span>${tr('أقرب شهر مناسب لك *', 'Earliest month that suits you *')}</span><select class="in" name="mfrom" required>${mo}</select></label>
     <label class="f"><span>${tr('أبعد شهر مناسب لك *', 'Latest month that suits you *')}</span><select class="in" name="mto" required>${mo}</select></label>
-    <label class="f"><span>${tr('نوع الموعد *', 'Appointment type *')}</span><select class="in" name="atype" required><option value="business">${tr('بيزنس', 'Business')}</option><option value="tourism">${tr('سياحة', 'Tourism')}</option><option value="family">${tr('عائلة', 'Family')}</option></select></label>
+    <label class="f"><span>${tr('نوع الموعد *', 'Appointment type *')}</span><select class="in" name="atype" required><option value="tourism">${tr('سياحة', 'Tourism')}</option><option value="business">${tr('بيزنس', 'Business')}</option><option value="family">${tr('عائلة', 'Family')}</option></select></label>
     <div class="upl"><div class="t"><span>${tr('صورة الجواز', 'Passport photo')}</span><span class="req">${tr('مطلوب', 'Required')}</span></div><input type="file" data-k="eupass" accept="image/*,application/pdf" multiple><div class="ok" id="ok-eupass">${(draft.files.eupass_list || (draft.files.eupass ? [draft.files.eupass] : [])).map((f, i) => '✓ ' + esc(f.name) + ' <button type="button" class="ghost" data-del="eupass:' + i + '" style="padding:2px 10px;margin:2px 0;color:#C62828;border-color:#C62828">' + (LANG === 'en' ? 'Delete' : 'حذف') + '</button>').join('<br>')}</div></div>
     <label class="f"><span>${tr('رقم الواتساب *', 'WhatsApp number *')}</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
     <label class="f"><span>${tr('البريد الإلكتروني *', 'Email *')}</span><input class="in ltr" name="email" type="email" required></label>

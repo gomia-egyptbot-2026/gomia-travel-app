@@ -252,3 +252,5 @@ input[type=file]::file-selector-button{color:#0A3D31;font-family:inherit;font-we
 /*audit-back-arrow2*/[dir="ltr"] .icobtn{transform:scaleX(-1)!important}
 
 /*audit-back-arrow3*/[dir="ltr"] .icobtn,[lang="en"] .icobtn{display:inline-flex;transform:scaleX(-1)!important}
+
+/*audit-mobile*/html,body{overflow-x:hidden}img,svg,video{max-width:100%}table{display:block;max-width:100%;overflow-x:auto}.pricebox,.drow,.orow{flex-wrap:wrap}
