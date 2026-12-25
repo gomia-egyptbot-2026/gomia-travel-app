@@ -38,12 +38,16 @@ jobs:
                   s = re.sub(r'<h2[^>]*>\s*الأسئلة\s*</h2>.*?(?=<h2)', '', s, flags=re.S)
               if 'audit-mobile' not in s and '</style>' in s:
                   s = s.replace('</style>', MOB + '</style>', 1)
+              if 'audit-responsive' not in s and '</style>' in s:
+                  s = s.replace('</style>', '/*audit-responsive*/@media (max-width:640px){main,article,.wrap{max-width:100%!important;padding-left:16px!important;padding-right:16px!important}h1{font-size:26px!important;line-height:1.4}}@media (min-width:900px){main,article,.wrap{max-width:860px;margin-left:auto;margin-right:auto}}' + '</style>', 1)
               return s
           for p in glob.glob('*.html'):
               rw(p, audit_fix)
           def css_fix(s):
               if 'audit-mobile' not in s:
                   s = s + '\n' + MOB + '\n'
+              if 'audit-responsive' not in s:
+                  s = s + '/*audit-responsive*/@media (max-width:899px){#app{width:100%;max-width:480px}.navbar{width:100%;max-width:480px}.screen{padding:14px 16px}}@media (min-width:900px){#app{max-width:1180px}.navbar{max-width:1180px}.screen{padding:24px 32px}.chips{display:grid;grid-template-columns:repeat(6,1fr);overflow:visible}.chip{justify-content:center}.hdr-title{font-size:20px}}@media (max-width:380px){.screen{padding:12px}.card{padding:12px}.pricebox{flex-wrap:wrap;gap:6px}}\n'
               if 'audit-back-arrow3' not in s:
                   s = s + '/*audit-back-arrow3*/[dir="ltr"] .icobtn,[lang="en"] .icobtn{display:inline-flex;transform:scaleX(-1)!important}\n'
               return s
@@ -59,4 +63,6 @@ jobs:
           PY
           git add -A
           if git diff --cached --quiet; then echo "no audit changes"; else git commit -m "Audit fix: back arrow, FAQ dup, currency, EU default, country order, mobile" && git push; fi
+
+
 
