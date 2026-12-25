@@ -53,8 +53,10 @@ jobs:
               s = s.replace('const near = v => Math.round(v / 100) * 100;', 'const near = v => Math.round(v);')
               s = s.replace('<option value="business">${tr(\'بيزنس\', \'Business\')}</option><option value="tourism">${tr(\'سياحة\', \'Tourism\')}</option>', '<option value="tourism">${tr(\'سياحة\', \'Tourism\')}</option><option value="business">${tr(\'بيزنس\', \'Business\')}</option>')
               s = s.replace('rows: rowsOf(k).filter', 'rows: rowsOf(k).slice().sort((a, b) => String(a.r[0]).localeCompare(String(b.r[0]))).filter')
+              s = s.replace('rows: rowsIn(k).filter', 'rows: rowsIn(k).slice().sort((a, b) => String(a.r[0]).localeCompare(String(b.r[0]))).filter')
               return s
           rw('app.js', js_fix)
           PY
           git add -A
           if git diff --cached --quiet; then echo "no audit changes"; else git commit -m "Audit fix: back arrow, FAQ dup, currency, EU default, country order, mobile" && git push; fi
+
