@@ -5440,3 +5440,12 @@ if(isDay){opts.forEach(function(o){if(o.value)o.disabled=(y===ty&&mo===tm&&+o.va
 var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){try{if(n.parentElement&&/OPTION|SCRIPT|STYLE/.test(n.parentElement.tagName))continue;var v=n.nodeValue;var nv=v.replace('Embassy visa required — we prepare the file and book the appointment. Prices are fixed as shown.','Embassy visa required, with full embassy papers — we prepare the file and book the appointment. EUR 300 fixed.');if(nv!==v)n.nodeValue=nv;}catch(e){}}
 }catch(e){}}
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});fix();}catch(e){}})();
+
+/* Montenegro wording variant; travel date year/month/day kept across steps. */
+;(function(){try{var keep={y:'',m:'',d:''};var busy=false;
+function kind(s){var vals=[].map.call(s.options,function(o){return o.value;});if(vals.indexOf('2030')>-1)return'y';if([].some.call(s.options,function(o){return/December|ديسمبر/.test(o.textContent);}))return'm';if(vals.indexOf('31')>-1&&vals.indexOf('2026')<0)return'd';return'';}
+window.addEventListener('change',function(e){try{var s=e.target;if(s&&s.tagName==='SELECT'&&!busy){var k=kind(s);if(k&&s.value)keep[k]=s.value;}}catch(err){}},true);
+function fix(){try{document.querySelectorAll('select').forEach(function(s){try{var k=kind(s);if(k&&keep[k]&&s.value!==keep[k]&&!busy){var ok=[].some.call(s.options,function(o){return o.value===keep[k]&&!o.disabled;});if(ok){busy=true;s.value=keep[k];s.dispatchEvent(new Event('change',{bubbles:true}));busy=false;}}}catch(e){}});
+var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){try{if(n.parentElement&&/OPTION|SCRIPT|STYLE/.test(n.parentElement.tagName))continue;var v=n.nodeValue;var nv=v.replace('Embassy visa required; we prepare the file and book the appointment. Prices are fixed as shown.','Embassy visa required, with full embassy papers; we prepare the file and book the appointment. EUR 300 fixed.');if(nv!==v)n.nodeValue=nv;}catch(e){}}
+}catch(e){}}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});fix();}catch(e){}})();
