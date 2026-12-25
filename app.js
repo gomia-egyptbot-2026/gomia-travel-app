@@ -113,7 +113,7 @@ const I = {
   doc: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm2 5h8v2H8zm0 4h8v2H8zm0 4h5v2H8z"/></svg>',
   trips: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 3h5A1.5 1.5 0 0116 4.5V6h3a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h3V4.5A1.5 1.5 0 019.5 3zm.5 3h4V5h-4v1z"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a8 8 0 00-8 8c0 1.6.5 3.1 1.3 4.4L4 20l5.8-1.2c.7.2 1.4.2 2.2.2a8 8 0 100-16z"/></svg>',
-  support: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a8 8 0 00-8 8v4a3 3 0 003 3h2v-6H7v-1a5 5 0 1110 0v1h-2v6h2a3 3 0 003-3v-4a8 8 0 00-8-8z"/></svg>',
+  hotel: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16h4v2H2v-2h2zm4-14v3h3V7H8zm0 5v3h3v-3H8zm5-5v3h3V7h-3zm0 5v3h3v-3h-3z"/></svg>',   support: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a8 8 0 00-8 8v4a3 3 0 003 3h2v-6H7v-1a5 5 0 1110 0v1h-2v6h2a3 3 0 003-3v-4a8 8 0 00-8-8z"/></svg>',
   agents: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zm8 .5a3 3 0 100-6 3 3 0 000 6zM2 20.5C2 17.2 4.7 14.5 8 14.5s6 2.7 6 6v.5H2v-.5zm13.6-5.4c3 .5 5.4 3 5.4 5.9v.5h-6v-.5c0-2.2-.9-4.2-2.4-5.6.9-.2 1.9-.3 3-.3z"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
@@ -494,7 +494,7 @@ function topbar(title, sub, { back = true, owner = false } = {}) {
 function nav(active) {
   const it = (h, k, ic, t) => `<a class="navitem ${active === k ? 'active' : ''}" href="${h}">${I[ic]}<span>${t}</span></a>`;
   const L = (a, e) => LANG === 'en' ? e : a;
-  return `<div class="navbar">${it('#/orders', 'orders', 'search', L('الطلبات', 'Orders'))}${it('#/visas', 'visas', 'doc', L('التأشيرات', 'Visas'))}${it('#/', 'home', 'home', L('الرئيسية', 'Home'))}${it('#/about', 'about', 'info', L('عننا', 'About us'))}${it('#/support', 'support', 'support', L('الدعم', 'Support'))}</div>`;
+  return `<style>.navbar{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.navbar::-webkit-scrollbar{display:none}.navbar .navitem{flex:0 0 auto;min-width:62px}</style><div class="navbar">${it('#/', 'home', 'home', L('الرئيسية', 'Home'))}${it('#/visas', 'visas', 'doc', L('التأشيرات', 'Visas'))}${it('#/flights', 'flights', 'plane', L('الطيران', 'Flights'))}${it('#/hotels', 'hotels', 'hotel', L('الفنادق', 'Hotels'))}${it('#/agents', 'agents', 'agents', L('الوكلاء', 'Agents'))}${it('#/trips', 'trips', 'trips', L('الرحلات', 'Trips'))}${it('#/orders', 'orders', 'search', L('الطلبات', 'Orders'))}${it('#/about', 'about', 'info', L('عننا', 'About us'))}${it('#/support', 'support', 'support', L('الدعم', 'Support'))}</div>`;
 }
 const NAT_LABEL = {'مصري':['جنسية مصرية','Egyptian nationality'],'يمني':['جنسية يمنية','Yemeni nationality'],'عراقي':['جنسية عراقية','Iraqi nationality'],'سوري':['جنسية سورية','Syrian nationality'],'لبناني':['جنسية لبنانية','Lebanese nationality'],'فلسطيني':['جنسية فلسطينية','Palestinian nationality'],'مغربي':['جنسية مغربية','Moroccan nationality'],'تونسي':['جنسية تونسية','Tunisian nationality']};
 const NAT_CC = { 'مصري': 'eg', 'يمني': 'ye', 'عراقي': 'iq', 'سوري': 'sy', 'لبناني': 'lb', 'فلسطيني': 'ps', 'مغربي': 'ma', 'تونسي': 'tn' };
@@ -577,7 +577,7 @@ function homeDestCard(en) {
     <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? priceStr(en) : noPriceTxt()}</div>${t != null ? fx(priceStr(en)) : ''}<a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div>${t != null ? `<div class="muted" style="font-size:10.5px;font-weight:600;line-height:1.55;margin-top:4px">${LANG === 'en' ? 'Our service price: the invitation and the filing. The government fee is separate and paid to the authorities.' : 'سعر خدمتنا: الدعوة وتقديم الطلب. الرسم الحكومي منفصل ويُدفع للسلطات مباشرة.'}</div>` : ''}</div>`;
 }
 function vHome() {
-  return `<style>.screen .card{padding:10px 12px;margin:8px 0}.squares{gap:8px}.squares .sq{min-height:82px;padding:10px 6px}.hdr{padding:10px 12px}.screen a.card{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:5px;overflow:hidden;max-width:100%;box-sizing:border-box}.screen a.card *{max-width:100%;overflow-wrap:break-word}.screen a.card svg{width:40px;height:40px}.screen .cta,.screen .sbtn{margin:2px auto!important;position:static!important;transform:none!important;align-self:center}.screen a[href="#/exh"],.screen a[href="#/eu"],.screen a[href="#/albania"]{display:flex!important;flex-direction:column;align-items:center;text-align:center;overflow:hidden;height:auto!important;min-height:0!important}</style>${`<div class="hdr"><div class="toprow"><span class="icobtn" style="opacity:0"></span>
+  return `<style>.screen .card{padding:10px 12px;margin:8px 0}.squares{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.squares .sq{max-width:none;aspect-ratio:auto}.squares .sq{min-height:82px;padding:10px 6px}.hdr{padding:10px 12px}.screen a.card{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:5px;overflow:hidden;max-width:100%;box-sizing:border-box}.screen a.card *{max-width:100%;overflow-wrap:break-word}.screen a.card svg{width:40px;height:40px}.screen .cta,.screen .sbtn{margin:2px auto!important;position:static!important;transform:none!important;align-self:center}.screen a[href="#/exh"],.screen a[href="#/eu"],.screen a[href="#/albania"]{display:flex!important;flex-direction:column;align-items:center;text-align:center;overflow:hidden;height:auto!important;min-height:0!important}</style>${`<div class="hdr"><div class="toprow"><span class="icobtn" style="opacity:0"></span>
     <div class="brand"><div class="logo-badge"><img src="logo.png" alt="Gomia Travel"></div><div><div class="brandname-en">Gomia Travel</div><div class="brandname" style="margin-top:2px">جوميا ترافيل</div></div></div>
     <span id="ownerEntry" style="display:flex;align-items:center"></span></div>
 
@@ -587,10 +587,10 @@ function vHome() {
     <a class="card" href="#/eu" style="margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;border:1.5px solid #0B4F3F;background:#fff">${euFlag(54)}<div class="dname" style="font-size:13.5px;line-height:1.5">حجز مواعيد الاتحاد الأوروبي</div><span class="sbtn">احجز موعدك</span></a></div>
     <a class="card" href="#/exh" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;border:1.5px solid #0B4F3F;background:#fff;margin:0 auto 12px;width:82%"><svg viewBox="0 0 64 64" width="54" height="54" aria-label="globe"><circle cx="32" cy="32" r="26" fill="#fff" stroke="#0B4F3F" stroke-width="2.6"/><g fill="none" stroke="#0B4F3F" stroke-opacity=".55" stroke-width="1.6"><ellipse cx="32" cy="32" rx="11" ry="26"/><path d="M6 32h52M9.5 20h45M9.5 44h45"/></g><path d="M44 12l14-5-5 14-3-5-5-2z" fill="#FFCC00" stroke="#0B4F3F" stroke-width="1.2" stroke-linejoin="round"/></svg><div class="dname" style="font-size:14px;line-height:1.6">دعوات معارض ومؤتمرات لدول الاتحاد الأوروبي وجميع دول العالم</div><div style="font-size:13px;font-weight:800;line-height:1.5;color:#0B4F3F">${LANG === 'en' ? 'USD 100 to 200' : 'من 100 إلى 200 دولار'}</div><div style="font-size:11.5px;font-weight:700;line-height:1.5;color:#0B4F3F">${LANG === 'en' ? 'EGP 5,429 to 10,858' : 'من 5,429 إلى 10,858 جنيه'}</div><span class="sbtn">اضغط لطلب دعوة</span></a>
     <div class="squares">
-      <a class="sq" href="#/visas">${I.doc}<span>قسم التأشيرات</span></a>
-      <a class="sq" href="#/flights">${I.plane}<span>قسم حجز الطيران</span></a>
+      <a class="sq" href="#/visas">${I.doc}<span>${LANG === 'en' ? 'Visas' : 'قسم التأشيرات'}</span></a>
+      <a class="sq" href="#/flights">${I.plane}<span>${LANG === 'en' ? 'Flights' : 'قسم حجز الطيران'}</span></a>
       <a class="sq" href="#/agents">${I.agents}<span>${LANG === 'en' ? 'Agents' : 'الوكلاء'}</span></a>
-      <a class="sq" href="#/support">${I.support}<span>${ctr('خدمة العملاء', 'Customer Service')}</span></a>
+      <a class="sq" href="#/hotels">${I.hotel}<span>${LANG === 'en' ? 'Hotel booking' : 'حجز الفنادق'}</span></a><a class="sq" href="#/trips">${I.trips}<span>${LANG === 'en' ? 'Full trips' : 'الرحلات الكاملة'}</span></a><a class="sq" href="#/support">${I.support}<span>${ctr('خدمة العملاء', 'Customer Service')}</span></a>
     </div>
     <div class="card" style="display:block;border:1.5px solid #0B4F3F;padding:11px 14px 0;margin:0 0 12px;text-align:center"><div style="font-size:12.5px;line-height:1.7;text-align:center;overflow-wrap:anywhere"><div style="font-weight:700;font-size:13px">${LANG === 'en' ? 'Licensed company in Albania' : 'شركة مرخصة بدولة ألبانيا'}</div><div><b>${LANG === 'en' ? 'License No.:' : 'رقم الترخيص:'}</b> <span dir="ltr" style="text-transform:none">M12030013o</span></div><div><b>${LANG === 'en' ? 'Address:' : 'العنوان:'}</b> <span dir="ltr">Rruga e Barrikadave Nr. 2/3-N2, Tirana 1054, Albania</span></div></div><div style="display:flex;align-items:flex-end;margin-top:1px;line-height:1" aria-hidden="true"><span style="flex:1"></span><span style="flex:1"></span><span style="flex:1"></span><span style="flex:1;color:#0B4F3F;display:flex;justify-content:center"></span><span style="flex:1"></span></div></div>
     
@@ -2234,7 +2234,7 @@ async function loadFlightPrices() {
     return `<a class="card" style="display:block" target="_blank" rel="noopener" href="${href}"><div class="orow"><div><div class="dname">${esc(FL_NAMES[r.airline] || r.airline)}</div><div class="muted">${fmtd(r.departure_at)} · ${r.transfers ? r.transfers + ' توقف' : 'مباشرة'} · ${dur(r.duration_to || r.duration)}</div></div><div style="text-align:left"><b style="color:#0B4F3F;font-size:16px">${Number(r.price).toLocaleString('en-US')} ج.م</b><div class="muted">احجز</div></div></div></a>`;
   }).join('');
 }
-function vFlights() {
+function vHotels() {   const en = LANG === 'en';   const wa = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(en ? 'Hello Gomia Travel, I want to book a hotel. City, dates and number of guests:' : 'مرحبًا جوميا ترافيل، عايز أحجز فندق. المدينة والتواريخ وعدد الأفراد:');   return `${topbar(en ? 'Hotel booking' : 'حجز الفنادق', en ? 'Gomia Travel' : 'جوميا ترافيل')}<div class="screen"><div class="card" style="text-align:center;padding:18px 14px"><div style="font-weight:800;font-size:15px;margin-bottom:8px">${en ? 'Book your hotel with Gomia Travel' : 'احجز فندقك مع جوميا ترافيل'}</div><div class="muted" style="line-height:1.9">${en ? 'Send us the city, check-in and check-out dates and number of guests on WhatsApp, and we will send you the available hotels and prices.' : 'ابعث لنا المدينة وتواريخ الدخول والخروج وعدد الأفراد على واتساب، ونبعت لك الفنادق المتاحة والأسعار.'}</div></div><a class="bigbtn" target="_blank" rel="noopener" href="${wa}">${en ? 'Request a hotel on WhatsApp' : 'اطلب حجز فندق على واتساب'}</a><div class="sec-title">${en ? 'Compare hotel prices' : 'قارن أسعار الفنادق'}</div><a class="card" style="display:block" target="_blank" rel="noopener" href="https://www.google.com/travel/hotels"><b>Google Hotels</b><div class="muted">${en ? 'Compare hotel prices by city and dates' : 'قارن أسعار الفنادق حسب المدينة والتواريخ'}</div></a><a class="card" style="display:block" target="_blank" rel="noopener" href="https://www.booking.com/"><b>Booking.com</b><div class="muted">${en ? 'Search hotels and apartments worldwide' : 'ابحث عن فنادق وشقق حول العالم'}</div></a></div>${nav('hotels')}`; } function vFlights() {
   const q = window.__fl;
   const dl = (id, l) => `<datalist id="${id}">${l.map(x => `<option value="${x[0]}">`).join('')}</datalist>`;
   let res = '';
@@ -2861,7 +2861,7 @@ async function route() {
     else if (a === 'track') html = vTrack();
     else if (a === 'orders') { $app.innerHTML = '<div class="spin">جارٍ التحميل…</div>'; html = await vOrders(); }
     else if (a === 'trips') html = b ? vTripCountry(b) : vTrips();
-    else if (a === 'flights') html = vFlights();
+    else if (a === 'flights') html = vFlights();     else if (a === 'hotels') html = vHotels();
     else if (a === 'about') html = vAbout();
     else if (a === 'privacy') html = vPrivacy();
     else if (a === 'support') html = vSupport();
@@ -5380,7 +5380,7 @@ window.addEventListener('click',function(e){try{var t=e.target.closest&&e.target
 function ctx(el,words){var c=el;for(var i=0;i<7&&c;i++){var tx=c.textContent||'';for(var j=0;j<words.length;j++)if(tx.indexOf(words[j])>-1)return true;c=c.parentElement;}return false;}
 function fix(){try{
 var h=location.hash||'';var en=document.documentElement.lang==='en';
-if(!h||h==='#'||h==='#/'){document.querySelectorAll('a[href="#/apply/inv"],a[href="#/eu"],a[href="#/exh"]').forEach(function(a){a.style.display='none';});var sq=document.querySelector('.squares');if(sq){sq.style.display='';sq.querySelectorAll('a[href="#/agents"]').forEach(function(a){a.style.display='none';});}}
+if(!h||h==='#'||h==='#/'){/* three main sections stay visible */var sq=document.querySelector('.squares');if(sq){sq.style.display='';/* agents section restored */}}
 if(h.indexOf('/exh')>-1){document.querySelectorAll('button,a,div,span,h2,h3').forEach(function(el){var t=(el.textContent||'').trim();if(t==='Canada'||t==='كندا')el.remove();});}
 if(h.indexOf('/apply/qa')>-1||h.indexOf('/dest/Qatar')>-1||h.indexOf('/apply/dest/Qatar')>-1){document.querySelectorAll('label').forEach(function(l){if(/job title|bank statement|proof of employment|commercial register|المسمى الوظيفي|كشف حساب|إثبات عمل|سجل تجاري/i.test(l.textContent))l.remove();});}
 var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var node;var nodes=[];while(node=walker.nextNode())nodes.push(node);
@@ -5411,12 +5411,12 @@ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});f
 }catch(e){}})();
 
 /* Home: only the three outer sections; hide the extra squares below them. */
-;(function(){try{function fix(){try{var h=location.hash||'';if(h&&h!=='#'&&h!=='#/')return;document.querySelectorAll('a[href="#/apply/inv"],a[href="#/eu"],a[href="#/exh"]').forEach(function(a){a.style.display='';});document.querySelectorAll('.squares').forEach(function(s){s.style.display='none';});}catch(e){}}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();}catch(e){}})();
+;(function(){try{function fix(){try{var h=location.hash||'';if(h&&h!=='#'&&h!=='#/')return;document.querySelectorAll('a[href="#/apply/inv"],a[href="#/eu"],a[href="#/exh"]').forEach(function(a){a.style.display='';});/* home sections restored */}catch(e){}}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();}catch(e){}})();
 
 /* Defect fixes follow-up: approx duplicates, Qatar job field, Montenegro wording, home squares removed. */
 ;(function(){try{function near(el,words){var c=el;for(var i=0;i<6&&c;i++){var tx=c.textContent||'';if(tx.length>700)break;for(var j=0;j<words.length;j++)if(tx.indexOf(words[j])>-1)return true;c=c.parentElement;}return false;}
 function fix(){try{var h=location.hash||'';
-if(!h||h==='#'||h==='#/'){document.querySelectorAll('.squares').forEach(function(s){s.remove();});document.querySelectorAll('a[href="#/visas"],a[href="#/flights"],a[href="#/agents"],a[href="#/support"]').forEach(function(a){if(/Visas section|Flights section|Customer Service|Agents|قسم التأشيرات|قسم حجز الطيران|خدمة العملاء|الوكلاء/.test(a.textContent))a.remove();});}
+/* home sections restored: visas, flights, hotels, agents, trips, support */
 if(h.indexOf('/apply/qa')>-1){document.querySelectorAll('label').forEach(function(l){if(/select your job|your job|اختر وظيفتك|وظيفتك|الوظيفة/i.test(l.textContent))l.remove();});}
 var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;var arr=[];while(n=w.nextNode())arr.push(n);
 arr.forEach(function(node){try{if(node.parentElement&&/OPTION|SCRIPT|STYLE/.test(node.parentElement.tagName))return;var v=node.nodeValue;var o=v;
