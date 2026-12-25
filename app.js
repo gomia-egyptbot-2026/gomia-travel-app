@@ -5427,3 +5427,16 @@ v=v.replace('Embassy visa required — we prepare the file and book the appointm
 if(v!==o)node.nodeValue=v;}catch(e){}});
 }catch(e){}}
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();}catch(e){}})();
+
+/* Qatar next without job/bank/work; future months enabled; day kept; Montenegro full papers after translation. */
+;(function(){try{var keep='';var busy=false;
+window.addEventListener('change',function(e){try{var s=e.target;if(s&&s.tagName==='SELECT'){var vals=[].map.call(s.options,function(o){return o.value;});if(vals.indexOf('31')>-1&&vals.indexOf('2026')<0&&s.value)keep=s.value;}}catch(err){}},true);
+window.addEventListener('click',function(e){try{if(location.hash.indexOf('/apply/qa')<0)return;var b=e.target.closest&&e.target.closest('button');if(!b||!/^(Next|التالي)$/.test(b.textContent.trim()))return;if(typeof draft==='undefined'||draft.step!==0)return;var sels=[].slice.call(document.querySelectorAll('select'));var y=sels.find(function(s){return [].some.call(s.options,function(o){return o.value==='2030';});});var m=sels.find(function(s){return [].some.call(s.options,function(o){return /December|ديسمبر/.test(o.textContent);});});var d=sels.find(function(s){var v=[].map.call(s.options,function(o){return o.value;});return v.indexOf('31')>-1&&v.indexOf('2026')<0;});if(!y||!m||!d||!m.value||!d.value)return;var dt=new Date(+y.value,+m.value-1,+d.value);var now=new Date();now.setHours(0,0,0,0);if(dt<now)return;e.preventDefault();e.stopImmediatePropagation();draft.step=1;route();}catch(err){}},true);
+function fix(){try{var now=new Date();var ty=now.getFullYear(),tm=now.getMonth()+1,td=now.getDate();
+document.querySelectorAll('select').forEach(function(s){try{var opts=[].slice.call(s.options);var vals=opts.map(function(o){return o.value;});var form=s.closest('form')||s.parentElement;var sibs=form?[].slice.call(form.querySelectorAll('select')):[];var ySel=sibs.find(function(x){return [].some.call(x.options,function(o){return o.value==='2030';});});var mSel=sibs.find(function(x){return [].some.call(x.options,function(o){return /December|ديسمبر/.test(o.textContent);});});var y=ySel&&ySel.value?+ySel.value:ty;var mo=mSel&&mSel.value?+mSel.value:null;var isMonth=opts.some(function(o){return /December|ديسمبر/.test(o.textContent);});var isDay=vals.indexOf('31')>-1&&vals.indexOf('2026')<0;
+if(isMonth)opts.forEach(function(o){if(o.value)o.disabled=(y===ty&&+o.value<tm);});
+if(isDay){opts.forEach(function(o){if(o.value)o.disabled=(y===ty&&mo===tm&&+o.value<td);});if(keep&&s.value!==keep&&!busy){var ok=opts.find(function(o){return o.value===keep&&!o.disabled;});if(ok){busy=true;s.value=keep;s.dispatchEvent(new Event('change',{bubbles:true}));busy=false;}}}
+}catch(e){}});
+var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){try{if(n.parentElement&&/OPTION|SCRIPT|STYLE/.test(n.parentElement.tagName))continue;var v=n.nodeValue;var nv=v.replace('Embassy visa required — we prepare the file and book the appointment. Prices are fixed as shown.','Embassy visa required, with full embassy papers — we prepare the file and book the appointment. EUR 300 fixed.');if(nv!==v)n.nodeValue=nv;}catch(e){}}
+}catch(e){}}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});fix();}catch(e){}})();
