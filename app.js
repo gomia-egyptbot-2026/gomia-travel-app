@@ -3695,7 +3695,7 @@ document.addEventListener('submit', async e => {
       : (lists[k] || []).map(r => ({ r, k })));
     const _GONE = ['Kosovo', 'Azerbaijan'];
   const rowsIn = k => { const all = rowsOf(k).filter(x => _GONE.indexOf(x.r[0]) === -1); return k === 'req' ? all.filter(x => REQ_SHOWN.indexOf(x.r[0]) !== -1) : all; };
-    const groups = LIST_CATS.concat(['req']).map(k => ({ k, rows: rowsIn(k).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
+    const groups = LIST_CATS.concat(['req']).map(k => ({ k, rows: rowsIn(k).slice().sort((a, b) => String(a.r[0]).localeCompare(String(b.r[0]))).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
     const total = groups.reduce((n, g) => n + g.rows.length, 0);
     return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
   <div class="screen">${natChips()}
@@ -3841,7 +3841,7 @@ document.addEventListener('submit', async e => {
       : (lists[k] || []).map(r => ({ r, k })));
     const _GONE2 = ['Kosovo', 'Azerbaijan'];
   const rowsIn = k => { const all = rowsOf(k).filter(x => _GONE2.indexOf(x.r[0]) === -1); return k === 'req' ? all.filter(x => REQ6.indexOf(x.r[0]) !== -1) : all; };
-    const groups = LIST_CATS.concat(['req']).map(k => ({ k, rows: rowsIn(k).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
+    const groups = LIST_CATS.concat(['req']).map(k => ({ k, rows: rowsIn(k).slice().sort((a, b) => String(a.r[0]).localeCompare(String(b.r[0]))).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
     const total = groups.reduce((n, g) => n + g.rows.length, 0);
     return `${topbar('قائمة التأشيرات', 'المعروضة حسب جنسيتك', { back: false })}
   <div class="screen">${natChips()}
