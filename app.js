@@ -5615,6 +5615,6 @@ if(en==='Schengen'){h=R(h,'تُطلب من السفارة — السعر يُؤ�
 }catch(e){}return h;};
 var _al=applyLang;applyLang=function(){var r=_al.apply(this,arguments);try{
 document.querySelectorAll('.site-index a[href^="/ar/"], .site-index a[href^="/en/"]').forEach(function(a){var href=a.getAttribute('href');a.setAttribute('href',LANG==='en'?href.replace(/^\/ar\//,'/en/'):href.replace(/^\/en\//,'/ar/'));});
-document.querySelectorAll('.site-index .lang a').forEach(function(a){a.setAttribute('href',LANG==='en'?'/ar/albania-visa':'/en/albania-visa');});
+document.querySelectorAll('footer .lang a').forEach(function(a){a.setAttribute('href',LANG==='en'?'/ar/albania-visa':'/en/albania-visa');});
 }catch(e){}return r;};
 }catch(e){}})();
