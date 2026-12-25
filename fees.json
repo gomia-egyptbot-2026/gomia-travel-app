@@ -402,7 +402,7 @@
   "note": "رسوم رسمية 40-90 دولار حسب نوع التأشيرة",
   "checked": "2026-12-04"
  },
- "Canada": {
+ "CanadaRemoved": {
   "usd": 130,
   "src": "https://ircc.canada.ca/english/information/fees/fees.asp",
   "note": "100 + 85 بصمات = 185 دولار كندي، بسعر بنك كندا 1.4266 في 3 ديسمبر 2026",
