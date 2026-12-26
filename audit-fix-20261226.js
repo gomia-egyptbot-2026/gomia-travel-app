@@ -57,7 +57,7 @@
       // Spacing and fusha wording in visible text
       var reps=[
         [/NIPTM12030013o/g,'NIPT M12030013o'],
-        [/License No\.:M/g,'License No.: M'],
+        [/License No\.:M/g,'License No.: M'],         [/License No\.:\s*$/,'License No.: '],         [/NIPT\s*$/,'NIPT '],         [/^M12030013o$/,' M12030013o'],         [/\u0631\u062d\u0644\u0627\u062a Albania \u0645\u0646 \u0645\u0643\u062a\u0628 \u0641\u064a Tirana/g,'Albania trips from our Tirana office'],         [/Albania \u2014 \u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062a visa/g,'Albania visa \u2014 UAE'],
         [/Address:Rruga/g,'Address: Rruga'],
         [/\u0627\u0644\u062a\u0631\u062e\u064a\u0635:M/g,'\u0627\u0644\u062a\u0631\u062e\u064a\u0635: M'],
         [/\u0627\u0644\u062f\u0639\u0648\u0629 \u0639\u0627\u064a\u0632\u0647\u0627 \u0641\u064a \u0634\u0647\u0631 \u0643\u0627\u0645\u061f/g,'\u0641\u064a \u0623\u064a \u0634\u0647\u0631 \u062a\u0631\u064a\u062f \u0627\u0644\u062f\u0639\u0648\u0629\u061f'],
