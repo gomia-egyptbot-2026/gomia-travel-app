@@ -28,7 +28,7 @@ const ST = ['تمام', 'تحت الإجراء', 'مرفوض'];
 const SL = s => (s === 'تمام' ? 'تم الدفع' : s);
 const stCls = s => (s === 'تمام' ? 'ok' : s === 'مرفوض' ? 'no' : 'wip');
 
-/* ---------- owner admin dashboard: statuses, buckets, helpers ---------- */
+/* owner orders page: orders only — hide visa-page lists and the exchange-rate line; company/contact footer stays */ (() => { const st = document.createElement('style'); st.textContent = 'html.gm-owner .site-index,html.gm-owner .egpnote{display:none!important}'; document.head.appendChild(st); const f = () => document.documentElement.classList.toggle('gm-owner', /^#\/owner(\/|$|\?)/.test(location.hash || '')); window.addEventListener('hashchange', f); f(); })(); /* ---------- owner admin dashboard: statuses, buckets, helpers ---------- */
 const DASH_ST = ['جديد', 'بانتظار إيصال الدفع', 'اتدفع', 'قيد التنفيذ', 'خلص', 'ملغي'];
 const dashOf = o => (o && o.applicant && o.applicant._dash) || {};
 function dashStatus(o) {
