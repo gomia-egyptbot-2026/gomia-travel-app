@@ -36,13 +36,13 @@ function dashStatus(o) {
   if (o.order_status === 'محذوف' || o.order_status === 'مرفوض' || o.order_status === 'ملغي') return 'ملغي';
   const paid = o.payment_status === 'تمام' || o.order_status === 'تمام';
   let st = DASH_ST.indexOf(dashOf(o).status) >= 0 ? dashOf(o).status : null;
-  if (!st) st = paid ? 'اتدفع' : (o.receipt_path ? 'قيد التنفيذ' : 'بانتظار إيصال الدفع');
-  if (paid && (st === 'بانتظار إيصال الدفع' || st === 'جديد')) st = 'اتدفع';
+  if (!st) st = paid ? 'اتدفع' : 'بانتظار إيصال الدفع';
+  if (paid && (st === 'بانتظار إيصال الدفع' || st === 'جديد')) st = 'اتدفع'; if (!paid && String(o.visa_kind || '') !== 'agent_registration' && !((o.applicant || {}).kind === 'agent')) st = 'بانتظار إيصال الدفع'; /* no order completes, is new, or enters execution before confirmed payment */
   return st;
 }
 const dashCls = st => (st === 'اتدفع' || st === 'خلص') ? 'ok' : st === 'ملغي' ? 'no' : 'wip';
 /* the ball is in the owner's court: a fresh order, or a receipt waiting to be checked */
-const dashNeeds = o => { const st = dashStatus(o); return st === 'جديد' || (!!o.receipt_path && o.payment_status !== 'تمام' && st !== 'ملغي' && st !== 'خلص'); };
+const dashNeeds = o => dashStatus(o) === 'جديد'; /* unpaid orders stay in awaiting-receipt, outside the work queue, until payment is confirmed */
 const dashUnpaid = o => dashStatus(o) === 'بانتظار إيصال الدفع';
 const dashOpen = o => { const st = dashStatus(o); return st === 'اتدفع' || st === 'قيد التنفيذ'; };
 function dashNext(o) {
@@ -54,9 +54,9 @@ function dashNext(o) {
   if (st === 'اتدفع') return 'الدفع مؤكد — ابدأ التنفيذ';
   if (st === 'قيد التنفيذ') return o.payment_status === 'تمام' ? 'جاري التنفيذ — حدّث الحالة عند الانتهاء' : (o.receipt_path ? 'راجع الإيصال وأكّد الدفع' : 'جاري التنفيذ');
   if (st === 'جديد') return 'طلب جديد — راجعه وحدّد الخطوة';
-  if (o.type === 'manual') return 'طلب مضاف يدويًا — راجعه';
+  if (o.type === 'manual' && o.payment_status === 'تمام') return 'طلب مضاف يدويًا — راجعه';
   const h = Math.max(0, Math.floor(EXPIRY_HOURS - hoursOld(o)));
-  return 'في انتظار إيصال الدفع من العميل (يتبقى ' + h + ' ساعة قبل الإلغاء التلقائي)';
+  return o.receipt_path ? 'راجع الإيصال وأكّد الدفع قبل بدء التنفيذ' : 'في انتظار إيصال الدفع من العميل (يتبقى ' + h + ' ساعة قبل الإلغاء التلقائي)';
 }
 function dashAmount(o) {
   const d = dashOf(o);
@@ -2000,7 +2000,7 @@ function orderDocsComplete(o) {
   const docs = Array.isArray(o && o.docs) ? o.docs.filter(d => d && d.path) : [];
   if (!docs.length) return false;
   const has = re => docs.some(d => re.test(String(d.name || '') + ' ' + String(d.path || '')));
-  return has(/passport|جواز/i) && has(/photo|صورة|شخصية/i);
+  if (['inv','exh_inv','eu_appt'].includes(String(o.visa_kind || ''))) return has(/passport|جواز/i); return has(/passport|جواز/i) && has(/photo|صورة|شخصية/i);
 }
 const warnText = (code, o) => {
   const order = o || {};
@@ -3049,7 +3049,7 @@ document.addEventListener('submit', async e => {
     Object.assign(draft.data, fd); draft.step = 2; route();
   } else if (f.id === 'f2') {
     const p = productFor(draft.kind, draft.en);
-    const effReq = ([k, , req]) => k === 'salary' ? (draft.data.emptype === 'gov' || draft.data.emptype === 'private' || draft.data.emptype === 'business') : k === 'student' ? draft.data.emptype === 'student' : req; const missing = p.docs.filter(d0 => effReq(d0) && !draft.files[d0[0]]);
+    const effReq = ([k, , req]) => k === 'salary' ? (draft.data.emptype === 'gov' || draft.data.emptype === 'private' || draft.data.emptype === 'business') : k === 'student' ? draft.data.emptype === 'student' : req; if (window.__gmChecking) return toast(LANG === 'en' ? 'Wait for the document check to finish' : 'انتظر انتهاء فحص المستندات'); const missing = p.docs.filter(d0 => effReq(d0) && !draft.files[d0[0]]);
     if (missing.length) return toast('ارفع: ' + missing.map(m => m[1]).join(LANG === 'en' ? ', ' : '، '));
     const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'جارٍ الرفع…';
     try {
@@ -3067,7 +3067,7 @@ document.addEventListener('submit', async e => {
     } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = 'إرسال الطلب والانتقال للدفع'; }
   } else if (f.id === 'finv') {
     if ((fd.phone || '').replace(/\D/g, '').length < 8) return toast('رقم الواتساب غير صحيح');
-    if (!draft.files.passport) return toast('ارفع صورة الجواز');
+    if (window.__gmChecking) return toast(LANG === 'en' ? 'Wait for the passport check to finish' : 'انتظر انتهاء فحص صورة الجواز'); if (!draft.files.passport || !(draft.files.passport_list || [draft.files.passport]).filter(Boolean).length) return toast(LANG === 'en' ? 'Upload the passport photo' : 'ارفع صورة الجواز');
     if ((fd.travel_from || '').slice(0, 7) < minTravel().slice(0, 7)) return toast(travelHint());
     const p = productFor('inv'), btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'جارٍ الرفع…';
     try {
@@ -3084,7 +3084,7 @@ document.addEventListener('submit', async e => {
   } else if (f.id === 'feu') {
     const file = draft.files.eupass, en = LANG === 'en';
     if ((fd.phone || '').replace(/\D/g, '').length < 8) return toast(en ? 'Invalid WhatsApp number' : 'رقم الواتساب غير صحيح');
-    if (!file) return toast(en ? 'Upload the passport photo' : 'ارفع صورة الجواز');
+    if (window.__gmChecking) return toast(en ? 'Wait for the passport check to finish' : 'انتظر انتهاء فحص صورة الجواز'); if (!file) return toast(en ? 'Upload the passport photo' : 'ارفع صورة الجواز');
     if (fd.mto < fd.mfrom) return toast(en ? 'Latest month is before the earliest month' : 'آخر شهر قبل أول شهر');
     const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = '…';
     try {
@@ -3099,13 +3099,13 @@ document.addEventListener('submit', async e => {
       if (error) throw new Error(error.message);
       saveLocal(data.code, fd.phone); delete draft.files.eupass;
       const scr = f.closest('.screen') || f.parentElement;
-      scr.innerHTML = `<div class="card" style="text-align:center"><div class="dname" style="font-size:16px;line-height:1.6">${en ? 'Request received' : 'تم استلام طلبك'}</div><div class="muted" style="margin-top:8px;line-height:1.8">${en ? 'We will reply on WhatsApp with the available appointment and its price.' : 'هنرد عليك على واتساب بالموعد المتاح وسعره.'}</div><div class="muted" style="margin-top:6px;font-size:12px">${en ? 'Reference: ' : 'رقم الطلب: '}${esc(data.code)}</div><a class="sbtn" style="display:inline-block;margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('مرحبًا Gomia Travel، أنا بسأل عن دعوة. رقم الطلب: ' + data.code + ' | الدولة: ' + (fd.country || fd.embassy || '') + ' | المجال/النوع: ' + (fd.activity || fd.atype || fd.etype || '') + ' | من: ' + (fd.travel_from || fd.mfrom || '') + (fd.travel_to ? ' إلى: ' + fd.travel_to : (fd.mto ? ' إلى: ' + fd.mto : '')))}">${en ? 'Send us a ready WhatsApp message' : 'ابعت لنا رسالة واتساب جاهزة برقم الطلب'}</a></div>`;
+      scr.innerHTML = `<div class="card" style="text-align:center"><div class="dname" style="font-size:16px;line-height:1.6">${en ? 'Awaiting payment confirmation — your order is not complete yet' : 'بانتظار تأكيد الدفع — طلبك لم يكتمل بعد'}</div><div class="muted" style="margin-top:8px;line-height:1.8">${en ? 'We will reply on WhatsApp with the available appointment and its price.' : 'هنرد عليك على واتساب بالموعد المتاح وسعره.'}</div><div class="muted" style="margin-top:6px;font-size:12px">${en ? 'Reference: ' : 'رقم الطلب: '}${esc(data.code)}</div><a class="sbtn" style="display:inline-block;margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('مرحبًا Gomia Travel، أنا بسأل عن دعوة. رقم الطلب: ' + data.code + ' | الدولة: ' + (fd.country || fd.embassy || '') + ' | المجال/النوع: ' + (fd.activity || fd.atype || fd.etype || '') + ' | من: ' + (fd.travel_from || fd.mfrom || '') + (fd.travel_to ? ' إلى: ' + fd.travel_to : (fd.mto ? ' إلى: ' + fd.mto : '')))}">${en ? 'Send us a ready WhatsApp message' : 'ابعت لنا رسالة واتساب جاهزة برقم الطلب'}</a></div>`;
       window.scrollTo(0, 0);
     } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = en ? 'Submit appointment request' : 'إرسال طلب الموعد'; }
   } else if (f.id === 'fexh') {
     const file = draft.files.exhpass, en = LANG === 'en';
     if ((fd.phone || '').replace(/\D/g, '').length < 8) return toast(en ? 'Invalid WhatsApp number' : 'رقم الواتساب غير صحيح');
-    if (!file) return toast(en ? 'Upload the passport photo' : 'ارفع صورة الجواز');
+    if (window.__gmChecking) return toast(en ? 'Wait for the passport check to finish' : 'انتظر انتهاء فحص صورة الجواز'); if (!file) return toast(en ? 'Upload the passport photo' : 'ارفع صورة الجواز');
     if ((fd.travel_from || '').slice(0, 7) < minTravel().slice(0, 7)) return toast(travelHint());
     const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = '…';
     try {
@@ -3117,7 +3117,7 @@ document.addEventListener('submit', async e => {
       if (error) throw new Error(error.message);
       saveLocal(data.code, fd.phone); delete draft.files.exhpass; try { await sb.functions.invoke('notify-order', { body: { event: 'invitation_alert', code: data.code } }); } catch (_) {} const waMsg = 'مرحبًا Gomia Travel، أنا بسأل عن دعوة. رقم الطلب: ' + data.code + ' | الدولة: ' + fd.country + ' | المجال: ' + (fd.activity || '') + ' | من: ' + fd.travel_from + (fd.travel_to ? ' إلى: ' + fd.travel_to : ''); setTimeout(() => { window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(waMsg); }, 900);
       const scr = f.closest('.screen') || f.parentElement;
-      scr.innerHTML = `<div class="card" style="text-align:center"><div class="dname" style="font-size:16px;line-height:1.6">${en ? 'Request received' : 'تم استلام طلبك'}</div><div class="muted" style="margin-top:8px;line-height:1.8">${en ? 'We will contact you on WhatsApp with the available appointments and the final price before anything is paid.' : 'سنتواصل معك على واتساب بالمواعيد المتاحة والسعر النهائي قبل أي دفع.'}</div><div class="muted" style="margin-top:6px;font-size:12px">${en ? 'Reference: ' : 'رقم الطلب: '}${esc(data.code)}</div><a class="sbtn" style="display:inline-block;margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('مرحبًا Gomia Travel، أنا بسأل عن دعوة. رقم الطلب: ' + data.code + ' | الدولة: ' + (fd.country || fd.embassy || '') + ' | المجال/النوع: ' + (fd.activity || fd.atype || fd.etype || '') + ' | من: ' + (fd.travel_from || fd.mfrom || '') + (fd.travel_to ? ' إلى: ' + fd.travel_to : (fd.mto ? ' إلى: ' + fd.mto : '')))}">${en ? 'Send us a ready WhatsApp message' : 'ابعت لنا رسالة واتساب جاهزة برقم الطلب'}</a></div>`;
+      scr.innerHTML = `<div class="card" style="text-align:center"><div class="dname" style="font-size:16px;line-height:1.6">${en ? 'Awaiting payment confirmation — your order is not complete yet' : 'بانتظار تأكيد الدفع — طلبك لم يكتمل بعد'}</div><div class="muted" style="margin-top:8px;line-height:1.8">${en ? 'We will contact you on WhatsApp with the available appointments and the final price before anything is paid.' : 'سنتواصل معك على واتساب بالمواعيد المتاحة والسعر النهائي قبل أي دفع.'}</div><div class="muted" style="margin-top:6px;font-size:12px">${en ? 'Reference: ' : 'رقم الطلب: '}${esc(data.code)}</div><a class="sbtn" style="display:inline-block;margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('مرحبًا Gomia Travel، أنا بسأل عن دعوة. رقم الطلب: ' + data.code + ' | الدولة: ' + (fd.country || fd.embassy || '') + ' | المجال/النوع: ' + (fd.activity || fd.atype || fd.etype || '') + ' | من: ' + (fd.travel_from || fd.mfrom || '') + (fd.travel_to ? ' إلى: ' + fd.travel_to : (fd.mto ? ' إلى: ' + fd.mto : '')))}">${en ? 'Send us a ready WhatsApp message' : 'ابعت لنا رسالة واتساب جاهزة برقم الطلب'}</a></div>`;
       window.scrollTo(0, 0);
     } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = en ? 'Submit request' : 'إرسال الطلب'; }
   } else if (f.id === 'ftrack') {
@@ -5111,10 +5111,10 @@ try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar
   inject();
 })();
 
-/* owner required-documents review (display + review state in applicant._dash.docs) */
+/* document gate: no next step until this service's documents are fully uploaded and checked */ (() => { function complete(f){ if (window.__gmChecking) return false; try { if (f.id === 'finv') return !!draft.files.passport; if (f.id === 'feu') return !!draft.files.eupass; if (f.id === 'fexh') return !!draft.files.exhpass; if (f.id === 'f2') { const p = productFor(draft.kind, draft.en); const eff = d => d[0] === 'salary' ? ['gov','private','business'].includes(draft.data.emptype) : d[0] === 'student' ? draft.data.emptype === 'student' : d[2]; return p.docs.filter(eff).every(d => !!draft.files[d[0]]); } } catch (e) {} return true; } function tick(){ document.querySelectorAll('#finv,#feu,#fexh,#f2').forEach(f => { const btn = f.querySelector('#send') || f.querySelector('button[type="submit"]'); if (!btn) return; const ok = complete(f); if (!/جارٍ|…/.test(btn.textContent || '')) { btn.disabled = !ok; btn.style.opacity = ok ? '' : '0.55'; btn.title = ok ? '' : (typeof LANG !== 'undefined' && LANG === 'en' ? 'Upload all required documents first' : 'ارفع كل الورق المطلوب أولًا'); } let note = f.querySelector('#gm-docgate'); if (!ok && !note) { note = document.createElement('div'); note.id = 'gm-docgate'; note.className = 'note'; btn.parentNode.insertBefore(note, btn); } if (note) { note.style.display = ok ? 'none' : ''; note.textContent = (typeof LANG !== 'undefined' && LANG === 'en') ? 'Upload all required documents for this service to continue.' : 'ارفع كل ورق هذه الخدمة كاملًا عشان تقدر تكمل للخطوة اللي بعدها.'; } }); } setInterval(tick, 400); document.addEventListener('change', () => setTimeout(tick, 50)); tick(); })(); /* owner required-documents review (display + review state in applicant._dash.docs) */
 (() => {
-  const REQ = [['passport','صورة جواز السفر',/passport|جواز/i],['bank','كشف حساب بنكي',/bank|حساب بنكي|كشف/i],['photo','صورة شخصية',/photo|شخصية/i],['work','إثبات عمل',/work|employment|إثبات عمل|وظيفة/i],['receipt','إيصال الدفع',/receipt|إيصال/i]];
-  const LBL = { missing:'لم تُرفع', pending:'مرفوعة بانتظار المراجعة', accepted:'مقبولة', rejected:'مرفوضة' };
+  const ENR = (typeof LANG !== 'undefined' && LANG === 'en'); const REQ_ALL = [['passport',ENR?'Passport photo':'صورة جواز السفر',/passport|جواز/i],['bank',ENR?'Bank statement':'كشف حساب بنكي',/bank|حساب بنكي|كشف/i],['photo',ENR?'Personal photo':'صورة شخصية',/photo|شخصية/i],['work',ENR?'Proof of employment':'إثبات عمل',/work|employment|إثبات عمل|وظيفة/i],['receipt',ENR?'Payment receipt':'إيصال الدفع',/receipt|إيصال/i]]; const reqFor = o => { const vk = String(o.visa_kind || ''); const tx = String(o.destination_ar || '') + ' ' + String(o.destination_en || '') + ' ' + String((o.applicant || {}).product_title || ''); const isInv = vk === 'inv' || /دعوة ألبانيا|Albania[^]*invitation|invitation[^]*Albania/i.test(tx); const isExh = vk === 'exh_inv' || vk === 'eu_appt' || /دعوة[^]*(معرض|مؤتمر)|exhibition|conference invitation|حجز مواعيد|appointment/i.test(tx); if (isInv) return REQ_ALL.filter(r => r[0] === 'passport' || r[0] === 'receipt'); if (isExh) return REQ_ALL.filter(r => r[0] === 'passport' || r[0] === 'receipt'); const det = (typeof DETAILS !== 'undefined' && DETAILS[o.destination_en]) || null; if (det && Array.isArray(det.form) && det.form.length) { const rows = det.form.filter(d => d[2]).map(d => [d[0], ENR ? (d[3] || d[1]) : d[1], new RegExp(String(d[0]).replace(/[^a-z0-9_-]/gi, ''), 'i')]); rows.push(REQ_ALL[4]); return rows; } return REQ_ALL; }; /* invitations/appointments: passport (+receipt) only; country visas: that country's required documents only, complete before the order can proceed */
+  const LBL = ENR ? { missing:'Not uploaded', pending:'Uploaded, awaiting review', accepted:'Accepted', rejected:'Rejected' } : { missing:'لم تُرفع', pending:'مرفوعة بانتظار المراجعة', accepted:'مقبولة', rejected:'مرفوضة' };
   let busy = false;
   async function inject() {
     try {
@@ -5130,7 +5130,7 @@ try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar
       if (o.receipt_path && !docs.some(d => d.path === o.receipt_path)) docs.push({ name: 'إيصال الدفع', path: o.receipt_path });
       const review = ((o.applicant || {})._dash || {}).docs || {};
       const rows = [];
-      for (const [key, label, re] of REQ) {
+      for (const [key, label, re] of reqFor(o)) {
         const doc = docs.find(d => re.test(String(d.name || '') + ' ' + String(d.path || '')));
         const rv = review[key] || {};
         const st = doc ? (rv.status || 'pending') : 'missing';
@@ -5147,8 +5147,8 @@ try { if (sessionStorage.getItem('gm_edit') === '1') { SE.edit = true; seEditBar
       const notAccepted = rows.filter(r => r.st !== 'accepted');
       const div = document.createElement('div');
       div.className = 'card docrev';
-      div.innerHTML = '<b>مراجعة الأوراق المطلوبة</b>'
-        + (notAccepted.length ? '<div class="note red" style="margin-top:8px">تنبيه: لا ينتقل الطلب إلى مرحلة قيد التنفيذ قبل قبول جميع الأوراق المطلوبة. غير المقبولة حتى الآن: ' + notAccepted.map(r => r.label).join('، ') + '.</div>' : '<div class="note" style="margin-top:8px">جميع الأوراق المطلوبة مقبولة، يمكن بدء التنفيذ.</div>')
+      div.innerHTML = '<b>' + (ENR ? 'Required documents review' : 'مراجعة الأوراق المطلوبة') + '</b>' + (((o.applicant || {}).travel_from && reqFor(o).length <= 2) ? '<div class="muted" style="margin-top:8px"><b>' + (ENR ? 'Travel date' : 'موعد السفر') + '</b> — ' + esc(o.applicant.travel_from) + '</div>' : '')
+        + (notAccepted.length ? '<div class="note red" style="margin-top:8px">' + (ENR ? 'Note: this order does not move to in-progress before all required documents for this service are accepted and payment is confirmed. Not yet accepted: ' : 'تنبيه: لا ينتقل الطلب إلى مرحلة قيد التنفيذ قبل قبول جميع أوراق هذه الخدمة وتأكيد الدفع. غير المقبولة حتى الآن: ') + notAccepted.map(r => r.label).join(ENR ? ', ' : '، ') + '.</div>' : '<div class="note" style="margin-top:8px">' + (ENR ? 'All required documents for this service are accepted.' : 'جميع أوراق هذه الخدمة مقبولة.') + '</div>')
         + rows.map(r => '<div style="margin-top:10px;border-top:1px solid #e3ece6;padding-top:8px"><b>' + r.label + '</b> — ' + LBL[r.st]
           + (r.doc ? '<div class="muted">الملف: ' + esc(r.doc.name || r.doc.path) + '</div>' : '')
           + (r.warn ? '<div class="note red">' + r.warn + '</div>' : '')
