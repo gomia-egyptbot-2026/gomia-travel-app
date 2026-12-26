@@ -78,3 +78,47 @@
   document.addEventListener('DOMContentLoaded',fix);
   setInterval(fix,1500);fix();
 })();
+// Detailed visa pages footer section: full English texts in EN mode, Arabic unchanged in AR mode.
+(function(){
+  var detailed={
+    'albania-visa-all-nationalities':['تأشيرة ألبانيا لكل الجنسيات: كيف تعرف طريقك في دقيقتين','Albania visa for all nationalities: find your route in two minutes'],
+    'invitation-letter':['خطاب دعوة ألبانيا: ما هو، وماذا يحتوي، وكيف تحصل عليه','Albania invitation letter: what it is, what it contains, and how to get it'],
+    'albania-evisa-steps':['خطوات التأشيرة الإلكترونية لألبانيا: من الطلب إلى القرار','Albania e-Visa steps: from application to decision'],
+    'albania-visa-cost':['تكلفة تأشيرة ألبانيا والمدة: كم تدفع ولمن وكم تنتظر','Albania visa cost and duration: how much you pay, to whom, and how long you wait'],
+    'albania-visa-egypt':['تأشيرة ألبانيا للمصريين: الطريقة والسعر والمدة','Albania visa for Egyptians: the route, price and duration'],
+    'albania-visa-saudi':['تأشيرة ألبانيا من السعودية: من يحتاجها ومن لا يحتاجها','Albania visa from Saudi Arabia: who needs it and who does not'],
+    'albania-visa-uae':['تأشيرة ألبانيا من الإمارات: من يحتاجها ومن لا يحتاجها','Albania visa from the UAE: who needs it and who does not'],
+    'albania-visa-kuwait':['تأشيرة ألبانيا من الكويت: من يحتاجها ومن لا يحتاجها','Albania visa from Kuwait: who needs it and who does not'],
+    'albania-visa-qatar':['تأشيرة ألبانيا من قطر: من يحتاجها ومن لا يحتاجها','Albania visa from Qatar: who needs it and who does not'],
+    'albania-visa-bahrain':['تأشيرة ألبانيا للبحرينيين والمقيمين في البحرين: الطريق والرسم والمدة','Albania visa for Bahrainis and residents of Bahrain: the route, fee and duration'],
+    'albania-visa-oman':['تأشيرة ألبانيا للعمانيين والمقيمين في عُمان: الطريق والرسم والمدة','Albania visa for Omanis and residents of Oman: the route, fee and duration'],
+    'albania-visa-gulf-residents':['تأشيرة ألبانيا للمقيمين في الخليج: الإقامة لا تعفي وحدها','Albania visa for Gulf residents: residence alone does not exempt you'],
+    'albania-visa-morocco':['تأشيرة ألبانيا للمغاربة: الدعوة والمستندات والمدة','Albania visa for Moroccans: the invitation, documents and duration'],
+    'albania-visa-algeria':['تأشيرة ألبانيا للجزائريين: الدعوة والمستندات والمدة','Albania visa for Algerians: the invitation, documents and duration'],
+    'albania-visa-tunisia':['تأشيرة ألبانيا للتونسيين: الدعوة والمستندات والمدة','Albania visa for Tunisians: the invitation, documents and duration']
+  };
+  function fixDetailed(){
+    try{
+      var b=document.getElementById('langBtn');
+      var en=!!(b&&/عربي/.test(b.textContent));
+      document.querySelectorAll('.site-index').forEach(function(sec){
+        var h=sec.querySelector('h2');if(!h)return;
+        var ht=(h.textContent||'').trim();
+        if(ht!=='Detailed visa pages'&&ht!=='صفحات التأشيرة المفصلة')return;
+        var wantH=en?'Detailed visa pages':'صفحات التأشيرة المفصلة';
+        if(ht!==wantH)h.textContent=wantH;
+        sec.querySelectorAll('a[href]').forEach(function(a){
+          var m=(a.getAttribute('href')||'').match(/\/(?:ar|en)\/([a-z0-9-]+)/);if(!m)return;
+          var pair=detailed[m[1]];if(!pair)return;
+          var want=en?pair[1]:pair[0];
+          if((a.textContent||'').trim()!==want)a.textContent=want;
+          var href='/'+(en?'en':'ar')+'/'+m[1];
+          if(a.getAttribute('href')!==href)a.setAttribute('href',href);
+        });
+      });
+    }catch(e){}
+  }
+  new MutationObserver(function(){setTimeout(fixDetailed,50);}).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',fixDetailed);
+  setInterval(fixDetailed,1500);fixDetailed();
+})();
