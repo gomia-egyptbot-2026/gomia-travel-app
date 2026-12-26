@@ -2475,7 +2475,7 @@ document.addEventListener('submit', async e => {
 async function vOwnerList() {
   const sess = await ownerSession(); if (!sess) return vOwnerLogin();
   const { data: rawData, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
-  const expiryFailures = []; const purgedIds = new Set(); for (const c of (rawData || [])) { if (!isAgentReg(c) && dashStatus(c) === 'ملغي') { try { await deleteOrderForever(c, { notify: false }); purgedIds.add(c.id); } catch (e) { expiryFailures.push(c.code); } } }
+  const expiryFailures = []; const purgedIds = new Set(); for (const c of (rawData || [])) { if (!isAgentReg(c) && dashStatus(c) === 'ملغي') { try { await deleteOrderForever(c, { reason: orderHasPaymentEvidence(c) ? 'cancelled' : 'unpaid' }); purgedIds.add(c.id); } catch (e) { expiryFailures.push(c.code); } } }
   for (const current of (rawData || [])) {
     if (orderArchived(current) || orderHasPaymentEvidence(current) || current.order_status === 'مرفوض' || isAgentReg(current)) continue;
     const h = hoursOld(current);
