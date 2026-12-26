@@ -104,7 +104,7 @@
       document.querySelectorAll('.site-index').forEach(function(sec){
         var h=sec.querySelector('h2');if(!h)return;
         var ht=(h.textContent||'').trim();
-        if(ht!=='Detailed visa pages'&&ht!=='صفحات التأشيرة المفصلة')return;
+        if(!sec.querySelector('a[href*="invitation-letter"]')||!sec.querySelector('a[href*="albania-evisa-steps"]'))return;
         var wantH=en?'Detailed visa pages':'صفحات التأشيرة المفصلة';
         if(ht!==wantH)h.textContent=wantH;
         sec.querySelectorAll('a[href]').forEach(function(a){
