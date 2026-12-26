@@ -100,7 +100,7 @@
   function fixDetailed(){
     try{
       var b=document.getElementById('langBtn');
-      var en=!!(b&&/عربي/.test(b.textContent));
+      var en=/^en/i.test(document.documentElement.lang||'')||!!(document.getElementById('langbtn')&&/عربي/.test(document.getElementById('langbtn').textContent));
       document.querySelectorAll('.site-index').forEach(function(sec){
         var h=sec.querySelector('h2');if(!h)return;
         var ht=(h.textContent||'').trim();
