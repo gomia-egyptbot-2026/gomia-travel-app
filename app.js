@@ -1988,7 +1988,7 @@ function saveLocal(code, phone) {
 /* ----- payment ----- */
 const EXPIRY_REASON = 'تم إلغاء الطلب لعدم تكملة الأوراق وسداد الرسوم';
 const EXPIRY_HOURS = 72;
-const WARN_HOURS = [48, 24];   /* warning thresholds, hours after submission, high to low */
+const WARN_HOURS = [48, 24, 12];   /* warning thresholds, hours after submission, high to low */
 const BANNER_HOURS = 36;      /* when the on-page banner appears */
 const WARN_BOTH_AR = 'لم يكتمل سداد الطلب ولم تكتمل أوراق الطلب. برجاء إتمام الأوراق وسداد رسوم التأشيرة. في حالة عدم السداد وإتمام باقي الأوراق سيتم إلغاء طلبك خلال 72 ساعة من تاريخ التقديم، ويمكنك تقديم طلب مرة أخرى حين إتمام باقي الأوراق.';
 const WARN_BOTH_EN = 'Your request (…) has not been paid and its documents are not complete. Please complete the documents and pay the visa fee. If payment and documents are not completed, your request will be cancelled within 72 hours of submission, and you can submit a new request once the documents are complete.';
