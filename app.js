@@ -30,7 +30,7 @@ const stCls = s => (s === 'تمام' ? 'ok' : s === 'مرفوض' ? 'no' : 'wip')
 
 /* owner orders page: orders only — hide visa-page lists and the exchange-rate line; company/contact footer stays */ (() => { const st = document.createElement('style'); st.textContent = 'html.gm-owner .site-index,html.gm-owner .egpnote{display:none!important}'; document.head.appendChild(st); const f = () => document.documentElement.classList.toggle('gm-owner', /^#\/owner(\/|$|\?)/.test(location.hash || '')); window.addEventListener('hashchange', f); f(); })(); /* ---------- owner admin dashboard: statuses, buckets, helpers ---------- */
 const DASH_ST = ['جديد', 'بانتظار إيصال الدفع', 'اتدفع', 'قيد التنفيذ', 'خلص', 'ملغي'];
-const dashOf = o => (o && o.applicant && o.applicant._dash) || {};
+const dashOf = o => (o && o.applicant && o.applicant._dash) || {}; /* cancelled orders are deleted permanently, files included */ async function deleteOrderForever(rowOrId) { let row = rowOrId; if (!row || typeof row !== 'object') { const { data, error } = await sb.from('orders').select('*').eq('id', rowOrId).single(); if (error) throw new Error(error.message); row = data; } const paths = [...new Set([...(Array.isArray(row.docs) ? row.docs.map(d => d && d.path) : []), row.receipt_path].filter(Boolean))]; if (paths.length) { const { error: fe } = await sb.storage.from('docs').remove(paths); if (fe) throw new Error(fe.message); } const { data: gone, error: de } = await sb.from('orders').delete().eq('id', row.id).select('id'); if (de) throw new Error(de.message); if (!gone || !gone.length) throw new Error('delete was not permitted'); return { files: paths.length }; }
 function dashStatus(o) {
   if (!o) return 'جديد';
   if (o.order_status === 'محذوف' || o.order_status === 'مرفوض' || o.order_status === 'ملغي') return 'ملغي';
@@ -2475,7 +2475,7 @@ document.addEventListener('submit', async e => {
 async function vOwnerList() {
   const sess = await ownerSession(); if (!sess) return vOwnerLogin();
   const { data: rawData, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
-  const expiryFailures = [];
+  const expiryFailures = []; const purgedIds = new Set(); for (const c of (rawData || [])) { if (!isAgentReg(c) && dashStatus(c) === 'ملغي') { try { await deleteOrderForever(c); purgedIds.add(c.id); } catch (e) { expiryFailures.push(c.code); } } }
   for (const current of (rawData || [])) {
     if (orderArchived(current) || orderHasPaymentEvidence(current) || current.order_status === 'مرفوض' || isAgentReg(current)) continue;
     const h = hoursOld(current);
@@ -2483,7 +2483,7 @@ async function vOwnerList() {
     const ownerTouched = !!String(current.owner_note || '').trim() || !!(current.payment_requested_at || current.reminder_sent_at || current.owner_touched_at || dashOf(current).touched);
     if (ownerTouched) continue;
     if (h >= EXPIRY_HOURS) {
-      const { error: archErr } = await sb.from('orders').update({ order_status: 'محذوف', owner_note: EXPIRY_REASON, updated_at: new Date().toISOString() }).eq('id', current.id);
+      let archErr = null; try { await deleteOrderForever(current); purgedIds.add(current.id); } catch (e) { archErr = e; }
       if (archErr) expiryFailures.push(current.code);
     } else {
       const th = WARN_HOURS.find(x => h >= x);
@@ -2492,7 +2492,7 @@ async function vOwnerList() {
   }
   if (error) return `${topbar('لوحة التحكم', '', { owner: true })}<div class="screen"><div class="note red">${esc(error.message)}</div><button class="ghost" data-logout>خروج</button></div>`;
 
-  const all = (rawData || []).filter(o => !isAgentReg(o)).map(orderForDisplay);
+  const all = (rawData || []).filter(o => !isAgentReg(o) && !purgedIds.has(o.id)).map(orderForDisplay);
   const q = String(state.dashq || '').trim().toLowerCase();
   const flt = state.dashf || 'all';
   const hay = o => (String(o.code || '') + ' ' + String((o.applicant && o.applicant.name) || '') + ' ' + String(o.destination_ar || '')).toLowerCase();
@@ -2914,8 +2914,8 @@ document.addEventListener('click', async e => {
       await dashSet(id, {}, { next: String(v).trim(), touched: true });
       toast('تم تحديث الخطوة التالية');
     } else if (act === 'del') {
-      if (!window.confirm('نقل الطلب إلى أرشيف المحذوفات؟')) { t.disabled = false; return; }
-      await dashSet(id, { order_status: 'محذوف' }, { status: 'ملغي', next: 'حذفه المالك من اللوحة', touched: true });
+      if (!window.confirm(LANG === 'en' ? 'Cancel and permanently delete this order and its files?' : 'إلغاء الطلب وحذفه نهائيًا هو وملفاته؟')) { t.disabled = false; return; }
+      await deleteOrderForever(id);
       toast('تم حذف الطلب');
     }
     route();
@@ -2943,7 +2943,7 @@ document.addEventListener('submit', async e => {
   const f = e.target, fd = Object.fromEntries(new FormData(f));
   const btn = document.getElementById('faddsave'); btn.disabled = true;
   try {
-    const st = DASH_ST.indexOf(fd.status) >= 0 ? fd.status : 'جديد';
+    const st = DASH_ST.indexOf(fd.status) >= 0 ? fd.status : 'جديد'; if (st === 'ملغي') { toast(LANG === 'en' ? 'A cancelled order is deleted permanently and is not created' : 'الطلب الملغي يُحذف نهائيًا ولا يُنشأ'); btn.disabled = false; return; }
     const code = String(fd.code || '').trim().toUpperCase() || ('GM-' + Math.random().toString(36).slice(2, 8).toUpperCase());
     const row = {
       code, created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
@@ -2992,11 +2992,11 @@ document.addEventListener('click', async e => {
     if (!upd.order_status) delete upd.order_status;
     if (!upd.payment_status) delete upd.payment_status;
     const { error } = await sb.from('orders').update(upd).eq('id', root.dataset.id);
-    toast(error ? 'تعذر الحفظ: ' + error.message : 'تم الحفظ');
+    if (!error && dsel === 'ملغي') { try { await deleteOrderForever(root.dataset.id); toast(LANG === 'en' ? 'Order cancelled and permanently deleted with its files' : 'تم إلغاء الطلب وحذفه نهائيًا مع ملفاته'); location.hash = '#/owner/orders'; route(); } catch (e) { toast((LANG === 'en' ? 'Permanent deletion failed: ' : 'تعذر الحذف النهائي: ') + e.message); } return; } toast(error ? 'تعذر الحفظ: ' + error.message : 'تم الحفظ');
   } else if (t.id === 'odel') {
     if (!confirm('حذف الطلب نهائيًا؟ هيتشال من كل القوائم والأرشيف.')) return;
     const root = document.querySelector('[data-id]');
-    const { error } = await sb.from('orders').update({ order_status: 'محذوف', updated_at: new Date().toISOString() }).eq('id', root.dataset.id);
+    let error = null; try { await deleteOrderForever(root.dataset.id); } catch (e) { error = e; }
     if (error) return toast('تعذر النقل: ' + error.message);
     toast('تم حذف الطلب'); location.hash = '#/owner/orders'; route();
   } else if (t.id === 'orestore') {
