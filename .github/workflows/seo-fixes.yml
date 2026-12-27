@@ -187,3 +187,30 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no final changes"; else git commit -m "Remove Gomia-provided items from document context and audit sitemap" && git push; fi
+
+      - name: Broader document-context cleanup
+        run: |
+          python3 - <<'PY'
+          import re, glob
+          REPS=[
+           (r'Alongside the passport, the travel bookings, and an invitation letter where the case needs one\.','Alongside the passport.'),
+           (r', the travel bookings, and an invitation letter where the case needs one',''),
+           (r'the travel bookings, and an invitation letter where the case needs one',''),
+           (r',?\s*the travel bookings',''),
+           (r'إلى جانب الجواز، وحجز الفندق والطيران، وخطاب دعوة عند الحاجة إليه\.','إلى جانب الجواز.'),
+           (r'، وحجز الفندق والطيران، وخطاب دعوة عند الحاجة إليه',''),
+           (r'وحجز الفندق والطيران وخطاب دعوة عند الحاجة إليه','')]
+          changed=0; pages=set()
+          for p in glob.glob('*.html'):
+              s=open(p,encoding='utf-8',errors='ignore').read(); n=s
+              for pat,rep in REPS: n=re.sub(pat,rep,n,flags=re.I)
+              if n!=s:
+                  open(p,'w',encoding='utf-8').write(n); changed+=1
+                  m=re.search(r'v2-(ar|en)-(.+)\.html$',p)
+                  if m: pages.add(m.group(1)+'/'+m.group(2))
+          print('broader cleanup files',changed,'pages',len(pages))
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no broader changes"; else git commit -m "Remove remaining travel-booking mentions from document context" && git push; fi
