@@ -347,3 +347,16 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no observer changes"; else git commit -m "Remove Schengen observer" && git push; fi
+
+      - name: Cap Schengen button tries
+        run: |
+          python3 - <<'PY'
+          import glob
+          for p in glob.glob('*app.js'):
+            s=open(p,encoding='utf-8',errors='ignore').read(); n=s.replace('var _si=setInterval(function(){add();if(document.querySelector("[data-schengen-apply]"))clearInterval(_si);},700);add();','var _sn=0,_si=setInterval(function(){add();if(++_sn>12||document.querySelector("[data-schengen-apply]"))clearInterval(_si);},700);add();')
+            if n!=s: open(p,'w',encoding='utf-8').write(n); print('tries capped',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no cap changes"; else git commit -m "Cap Schengen button tries" && git push; fi
