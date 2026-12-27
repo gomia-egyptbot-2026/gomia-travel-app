@@ -133,3 +133,57 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no batch2 changes"; else git commit -m "Batch2: client-only document lists and unique page angles" && git push; fi
+
+      - name: Final document-context cleanup and sitemap audit
+        run: |
+          python3 - <<'PY'
+          import re, glob, os
+          REPS=[
+           (r',?\s*travel bookings,? and an invitation letter where the case needs one',''),
+           (r',?\s*and an invitation letter where the case needs one',''),
+           (r',?\s*hotel and flight bookings',''),
+           (r',?\s*hotel booking or an invitation[^<.]*',''),
+           (r',?\s*provisional (flight|return flight) booking',''),
+           (r',?\s*travel (medical )?insurance',''),
+           (r'،?\s*وحجز فندق وحجز طيران،? وخطاب دعوة عند الحاجة إليه',''),
+           (r'،?\s*وخطاب دعوة عند الحاجة إليه',''),
+           (r'،?\s*وحجز فندق وحجز طيران',''),
+           (r'،?\s*وحجز طيران مبدئي',''),
+           (r'،?\s*وتأمين سفر',''),
+           (r'،?\s*وخطة رحلة',''),
+           (r'،?\s*وتذكرة عودة','')]
+          changed=0; pages=set()
+          for p in glob.glob('*.html'):
+              s=open(p,encoding='utf-8',errors='ignore').read(); n=s
+              for pat,rep in REPS: n=re.sub(pat,rep,n,flags=re.I)
+              n=re.sub(r'\s+([.,،])',r'\1',n); n=re.sub(r',,',',',n)
+              if n!=s:
+                  open(p,'w',encoding='utf-8').write(n); changed+=1
+                  m=re.search(r'v2-(ar|en)-(.+)\.html$',p)
+                  if m: pages.add(m.group(1)+'/'+m.group(2))
+          print('final cleanup files',changed,'pages',len(pages))
+          sm=max(glob.glob('*sitemap.xml'),key=len)
+          urls=re.findall(r'<loc>https://www\.gomiatravel\.net/([^<]*)</loc>',open(sm,encoding='utf-8',errors='ignore').read())
+          files=glob.glob('*.html')
+          def longest(suffix):
+              c=[f for f in files if f==suffix or f.endswith('-'+suffix)]
+              return max(c,key=len) if c else None
+          bad=[]; checked=0
+          for u in urls:
+              if not u: continue
+              parts=u.split('/')
+              suffix='v2-'+parts[0]+'-'+parts[1]+'.html' if len(parts)==2 else None
+              f=longest(suffix) if suffix else None
+              if not f: bad.append(u+' MISSING'); continue
+              checked+=1; s=open(f,encoding='utf-8',errors='ignore').read()
+              for li in re.findall(r'<li[^>]*>(.*?)</li>',s,flags=re.S|re.I):
+                  txt=re.sub(r'<[^>]+>','',li)
+                  if any(x in txt.lower() for x in ['حجز فندق','حجز طيران','خطاب دعوة عند','تأمين سفر','hotel booking','flight booking','travel insurance','invitation letter where']): bad.append(u+' LI:'+txt[:80])
+              if 'albania' in u and any(x in u for x in ['kazakhstan','thailand','georgia']): bad.append(u+' EXEMPT-IN-SITEMAP')
+          open('batch2-audit.txt','w',encoding='utf-8').write('sitemap urls '+str(len(urls))+' checked files '+str(checked)+' problems '+str(len(bad))+'\n'+'\n'.join(bad[:200]))
+          print('audit',len(urls),checked,len(bad))
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no final changes"; else git commit -m "Remove Gomia-provided items from document context and audit sitemap" && git push; fi
