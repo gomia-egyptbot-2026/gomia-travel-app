@@ -396,3 +396,17 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no malaysia changes"; else git commit -m "Malaysia entry permit 3000 passport and dates" && git push; fi
+
+      - name: Fix narrow card names
+        run: |
+          python3 - <<'PY'
+          import glob
+          CSS='/*narrow-card-names*/.drow{flex-wrap:wrap!important}.drow .info,.drow .dinfo{flex:1 1 150px!important;min-width:150px!important}.dname,.dname *{word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;white-space:normal!important}.drow [data-schengen-apply]{flex:0 1 92px!important;min-width:84px!important}@media(max-width:420px){.drow .flag,.drow img{flex:0 0 auto}.drow .info,.drow .dinfo{min-width:140px!important}}'
+          for p in glob.glob('*style.css'):
+            s=open(p,encoding='utf-8',errors='ignore').read()
+            if 'narrow-card-names' not in s: open(p,'w',encoding='utf-8').write(s.rstrip()+'\n'+CSS+'\n'); print('card css',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no card css"; else git commit -m "Fix narrow card names" && git push; fi
