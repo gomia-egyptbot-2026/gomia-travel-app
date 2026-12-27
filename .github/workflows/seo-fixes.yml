@@ -321,3 +321,16 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no v2 changes"; else git commit -m "Show Schengen apply button v2" && git push; fi
+
+      - name: Limit Schengen button interval
+        run: |
+          python3 - <<'PY'
+          import glob
+          for p in glob.glob('*app.js'):
+              s=open(p,encoding='utf-8',errors='ignore').read(); n=s.replace('setInterval(add,500);add();','var _si=setInterval(function(){add();if(document.querySelector("[data-schengen-apply]"))clearInterval(_si);},700);add();')
+              if n!=s: open(p,'w',encoding='utf-8').write(n); print('interval limited',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no interval changes"; else git commit -m "Limit Schengen button interval" && git push; fi
