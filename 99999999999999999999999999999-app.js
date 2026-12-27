@@ -3896,3 +3896,4 @@ document.addEventListener('submit', async e => {
     }).catch(function () {});
   } catch (e) { console.error('fx load', e); }
 })();
+/* scroll restore 20261227 */;(function(){try{var K='gomia-scroll:';document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#/dest/"],a[href^="#/apply/"]');if(a){try{sessionStorage.setItem(K+location.hash,window.scrollY);sessionStorage.setItem('gomia-last-dest',a.getAttribute('href'));}catch(_){}}},true);function restore(){var y=null;try{y=sessionStorage.getItem(K+location.hash);}catch(_){}if(y!==null){var t=0;var iv=setInterval(function(){window.scrollTo(0,parseInt(y,10)||0);if(++t>8)clearInterval(iv);},80);}}window.addEventListener('hashchange',function(){setTimeout(restore,60);});}catch(_){}})();
