@@ -377,3 +377,22 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no splash changes"; else git commit -m "Fix splash mobile overflow" && git push; fi
+
+      - name: Malaysia entry permit
+        run: |
+          python3 - <<'PY'
+          import glob,re
+          js=r'''
+          /*malaysia-permit-fix*/(function(){function en(){return document.documentElement.lang==='en'||/Visas by nationality/.test(document.body.innerText||'')}function fix(){var E=en();document.querySelectorAll('a[href*="Malaysia"]').forEach(function(a){a.querySelectorAll('*').forEach(function(el){if(el.children.length)return;var t=el.textContent;if(/Malaysia|ماليزيا/.test(t)&&t.length<60)el.textContent=E?'Malaysia entry permit':'تصريح دخول ماليزيا';else if(/(جنيه|EGP)/.test(t)&&/[0-9]/.test(t)&&t.length<80)el.textContent=E?'EGP 3,000':'3,000 جنيه';else if(/(تأشيرة|visa|eVisa)/i.test(t)&&t.length<140)el.textContent=E?'Required: passport photo and travel dates (from and to) only.':'المطلوب: صورة الجواز ومواعيد السفر من تاريخ إلى تاريخ فقط.'})});if(!/Malaysia/.test(location.hash))return;var app=document.getElementById('app')||document.body;app.querySelectorAll('h1,h2,.title,.dname').forEach(function(el){if(/Malaysia|ماليزيا/.test(el.textContent))el.textContent=E?'Malaysia entry permit':'تصريح دخول ماليزيا'});app.querySelectorAll('*').forEach(function(el){if(el.children.length)return;var t=el.textContent;if(/(جنيه|EGP)/.test(t)&&/[0-9]/.test(t)&&t.length<90&&!/3,000/.test(t))el.textContent=t.replace(/[0-9][0-9,]*/,'3,000')});var files=[].slice.call(app.querySelectorAll('input[type=file]'));files.forEach(function(f,i){var box=f.closest('label,div');var txt=box?box.textContent:'';if(i>0&&!/جواز|passport/i.test(txt)){var wrap=f.closest('.doc,.upload,.field,label,div');if(wrap)wrap.style.display='none'}});app.querySelectorAll('li,.doc-item').forEach(function(el){var t=el.textContent;if(/(كشف حساب|صورة شخصية|bank|personal photo|إثبات عمل|شهادة تحركات|قيد عائلي)/i.test(t))el.style.display='none'});if(/apply/.test(location.hash)&&!document.getElementById('my-dates')){var dates=app.querySelectorAll('input[type=date]');if(dates.length<2){var d=document.createElement('div');d.id='my-dates';d.style.cssText='display:flex;gap:10px;margin:12px 0';d.innerHTML='<label style="flex:1">'+(E?'Travel from':'السفر من')+'<input type="date" required style="width:100%;padding:10px;border:1px solid #ccc;border-radius:10px"></label><label style="flex:1">'+(E?'Travel to':'السفر إلى')+'<input type="date" required style="width:100%;padding:10px;border:1px solid #ccc;border-radius:10px"></label>';var anchor=app.querySelector('input[type=file]');var host=anchor?anchor.closest('form,div'):app;if(host&&host.parentNode)host.parentNode.insertBefore(d,host.nextSibling);else app.appendChild(d)}}var note=document.getElementById('my-note');if(!note){note=document.createElement('p');note.id='my-note';note.textContent=E?'Required: passport photo and travel dates (from and to) only.':'المطلوب: صورة الجواز ومواعيد السفر من تاريخ إلى تاريخ فقط.';app.insertBefore(note,app.firstChild)}}var n=0,iv=setInterval(function(){fix();if(++n>20)clearInterval(iv)},600);addEventListener('hashchange',function(){n=0;clearInterval(iv);iv=setInterval(function(){fix();if(++n>20)clearInterval(iv)},600)});fix()})();
+          '''
+          for p in glob.glob('*app.js')+glob.glob('*catalog.json')+glob.glob('*llms.txt'):
+            s=open(p,encoding='utf-8',errors='ignore').read(); n=s
+            n=re.sub(r"(Malaysia['\"]?\s*:\s*)[0-9]+",r'\g<1>3000',n)
+            n=n.replace('تأشيرة ماليزيا','تصريح دخول ماليزيا').replace('Malaysia visa','Malaysia entry permit').replace('Malaysia eVisa','Malaysia entry permit').replace('Malaysia Visa','Malaysia entry permit')
+            if p.endswith('app.js') and 'malaysia-permit-fix' not in n: n+=js
+            if n!=s: open(p,'w',encoding='utf-8').write(n); print('malaysia',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no malaysia changes"; else git commit -m "Malaysia entry permit 3000 passport and dates" && git push; fi
