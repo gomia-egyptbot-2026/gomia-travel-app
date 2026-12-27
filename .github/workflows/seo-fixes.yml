@@ -448,3 +448,21 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no nav changes"; else git commit -m "Bottom nav elegant and Malaysia form v2" && git push; fi
+
+      - name: Korea bank statement for all
+        run: |
+          python3 - <<'PY'
+          import glob,re
+          js=r'''
+          /*korea-bank-all*/(function(){function fix(){if(!/Korea/.test(location.hash))return;document.querySelectorAll('*').forEach(function(el){if(el.children.length)return;var t=el.textContent;if(/كشف حساب/.test(t)&&/(سوري|سوداني)/.test(t))el.textContent='كشف حساب بنكي — إلزامي';if(/bank statement/i.test(t)&&/(Syrian|Sudanese)/i.test(t))el.textContent='Bank statement — mandatory'});if(/apply/.test(location.hash)&&!document.getElementById('korea-bank')&&!/(كشف حساب|bank statement)/i.test(document.body.innerText||'')){var E=document.documentElement.lang==='en';var d=document.createElement('label');d.id='korea-bank';d.style.cssText='display:block;margin:12px 0;padding:14px;border:1px dashed #999;border-radius:14px';d.innerHTML=(E?'Bank statement — mandatory':'كشف حساب بنكي — إلزامي')+'<input type="file" required style="display:block;margin-top:8px">';var a=document.querySelector('input[type=file]');var h=a?a.closest('div'):document.getElementById('app');if(h&&h.parentNode)h.parentNode.insertBefore(d,h.nextSibling)}}var n=0,iv;function run(){n=0;clearInterval(iv);iv=setInterval(function(){fix();if(++n>20)clearInterval(iv)},500)}addEventListener('hashchange',run);document.addEventListener('click',function(){setTimeout(run,300)},true);run()})();
+          '''
+          for p in glob.glob('*app.js')+glob.glob('*catalog.json')+glob.glob('*llms.txt'):
+            s=open(p,encoding='utf-8',errors='ignore').read(); n=s.replace('كشف حساب بنكي إلزامي للسوري والسوداني','كشف حساب بنكي — إلزامي').replace('كشف حساب بنكي للسوري والسوداني','كشف حساب بنكي — إلزامي')
+            n=re.sub(r'bank statement[^"\']*(Syrian|Sudanese)[^"\']*','Bank statement — mandatory',n,flags=re.I)
+            if p.endswith('app.js') and 'korea-bank-all' not in n: n=n.rstrip()+js
+            if n!=s: open(p,'w',encoding='utf-8').write(n); print('korea',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no korea changes"; else git commit -m "Korea bank statement mandatory for all" && git push; fi
