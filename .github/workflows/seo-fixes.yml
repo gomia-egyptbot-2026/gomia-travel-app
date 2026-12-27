@@ -293,3 +293,17 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no pattern changes"; else git commit -m "Fix Schengen span pattern" && git push; fi
+
+      - name: Show Schengen apply button in card
+        run: |
+          python3 - <<'PY'
+          import glob
+          JS="/* schengen visible apply 20261227 */;(function(){try{function add(){document.querySelectorAll('a[href=\"#/dest/Schengen\"]').forEach(function(card){if(card.querySelector('[data-schengen-apply]'))return;var en=document.documentElement.lang==='en';var b=document.createElement('span');b.setAttribute('data-schengen-apply','1');b.setAttribute('data-apply','#/apply/dest/Schengen');b.textContent=(en?'\\u2190 Apply for the visa here':'\\u2192 قدم لطلب التأشيرة من هنا');b.style.cssText='flex:0 0 100px;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid #0B4F3F;border-radius:9px;padding:5px 3px;margin:0 2px;color:#0B4F3F;font-size:10px;font-weight:800;line-height:1.2;text-align:center;background:#F4FAF6;cursor:pointer';card.appendChild(b);});}add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true});window.addEventListener('hashchange',function(){setTimeout(add,80);});}catch(_){}})();"
+          for p in glob.glob('*app.js'):
+              s=open(p,encoding='utf-8',errors='ignore').read()
+              if 'schengen visible apply 20261227' not in s: open(p,'w',encoding='utf-8').write(s.rstrip()+'\n'+JS+'\n'); print('visible apply',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no visible changes"; else git commit -m "Show Schengen apply button in card" && git push; fi
