@@ -259,9 +259,27 @@ jobs:
           PY
           git config user.name "gomia-seo-bot"
           git config user.email "info@gomiatravel.net"
-          git add -A
-          if git diff --cached --quiet; then echo "no scroll changes"; else git commit -m "Restore list scroll position on back" && git push; fi
 
+      - name: Global tidy and form action row
+        run: |
+          python3 - <<'PY'
+          import glob
+          CSS='/*global-tidy*/html,body{overflow-x:hidden!important;max-width:100%!important}img,svg,video{max-width:100%}.screen{overflow-x:hidden!important;box-sizing:border-box!important}button{max-width:100%;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important}.bigbtn,.ghost,.wabtn,.sbtn{min-height:48px!important}'
+          for p in glob.glob('*style.css'):
+            s=open(p,encoding='utf-8',errors='ignore').read()
+            if 'global-tidy' not in s: open(p,'w',encoding='utf-8').write(s.rstrip()+'\n'+CSS+'\n')
+          js=r'''
+          /*form-action-row*/(function(){function fix(){document.querySelectorAll('button').forEach(function(b){if(!/(إرسال الطلب|Submit|Send application)/i.test(b.textContent))return;var row=b.parentElement;if(!row||row.dataset.tidyRow)return;row.dataset.tidyRow='1';row.style.cssText+=';display:flex;gap:8px;align-items:stretch;flex-wrap:nowrap;margin-bottom:calc(84px + env(safe-area-inset-bottom))';[].slice.call(row.children).forEach(function(c,i){c.style.cssText+=';flex:'+(i===0?'0 1 76px':'1 1 0')+';min-width:0;font-size:12px;line-height:1.35;padding:10px 8px;text-align:center;display:flex;align-items:center;justify-content:center'})})}var n=0,iv;function run(){n=0;clearInterval(iv);iv=setInterval(function(){fix();if(++n>20)clearInterval(iv)},500)}addEventListener('hashchange',run);document.addEventListener('click',function(){setTimeout(run,300)},true);run()})();
+          '''
+          for p in glob.glob('*app.js'):
+            s=open(p,encoding='utf-8',errors='ignore').read()
+            if 'form-action-row' not in s: open(p,'w',encoding='utf-8').write(s.rstrip()+js)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no tidy changes"; else git commit -m "Global tidy and form action row" && git push; fi
+          
       - name: Fix Schengen apply button inside card
         run: |
           python3 - <<'PY'
