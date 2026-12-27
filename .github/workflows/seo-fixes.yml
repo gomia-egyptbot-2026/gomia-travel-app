@@ -482,3 +482,19 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no thailand equiv"; else git commit -m "Thailand baht equivalent by nationality" && git push; fi
+
+      - name: Remove Egypt destination card
+        run: |
+          python3 - <<'PY'
+          import glob
+          js=r'''
+          /*remove-egypt-dest*/(function(){function fix(){document.querySelectorAll('a[href="#/dest/Egypt"],a[href="#/apply/dest/Egypt"]').forEach(function(a){a.remove()});var mon=document.querySelector('a[href="#/dest/Montenegro"]'),bra=document.querySelector('a[href="#/dest/Brazil"]');if(mon&&bra&&mon.parentNode===bra.parentNode&&mon.nextElementSibling!==bra)mon.parentNode.insertBefore(bra,mon.nextSibling)}var n=0,iv;function run(){n=0;clearInterval(iv);iv=setInterval(function(){fix();if(++n>20)clearInterval(iv)},600)}addEventListener('hashchange',run);run()})();
+          '''
+          for p in glob.glob('*app.js'):
+            s=open(p,encoding='utf-8',errors='ignore').read()
+            if 'remove-egypt-dest' not in s: open(p,'w',encoding='utf-8').write(s.rstrip()+js)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no egypt removal"; else git commit -m "Remove Egypt destination card" && git push; fi
