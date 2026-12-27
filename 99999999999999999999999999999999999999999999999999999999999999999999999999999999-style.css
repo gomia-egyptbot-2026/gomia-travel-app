@@ -271,3 +271,4 @@ input,select,textarea{border-radius:4px!important;border:1.5px solid #0B6E6E!imp
 .lic-card .lic2{font-size:12.5px;font-weight:700;line-height:1.8;color:#0B5C5C}
 .lic-card .lic3{font-size:12.5px;font-weight:600;line-height:1.8;color:#4E6E6C}
 /* card layout fix 20261227 */ .dname{word-break:keep-all;overflow-wrap:normal;hyphens:none} .drow .info{min-width:0;flex:1} .apply-link{clear:both} #app{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important} .screen{padding-bottom:44px}
+/*global-tidy*/html,body{overflow-x:hidden!important;max-width:100%!important}img,svg,video{max-width:100%}.screen{overflow-x:hidden!important;box-sizing:border-box!important}button{max-width:100%;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important}.bigbtn,.ghost,.wabtn,.sbtn{min-height:48px!important}
