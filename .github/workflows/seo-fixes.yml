@@ -410,3 +410,23 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no card css"; else git commit -m "Fix narrow card names" && git push; fi
+
+      - name: Bottom nav and Malaysia form v2
+        run: |
+          python3 - <<'PY'
+          import glob
+          CSS='/*bottom-nav-elegant*/.navbar{height:calc(56px + env(safe-area-inset-bottom))!important;padding:4px 6px calc(4px + env(safe-area-inset-bottom))!important;display:flex!important;justify-content:space-between!important;align-items:stretch!important;box-sizing:border-box!important}.navitem{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;font-size:10px!important;line-height:1.1!important;padding:3px 0!important;text-align:center!important}.navitem svg{width:19px!important;height:19px!important;flex:0 0 auto!important}.navitem.active{color:#C9A961!important}#app{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}'
+          for p in glob.glob('*style.css'):
+            s=open(p,encoding='utf-8',errors='ignore').read()
+            if 'bottom-nav-elegant' not in s: open(p,'w',encoding='utf-8').write(s.rstrip()+'\n'+CSS+'\n')
+          js=r'''
+          /*malaysia-form-v2*/(function(){function fix(){if(!/Malaysia/.test(location.hash)||!/apply/.test(location.hash))return;var bad=/(كشف حساب|إثبات عمل|سجل تجاري|صورة شخصية|شهادة تحركات|قيد عائلي|إيصال|bank statement|proof of work|commercial register|personal photo|movement certificate|family record|receipt)/i;document.querySelectorAll('input[type=file]').forEach(function(f){var el=f;for(var i=0;i<5&&el;i++){if(bad.test(el.textContent||'')){el.remove();return}el=el.parentElement}});document.querySelectorAll('*').forEach(function(el){if(el.children.length===0&&bad.test(el.textContent||'')&&el.textContent.length<90){var b=el.closest('label,div');if(b&&b.querySelector('input[type=file]'))b.remove()}})}var n=0,iv;function run(){n=0;clearInterval(iv);iv=setInterval(function(){fix();if(++n>25)clearInterval(iv)},500)}addEventListener('hashchange',run);document.addEventListener('click',function(){setTimeout(run,300)},true);run()})();
+          '''
+          for p in glob.glob('*app.js'):
+            s=open(p,encoding='utf-8',errors='ignore').read()
+            if 'malaysia-form-v2' not in s: open(p,'w',encoding='utf-8').write(s.rstrip()+js)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no nav changes"; else git commit -m "Bottom nav elegant and Malaysia form v2" && git push; fi
