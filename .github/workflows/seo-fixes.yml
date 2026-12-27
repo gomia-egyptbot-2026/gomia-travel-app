@@ -360,3 +360,20 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no cap changes"; else git commit -m "Cap Schengen button tries" && git push; fi
+
+      - name: Fix splash mobile overflow
+        run: |
+          python3 - <<'PY'
+          import glob
+          cls=['bg','veil','in','logo','route','flag','arc','plane','rule','ar','en','bar','cap','lic']
+          for p in glob.glob('*index.html'):
+            s=open(p,encoding='utf-8',errors='ignore').read(); n=s.replace('#splash.sp-dim.sp-in,#splash.sp-dim.sp-bar','#splash.sp-dim .sp-in,#splash.sp-dim .sp-bar')
+            for c in cls: n=n.replace('#splash.sp-'+c,'#splash .sp-'+c)
+            n=n.replace('html,body{overflow-x:hidden}','html,body{overflow-x:hidden;max-width:100%}')
+            if 'splash-mobile-fix' not in n: n=n.replace('</style>','/*splash-mobile-fix*/html,body{overflow-x:hidden;max-width:100%}#splash{max-width:100vw}#splash .sp-in{box-sizing:border-box;width:100%}#splash .sp-ar,#splash .sp-en{max-width:min(344px,86vw)}#splash .sp-lic{padding:0 16px;box-sizing:border-box;text-align:center}</style>',1)
+            if n!=s: open(p,'w',encoding='utf-8').write(n); print('splash fixed',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no splash changes"; else git commit -m "Fix splash mobile overflow" && git push; fi
