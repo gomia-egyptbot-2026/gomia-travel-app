@@ -5607,7 +5607,7 @@ var _vv=vVisas;vVisas=function(){var h=_vv.apply(this,arguments);try{if(typeof h
 h=h.replace(/<\/span><span class="muted" style="font-size:12px">(\d+)<\/span>/g,'</span> <span class="muted" style="font-size:12px">$1</span>');
 h=R(h,'مطلوب مطلوب تأشيرة من السفارة','مطلوب تأشيرة من السفارة');
 h=R(h,'Required Embassy visa required','Embassy visa required');
-if(h.indexOf('#/apply/dest/Schengen')===-1){var link='<a class="apply-link" href="#/apply/dest/Schengen">\u2192 '+(LANG==='en'?'Apply for the visa here':'قدم لطلب التأشيرة من هنا')+'</a>';var m=h.indexOf('#/dest/Montenegro');if(m>-1){var cut=h.lastIndexOf('<a',m);if(cut>-1)h=h.slice(0,cut)+link+h.slice(cut);}}
+if(h.indexOf('#/apply/dest/Schengen')===-1){var link='<a class="apply-link" style="display:inline-block;margin-top:6px;padding:5px 10px;border:1.5px solid #0B4F3F;border-radius:9px;color:#0B4F3F;background:#F4FAF6;font-size:11px;font-weight:800;text-decoration:none" href="#/apply/dest/Schengen">\u2192 '+(LANG==='en'?'Apply for the visa here':'قدم لطلب التأشيرة من هنا')+'</a>';var pt=LANG==='en'?'EGP 3,500 to 5,000':'من 3,500 إلى 5,000 جنيه';var pi=h.indexOf(pt);if(pi>-1){var pe=h.indexOf('</div>',pi);if(pe>-1)h=h.slice(0,pe+6)+link+h.slice(pe+6);}}
 }catch(e){}return h;};
 var _va=vApply;vApply=function(kind,en){var h=_va.apply(this,arguments);try{if(typeof h!=='string')return h;
 if(en==='Brazil'){h=R(h,'السعر: 3,000 جنيه','السعر: 3,000 جنيه + نحو 80 دولارًا رسم سفارة منفصل');h=R(h,'Price: EGP 3,000','Price: EGP 3,000 + about USD 80 separate embassy fee');}
