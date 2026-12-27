@@ -228,3 +228,36 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no sentence changes"; else git commit -m "Fix sentence after document cleanup" && git push; fi
+
+      - name: Fix visa card layout
+        run: |
+          python3 - <<'PY'
+          import glob
+          OLD="if(h.indexOf('#/apply/dest/Schengen')===-1){var link='<a class=\"apply-link\" href=\"#/apply/dest/Schengen\">\\u2192 '+(LANG==='en'?'Apply for the visa here':'قدم لطلب التأشيرة من هنا')+'</a>';var m=h.indexOf('#/dest/Montenegro');if(m>-1){var cut=h.lastIndexOf('<a',m);if(cut>-1)h=h.slice(0,cut)+link+h.slice(cut);}}"
+          NEW="if(h.indexOf('#/apply/dest/Schengen')===-1){var link='<a class=\"apply-link\" style=\"display:inline-block;margin-top:6px;padding:5px 10px;border:1.5px solid #0B4F3F;border-radius:9px;color:#0B4F3F;background:#F4FAF6;font-size:11px;font-weight:800;text-decoration:none\" href=\"#/apply/dest/Schengen\">\\u2192 '+(LANG==='en'?'Apply for the visa here':'قدم لطلب التأشيرة من هنا')+'</a>';var pt=LANG==='en'?'EGP 3,500 to 5,000':'من 3,500 إلى 5,000 جنيه';var pi=h.indexOf(pt);if(pi>-1){var pe=h.indexOf('</div>',pi);if(pe>-1)h=h.slice(0,pe+6)+link+h.slice(pe+6);}}"
+          for p in glob.glob('*app.js'):
+              s=open(p,encoding='utf-8',errors='ignore').read()
+              if OLD in s: open(p,'w',encoding='utf-8').write(s.replace(OLD,NEW)); print('schengen card fixed',p)
+          CSS='/* card layout fix 20261227 */ .dname{word-break:keep-all;overflow-wrap:normal;hyphens:none} .drow .info{min-width:0;flex:1} .apply-link{clear:both} #app{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important} .screen{padding-bottom:44px}'
+          for p in glob.glob('*style.css'):
+              s=open(p,encoding='utf-8',errors='ignore').read()
+              if 'card layout fix 20261227' not in s: open(p,'w',encoding='utf-8').write(s.rstrip()+'\n'+CSS+'\n'); print('css fixed',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no card changes"; else git commit -m "Fix Schengen and Montenegro visa card layout" && git push; fi
+
+      - name: Restore list scroll position on back
+        run: |
+          python3 - <<'PY'
+          import glob
+          JS="/* scroll restore 20261227 */;(function(){try{var K='gomia-scroll:';document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^=\"#/dest/\"],a[href^=\"#/apply/\"]');if(a){try{sessionStorage.setItem(K+location.hash,window.scrollY);sessionStorage.setItem('gomia-last-dest',a.getAttribute('href'));}catch(_){}}},true);function restore(){var y=null;try{y=sessionStorage.getItem(K+location.hash);}catch(_){}if(y!==null){var t=0;var iv=setInterval(function(){window.scrollTo(0,parseInt(y,10)||0);if(++t>8)clearInterval(iv);},80);}}window.addEventListener('hashchange',function(){setTimeout(restore,60);});}catch(_){}})();"
+          for p in glob.glob('*app.js'):
+              s=open(p,encoding='utf-8',errors='ignore').read()
+              if 'scroll restore 20261227' not in s: open(p,'w',encoding='utf-8').write(s.rstrip()+'\n'+JS+'\n'); print('scroll restore',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no scroll changes"; else git commit -m "Restore list scroll position on back" && git push; fi
