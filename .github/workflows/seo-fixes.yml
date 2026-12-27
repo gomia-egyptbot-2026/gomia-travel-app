@@ -261,3 +261,35 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no scroll changes"; else git commit -m "Restore list scroll position on back" && git push; fi
+
+      - name: Fix Schengen apply button inside card
+        run: |
+          python3 - <<'PY'
+          import glob
+          for p in glob.glob('*app.js'):
+              s=open(p,encoding='utf-8',errors='ignore').read(); n=s
+              n=n.replace('<a class="apply-link" style="display:inline-block;','<span class="apply-link" data-apply="#/apply/dest/Schengen" style="display:inline-block;cursor:pointer;')
+              n=n.replace('href="#/apply/dest/Schengen">\\u2192 ','>\\u2192 ')
+              if 'schengen apply span 20261227' not in n:
+                  n=n.rstrip()+'\n/* schengen apply span 20261227 */document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-apply]");if(b){e.preventDefault();e.stopPropagation();location.hash=b.getAttribute("data-apply");}},true);\n'
+              if n!=s: open(p,'w',encoding='utf-8').write(n); print('span fixed',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no span changes"; else git commit -m "Fix Schengen apply button inside card" && git push; fi
+
+      - name: Fix Schengen span pattern
+        run: |
+          python3 - <<'PY'
+          import glob
+          for p in glob.glob('*app.js'):
+              s=open(p,encoding='utf-8',errors='ignore').read(); n=s
+              n=n.replace('<a class=\\"apply-link\\" style=\\"display:inline-block;','<span class=\\"apply-link\\" data-apply=\\"#/apply/dest/Schengen\\" style=\\"display:inline-block;cursor:pointer;')
+              n=n.replace('href=\\"#/apply/dest/Schengen\\">','>')
+              if n!=s: open(p,'w',encoding='utf-8').write(n); print('span pattern fixed',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no pattern changes"; else git commit -m "Fix Schengen span pattern" && git push; fi
