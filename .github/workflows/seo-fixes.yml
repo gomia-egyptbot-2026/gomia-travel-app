@@ -540,3 +540,25 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no regex repair"; else git commit -m "Repair invalid regex flags breaking homepage" && git push; fi
+
+      - name: Diagnose JS syntax 20261228
+        run: |
+          python3 - <<'PY'
+          import glob,subprocess,re
+          out=[]
+          for p in sorted(glob.glob('*.js')):
+            r=subprocess.run(['node','--check',p],capture_output=True,text=True)
+            if r.returncode:
+              out.append(p+'\n'+r.stderr[:2000])
+              m=re.search(r':(\d+)\n',r.stderr)
+              if m:
+                lines=open(p,encoding='utf-8',errors='ignore').read().splitlines()
+                ln=int(m.group(1))
+                out.append('\n'.join(str(i+1)+': '+lines[i][:500] for i in range(max(0,ln-3),min(len(lines),ln+2))))
+          open('js-check.txt','w',encoding='utf-8').write('\n---\n'.join(out) or 'all js ok')
+          print('\n'.join(out)[:4000])
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add js-check.txt
+          if git diff --cached --quiet; then echo "no diag"; else git commit -m "Diagnose JS syntax" && git push; fi
