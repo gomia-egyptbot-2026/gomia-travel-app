@@ -562,3 +562,17 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add js-check.txt
           if git diff --cached --quiet; then echo "no diag"; else git commit -m "Diagnose JS syntax" && git push; fi
+
+      - name: Remove broken korea-bank-all block
+        run: |
+          python3 - <<'PY'
+          import glob
+          for p in glob.glob('*.js'):
+            lines=open(p,encoding='utf-8',errors='ignore').read().splitlines(True)
+            n=[l for l in lines if 'korea-bank-all' not in l]
+            if len(n)!=len(lines): open(p,'w',encoding='utf-8').write(''.join(n)); print('removed korea block',p)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no korea removal"; else git commit -m "Remove broken korea-bank-all block breaking app.js" && git push; fi
