@@ -523,3 +523,20 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no fix20261228 changes"; else git commit -m "Fix duration 21-30, remove Kazakhstan/Thailand links, garbled English" && git push; fi
+
+      - name: Repair invalid regex flags 20261228
+        run: |
+          python3 - <<'PY'
+          import glob,re
+          changed=[]
+          for p in glob.glob('*.html')+glob.glob('*.js'):
+            s=open(p,encoding='utf-8',errors='ignore').read()
+            n=s.replace('/gi(?=','/(?=').replace('/g(?=','/(?=')
+            n=re.sub(r'/([a-z]+)\(\?=',r'/(?=',n)
+            if n!=s: open(p,'w',encoding='utf-8').write(n); changed.append(p)
+          print('regex repair changed',changed)
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no regex repair"; else git commit -m "Repair invalid regex flags breaking homepage" && git push; fi
