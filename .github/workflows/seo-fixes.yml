@@ -459,7 +459,7 @@ jobs:
           for p in glob.glob('*app.js')+glob.glob('*catalog.json')+glob.glob('*llms.txt'):
             s=open(p,encoding='utf-8',errors='ignore').read(); n=s.replace('كشف حساب بنكي إلزامي للسوري والسوداني','كشف حساب بنكي — إلزامي').replace('كشف حساب بنكي للسوري والسوداني','كشف حساب بنكي — إلزامي')
             n=re.sub(r'bank statement[^"\']*(Syrian|Sudanese)[^"\']*','Bank statement — mandatory',n,flags=re.I)
-            if p.endswith('app.js') and 'korea-bank-all' not in n: n=n.rstrip()+js
+            if False and p.endswith('app.js') and 'korea-bank-all' not in n: n=n.rstrip()+js
             if n!=s: open(p,'w',encoding='utf-8').write(n); print('korea',p)
           PY
           git config user.name "gomia-seo-bot"
@@ -576,3 +576,19 @@ jobs:
           git config user.email "info@gomiatravel.net"
           git add -A
           if git diff --cached --quiet; then echo "no korea removal"; else git commit -m "Remove broken korea-bank-all block breaking app.js" && git push; fi
+
+      - name: Fix garbled arrange and invitation letter 20261228
+        run: |
+          python3 - <<'PY'
+          import glob
+          changed=[]
+          for p in glob.glob('*.html'):
+            s=open(p,encoding='utf-8',errors='ignore').read()
+            n=s.replace('arrange the, review','arrange and review').replace('the invitation letter, the, and a review','the invitation letter and a review')
+            if n!=s: open(p,'w',encoding='utf-8').write(n); changed.append(p)
+          print('garbled2 changed',len(changed),changed[:50])
+          PY
+          git config user.name "gomia-seo-bot"
+          git config user.email "info@gomiatravel.net"
+          git add -A
+          if git diff --cached --quiet; then echo "no garbled2"; else git commit -m "Fix garbled arrange/invitation letter English" && git push; fi
