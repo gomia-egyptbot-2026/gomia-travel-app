@@ -1914,7 +1914,7 @@ function productFor(kind, en) {
   if (ALB[kind]) { const p = ALB[kind]; return { title: p.title, docs: p.docs, travel: p.travel, usd: p.usd ?? null, eur: p.eur ?? null, egp: p.egp ?? null, ptext: priceText(p), dest_en: p.dest_en || 'Albania', dest_ar: p.dest_ar || 'ألبانيا', visa_kind: p.id }; }
   /* a shared or bookmarked /#/apply/dest/<country> link must price like the country's own product */
   const _ALIAS = { Albania: 'tour', Turkey: 'tr45', Montenegro: 'me', Malaysia: 'my' };
-  if (!ALB[kind] && _ALIAS[en] && ALB[_ALIAS[en]]) { const p = ALB[_ALIAS[en]]; return { title: p.title, docs: p.docs, travel: p.travel, usd: p.usd ?? null, eur: p.eur ?? null, egp: p.egp ?? null, ptext: priceText(p), dest_en: p.dest_en || en, dest_ar: p.dest_ar || destInfo(en).ar, visa_kind: p.id }; }
+  if (!ALB[kind] && _ALIAS[en] && ALB[_ALIAS[en]]) { const p = ALB[_ALIAS[en]]; return { title: (LANG === 'en' && p.title_en) ? p.title_en : p.title, docs: p.docs, travel: p.travel, usd: p.usd ?? null, eur: p.eur ?? null, egp: p.egp ?? null, ptext: priceText(p), dest_en: p.dest_en || en, dest_ar: p.dest_ar || destInfo(en).ar, visa_kind: p.id }; }
   const info = destInfo(en), t = totalOf(en), tiers = tiersOf(en);
   if (tiers) { const k = (draft.en === en && draft.data.tier) || (defTier(en) || tiers[0]).k, x = tiers.find(y => y.k === k) || defTier(en) || tiers[0], tot = x.usd + MARGIN; return { title: 'تأشيرة ' + info.ar + ' - ' + tierName(x), docs: (DETAILS[en] && DETAILS[en].form) || [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية بخلفية بيضاء', true]], travel: false, usd: tot, ptext: '$' + tot, dest_en: en, dest_ar: info.ar, visa_kind: 'catalog' }; }
   return { title: 'تأشيرة ' + info.ar, docs: (DETAILS[en] && DETAILS[en].form) || [['passport', 'صورة الجواز', true], ['photo', 'صورة شخصية بخلفية بيضاء', true], ['other', 'مستندات أخرى (إن طُلبت)', false]], travel: false, usd: (t != null && priceStr(en) !== '$' + t) ? null : t, ptext: t != null ? priceStr(en) : '', dest_en: en, dest_ar: info.ar, visa_kind: 'catalog' };
@@ -5679,7 +5679,7 @@ var DOCS={
 'Nicaragua':[PAS,PHO,BAN,WRK],'Papua New Guinea':[PAS,PHO,BAN],
 'Sierra Leone':[PAS,PHO,BAN,VAC],'South Sudan':[PAS,PHO,VAC],
 'Somalia':[PAS,PHO],'Chad':[PAS,PHO,VAC],
-'Solomon Islands':[PAS,PHO,BAN],'Brazil':FULL,'Malaysia':FULL,
+'Solomon Islands':[PAS,PHO,BAN],'Brazil':FULL,'Malaysia':[PAS],
 'Montserrat':[PAS,PHO,BAN],'Philippines':[PAS,PHO,['bank','كشف حساب بنكي برصيد 3,000 دولار أمريكي على الأقل أو ما يعادله، يوضح اسم صاحب الحساب ورقمه والرصيد والعملة',true,'Bank statement with at least USD 3,000 or equivalent, showing account holder name, number, balance and currency']],
 'South Korea':[PAS,PHO,BAN,WRK,['residence','إقامة قانونية عند التقديم من خارج بلد الجنسية',false,'Legal residence when applying outside the country of nationality']],
 'Georgia':PP,'Oman':PP,'India':PP,'Myanmar':PP,'Kyrgyzstan':PP,'Cuba':PP,'Madagascar':PP,'Benin':PP,
