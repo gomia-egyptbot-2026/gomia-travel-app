@@ -5802,3 +5802,15 @@ new MutationObserver(function(){setTimeout(fix,60);}).observe(document.body,{chi
  window.addEventListener('hashchange',function(){setTimeout(fix,350);});
  setInterval(fix,1500);fix();
 }catch(e){}})();
+
+/* GM_FIX_20261229D: English footer titles via LANG */
+;(function(){try{
+ var T={'invitation-letter':'Albania invitation letter: what it is and how to get it','albania-evisa-steps':'Albania e-Visa steps: from application to decision','albania-visa-cost':'Albania visa cost and processing time','albania-visa-uae':'Albania visa — UAE','albania-visa-kuwait':'Albania visa — Kuwait','albania-visa-qatar':'Albania visa — Qatar','albania-visa-bahrain':'Albania visa — Bahrain','albania-visa-oman':'Albania visa — Oman','albania-visa-gulf-residents':'Albania visa — Gulf residents','albania-visa-jordan':'Albania visa — Jordan','albania-visa-all-nationalities':'Albania visa for all nationalities','albania-visa-guide':'Albania visa guide','company-formation':'Company formation in Albania','prices':'Prices'};
+ function cap(s){return s.replace(/\b\w/g,function(c){return c.toUpperCase();});}
+ function titleFor(slug){if(T[slug])return T[slug];var p=slug.split('-');if(p[0]==='albania'&&p[1]==='visa'&&p.length>2)return 'Albania visa — '+cap(p.slice(2).join(' '));if(p[0]==='albania'&&p[1]==='travel'&&p.length>2)return 'Travel from '+cap(p.slice(2).join(' '))+' to Albania';return cap(slug.replace(/-/g,' '));}
+ function fix(){try{var en=false;try{en=(typeof LANG!=='undefined'&&LANG==='en');}catch(e){}if(!en){try{en=localStorage.getItem('gm_lang')==='en';}catch(e){}}
+  if(!en)return;
+  document.querySelectorAll('footer a[href*="/ar/"],.site-index a[href*="/ar/"]').forEach(function(a){var m=(a.getAttribute('href')||'').match(/\/ar\/([a-z0-9-]+)/);if(m){a.setAttribute('href','/en/'+m[1]);a.textContent=titleFor(m[1]);}});
+ }catch(e){}}
+ setInterval(fix,1200);fix();
+}catch(e){}})();
