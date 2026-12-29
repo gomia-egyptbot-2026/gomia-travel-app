@@ -1,0 +1,42 @@
+name: Home header layout no overlap
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/home-header-layout.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abdullah home image in flow, never covering title subtitle or logo
+        run: |
+          python3 - <<'PY'
+          import glob, os, re
+          def winners(base):
+              c=[f for f in glob.glob('[0-9]*-*') if re.sub(r'^[0-9]+-','',f)==base]
+              return ([base] if os.path.exists(base) else [])+([max(c)] if c else [])
+          for f in winners('app.js'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=re.sub(r"hdr\.style\.position='relative';var im=img\('gm-abdullah-home','[^']*'\);hdr\.appendChild\(im\);", "var im=img('gm-abdullah-home','display:block;width:96px;height:96px;max-width:28vw;max-height:28vw;object-fit:cover;border-radius:50%;border:3px solid rgba(255,255,255,.9);box-shadow:0 10px 26px rgba(2,18,13,.45);margin:2px auto 8px;pointer-events:none');hdr.insertBefore(im,hdr.firstChild);", s)
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+              else: print('nochange',f)
+          for f in winners('index.html'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=re.sub(r'app\.js\?v=[^"\' ]*','app.js?v=20261229fix10',s)
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+          for f in winners('sw.js'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=re.sub(r"(CACHE\s*=\s*['\"])[^'\"]+(['\"])", r"\g<1>gomia-v20261229fix10\g<2>", s)
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'no changes'; exit 0; fi
+          git commit -m 'Home header: Abdullah image in flow, no overlap with title or logo'
+          git push
