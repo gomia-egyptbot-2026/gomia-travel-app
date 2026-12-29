@@ -2260,7 +2260,7 @@ function vHotels() {   const en = LANG === 'en';   const wa = 'https://wa.me/' +
     <div class="chips">${FL_AIR.map(a => `<a class="chip" target="_blank" rel="noopener" href="${a[1]}">${a[0]}</a>`).join('')}</div>
     <div class="muted" style="margin-top:10px;text-align:center">الأسعار تظهر على مواقع المقارنة وقت البحث، والحجز والدفع يتم على موقع شركة الطيران نفسها وليس داخل التطبيق.</div>`;
   }
-  return `${topbar( 'قارن الأسعار واحجز من موقع شركة الطيران', { back: false })}<div class="screen"><div class="card" style="border:1.5px solid #0B4F3F"><b>اطلب حجز طيران</b><div class="muted" style="margin:4px 0 8px">املأ البيانات وسيصل طلبك إلى فريق الحجز على واتساب</div><form id="fbook">
+  return `${topbar( 'قارن الأسعار واحجز من موقع شركة الطيران', '', { back: false })}<div class="screen"><div class="card" style="border:1.5px solid #0B4F3F"><b>اطلب حجز طيران</b><div class="muted" style="margin:4px 0 8px">املأ البيانات وسيصل طلبك إلى فريق الحجز على واتساب</div><form id="fbook">
     <label class="f"><span>مطار المغادرة *</span><input class="in" name="bfrom" list="fl-from" required value="القاهرة" placeholder="القاهرة"></label>
     <label class="f"><span>مطار الوصول *</span><input class="in" name="bto" list="fl-to" required placeholder="اختر الدولة أو اكتبها"></label>
     <label class="f"><span>تاريخ الذهاب *</span><input class="in" type="date" name="date" required></label>
