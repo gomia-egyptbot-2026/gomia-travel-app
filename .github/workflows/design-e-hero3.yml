@@ -1,0 +1,34 @@
+name: Design E WhatsApp white
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/design-e-hero3.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import glob,re,os
+          def winner(b):
+              c=glob.glob('*-'+b); return max(c) if c else None
+          css="<style id=\"design-e-hero4\">.gm-hero a.g{color:#fff!important}.gm-hero a.y{color:#0b3d2e!important}</style>"
+          for p in ['index.html',winner('index.html')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  if 'design-e-hero4' not in s: s=s.replace('</head>',css+'</head>',1)
+                  open(p,'w',encoding='utf-8').write(s); print(p)
+          for p in ['sw.js',winner('sw.js')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  open(p,'w',encoding='utf-8').write(re.sub(r'gomia-v[0-9A-Za-z]+','gomia-v20261229designehero3',s))
+          PY
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Design E WhatsApp button white text'
+          git push
