@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Insert PostHog snippet before head close on Arabic and English live pages
+      - name: Insert PostHog snippet in head of Arabic and English live pages
         run: |
           python3 - <<'PY'
           import glob, re
@@ -24,10 +24,14 @@ jobs:
               if 'phc_AXac8NRM5hiSL3vW6K35NACNhxx3nLGbxrqPMhZNtQBd' in s:
                   skipped.append(path + ' (already has PostHog)')
                   continue
-              if '</head>' not in s:
-                  skipped.append(path + ' (no head close)')
+              if '</head>' in s:
+                  s2 = s.replace('</head>', SNIPPET + '</head>', 1)
+              elif re.search(r'<head[^>]*>', s):
+                  s2 = re.sub(r'(<head[^>]*>)', r'\1' + SNIPPET, s, count=1)
+              else:
+                  skipped.append(path + ' (no head tag)')
                   continue
-              open(path, 'w', encoding='utf-8').write(s.replace('</head>', SNIPPET + '</head>', 1))
+              open(path, 'w', encoding='utf-8').write(s2)
               changed.append(path)
           sw = open('sw.js', encoding='utf-8').read()
           sw2 = re.sub(r"CACHE\s*=\s*'[^']+'", "CACHE='gomia-v20261229posthog'", sw, count=1)
@@ -46,5 +50,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html ar-invitation-letter.html ar-company-formation.html v2-ar-*.html v2-en-*.html sw.js
           if git diff --cached --quiet; then echo "No changes to commit"; exit 0; fi
-          git commit -m "Install PostHog analytics (EU) on Arabic and English pages; bump sw cache"
+          git commit -m "Install PostHog analytics (EU) on remaining Arabic and English pages"
           git push
