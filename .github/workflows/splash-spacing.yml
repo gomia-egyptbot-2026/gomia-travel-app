@@ -1,0 +1,38 @@
+name: Splash spacing logo clear
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/splash-spacing.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Logo much higher so big Abdullah does not cover it
+        run: |
+          python3 - <<'PY'
+          import glob, os, re
+          def winners(base):
+              c=[f for f in glob.glob('[0-9]*-*') if re.sub(r'^[0-9]+-','',f)==base]
+              return ([base] if os.path.exists(base) else [])+([max(c)] if c else [])
+          for f in winners('index.html'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=s.replace('#splash .sp-logo{margin-top:-86px}','#splash .sp-logo{margin-top:-150px}')
+              s=s.replace('margin-top:78px}','margin-top:112px}')
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+          for f in winners('sw.js'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=re.sub(r"(CACHE\s*=\s*['\"])[^'\"]+(['\"])", r"\g<1>gomia-v20261229fix7\g<2>", s)
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'no changes'; exit 0; fi
+          git commit -m 'Splash: logo much higher, clear of big Abdullah'
+          git push
