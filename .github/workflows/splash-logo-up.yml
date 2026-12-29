@@ -1,0 +1,46 @@
+name: Splash logo up slower bigger Abdullah
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/splash-logo-up.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Raise logo, bigger Abdullah, much slower walk, same opening
+        run: |
+          python3 - <<'PY'
+          import glob, os, re
+          def winners(base):
+              c=[f for f in glob.glob('[0-9]*-*') if re.sub(r'^[0-9]+-','',f)==base]
+              return ([base] if os.path.exists(base) else [])+([max(c)] if c else [])
+          for f in winners('index.html'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              # logo higher, more clear space above Abdullah route
+              s=s.replace('#splash .sp-route{position:relative;width:222px;height:70px;margin-top:22px}', '#splash .sp-logo{margin-top:-54px}#splash .sp-route{position:relative;width:222px;height:70px;margin-top:46px}')
+              # bigger image/head 66 -> 92
+              s=s.replace('width:66px;height:66px;margin:-33px 0 0 -33px','width:92px;height:92px;margin:-46px 0 0 -46px')
+              s=s.replace('#splash .sp-plane img{width:66px;height:66px','#splash .sp-plane img{width:92px;height:92px')
+              # much slower walk: travel 1.05s -> 2.3s, step .95s -> 1.6s; splash exit timing unchanged
+              s=s.replace('animation:spFly 1.05s','animation:spFly 2.3s')
+              s=s.replace('animation:spWalk .95s','animation:spWalk 1.6s')
+              s=s.replace('abdullah-flags.webp?v=2','abdullah-flags.webp?v=3')
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+              else: print('nochange',f)
+          for f in winners('sw.js'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=re.sub(r"(CACHE\s*=\s*['\"])[^'\"]+(['\"])", r"\g<1>gomia-v20261229fix5\g<2>", s)
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'no changes'; exit 0; fi
+          git commit -m 'Splash: logo up, bigger Abdullah, much slower walk'
+          git push
