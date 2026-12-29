@@ -1,0 +1,35 @@
+name: Splash Tirana tidy
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/splash-tirana.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import glob,re,os
+          def winner(b):
+              c=glob.glob('*-'+b); return max(c) if c else None
+          style="<style id=\"gm-tirana\">#splash .sp-route{top:34%!important}@media (max-width:640px){#splash .sp-route{top:33%!important}#splash .sp-logo{top:64px!important}}</style>"
+          for p in ['index.html',winner('index.html')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  if 'gm-tirana' not in s: s=s.replace('</head>',style+'</head>',1)
+                  s=s.replace('TIRANA \u00b7 ALBANIA','<span dir=\"ltr\" style=\"display:inline-block;letter-spacing:3px;white-space:nowrap\">TIRANA \u00b7 ALBANIA</span>',1)
+                  open(p,'w',encoding='utf-8').write(s); print(p)
+          for p in ['sw.js',winner('sw.js')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  open(p,'w',encoding='utf-8').write(re.sub(r'gomia-v[0-9A-Za-z]+','gomia-v20261229fix22',s))
+          PY
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Splash: route above text, TIRANA ALBANIA tidy'
+          git push
