@@ -11,12 +11,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Insert PostHog snippet in head of Arabic and English live pages
+      - name: Insert PostHog snippet in head of Arabic and English live pages including numbered build winners
         run: |
           python3 - <<'PY'
           import glob, re
           SNIPPET = "<script>!function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split('.');2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement('script')).type='text/javascript',p.crossOrigin='anonymous',p.async=!0,p.src=s.api_host.replace('.i.posthog.com','-assets.i.posthog.com')+'/static/array.js',p.onerror=function(){p=null},(r=t.getElementsByTagName('script')[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a='posthog',u.people=u.people||[],Object.defineProperty(u,'toString',{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e='posthog';return'posthog'!==a&&(e+='.'+a),t||(e+=' (stub)'),e}}),Object.defineProperty(u.people,'toString',{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+'.people (stub)'}}),o='cf df ff vf mf bf kf init nv sv Qf Zf av Nh iv uv ev Uf capture Ju getExtension rv rs Xf tv calculateEventProperties mv yv register register_once register_for_session unregister unregister_for_session wv Vf getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync Gf Kf Sv identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset xv shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted markUserActivity captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty pv fv createPersonProfile setInternalOrTestUser gv Cf xf opt_in_capturing opt_out_capturing $f has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing $v hv debug jh xt getPageViewId captureTraceFeedback captureTraceMetric Bf'.split(' '),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init('phc_AXac8NRM5hiSL3vW6K35NACNhxx3nLGbxrqPMhZNtQBd',{api_host:'https://eu.i.posthog.com',autocapture:true,capture_pageview:true,disable_session_recording:true,person_profiles:'identified_only'});</script>"
-          files = ['index.html', 'ar-invitation-letter.html', 'ar-company-formation.html'] + sorted(glob.glob('v2-ar-*.html')) + sorted(glob.glob('v2-en-*.html'))
+          plain = ['index.html', 'ar-invitation-letter.html', 'ar-company-formation.html'] + sorted(glob.glob('v2-ar-*.html')) + sorted(glob.glob('v2-en-*.html'))
+          plain_set = set(plain)
+          groups = {}
+          for p in glob.glob('[0-9]*-*.html'):
+              base = re.sub(r'^[0-9]+-', '', p)
+              if base in plain_set:
+                  groups.setdefault(base, []).append(p)
+          winners = sorted(max(v) for v in groups.values())
+          print('numbered winner files:', len(winners))
+          for p in winners: print('  winner', p)
+          files = plain + winners
           changed = []
           skipped = []
           for path in files:
@@ -27,17 +37,20 @@ jobs:
               if '</head>' in s:
                   s2 = s.replace('</head>', SNIPPET + '</head>', 1)
               elif re.search(r'<head[^>]*>', s):
-                  s2 = re.sub(r'(<head[^>]*>)', r'\1' + SNIPPET, s, count=1)
+                  s2 = re.sub(r'(<head[^>]*>)', lambda m: m.group(1) + SNIPPET, s, count=1)
               else:
                   skipped.append(path + ' (no head tag)')
                   continue
               open(path, 'w', encoding='utf-8').write(s2)
               changed.append(path)
-          sw = open('sw.js', encoding='utf-8').read()
-          sw2 = re.sub(r"CACHE\s*=\s*'[^']+'", "CACHE='gomia-v20261229posthog'", sw, count=1)
-          if sw2 != sw:
-              open('sw.js', 'w', encoding='utf-8').write(sw2)
-              changed.append('sw.js (cache bump)')
+          sw_candidates = glob.glob('[0-9]*-sw.js')
+          sw_files = ['sw.js'] + ([max(sw_candidates)] if sw_candidates else [])
+          for swpath in sw_files:
+              sw = open(swpath, encoding='utf-8').read()
+              sw2 = re.sub(r"CACHE\s*=\s*'[^']+'", "CACHE='gomia-v20261229posthog'", sw, count=1)
+              if sw2 != sw:
+                  open(swpath, 'w', encoding='utf-8').write(sw2)
+                  changed.append(swpath + ' (cache bump)')
           print('total target files:', len(files))
           print('changed:', len(changed))
           for p in changed: print('  +', p)
@@ -48,7 +61,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html ar-invitation-letter.html ar-company-formation.html v2-ar-*.html v2-en-*.html sw.js
+          git add -A
           if git diff --cached --quiet; then echo "No changes to commit"; exit 0; fi
-          git commit -m "Install PostHog analytics (EU) on remaining Arabic and English pages"
+          git commit -m "Install PostHog analytics (EU) on numbered build-winner pages; bump sw cache"
           git push
