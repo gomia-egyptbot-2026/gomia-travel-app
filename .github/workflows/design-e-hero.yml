@@ -1,0 +1,40 @@
+name: Design E hero exact
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/design-e-hero.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet Pillow
+      - run: |
+          python3 - <<'PY'
+          import glob,re,os
+          from PIL import Image
+          im=Image.open('83548_11_ssw1.jpg').convert('RGB')
+          W,H=im.size; print(W,H)
+          im.crop((int(W*.03),int(H*.085),int(W*.97),int(H*.375))).save('hero-coast.jpg',quality=86)
+          os.remove('83548_11_ssw1.jpg')
+          def winner(b):
+              c=glob.glob('*-'+b); return max(c) if c else None
+          hero='''<style id="design-e-hero-css">.gm-hero{margin:14px;background:#fff;border:1px solid #e4dec9;border-radius:28px;overflow:hidden;box-shadow:0 8px 22px rgba(11,61,46,.08);text-align:center}.gm-hero img{width:100%;height:230px;object-fit:cover;display:block}.gm-hero .in{padding:18px 16px 20px}.gm-hero h2{margin:0 0 8px;font-size:30px;color:#0b3d2e}.gm-hero p{margin:0 0 16px;color:#456;font-size:15px;line-height:1.7}.gm-hero .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.gm-hero a{padding:13px 20px;border-radius:999px;font-weight:800;text-decoration:none}.gm-hero .y{background:#ffc95e;color:#0b3d2e}.gm-hero .g{background:#0b5c43;color:#fff}.gm-pills{display:flex;gap:8px;justify-content:center;margin:0 14px 14px;flex-wrap:wrap}.gm-pills span{background:#fff;border:1px solid #e4dec9;border-radius:999px;padding:9px 14px;font-weight:700;color:#0b3d2e;font-size:13px}.gm-serv{margin:6px 14px 14px}.gm-serv h3{color:#0b3d2e;font-size:22px;margin:10px 4px}.gm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gm-grid div{background:#fff;border:1px solid #e4dec9;border-radius:22px;padding:18px 10px;text-align:center;font-weight:800;color:#0b3d2e}.gm-grid i{display:block;font-size:30px;font-style:normal;margin-bottom:8px}</style><script id="design-e-hero-js">(function(){function add(){var app=document.getElementById('app');if(!app||document.getElementById('gm-hero'))return;var h=location.hash;if(h&&h!=='#/'&&h!=='#')return;var en=(localStorage.getItem('gm_lang')==='en')||location.search.indexOf('lang=en')>-1;var d=document.createElement('div');d.id='gm-hero';d.innerHTML=en?'<div class="gm-hero"><img src="/hero-coast.jpg" alt="Albania coast"><div class="in"><h2>Your gateway to Albania</h2><p>Visas, invitations, flights and hotels with a licensed company in Tirana.</p><div class="row"><a class="y" href="#/visas">Start visa application</a><a class="g" href="https://wa.me/201068222064">WhatsApp</a></div></div></div><div class="gm-pills"><span>🛡️ Licensed</span><span>🔒 Secure payment</span><span>⚡ Fast service</span></div><div class="gm-serv"><h3>Our featured services</h3><div class="gm-grid"><div><i>🛂</i>Albania visas</div><div><i>✉️</i>Official invitations</div><div><i>✈️</i>Flight booking</div><div><i>🏨</i>Hotels</div></div></div>':'<div class="gm-hero"><img src="/hero-coast.jpg" alt="ساحل ألبانيا"><div class="in"><h2>بوابتك إلى ألبانيا</h2><p>تأشيرات ودعوات وحجز طيران وفنادق مع شركة مرخصة في تيرانا.</p><div class="row"><a class="y" href="#/visas">ابدأ طلب التأشيرة</a><a class="g" href="https://wa.me/201068222064">واتساب</a></div></div></div><div class="gm-pills"><span>🛡️ مرخصة</span><span>🔒 دفع آمن</span><span>⚡ سرعة عالية</span></div><div class="gm-serv"><h3>خدماتنا المميزة</h3><div class="gm-grid"><div><i>🛂</i>تأشيرات ألبانيا</div><div><i>✉️</i>دعوات رسمية</div><div><i>✈️</i>حجز طيران</div><div><i>🏨</i>فنادق</div></div></div>';var hdr=app.querySelector('.hdr');if(hdr&&hdr.nextSibling)app.insertBefore(d,hdr.nextSibling);else app.insertBefore(d,app.firstChild)}setInterval(add,800);add()})();</script>'''
+          for p in ['index.html',winner('index.html')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  if 'design-e-hero-css' not in s: s=s.replace('</head>',hero+'</head>',1)
+                  open(p,'w',encoding='utf-8').write(s); print(p)
+          for p in ['sw.js',winner('sw.js')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  open(p,'w',encoding='utf-8').write(re.sub(r'gomia-v[0-9A-Za-z]+','gomia-v20261229designehero',s))
+          PY
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Design E hero exact with all old data below'
+          git push
