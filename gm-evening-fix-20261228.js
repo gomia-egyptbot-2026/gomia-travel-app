@@ -1,10 +1,10 @@
 // gm-evening-fix-20261228 v2 (2026-12-29 audit): Albania invitation day field + working back link; Egypt is not a priced destination.
 (function(){
 function en(){try{var b=document.getElementById('langBtn')||document.getElementById('langbtn');return !!(b&&/\u0627\u0644\u0639\u0631\u0628\u064a\u0629/.test(b.textContent||''));}catch(e){return false;}}
-function visible(el){return !!(el&&el.offsetParent!==null&&el.getClientRects().length);}
+function visible(el){if(!el)return false;var r=el.getBoundingClientRect();return r.width>0&&r.height>0;}
 function dayFix(){try{
  if(!/apply\/inv/.test(location.hash||''))return;
- if(document.querySelector('select[name="travel_day"]'))return;
+ var old=document.querySelectorAll('select[name="travel_day"]');for(var q=0;q<old.length;q++){if(visible(old[q]))return;old[q].remove();}
  var sels=document.querySelectorAll('select'),month=null;
  for(var i=0;i<sels.length;i++){var s=sels[i];if(!visible(s))continue;if(s.name==='travel_month'){month=s;break;}for(var j=0;j<s.options.length;j++){if(/January|\u064a\u0646\u0627\u064a\u0631/.test(s.options[j].textContent||'')){month=s;break;}}if(month)break;}
  if(!month)return;
