@@ -2774,7 +2774,7 @@ function T(t) {
   if (tr.length > 90) return t;
   let out = t;
   for (const k of I18N_KEYS) if (out.includes(k)) out = out.split(k).join(I18N_ALL[k]);
-  return out;
+  return /[\u0600-\u06FF]/.test(out) ? t : out;
 }
 let i18nBusy = false;
 function applyLang() {
