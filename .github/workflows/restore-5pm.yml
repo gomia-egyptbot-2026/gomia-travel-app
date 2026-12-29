@@ -14,7 +14,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/gomia-egyptbot-2026/gomia-travel-app/tarball/3313532c83b2b2e16d7ea7d7a1f7cd3b3ff9ea55 > /tmp/old.tgz
+          gh api repos/gomia-egyptbot-2026/gomia-travel-app/tarball/33135327db79501ae982e4c61d80e78bfc827ed0 > /tmp/old.tgz
           mkdir -p /tmp/old && tar xzf /tmp/old.tgz -C /tmp/old --strip-components=1
           python3 - <<'PY'
           import os, shutil, subprocess
