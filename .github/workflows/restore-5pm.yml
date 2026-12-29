@@ -17,5 +17,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git read-tree --reset -u 3313532c83b2b2e16d7ea7d7a1f7cd3b3ff9ea55
+          git restore --source=HEAD --staged --worktree .github
           git commit -m "Restore site to 2026-12-29 17:00 EET state"
           git push
