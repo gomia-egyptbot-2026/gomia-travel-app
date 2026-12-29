@@ -1,0 +1,52 @@
+name: Splash Abdullah visible from start
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/splash-visible.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shrink splash image and show it from the first frame
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import glob, os, re
+          from PIL import Image
+          im=Image.open('abdullah-flags.webp').convert('RGB')
+          im.thumbnail((384,384))
+          im.save('abdullah-flags.webp','WEBP',quality=82,method=6)
+          print('image bytes', os.path.getsize('abdullah-flags.webp'), im.size)
+          def winners(base):
+              c=[f for f in glob.glob('[0-9]*-*') if re.sub(r'^[0-9]+-','',f)==base]
+              return ([base] if os.path.exists(base) else [])+([max(c)] if c else [])
+          for f in winners('index.html'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              # visible from first frame: no .92s delay, same 1.05s travel and slow .95s step
+              s=s.replace('animation:spFly 1.05s cubic-bezier(.42,.02,.5,.98).92s both','animation:spFly 1.05s cubic-bezier(.42,.02,.5,.98) 0s both')
+              s=s.replace('animation:spWalk .95s ease-in-out .92s infinite alternate','animation:spWalk .95s ease-in-out 0s infinite alternate')
+              s=s.replace('@keyframes spFly{0%{opacity:0;offset-distance:0%}14%{opacity:1}','@keyframes spFly{0%{opacity:1;offset-distance:0%}14%{opacity:1}')
+              # cache-bust image and preload it
+              s=s.replace('abdullah-flags.webp','abdullah-flags.webp?v=2')
+              s=s.replace('app.js?v=20261229fix3','app.js?v=20261229fix4')
+              # do not leave splash before the walk is seen; total opening stays within original design (~1.4s)
+              s=s.replace("function tick(){ if(appReady()) out(); else setTimeout(tick,80); }", "var _spT=Date.now(); function tick(){ if(appReady() && Date.now()-_spT>=1400) out(); else setTimeout(tick,80); }")
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+              else: print('nochange',f)
+          for f in winners('sw.js'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=re.sub(r"(CACHE\s*=\s*['\"])[^'\"]+(['\"])", r"\g<1>gomia-v20261229fix4\g<2>", s)
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'no changes'; exit 0; fi
+          git commit -m 'Splash: Abdullah image visible from first frame, smaller file, cache bust'
+          git push
