@@ -5788,10 +5788,10 @@ new MutationObserver(function(){setTimeout(fix,60);}).observe(document.body,{chi
  function titleFor(slug){if(TITLES[slug])return TITLES[slug];var p=slug.split('-');if(p[0]==='albania'&&p[1]==='visa'&&p.length>2)return 'Albania visa — '+p.slice(2).join(' ').replace(/\b\w/g,function(c){return c.toUpperCase();});if(p[0]==='albania'&&p[1]==='travel'&&p.length>2)return 'Travel from '+p.slice(2).join(' ').replace(/\b\w/g,function(c){return c.toUpperCase();})+' to Albania';return slug.replace(/-/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});}
  function fix(){
   try{var en=document.documentElement.lang==='en';
-   if(en){document.querySelectorAll('footer a[href*="/ar/albania"],.site-index a[href*="/ar/albania"]').forEach(function(a){var m=(a.getAttribute('href')||'').match(/\/ar\/([a-z0-9-]+)/);if(m){a.setAttribute('href','/en/'+m[1]);a.textContent=titleFor(m[1]);}});}
+   if(en){document.querySelectorAll('footer a[href*="/ar/albania"],.site-index a[href*="/ar/albania"]').forEach(function(a){var m=(a.getAttribute('href')||'').match(/\/(?:ar|en)\/([a-z0-9-]+)/);if(m){a.setAttribute('href','/en/'+m[1]);a.textContent=titleFor(m[1]);}});}
   }catch(e){}
-  try{var about=/about/.test(location.hash||'');var old=document.getElementById('gm-abdullah-about2');
-   if(about&&!old){var scr=document.querySelector('#app .screen')||document.querySelector('#app');if(scr){var im=mk('gm-abdullah-about2','display:block;width:150px;height:150px;max-width:44vw;max-height:44vw;object-fit:cover;border-radius:50%;border:3px solid #C9A961;box-shadow:0 12px 30px rgba(2,18,13,.25);margin:14px auto;pointer-events:none');scr.insertBefore(im,scr.firstChild);}}
+  try{var about=/about/.test(location.hash||'');var old=document.getElementById('gm-abdullah-about');
+   if(about&&!old){var scr=document.querySelector('#app .screen')||document.querySelector('#app');if(scr){var im=mk('gm-abdullah-about','display:block;width:150px;height:150px;max-width:44vw;max-height:44vw;object-fit:cover;border-radius:50%;border:3px solid #C9A961;box-shadow:0 12px 30px rgba(2,18,13,.25);margin:14px auto;pointer-events:none');scr.insertBefore(im,scr.firstChild);}}
    if(!about&&old)old.remove();
   }catch(e){}
   try{if(!document.getElementById('gm-abdullah-wa2')){var wa=null;document.querySelectorAll('.hdr a[href*="wa.me"]').forEach(function(a){if(!wa)wa=a;});
@@ -5810,7 +5810,7 @@ new MutationObserver(function(){setTimeout(fix,60);}).observe(document.body,{chi
  function titleFor(slug){if(T[slug])return T[slug];var p=slug.split('-');if(p[0]==='albania'&&p[1]==='visa'&&p.length>2)return 'Albania visa — '+cap(p.slice(2).join(' '));if(p[0]==='albania'&&p[1]==='travel'&&p.length>2)return 'Travel from '+cap(p.slice(2).join(' '))+' to Albania';return cap(slug.replace(/-/g,' '));}
  function fix(){try{var en=false;try{en=(typeof LANG!=='undefined'&&LANG==='en');}catch(e){}if(!en){try{en=localStorage.getItem('gm_lang')==='en';}catch(e){}}
   if(!en)return;
-  document.querySelectorAll('footer a[href*="/ar/"],.site-index a[href*="/ar/"]').forEach(function(a){var m=(a.getAttribute('href')||'').match(/\/ar\/([a-z0-9-]+)/);if(m){a.setAttribute('href','/en/'+m[1]);a.textContent=titleFor(m[1]);}});
+  document.querySelectorAll('footer a[href*="/ar/"],footer a[href*="/en/"],.site-index a[href*="/ar/"],.site-index a[href*="/en/"]').forEach(function(a){var m=(a.getAttribute('href')||'').match(/\/(?:ar|en)\/([a-z0-9-]+)/);if(m){a.setAttribute('href','/en/'+m[1]);a.textContent=titleFor(m[1]);}});
  }catch(e){}}
  setInterval(fix,1200);fix();
 }catch(e){}})();
