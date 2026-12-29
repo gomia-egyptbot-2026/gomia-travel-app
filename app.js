@@ -5764,7 +5764,7 @@ new MutationObserver(function(){setTimeout(fix,60);}).observe(document.body,{chi
  function place(){
   try{var h=location.hash||'';var home=(h===''||h==='#/'||h==='#');
    var hdr=document.querySelector('.hdr');
-   if(home&&hdr&&!document.getElementById('gm-abdullah-home')){hdr.style.position='relative';var im=img('gm-abdullah-home','position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:104px;height:104px;max-width:26vw;max-height:26vw;object-fit:cover;border-radius:50%;border:3px solid rgba(255,255,255,.9);box-shadow:0 10px 26px rgba(2,18,13,.45);pointer-events:none');hdr.appendChild(im);}
+   if(home&&hdr&&!document.getElementById('gm-abdullah-home')){var im=img('gm-abdullah-home','display:block;width:96px;height:96px;max-width:28vw;max-height:28vw;object-fit:cover;border-radius:50%;border:3px solid rgba(255,255,255,.9);box-shadow:0 10px 26px rgba(2,18,13,.45);margin:2px auto 8px;pointer-events:none');hdr.insertBefore(im,hdr.firstChild);}
    if(!home){var old=document.getElementById('gm-abdullah-home');if(old)old.remove();}
   }catch(e){}
   try{if(/about/.test(location.hash||'')){var heads=document.querySelectorAll('#app h1,#app h2,.hdr h1');var target=null;heads.forEach(function(x){if(!target&&/من نحن|عننا|تفاصيل|About/i.test(x.textContent||''))target=x;});if(target&&!document.getElementById('gm-abdullah-about')){var im2=img('gm-abdullah-about','display:block;width:150px;height:150px;max-width:44vw;max-height:44vw;object-fit:cover;border-radius:50%;border:3px solid #C9A961;box-shadow:0 12px 30px rgba(2,18,13,.25);margin:14px auto;pointer-events:none');target.insertAdjacentElement('afterend',im2);}}}catch(e){}
