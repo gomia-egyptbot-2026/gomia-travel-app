@@ -1,0 +1,43 @@
+name: Splash walking video
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/splash-video.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compress video
+        run: |
+          SRC=$(ls browser-download-*3D_character_holding_flags*.mp4 | head -1)
+          echo "src=$SRC"
+          if command -v ffmpeg >/dev/null; then ffmpeg -y -i "$SRC" -an -vf "scale=480:-2" -c:v libx264 -crf 27 -preset medium -movflags +faststart abdullah-walk.mp4; else cp "$SRC" abdullah-walk.mp4; fi
+          ls -lh abdullah-walk.mp4
+      - name: Patch splash
+        run: |
+          python3 - <<'PY'
+          import glob,re,os
+          def winner(b):
+              c=glob.glob('*-'+b); return max(c) if c else None
+          style="<style id=\"gm-video\">#splash video.sp-plane.sp-walk{width:142px;height:142px;max-width:40vw;object-fit:cover;border-radius:50%;border:3px solid rgba(255,255,255,.9);box-shadow:0 12px 28px rgba(0,0,0,.4);background:#fff;translate:0 188px;animation:spFly 2.6s linear 0s both}@media (max-width:640px){#splash video.sp-plane.sp-walk{width:132px;height:132px;translate:0 250px}}</style>"
+          vid='<video class="sp-plane sp-walk" src="/abdullah-walk.mp4?v=1" autoplay muted loop playsinline preload="auto" aria-label="Abdullah walking with Egypt and Albania flags"></video>'
+          for p in ['index.html',winner('index.html')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  s=re.sub(r'<div class="sp-plane sp-walk"[^>]*></div>',vid,s)
+                  if 'gm-video' not in s: s=s.replace('</head>',style+'</head>',1)
+                  open(p,'w',encoding='utf-8').write(s); print(p)
+          for p in ['sw.js',winner('sw.js')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  open(p,'w',encoding='utf-8').write(re.sub(r'gomia-v[0-9A-Za-z]+','gomia-v20261229fix26',s))
+          PY
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Splash walking video on straight line'
+          git push
