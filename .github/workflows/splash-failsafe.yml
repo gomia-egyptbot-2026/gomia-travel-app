@@ -1,0 +1,39 @@
+name: Splash failsafe
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/splash-failsafe.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Splash failsafe and cache bump
+        run: |
+          python3 - <<'PY'
+          import glob, re
+          def targets(base):
+              w=sorted(glob.glob('[0-9]*-'+base))
+              return [base]+(w[-1:] if w else [])
+          script="<script id=\"splash-failsafe\">setTimeout(function(){var s=document.getElementById('splash');if(s){s.style.transition='opacity .4s';s.style.opacity='0';s.style.pointerEvents='none';setTimeout(function(){s.style.display='none'},450)}},3000);</script>"
+          for f in targets('index.html'):
+              t=open(f,encoding='utf-8',errors='ignore').read()
+              if 'splash-failsafe' not in t:
+                  t=t.replace('</head>',script+'</head>',1)
+              t=re.sub(r'app\.js\?v=[^\"\' ]+','app.js?v=20261229splashfix',t)
+              open(f,'w',encoding='utf-8').write(t)
+              print('patched',f)
+          for f in targets('sw.js'):
+              t=open(f,encoding='utf-8',errors='ignore').read()
+              t=re.sub(r"CACHE\s*=\s*'[^']+'","CACHE='gomia-v20261229splashfix'",t)
+              t=re.sub(r'CACHE\s*=\s*"[^"]+"','CACHE="gomia-v20261229splashfix"',t)
+              open(f,'w',encoding='utf-8').write(t)
+              print('cache',f)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Splash failsafe and cache refresh"
+          git push
