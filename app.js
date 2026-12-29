@@ -3611,7 +3611,7 @@ document.addEventListener('submit', async e => {
       var e = EG[nat];
       if (!e) { return; }
       setRow(nat, 'Egypt', e.st, '', false, e.ar, e.en);
-      moveTo(nat, 'Egypt', 'مصر', 'eg', e.free ? 'free' : 'req');
+      
     });
 
   }
@@ -3651,7 +3651,7 @@ document.addEventListener('submit', async e => {
       moveTo(nat, 'Qatar', 'قطر', 'qa', nat === 'لبناني' ? 'free' : 'evisa');
       var q = rowOf(nat, 'Qatar');
       if (q) { q.st = nat === 'لبناني' ? 'بدون تأشيرة' : 'تأشيرة إلكترونية'; }
-      moveTo(nat, 'Egypt', 'مصر', 'eg', nat === 'مصري' ? 'free' : 'req');
+      
     });
   }
 
