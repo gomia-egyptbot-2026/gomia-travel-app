@@ -5779,3 +5779,26 @@ new MutationObserver(function(){setTimeout(fix,60);}).observe(document.body,{chi
  setInterval(place,1200);place();
 }catch(e){}})();
 
+
+/* GM_FIX_20261229C: about + WhatsApp image, English footer titles */
+;(function(){try{
+ var SRC='/abdullah-flags.webp?v=4';
+ function mk(id,css){var i=document.createElement('img');i.id=id;i.src=SRC;i.alt='';i.setAttribute('data-notr','');i.style.cssText=css;return i;}
+ var TITLES={'albania-visa':'Albania visa for all nationalities','albania-visa-egypt':'Albania visa — Egypt','albania-visa-saudi':'Albania visa — Saudi Arabia','albania-visa-iraq':'Albania visa — Iraq','albania-visa-yemen':'Albania visa — Yemen','albania-visa-syria':'Albania visa — Syria','albania-visa-lebanon':'Albania visa — Lebanon','albania-visa-palestine':'Albania visa — Palestine','albania-visa-morocco':'Albania visa — Morocco','albania-visa-tunisia':'Albania visa — Tunisia','albania-visa-algeria':'Albania visa — Algeria','albania-visa-sudan':'Albania visa — Sudan','albania-visa-libya':'Albania visa — Libya','albania-visa-bangladesh':'Albania visa — Bangladesh','albania-invitation-letter':'Albania invitation letter','albania-evisa':'Albania e-Visa','albania-evisa-steps':'Albania e-Visa steps','albania-residence':'Albania residence and company formation','albania-travel':'Travel to Albania','albania-travel-services':'Albania travel services'};
+ function titleFor(slug){if(TITLES[slug])return TITLES[slug];var p=slug.split('-');if(p[0]==='albania'&&p[1]==='visa'&&p.length>2)return 'Albania visa — '+p.slice(2).join(' ').replace(/\b\w/g,function(c){return c.toUpperCase();});if(p[0]==='albania'&&p[1]==='travel'&&p.length>2)return 'Travel from '+p.slice(2).join(' ').replace(/\b\w/g,function(c){return c.toUpperCase();})+' to Albania';return slug.replace(/-/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});}
+ function fix(){
+  try{var en=document.documentElement.lang==='en';
+   if(en){document.querySelectorAll('footer a[href*="/ar/albania"],.site-index a[href*="/ar/albania"]').forEach(function(a){var m=(a.getAttribute('href')||'').match(/\/ar\/([a-z0-9-]+)/);if(m){a.setAttribute('href','/en/'+m[1]);a.textContent=titleFor(m[1]);}});}
+  }catch(e){}
+  try{var about=/about/.test(location.hash||'');var old=document.getElementById('gm-abdullah-about2');
+   if(about&&!old){var scr=document.querySelector('#app .screen')||document.querySelector('#app');if(scr){var im=mk('gm-abdullah-about2','display:block;width:150px;height:150px;max-width:44vw;max-height:44vw;object-fit:cover;border-radius:50%;border:3px solid #C9A961;box-shadow:0 12px 30px rgba(2,18,13,.25);margin:14px auto;pointer-events:none');scr.insertBefore(im,scr.firstChild);}}
+   if(!about&&old)old.remove();
+  }catch(e){}
+  try{if(!document.getElementById('gm-abdullah-wa2')){var wa=null;document.querySelectorAll('.hdr a[href*="wa.me"]').forEach(function(a){if(!wa)wa=a;});
+   if(wa&&wa.parentElement){var im2=mk('gm-abdullah-wa2','display:inline-block;width:34px;height:34px;object-fit:cover;border-radius:50%;border:2px solid #fff;box-shadow:0 4px 12px rgba(2,18,13,.35);vertical-align:middle;margin-inline-end:6px;pointer-events:none');wa.parentElement.insertBefore(im2,wa);}}
+  }catch(e){}
+ }
+ var _t=0;new MutationObserver(function(){var n=Date.now();if(n-_t<700)return;_t=n;fix();}).observe(document.documentElement,{childList:true,subtree:true});
+ window.addEventListener('hashchange',function(){setTimeout(fix,350);});
+ setInterval(fix,1500);fix();
+}catch(e){}})();
