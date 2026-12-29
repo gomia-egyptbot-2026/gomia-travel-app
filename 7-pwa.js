@@ -1,7 +1,7 @@
 /* Gomia Travel PWA: register service worker + clear home-screen install invite on mobile first entry. */
 (function(){
 'use strict';
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});});}
+if('serviceWorker' in navigator){var gmHadController=!!navigator.serviceWorker.controller;window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(function(reg){try{reg.update();}catch(_){}}).catch(function(){});});navigator.serviceWorker.addEventListener('controllerchange',function(){try{if(!gmHadController)return;if(sessionStorage.getItem('gm_sw_reloaded')==='1')return;sessionStorage.setItem('gm_sw_reloaded','1');}catch(_){}location.reload();});}
 var deferred=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;show();});
 window.addEventListener('appinstalled',function(){var b=document.getElementById('gm-a2hs');if(b)b.remove();try{localStorage.setItem('gm_a2hs_installed','1');}catch(_){}});

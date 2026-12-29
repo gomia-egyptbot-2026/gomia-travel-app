@@ -87,7 +87,27 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TravelAgency","@id":"https://www.gomiatravel.net/#organization","name":"Gomia Travel","alternateName":["جوميا ترافيل","Gomia Travel Albania"],"url":"https://www.gomiatravel.net/","logo":"https://www.gomiatravel.net/logo.png","image":"https://www.gomiatravel.net/og-image.jpg","email":"info@gomiatravel.net","telephone":"+201068222064","identifier":"M12030013o","address":{"@type":"PostalAddress","streetAddress":"Rruga e Barrikadave Nr. 2/3-N2","addressLocality":"Tirana","postalCode":"1054","addressCountry":"AL"},"areaServed":["EG","SA","AE","KW","QA","OM","BH","AL","IN","PK","BD","MA","YE","JO","TR"],"knowsLanguage":["ar","en"],"sameAs":["https://www.facebook.com/share/1cggjnBYsR/","https://www.hotfrog.com/company/AaJjU8n-cy-hPX4M5vcioQ/gomia-travel/tirana/travel-agents"],"makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Albania tourist visa invitation letter"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Albania e-Visa application support"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Embassy visa appointment booking (Cairo, Alexandria)"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Albania company formation and investor residency"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Flight and hotel booking"}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"هل الدعوة تضمن التأشيرة؟","acceptedAnswer":{"@type":"Answer","text":"لا. الدعوة مستند من مستندات الملف، والقرار للسلطات الألبانية."}},{"@type":"Question","name":"هل تحتاجون حضوري؟","acceptedAnswer":{"@type":"Answer","text":"لا في معظم الحالات؛ تُرسل المستندات إلكترونيًا، ويُطلب الحضور فقط عند وجود موعد سفارة."}},{"@type":"Question","name":"كم تستغرق العملية؟","acceptedAnswer":{"@type":"Answer","text":"15 يوم عمل على الأقل بعد اكتمال الملف، وأكثر في الموسم."}},{"@type":"Question","name":"هل تعملون مع جميع الجنسيات؟","acceptedAnswer":{"@type":"Answer","text":"نعم، نصدر الدعوة لأي جنسية، ونحدد لكل حالة الطريق المناسب."}}]}</script>
 
-<script defer src="/_vercel/insights/script.js"></script><script id="splash-failsafe">setTimeout(function(){var s=document.getElementById('splash');if(s){s.style.transition='opacity .4s';s.style.opacity='0';s.style.pointerEvents='none';setTimeout(function(){s.style.display='none'},450)}},2000);</script></head>
+<script defer src="/_vercel/insights/script.js"></script><script id="splash-failsafe">
+(function(){
+  var hidden=false;
+  function appReady(){var a=document.getElementById('app');return !!(a&&a.textContent&&a.textContent.replace(/\s+/g,'').length>40);}
+  function hideSplash(){var s=document.getElementById('splash');if(!s||hidden)return;hidden=true;s.style.transition='opacity .4s';s.style.opacity='0';s.style.pointerEvents='none';setTimeout(function(){s.style.display='none';},450);}
+  function panel(){
+    if(document.getElementById('splash-recover'))return;
+    var en=(document.documentElement.lang||'ar').toLowerCase().indexOf('en')===0;
+    var d=document.createElement('div');d.id='splash-recover';d.dir=en?'ltr':'rtl';
+    d.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0A3D31;color:#fff;font-family:"Noto Sans Arabic",system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box';
+    d.innerHTML='<div style="font-size:19px;font-weight:800">'+(en?'The site did not load':'تعذّر تحميل الموقع')+'</div><div style="font-size:14px;opacity:.88;line-height:1.9;max-width:340px">'+(en?'Reload the page to continue, or message us on WhatsApp.':'حدّث الصفحة للمتابعة، أو تواصل معنا على واتساب.')+'</div><button id="splash-recover-btn" type="button" style="background:#C9A961;color:#0B4F3F;border:0;border-radius:12px;padding:13px 22px;font-weight:800;font-size:16px;font-family:inherit;cursor:pointer">'+(en?'Reload the page':'تحديث الصفحة')+'</button><a href="https://wa.me/201068222064" target="_blank" rel="noopener" style="color:#fff;font-size:14px;text-decoration:underline">WhatsApp +20 106 822 2064</a>';
+    document.body.appendChild(d);
+    var b=document.getElementById('splash-recover-btn');if(b)b.onclick=function(){location.reload();};
+    hideSplash();
+  }
+  var ticks=0;
+  var t=setInterval(function(){ticks++;if(appReady()){hideSplash();clearInterval(t);}else if(ticks>=12){clearInterval(t);panel();}},500);
+  setTimeout(function(){if(appReady())hideSplash();},2000);
+  window.addEventListener('error',function(e){var el=e&&e.target;if(el&&el.tagName==='SCRIPT'&&/app\.js/.test(el.src||''))panel();},true);
+})();
+</script></head>
 <body>
 <!-- SPLASH -->
 

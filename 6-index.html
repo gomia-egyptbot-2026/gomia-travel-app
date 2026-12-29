@@ -81,7 +81,27 @@
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 /* /SPLASH *//*audit-mobile*/html,body{overflow-x:hidden;max-width:100%}img,svg,video{max-width:100%}table{display:block;max-width:100%;overflow-x:auto}.pricebox,.drow,.orow{flex-wrap:wrap}/*audit-responsive*/@media (max-width:640px){main,article,.wrap{max-width:100%!important;padding-left:16px!important;padding-right:16px!important}h1{font-size:26px!important;line-height:1.4}}@media (min-width:900px){main,article,.wrap{max-width:860px;margin-left:auto;margin-right:auto}}/*splash-mobile-fix*/html,body{overflow-x:hidden;max-width:100%}#splash{max-width:100vw}#splash .sp-in{box-sizing:border-box;width:100%}#splash .sp-ar,#splash .sp-en{max-width:min(344px,86vw)}#splash .sp-lic{padding:0 16px;box-sizing:border-box;text-align:center}</style>
 <link rel="preload" as="image" href="splash-bg.jpg">
-<script defer src="/_vercel/insights/script.js"></script><script id="splash-failsafe">setTimeout(function(){var s=document.getElementById('splash');if(s){s.style.transition='opacity .4s';s.style.opacity='0';s.style.pointerEvents='none';setTimeout(function(){s.style.display='none'},450)}},2000);</script></head>
+<script defer src="/_vercel/insights/script.js"></script><script id="splash-failsafe">
+(function(){
+  var hidden=false;
+  function appReady(){var a=document.getElementById('app');return !!(a&&a.textContent&&a.textContent.replace(/\s+/g,'').length>40);}
+  function hideSplash(){var s=document.getElementById('splash');if(!s||hidden)return;hidden=true;s.style.transition='opacity .4s';s.style.opacity='0';s.style.pointerEvents='none';setTimeout(function(){s.style.display='none';},450);}
+  function panel(){
+    if(document.getElementById('splash-recover'))return;
+    var en=(document.documentElement.lang||'ar').toLowerCase().indexOf('en')===0;
+    var d=document.createElement('div');d.id='splash-recover';d.dir=en?'ltr':'rtl';
+    d.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0A3D31;color:#fff;font-family:"Noto Sans Arabic",system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box';
+    d.innerHTML='<div style="font-size:19px;font-weight:800">'+(en?'The site did not load':'تعذّر تحميل الموقع')+'</div><div style="font-size:14px;opacity:.88;line-height:1.9;max-width:340px">'+(en?'Reload the page to continue, or message us on WhatsApp.':'حدّث الصفحة للمتابعة، أو تواصل معنا على واتساب.')+'</div><button id="splash-recover-btn" type="button" style="background:#C9A961;color:#0B4F3F;border:0;border-radius:12px;padding:13px 22px;font-weight:800;font-size:16px;font-family:inherit;cursor:pointer">'+(en?'Reload the page':'تحديث الصفحة')+'</button><a href="https://wa.me/201068222064" target="_blank" rel="noopener" style="color:#fff;font-size:14px;text-decoration:underline">WhatsApp +20 106 822 2064</a>';
+    document.body.appendChild(d);
+    var b=document.getElementById('splash-recover-btn');if(b)b.onclick=function(){location.reload();};
+    hideSplash();
+  }
+  var ticks=0;
+  var t=setInterval(function(){ticks++;if(appReady()){hideSplash();clearInterval(t);}else if(ticks>=12){clearInterval(t);panel();}},500);
+  setTimeout(function(){if(appReady())hideSplash();},2000);
+  window.addEventListener('error',function(e){var el=e&&e.target;if(el&&el.tagName==='SCRIPT'&&/app\.js/.test(el.src||''))panel();},true);
+})();
+</script></head>
 <body>
 <!-- SPLASH -->
 
