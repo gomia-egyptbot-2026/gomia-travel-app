@@ -1931,7 +1931,7 @@ function vApply(kind, en) {
   if (kind === 'inv') {
     body = `<div class="note">دعوة سياحية من شركة سياحة ألبانية مسجلة</div><form id="finv">
       <div class="upl"><div class="t"><span>صورة الجواز</span><span class="req">مطلوب</span></div><input type="file" data-k="passport" accept="image/*,application/pdf" multiple><div class="ok" id="ok-passport">${(draft.files.passport_list || (draft.files.passport ? [draft.files.passport] : [])).map((f, i) => '✓ ' + esc(f.name) + ' <button type="button" class="ghost" data-del="passport:' + i + '" style="padding:2px 10px;margin:2px 0;color:#C62828;border-color:#C62828">' + (LANG === 'en' ? 'Delete' : 'حذف') + '</button>').join('<br>')}</div><div class="note" id="inv-total">${LANG === 'en' ? 'Invitation is $50 per person. Select each person passport (multiple files for a family); total = $50 × accepted passports.' : 'سعر الدعوة 50 دولار للفرد. اختر جواز كل فرد (يمكن اختيار أكثر من ملف للعائلة)، والإجمالي = 50 × عدد الجوازات المقبولة.'}</div></div>
-      <label class="f"><span>تاريخ السفر *</span><input class="in ltr" name="travel_from" type="date" required min="${minTravel()}" value="${esc(d.travel_from)}"></label>
+      <label class="f"><span>تاريخ السفر *</span><input class="in ltr" name="travel_from" type="date" required min="${minTravel()}" value="${esc(d.travel_from)}"></label><label class="f"><span>${LANG==='en'?'Day *':'اليوم *'}</span><select class="in" name="travel_day" required onchange="var i=document.querySelector('#finv input[name=travel_from]');if(i&&i.value)i.value=i.value.slice(0,8)+String(this.value).padStart(2,'0')"><option value="">${LANG==='en'?'Day':'اليوم'}</option>${Array.from({length:31},function(_,i){return '<option value="'+(i+1)+'">'+(i+1)+'</option>';}).join('')}</select></label>
       <div class="note">${travelHint()}</div>
       <label class="f"><span>رقم الواتساب لإرسال الدعوة عليه *</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(d.phone)}"></label>
       <label class="f"><span>البريد الإلكتروني *</span><input class="in ltr" name="email" type="email" required value="${esc(d.email)}"></label>
@@ -4394,7 +4394,7 @@ document.addEventListener('submit', async e => {
     selY.value = String(vy || cur.getFullYear());
     function sync(){
       if (!selM.value || !selY.value) { inp.value = ''; return; }
-      inp.value = selY.value + '-' + String(selM.value).padStart(2,'0') + '-01';
+      var _d=inp.closest('form')?inp.closest('form').querySelector('select[name="travel_day"]'):null;inp.value = selY.value + '-' + String(selM.value).padStart(2,'0') + '-' + String((_d&&_d.value)||1).padStart(2,'0');
       inp.dispatchEvent(new Event('change', { bubbles: true }));
     }
     selM.addEventListener('change', sync);
@@ -5306,7 +5306,7 @@ w.style.display='flex';w.style.flexDirection='column';w.style.gap='8px';
 selY.style.width='100%';selM.style.width='100%';
 w.appendChild(selY);w.appendChild(selM);
 var lab=inp.closest('label'),sp=lab?lab.querySelector('span'):null;
-if(fid==='finv'){if(sp)sp.textContent=en?'Travel date *':'تاريخ السفر *';}
+if(fid==='finv'){if(sp)sp.textContent=en?'Travel date *':'تاريخ السفر *';if(inp.closest('form')&&inp.closest('form').querySelector('select[name="travel_day"]'))return;}
 if(fid==='fexh'){if(sp)sp.textContent=inp.name==='travel_to'?(en?'Up to which month at the latest? (maximum search range)':'لحد شهر كام كحد أقصى؟ (أقصى مدى للبحث)'):(en?'From which month do you want it? *':'عايزها من شهر كام؟ *');return;}
 var selD=document.createElement('select');selD.className='in';selD.style.width='100%';selD.name='travel_day';selD.required=true;
 selD.setAttribute('aria-label',en?'Day':'اليوم');
