@@ -1,0 +1,56 @@
+name: Splash walking bigger
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/splash-walk2.yml']
+permissions:
+  contents: write
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet Pillow
+      - name: Tight crop and bigger
+        run: |
+          python3 - <<'PY'
+          import glob, re, os
+          from PIL import Image, ImageChops
+          sheets = glob.glob('media-generation-create-a-clean-4-frame-walking-*.webp')
+          im = Image.open(sheets[0]).convert('RGB')
+          W, H = im.size; fw = W//4
+          frames = [im.crop((i*fw,0,(i+1)*fw,H)) for i in range(4)]
+          boxes = []
+          for f in frames:
+              diff = ImageChops.difference(f, Image.new('RGB', f.size, 'white')).convert('L').point(lambda p: 255 if p>18 else 0)
+              boxes.append(diff.getbbox())
+          x0 = max(0, min(b[0] for b in boxes)-8); y0 = max(0, min(b[1] for b in boxes)-8)
+          x1 = min(fw, max(b[2] for b in boxes)+8); y1 = min(H, max(b[3] for b in boxes)+8)
+          print('sheet',W,H,'crop',x0,y0,x1,y1)
+          frames = [f.crop((x0,y0,x1,y1)) for f in frames]
+          tw = 360; th = round(frames[0].height*tw/frames[0].width)
+          strip = Image.new('RGB',(tw*4,th),'white')
+          for i,f in enumerate(frames): strip.paste(f.resize((tw,th),Image.LANCZOS),(i*tw,0))
+          strip.save('abdullah-walk.webp',quality=84); print('strip',strip.size)
+          def winner(b):
+              c=glob.glob('*-'+b); return max(c) if c else None
+          style="<style id=\"gm-walk-style2\">#splash .sp-logo{margin-top:-205px!important}#splash .sp-route{margin-top:168px!important}#splash .sp-plane.sp-walk{width:214px;height:248px;max-width:56vw;background-image:url('/abdullah-walk.webp?v=2')}</style>"
+          for p in ['index.html',winner('index.html')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  s=s.replace('abdullah-walk.webp?v=1','abdullah-walk.webp?v=2')
+                  if 'gm-walk-style2' not in s: s=s.replace('</head>',style+'</head>',1)
+                  open(p,'w',encoding='utf-8').write(s); print(p)
+          for p in ['sw.js',winner('sw.js')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  open(p,'w',encoding='utf-8').write(re.sub(r'gomia-v[0-9A-Za-z]+','gomia-v20261229fix12',s))
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Splash walk: tight crop, bigger, logo clear above'
+          git push
