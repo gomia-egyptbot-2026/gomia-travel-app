@@ -280,11 +280,11 @@ async function load() {
     withDeadline(fetch('stats.json').then(r => r.json()).catch(() => null), 9000, null)]);
   if (!c || !c.dests) throw new Error('catalog timeout');
   CAT = c; FEES = f; STATS = s;
-  await loadOV(); applyOV(); applyApprovedEntries(); removeIraq(); normalizeSriLanka(); applyAudit(); applyCorrections(); applyTrinidad(); applyArmenia(); applyEvisaBatch1(); applyEvisaBatch2();
+  await loadOV(); applyOV(); applyApprovedEntries(); removeIraq(); removeEgyptDest(); normalizeSriLanka(); applyAudit(); applyCorrections(); applyTrinidad(); applyArmenia(); applyEvisaBatch1(); applyEvisaBatch2();
   loadFX().then(() => { if (FXR) route(); });
   I18N_ALL = 0;
 }
-// Iraq is removed at the owner's instruction: destination, lists and page.
+function removeEgyptDest() { delete CAT.dests.Egypt; Object.keys(CAT.byNat || {}).forEach(n => { CAT.byNat[n] = (CAT.byNat[n] || []).filter(d => d.en !== 'Egypt'); }); const lists = STATS && STATS.lists ? STATS.lists : {}; Object.keys(lists).forEach(n => { const L = lists[n] || {}; Object.keys(L).forEach(k => { if (Array.isArray(L[k])) L[k] = L[k].filter(r => r[0] !== 'Egypt'); }); if (STATS.stats && STATS.stats[n]) Object.keys(CATS).forEach(k => { STATS.stats[n][k] = (L[k] || []).length; }); }); } // Iraq is removed at the owner's instruction: destination, lists and page.
 // The Iraqi nationality stays in the selector.
 function removeIraq() {
   delete CAT.dests.Iraq;
@@ -403,7 +403,7 @@ function applyCorrections() {
     if (cond) b.cond = true;
     if (STATS.stats && STATS.stats[nat]) BK.forEach(x => { STATS.stats[nat][x] = (L[x] || []).length; });
   };
-  const REMOVED_DEST = {Singapore:1, Togo:1, Libya:1, Syria:1};
+  const REMOVED_DEST = {Singapore:1, Togo:1, Libya:1, Syria:1, Egypt:1}; ['عراقي','سوري','لبناني','مغربي','تونسي'].forEach(n=>put(n,'Turkey','evisa','تأشيرة إلكترونية بشروط الأهلية: فوق 45 أو أقل من 15 أو تأشيرة شنغن سارية.','E-visa subject to eligibility: over 45, under 15, or a valid Schengen visa.',true)); put('بنغلاديشي','Malaysia','evisa','تصريح دخول ماليزيا: جواز وموعد سفر فقط.','Malaysia entry permit: passport and travel date only.',false);
   CORR.filter(c => !REMOVED_DEST[c[0]]).forEach(c => put(c[1], c[0], KL[c[2]]));
   CORR_NOTE.filter(c => !REMOVED_DEST[c[0]]).forEach(c => put(c[1], c[0], KL[c[2]], c[3], c[4], c[5]));
     // Egypt: short conditions on the destination rows (owner request, 2026-12-07)
@@ -417,7 +417,7 @@ const flagUrl = cc => (cc ? ((OV.images && OV.images.flags && OV.images.flags[cc
 const flagImg = cc => `<img class="flag" loading="lazy" alt="" src="${flagUrl(cc)}" onerror="this.style.visibility='hidden'">`;
 const DEST_PRICE = { Montenegro: { ar: '300 يورو', en: 'EUR 300' }, Moldova: { ar: 'من 130 إلى 400 يورو', en: 'EUR 130 to 400' }, Schengen: { ar: 'من 3,500 إلى 5,000 جنيه', en: 'EGP 3,500 to 5,000' }, Malaysia: { ar: '3,000 جنيه', en: 'EGP 3,000' } };
 const destPriceTxt = en => { const p = DEST_PRICE[en]; return p ? (LANG === 'en' ? p.en : p.ar) : null; };
-const destList = () => ((CAT && CAT.byNat && CAT.byNat[state.nat]) || []).filter(d => d && ['Kosovo', 'Azerbaijan'].indexOf(d.en) === -1);
+const destList = () => ((CAT && CAT.byNat && CAT.byNat[state.nat]) || []).filter(d => d && ['Kosovo', 'Azerbaijan', 'Egypt'].indexOf(d.en) === -1);
 const natCat = en => { const L = (STATS && STATS.lists && STATS.lists[state.nat]) || {}; for (const k of ['free', 'voa', 'eta', 'evisa']) if ((L[k] || []).some(r => r[0] === en)) return k; return null; };
 const DEST_AR = { Palestine: 'الأراضي الفلسطينية', Burundi: 'بوروندي' };
 const destInfo = en => (CAT && CAT.dests && CAT.dests[en]) || { ar: DEST_AR[en] || en, region: '' };
@@ -434,7 +434,7 @@ const RETAIL_NAT = {
 const retailNatOf = en => { const g = RETAIL_NAT[en]; if (!g) return null; const hit = (Array.isArray(g) ? g : [g]).find(x => x.nats.includes(state.nat)); return hit ? hit.usd : null; };
 // Destinations whose visa is free of charge for a nationality: say so instead of asking for a price.
 const ZERO_FEE = { Ghana: ['مصري'] };
-const RETAIL_EGP = { Qatar: 4500, Singapore: 5040, Thailand: 4700, 'Antigua and Barbuda': 13000, 'Trinidad and Tobago': 13000, 'Bahamas': 17000, Brazil: 3000 };
+const RETAIL_EGP = { Qatar: 4500, Singapore: 5040, Thailand: 4700, 'Antigua and Barbuda': 13000, 'Trinidad and Tobago': 13000, 'Bahamas': 17000, Brazil: 3000, Turkey: 3000, Malaysia: 3000 };
 const RETAIL_EGP_FROM = { Bahrain: 4500 };
 const RETAIL_EUR = { Serbia: 150, Montenegro: 300, Moldova: 130 };
 const totalOf = en => { const rn = retailNatOf(en); if (rn != null) return rn; if (RETAIL_EGP_FROM[en] != null) return RETAIL_EGP_FROM[en]; if (RETAIL_EGP[en] != null) return RETAIL_EGP[en]; if (RETAIL_EUR[en] != null) return RETAIL_EUR[en]; if (RETAIL[en] != null) return RETAIL[en]; const f = feeOf(en); return f ? (typeof f.total === 'number' ? f.total : f.usd + MARGIN) : null; };
@@ -1804,7 +1804,7 @@ function moldovaCard(p) {
     <div class="drow">${flagImg('md')}<div class="info"><div class="dname">${LANG === 'en' && p.title_en ? p.title_en : p.title}</div><div class="muted">${LANG === 'en' && p.sub_en ? p.sub_en : p.sub}</div></div></div>
     <div class="orow" style="margin-top:10px"><div><div class="price">${priceText(p)}</div></div><a class="sbtn" href="#/apply/${p.id}">${LANG === 'en' ? 'Apply now' : 'قدم الآن'}</a></div></div>`;
 }
-function vDest(en) {
+function vDest(en) { if (en === 'Egypt') return vVisas();
   if (en === 'Moldova') {
     return `${topbar(LANG === 'en' ? 'Moldova visa' : 'تأشيرة مولدوفا', LANG === 'en' ? 'Two ways to apply' : 'طريقتان للتقديم')}<div class="screen"><div class="note">${LANG === 'en' ? 'Choose the option that fits you. The price shown is the whole price; the government fee is separate where the authorities charge one.' : 'اختر الطريقة المناسبة لك. السعر المعروض هو السعر الكامل، والرسم الحكومي منفصل إن كانت السلطات تفرضه.'}</div>${moldovaCard(ALB.md130)}${moldovaCard(ALB.md400)}</div>${nav('visas')}`;
   }
@@ -2747,7 +2747,7 @@ async function visitStats() {
 
 /* I18N START */
 
-let LANG = (function(){ try { const sv=ls.get('gm_lang'); if (sv==='en' || sv==='ar') return sv; } catch(e){} try { const d=(document.documentElement.getAttribute('lang')||'').slice(0,2); const r=document.documentElement.getAttribute('dir'); if (d==='en' || r==='ltr') return 'en'; } catch(e){} return 'ar'; })();
+let LANG = (function(){ try { const q=new URLSearchParams(location.search).get('lang'); if (q==='en'||q==='ar') { ls.set('gm_lang',q); ls.set('gm_lang_ar_default','1'); return q; } } catch(e){} try { const sv=ls.get('gm_lang'); if (sv==='en' || sv==='ar') return sv; } catch(e){} try { const d=(document.documentElement.getAttribute('lang')||'').slice(0,2); const r=document.documentElement.getAttribute('dir'); if (d==='en' || r==='ltr') return 'en'; } catch(e){} return 'ar'; })();
 // One-time switch to Arabic as the default everywhere; after this the language toggle decides.
 try { if (!ls.get('gm_lang_ar_default')) { LANG = 'ar'; ls.set('gm_lang', 'ar'); ls.set('gm_lang_ar_default', '1'); } } catch { }
 let I18N_DYN = {}, I18N_ALL = null, I18N_KEYS = [];
@@ -3693,7 +3693,7 @@ document.addEventListener('submit', async e => {
     const rowsOf = k => (k === 'evisa'
       ? [...(lists.evisa || []).map(r => ({ r, k: 'evisa' })), ...(lists.eta || []).map(r => ({ r, k: 'eta' }))]
       : (lists[k] || []).map(r => ({ r, k })));
-    const _GONE = ['Kosovo', 'Azerbaijan'];
+    const _GONE = ['Kosovo', 'Azerbaijan', 'Egypt'];
   const rowsIn = k => { const all = rowsOf(k).filter(x => _GONE.indexOf(x.r[0]) === -1); return k === 'req' ? all.filter(x => REQ_SHOWN.indexOf(x.r[0]) !== -1) : all; };
     const groups = LIST_CATS.concat(['req']).map(k => ({ k, rows: rowsIn(k).slice().sort((a, b) => String(a.r[0]).localeCompare(String(b.r[0]))).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
     const total = groups.reduce((n, g) => n + g.rows.length, 0);
@@ -3839,7 +3839,7 @@ document.addEventListener('submit', async e => {
     const rowsOf = k => (k === 'evisa'
       ? [...(lists.evisa || []).map(r => ({ r, k: 'evisa' })), ...(lists.eta || []).map(r => ({ r, k: 'eta' }))]
       : (lists[k] || []).map(r => ({ r, k })));
-    const _GONE2 = ['Kosovo', 'Azerbaijan'];
+    const _GONE2 = ['Kosovo', 'Azerbaijan', 'Egypt'];
   const rowsIn = k => { const all = rowsOf(k).filter(x => _GONE2.indexOf(x.r[0]) === -1); return k === 'req' ? all.filter(x => REQ6.indexOf(x.r[0]) !== -1) : all; };
     const groups = LIST_CATS.concat(['req']).map(k => ({ k, rows: rowsIn(k).slice().sort((a, b) => String(a.r[0]).localeCompare(String(b.r[0]))).filter(x => !q || String(x.r[0]).toLowerCase().includes(q) || String(x.r[1]).includes(raw)) })).filter(g => g.rows.length);
     const total = groups.reduce((n, g) => n + g.rows.length, 0);
@@ -5615,7 +5615,7 @@ if(en==='Schengen'){h=R(h,'تُطلب من السفارة — السعر يُؤ�
 }catch(e){}return h;};
 var _al=applyLang;applyLang=function(){var r=_al.apply(this,arguments);try{
 document.querySelectorAll('.site-index a[href^="/ar/"], .site-index a[href^="/en/"]').forEach(function(a){var href=a.getAttribute('href');a.setAttribute('href',LANG==='en'?href.replace(/^\/ar\//,'/en/'):href.replace(/^\/en\//,'/ar/'));});
-document.querySelectorAll('footer .lang a').forEach(function(a){a.setAttribute('href',LANG==='en'?'/ar/albania-visa':'/en/albania-visa');});
+document.querySelectorAll('footer .lang a').forEach(function(a){a.setAttribute('href',LANG==='en'?'/ar/':'/en/');});
 }catch(e){}return r;};
 }catch(e){}})();
 
@@ -5686,13 +5686,13 @@ var DOCS={
 'Turkey':[PAS,PHO,['supporting','تأشيرة أو إقامة سارية من شنغن أو أمريكا أو بريطانيا أو أيرلندا إن كانت مطلوبة لجنسيتك وسنك',false,'Valid Schengen, US, UK or Ireland visa or residence permit if required for your nationality and age']] };
 try{if(typeof DETAILS!=='undefined'){Object.keys(DOCS).forEach(function(k){DETAILS[k]=Object.assign({},DETAILS[k]||{},{docs:DOCS[k].map(function(d){return d[1];}),docs_en:DOCS[k].map(function(d){return d[3];}),form:DOCS[k]});});}}catch(e){}
 var _pf7=productFor;productFor=function(kind,en){var p=_pf7.apply(this,arguments);try{if(p&&DOCS[en])p.docs=DOCS[en].map(function(d){return d.slice();});
-if(p&&en==='Turkey'){p.title='تأشيرة تركيا الإلكترونية';p.title_en='Turkey e-visa';}
+if(p&&en==='Turkey'){p.title=(typeof LANG!=='undefined'&&LANG==='en')?'Turkey e-visa':'تأشيرة تركيا الإلكترونية';p.title_en='Turkey e-visa';}
 if(p&&en==='Madagascar'){p.ptext=(typeof LANG!=='undefined'&&LANG==='en')?'from $91 to $97':'من $91 إلى $97';}
 }catch(e){}return p;};
 var _va7=vApply;vApply=function(kind,en){var h=_va7.apply(this,arguments);try{if(typeof h!=='string')return h;
 var doc=new DOMParser().parseFromString(h,'text/html');var ar=typeof LANG==='undefined'||LANG!=='en';
 var nat=doc.querySelector('select[name="nationality"]');
-if(nat&&!nat.querySelector('option[value="بنغلاديشي"]')){var o=doc.createElement('option');o.value='بنغلاديشي';o.textContent=ar?'بنغلاديشي':'Bangladeshi';if(typeof state!=='undefined'&&state.nat==='بنغلاديشي')o.selected=true;nat.appendChild(o);}
+if(nat&&!nat.querySelector('option[value="بنغلاديشي"]')){var o=doc.createElement('option');o.value='بنغلاديشي';o.textContent=ar?'بنغلاديشي':'Bangladeshi';if(typeof state!=='undefined'&&state.nat==='بنغلاديشي'){nat.querySelectorAll('option').forEach(function(x){x.removeAttribute('selected');});o.selected=true;o.setAttribute('selected','');}nat.appendChild(o);}
 var f=doc.querySelector('#f0');
 if(f&&DOCS[en]){var ks=DOCS[en].map(function(d){return d[0];}).sort().join(',');
   if(ks==='passport,photo'){f.querySelectorAll('label').forEach(function(l){if(/الوظيفة|كشف حساب|إثبات عمل|سجل تجاري|job|bank statement|proof of employment/i.test(l.textContent))l.remove();});}
