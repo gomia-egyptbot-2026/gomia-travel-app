@@ -241,13 +241,13 @@
 </div>
 <div id="toast"></div>
 <script>
-// If the app module never boots (a stalled or blocked CDN, a dead network), do not leave the
-// visitor staring at the splash: show a plain message with a retry button after 12 seconds.
+// If the app module never boots (a stalled CDN, a dead network), do not leave the visitor on the splash.
 setTimeout(function () {
   var sp = document.getElementById('splash');
   var app = document.getElementById('app');
   var booted = !!(app && app.querySelector('.screen,.spin'));
   if (booted || !sp) return;
+  if (document.getElementById('splash-recover')) return;
   sp.insertAdjacentHTML('beforebegin', '<div class="screen" style="padding:32px;text-align:center;color:#0B4F3F"><div style="font-weight:800;font-size:20px;margin-bottom:8px">\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0648\u0642\u0639</div><div style="color:#6B7F76;margin-bottom:20px">The site did not load. Check your connection and try again.</div><button onclick="location.reload()" style="background:#C9A961;color:#0B4F3F;border:0;padding:12px 22px;border-radius:8px;font:inherit;font-weight:700">\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u00b7 Retry</button></div>');
   sp.remove();
 }, 9000);

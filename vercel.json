@@ -1,6 +1,21 @@
 {
   "trailingSlash": false,
-  "redirects": [{"source":"/ar/canada-visa","destination":"/#/visas","statusCode":301},{"source":"/en/canada-visa","destination":"/#/visas","statusCode":301},{"source":"/canada-visa","destination":"/#/visas","statusCode":301},
+  "redirects": [
+    {
+      "source": "/ar/canada-visa",
+      "destination": "/#/visas",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/canada-visa",
+      "destination": "/#/visas",
+      "statusCode": 301
+    },
+    {
+      "source": "/canada-visa",
+      "destination": "/#/visas",
+      "statusCode": 301
+    },
     {
       "source": "/ar/albania-visa-pakistan",
       "destination": "/ar/albania-visa",
@@ -12,11 +27,27 @@
       "statusCode": 301
     },
     {
-      "source": "/ar/albania-visa-kazakhstan", "destination": "/ar/albania-visa", "statusCode": 301 },
-    { "source": "/en/albania-visa-kazakhstan", "destination": "/en/albania-visa", "statusCode": 301 },
-    { "source": "/ar/albania-visa-thailand", "destination": "/ar/albania-visa", "statusCode": 301 },
-    { "source": "/en/albania-visa-thailand", "destination": "/en/albania-visa", "statusCode": 301 },
-    { "source": "/ar/albania-visa-afghanistan",
+      "source": "/ar/albania-visa-kazakhstan",
+      "destination": "/ar/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/albania-visa-kazakhstan",
+      "destination": "/en/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/albania-visa-thailand",
+      "destination": "/ar/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/albania-visa-thailand",
+      "destination": "/en/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/albania-visa-afghanistan",
       "destination": "/ar/albania-visa",
       "statusCode": 301
     },
@@ -56,7 +87,8 @@
       "statusCode": 301
     },
     {
-      "source": "/en", "destination": "/?lang=en#/",
+      "source": "/en",
+      "destination": "/?lang=en#/",
       "statusCode": 301
     },
     {
@@ -87,6 +119,26 @@
     {
       "source": "/albania-evisa-steps",
       "destination": "/ar/albania-evisa-steps",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/albania-visa-mexico",
+      "destination": "/ar/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/albania-visa-azerbaijan",
+      "destination": "/ar/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/albania-visa-mexico",
+      "destination": "/en/albania-visa",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/albania-visa-azerbaijan",
+      "destination": "/en/albania-visa",
       "statusCode": 301
     }
   ],
@@ -227,17 +279,70 @@
       ]
     },
     {
-      "source": "/llms.txt", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] }, { "source": "/ar/albania-visa-georgia", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/en/albania-visa-georgia", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/ar/albania-visa-azerbaijan", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/en/albania-visa-azerbaijan", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/ar/albania-visa-malaysia", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/en/albania-visa-malaysia", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/ar/albania-visa-mexico", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/en/albania-visa-mexico", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/ar/albania-visa-brazil", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/en/albania-visa-brazil", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/owner.html",
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ar/albania-visa-georgia",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/en/albania-visa-georgia",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/ar/albania-visa-malaysia",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/en/albania-visa-malaysia",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/ar/albania-visa-brazil",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/en/albania-visa-brazil",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/owner.html",
       "headers": [
         {
           "key": "X-Robots-Tag",
