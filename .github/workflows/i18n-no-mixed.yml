@@ -1,0 +1,42 @@
+name: i18n no mixed text
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/i18n-no-mixed.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prevent partial word-by-word translation leaving mixed Arabic/English
+        run: |
+          python3 - <<'PY'
+          import glob, os, re
+          def winners(base):
+              c=[f for f in glob.glob('[0-9]*-*') if re.sub(r'^[0-9]+-','',f)==base]
+              return ([base] if os.path.exists(base) else [])+([max(c)] if c else [])
+          for f in winners('app.js'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=s.replace("for (const k of I18N_KEYS) if (out.includes(k)) out = out.split(k).join(I18N_ALL[k]);\n  return out;", "for (const k of I18N_KEYS) if (out.includes(k)) out = out.split(k).join(I18N_ALL[k]);\n  return /[\\u0600-\\u06FF]/.test(out) ? t : out;")
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+              else: print('nochange',f)
+          for f in winners('index.html'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=s.replace('app.js?v=20261229fix1','app.js?v=20261229fix2')
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+          for f in winners('sw.js'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=s.replace('gomia-v20261229abdullah','gomia-v20261229fix2')
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'no changes'; exit 0; fi
+          git commit -m 'Prevent mixed Arabic/English in hidden content (no partial translation)'
+          git push
