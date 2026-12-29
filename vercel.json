@@ -227,7 +227,7 @@
       ]
     },
     {
-      "source": "/ar/albania-visa-georgia", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+      "source": "/llms.txt", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] }, { "source": "/ar/albania-visa-georgia", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/en/albania-visa-georgia", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/ar/albania-visa-azerbaijan", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/en/albania-visa-azerbaijan", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
