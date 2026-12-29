@@ -56,8 +56,7 @@
       "statusCode": 301
     },
     {
-      "source": "/en",
-      "destination": "/en/albania-visa",
+      "source": "/en", "destination": "/?lang=en#/",
       "statusCode": 301
     },
     {
