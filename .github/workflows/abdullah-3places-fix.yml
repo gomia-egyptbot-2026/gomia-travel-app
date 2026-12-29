@@ -1,0 +1,42 @@
+name: Abdullah 3 places fix about heading
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/abdullah-3places-fix.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix about heading match and WhatsApp badge position
+        run: |
+          python3 - <<'PY'
+          import glob, os, re
+          def winners(base):
+              c=[f for f in glob.glob('[0-9]*-*') if re.sub(r'^[0-9]+-','',f)==base]
+              return ([base] if os.path.exists(base) else [])+([max(c)] if c else [])
+          for f in winners('app.js'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=s.replace('/من نحن|عننا|About/i','/من نحن|عننا|تفاصيل|About/i')
+              s=s.replace("var x=r2.left-54;if(x<6)x=r2.right+8;","var x=r2.right-54;")
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+          for f in winners('index.html'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=s.replace('app.js?v=20261229fix8','app.js?v=20261229fix9')
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+          for f in winners('sw.js'):
+              s=open(f,encoding='utf-8',errors='ignore').read(); o=s
+              s=re.sub(r"(CACHE\s*=\s*['\"])[^'\"]+(['\"])", r"\g<1>gomia-v20261229fix9\g<2>", s)
+              if s!=o: open(f,'w',encoding='utf-8').write(s); print('edited',f)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'no changes'; exit 0; fi
+          git commit -m 'Fix Abdullah about image heading match'
+          git push
