@@ -2643,7 +2643,7 @@ function T(t) {
   const tr = t.trim();
   if (!tr || !/[؀-ۿ]/.test(tr)) return t;
   if (I18N_ALL[tr]) return t.replace(tr, I18N_ALL[tr]);
-  for (const [re, fn] of I18N_RE) { const m = tr.match(re); if (m) return t.replace(tr, fn(m)); }
+  for (const [re, fn] of I18N_RE) { const m = tr.match(re); if (m) { const r=t.replace(tr, fn(m)); return /[\u0600-\u06FF]/.test(r) ? t : r; } }
   if (tr.length > 90) return t;
   let out = t;
   for (const k of I18N_KEYS) if (out.includes(k)) out = out.split(k).join(I18N_ALL[k]);
@@ -4267,7 +4267,7 @@ document.addEventListener('click', async function (e) {
   try{if(/^#\/visas/.test(location.hash||'')){var seen={},n=0;document.querySelectorAll('#app a[href*="#/dest/"],#app a[href*="#/apply/dest/"]').forEach(function(a){var h=a.getAttribute('href')||'';var m=h.match(/#\/(?:apply\/)?dest\/([^?#]+)/);if(!m)return;var k=decodeURIComponent(m[1]);if(['Egypt','Kosovo','Azerbaijan'].indexOf(k)>=0||seen[k])return;seen[k]=1;n++;});if(n>20){document.querySelectorAll('.sec-title').forEach(function(el){var t=el.textContent||'';if(/^\s*\d+\s+(وجهة|destinations)/.test(t)){var nt=t.replace(/^\s*\d+/,String(n));if(nt!==t)el.textContent=nt;}});}}}catch(e){}
  }
  document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('#langbtn,#langBtn'):null;if(!b)return;try{var u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.delete('lang');history.replaceState(null,'',u.toString());}}catch(e){}},true);
- new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+ var _gmT=0;new MutationObserver(function(){var n=Date.now();if(n-_gmT<700)return;_gmT=n;fix();}).observe(document.documentElement,{childList:true,subtree:true});
  setInterval(fix,900);fix();
 }catch(e){}})();
 
