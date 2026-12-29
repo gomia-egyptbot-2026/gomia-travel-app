@@ -1,0 +1,63 @@
+name: Splash walking frames
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/splash-walk.yml']
+permissions:
+  contents: write
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Pillow
+        run: pip install --quiet Pillow
+      - name: Build walk strip and patch splash
+        run: |
+          python3 - <<'PY'
+          import glob, re, os
+          from PIL import Image
+          sheets = glob.glob('media-generation-create-a-clean-4-frame-walking-*.webp')
+          assert sheets, 'sheet not found'
+          im = Image.open(sheets[0]).convert('RGB')
+          W, H = im.size
+          print('sheet', W, H)
+          fw = W // 4
+          y0, y1 = int(H*0.10), int(H*0.90)
+          frames = [im.crop((i*fw, y0, (i+1)*fw, y1)) for i in range(4)]
+          tw = 340
+          th = round(frames[0].height * tw / frames[0].width)
+          strip = Image.new('RGB', (tw*4, th), 'white')
+          for i, f in enumerate(frames):
+              strip.paste(f.resize((tw, th), Image.LANCZOS), (i*tw, 0))
+          strip.save('abdullah-walk.webp', quality=82)
+          print('strip', strip.size)
+          def winner(base):
+              c = [p for p in glob.glob('*-'+base)]
+              return max(c) if c else None
+          style = "<style id=\"gm-walk-style\">#splash .sp-plane.sp-walk{width:172px;height:218px;max-width:46vw;border-radius:26px;border:3px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.18);background:#fff url('/abdullah-walk.webp?v=1') 0% 0%/400% 100% no-repeat;object-fit:cover;animation:spFly 2.3s cubic-bezier(.42,.02,.5,.98) 0s both,gmWalkFrames 1.6s steps(1,end) 0s infinite}@keyframes gmWalkFrames{0%{background-position:0% 0%}25%{background-position:33.333% 0%}50%{background-position:66.666% 0%}75%{background-position:100% 0%}100%{background-position:100% 0%}}</style>"
+          for base in ['index.html']:
+              for p in [base, winner(base)]:
+                  if not p or not os.path.exists(p): continue
+                  s = open(p, encoding='utf-8', errors='ignore').read()
+                  s2 = re.sub(r'<img[^>]*abdullah-flags[^>]*>', '<div class="sp-plane sp-walk" role="img" aria-label="Abdullah walking with Egypt and Albania flags"></div>', s)
+                  s2 = s2.replace('abdullah-flags.webp?v=4', 'abdullah-walk.webp?v=1')
+                  if 'gm-walk-style' not in s2:
+                      s2 = s2.replace('</head>', style + '</head>', 1)
+                  if s2 != s:
+                      open(p, 'w', encoding='utf-8').write(s2); print('patched', p)
+          for p in ['sw.js', winner('sw.js')]:
+              if p and os.path.exists(p):
+                  s = open(p, encoding='utf-8', errors='ignore').read()
+                  s2 = re.sub(r'gomia-v[0-9A-Za-z]+', 'gomia-v20261229fix11', s)
+                  if s2 != s:
+                      open(p, 'w', encoding='utf-8').write(s2); print('sw', p)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Splash: Abdullah really walks (4-frame steps animation)'
+          git push
