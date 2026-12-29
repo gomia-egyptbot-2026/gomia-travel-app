@@ -1880,7 +1880,7 @@ function vEU() {
 }
 
 function minTravel() { const d = new Date(); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
-function travelHint() { return LANG === 'en' ? 'Choose at least the travel month; the exact day can be confirmed later.' : 'اختر شهر السفر على الأقل، ويمكن تأكيد اليوم لاحقًا.'; }
+function travelHint() { return LANG === 'en' ? 'Choose the full travel date: year, month and day.' : 'اختر تاريخ السفر كاملًا: السنة والشهر واليوم.'; }
 /* ----- exhibition / conference invitations ----- */
 const EXH_USD = 200;
 function vExh() {
@@ -5296,7 +5296,7 @@ document.addEventListener('click',function(e){try{var t=e.target.closest('[data-
    (EU, Canada, Australia, others): country + search range from month to month (maximum). */
 ;(function(){try{
 function fix(){try{document.querySelectorAll('.mmy:not([data-ymd])').forEach(function(w){
-var inp=w.previousElementSibling;if(!inp||inp.type!=='date')return;
+var inp=w.previousElementSibling;if(!inp||(inp.type!=='date'&&inp.type!=='month'))return;
 var sels=w.querySelectorAll('select');if(sels.length<2)return;
 w.setAttribute('data-ymd','1');
 var form=inp.closest('form'),fid=form?form.id:'';
@@ -5306,20 +5306,20 @@ w.style.display='flex';w.style.flexDirection='column';w.style.gap='8px';
 selY.style.width='100%';selM.style.width='100%';
 w.appendChild(selY);w.appendChild(selM);
 var lab=inp.closest('label'),sp=lab?lab.querySelector('span'):null;
-if(fid==='finv'){if(sp)sp.textContent=en?'Which month do you want the invitation? *':'في أي شهر تريد الدعوة؟ *';}
+if(fid==='finv'){if(sp)sp.textContent=en?'Travel date *':'تاريخ السفر *';}
 if(fid==='fexh'){if(sp)sp.textContent=inp.name==='travel_to'?(en?'Up to which month at the latest? (maximum search range)':'لحد شهر كام كحد أقصى؟ (أقصى مدى للبحث)'):(en?'From which month do you want it? *':'عايزها من شهر كام؟ *');return;}
-var selD=document.createElement('select');selD.className='in';selD.style.width='100%';
+var selD=document.createElement('select');selD.className='in';selD.style.width='100%';selD.name='travel_day';selD.required=true;
 selD.setAttribute('aria-label',en?'Day':'اليوم');
 var initDay=inp.value?parseInt(inp.value.slice(8,10),10):0;
 function days(){var y=+selY.value,m=+selM.value;
-if(!y||!m){selD.style.display='none';selD.innerHTML='';return;}
+if(!y||!m){var curD=selD.value;selD.innerHTML='<option value="">'+(en?'Day':'اليوم')+'</option>';for(var dd=1;dd<=31;dd++)selD.innerHTML+='<option value="'+dd+'">'+dd+'</option>';if(curD)selD.value=curD;selD.style.display='';return;}
 var n=new Date(y,m,0).getDate(),cur=+selD.value||initDay;
 selD.innerHTML='<option value="">'+(en?'Day':'اليوم')+'</option>';
 for(var d=1;d<=n;d++)selD.innerHTML+='<option value="'+d+'">'+d+'</option>';
 if(cur&&cur<=n)selD.value=String(cur);
 selD.style.display='';}
 function sync(){days();
-if(selY.value&&selM.value&&selD.value){inp.value=selY.value+'-'+String(selM.value).padStart(2,'0')+'-'+String(selD.value).padStart(2,'0');}
+if(inp.type==='month'){inp.value=(selY.value&&selM.value)?selY.value+'-'+String(selM.value).padStart(2,'0'):'';}else if(selY.value&&selM.value&&selD.value){inp.value=selY.value+'-'+String(selM.value).padStart(2,'0')+'-'+String(selD.value).padStart(2,'0');}
 else{inp.value='';}
 inp.dispatchEvent(new Event('change',{bubbles:true}));}
 selY.addEventListener('change',sync);selM.addEventListener('change',sync);selD.addEventListener('change',sync);
@@ -5599,9 +5599,9 @@ var dedupe=function(h,s){var p=h.split(s);if(p.length>2)return p[0]+s+p.slice(1)
 try{var co=DETAILS.Colombia;if(co){co.docs=['جواز سفر ساري بحالة جيدة وبه صفحتان فارغتان على الأقل','صورتان شخصيتان حديثتان 3x3 ملونتان بخلفية بيضاء','إثبات قدرة مالية كافية للإقامة كسائح (كشف حساب بنكي)','إثبات عمل'];co.docs_en=['A valid passport in good condition with at least two blank pages','Two recent 3x3 colour photos on a white background','Proof of sufficient funds for a tourist stay (bank statement)','Proof of employment','Return or onward ticket'];if(co.form&&!co.form.some(function(f){return f[0]==='employment';}))co.form.push(['employment','إثبات العمل',true,'Proof of employment']);}}catch(e){}
 var _vd=vDest;vDest=function(en){var h=_vd.apply(this,arguments);try{if(typeof h!=='string')return h;
 if(en==='Saudi Arabia'){h=R(h,'تأشيرة عند الوصول لجنسيتك.','تأشيرة إلكترونية تُقدَّم قبل السفر.');h=R(h,'Visa on arrival for your nationality.','An e-visa applied for before travel.');h=R(h,'تُطلب هذه التأشيرة من السفارة أو مركز التأشيرات قبل السفر. نراجع متطلباتك، ونؤكد لك المستندات والرسوم قبل أي دفع.','');h=R(h,'This visa is applied for at the embassy or the visa centre before travel. We check your requirements and confirm the papers and the fee before anything is paid.','');h=R(h,'الشروط تُؤكدها السفارة وشركة الطيران وقت السفر.','الشروط تؤكدها شركة الطيران وقت السفر.');h=R(h,'The embassy and the airline confirm the conditions at travel time.','The airline confirms the conditions at travel time.');}
-if(en==='Thailand'){h=dedupe(h,'تأشيرة إلكترونية تُقدَّم قبل السفر.');h=dedupe(h,'An e-visa applied for before travel.');}
+if(en==='Qatar'){h=R(h,'تأشيرة عند الوصول لجنسيتك، تُستخرج عند الوصول، ولا يوجد تقديم من خلالنا.','تأشيرة هيّا إلكترونية تُقدَّم قبل السفر، إقامة 30 يومًا.');h=R(h,'تأشيرة عند الوصول لجنسيتك.','تأشيرة هيّا إلكترونية تُقدَّم قبل السفر، إقامة 30 يومًا.');h=R(h,'Visa on arrival for your nationality. It is issued at the border; no application through us.','Hayya e-visa applied for before travel, 30-day stay.');h=R(h,'Visa on arrival for your nationality.','Hayya e-visa applied for before travel, 30-day stay.');} if(en==='Thailand'){h=dedupe(h,'تأشيرة إلكترونية تُقدَّم قبل السفر.');h=dedupe(h,'An e-visa applied for before travel.');}
 if(en==='Montenegro'){h=R(h,'بدون تأشيرة لجنسيتك.','مطلوب تأشيرة من السفارة.');h=R(h,'Visa-free for your nationality.','Embassy visa required.');h=R(h,'<li>بيانات التواصل (واتساب وبريد إلكتروني)</li>','<li>كشف حساب بنكي</li><li>إثبات عمل</li><li>بيانات التواصل (واتساب وبريد إلكتروني)</li>');h=R(h,'<li>Contact details (WhatsApp and email)</li>','<li>Bank statement</li><li>Proof of employment</li><li>Contact details (WhatsApp and email)</li>');}
-if(en==='Schengen'){h=R(h,'شامل كل الرسوم','حجز موعد سفارة');h=R(h,'All fees included','Embassy appointment booking');h=R(h,'تأشيرة إلكترونية تُقدَّم قبل السفر.','حجز موعد في السفارة، ومطلوب تأشيرة من السفارة.');h=R(h,'An e-visa applied for before travel.','Embassy appointment booking; an embassy visa is required.');}
+if(en==='Schengen'){h=R(h,'شامل كل الرسوم','حجز موعد سفارة');h=R(h,'All fees included','Embassy appointment booking');h=R(h,'تأشيرة إلكترونية تُقدَّم قبل السفر.','حجز موعد في السفارة، ومطلوب تأشيرة من السفارة.');h=R(h,'An e-visa applied for before travel.','Embassy appointment booking; an embassy visa is required.');h=R(h,'<li>بيانات التواصل (واتساب وبريد إلكتروني)</li>','<li>كشف حساب بنكي</li><li>إثبات عمل</li><li>بيانات التواصل (واتساب وبريد إلكتروني)</li>');h=R(h,'<li>Contact details (WhatsApp and email)</li>','<li>Bank statement</li><li>Proof of employment</li><li>Contact details (WhatsApp and email)</li>');} if(en==='Qatar'){h=R(h,'تأشيرة عند الوصول لجنسيتك، تُستخرج عند الوصول، ولا يوجد تقديم من خلالنا.','تأشيرة هيّا إلكترونية تُقدَّم قبل السفر، إقامة 30 يومًا.');h=R(h,'تأشيرة عند الوصول لجنسيتك.','تأشيرة هيّا إلكترونية تُقدَّم قبل السفر، إقامة 30 يومًا.');h=R(h,'Visa on arrival for your nationality. It is issued at the border; no application through us.','Hayya e-visa applied for before travel, 30-day stay.');h=R(h,'Visa on arrival for your nationality.','Hayya e-visa applied for before travel, 30-day stay.');}
 }catch(e){}return h;};
 var _vv=vVisas;vVisas=function(){var h=_vv.apply(this,arguments);try{if(typeof h!=='string')return h;
 h=h.replace(/<\/span><span class="muted" style="font-size:12px">(\d+)<\/span>/g,'</span> <span class="muted" style="font-size:12px">$1</span>');
