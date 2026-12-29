@@ -3626,7 +3626,7 @@ document.addEventListener('submit', async e => {
    without turning the page back into a list of every embassy visa in the catalogue. */
 ;(function () {
   var NATS12 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
-  var REQ_SHOWN = ['Schengen', 'Montenegro', 'Saudi Arabia', 'Egypt'];
+  var REQ_SHOWN = ['Schengen', 'Montenegro', 'Saudi Arabia'];
   var BUCKETS = ['free', 'voa', 'eta', 'evisa', 'req'];
 
   function rowOf(nat, en) {
@@ -3714,7 +3714,7 @@ document.addEventListener('submit', async e => {
    the verified embassy destinations a real page: the flag, the heading, the note for the chosen
    nationality, and a way to ask about it. */
 ;(function () {
-  var EMBASSY = ['Schengen', 'Montenegro', 'Saudi Arabia', 'Egypt'];
+  var EMBASSY = ['Schengen', 'Montenegro', 'Saudi Arabia'];
 
   function rowOf2(nat, en) {
     var rows = (CAT && CAT.byNat && CAT.byNat[nat]) || [];
@@ -3751,7 +3751,7 @@ document.addEventListener('submit', async e => {
    20 single-entry state fee, which the ministry's own fee table lists for Egypt. */
 ;(function () {
   var NATS12 = ['مصري', 'يمني', 'عراقي', 'سوري', 'لبناني', 'فلسطيني', 'مغربي', 'تونسي', 'جزائري', 'سوداني', 'ليبي', 'بنغلاديش'];
-  var REQ6 = ['Schengen', 'Montenegro', 'Saudi Arabia', 'Egypt'];
+  var REQ6 = ['Schengen', 'Montenegro', 'Saudi Arabia'];
   var BUCKETS = ['free', 'voa', 'eta', 'evisa', 'req'];
 
   function rowOf(nat, en) {
