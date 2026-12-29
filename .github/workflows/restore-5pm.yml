@@ -9,16 +9,31 @@ jobs:
   restore:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Restore tree of 2026-12-29 17:00 EET
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git clone "https://x-access-token:${GH_TOKEN}@github.com/gomia-egyptbot-2026/gomia-travel-app.git" repo
-          cd repo
+          curl -sL -H "Authorization: Bearer ${GH_TOKEN}" https://api.github.com/repos/gomia-egyptbot-2026/gomia-travel-app/tarball/3313532c83b2b2e16d7ea7d7a1f7cd3b3ff9ea55 -o /tmp/old.tgz
+          mkdir -p /tmp/old && tar xzf /tmp/old.tgz -C /tmp/old --strip-components=1
+          python3 - <<'PY'
+          import os, shutil, subprocess
+          old='/tmp/old'
+          oldfiles=set()
+          for r,d,fs in os.walk(old):
+              if '.github' in d and os.path.relpath(r,old)=='.': d.remove('.github')
+              for f in fs: oldfiles.add(os.path.relpath(os.path.join(r,f),old))
+          tracked=subprocess.check_output(['git','ls-files'],text=True).splitlines()
+          for f in tracked:
+              if f.startswith('.github/'): continue
+              if f not in oldfiles and os.path.lexists(f): os.remove(f)
+          for f in oldfiles:
+              dst=f; os.makedirs(os.path.dirname(dst) or '.',exist_ok=True)
+              shutil.copy2(os.path.join(old,f),dst)
+          print('old files',len(oldfiles))
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git read-tree --reset -u 3313532c83b2b2e16d7ea7d7a1f7cd3b3ff9ea55
-          git restore --source=HEAD --staged --worktree .github
-          git diff --cached --name-only --diff-filter=A -- .github | while read f; do git rm --cached -q -- "$f"; done
+          git add -A -- . ':!.github'
           git commit -m "Restore site to 2026-12-29 17:00 EET state"
-          git push origin HEAD:main
+          git push
