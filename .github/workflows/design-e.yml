@@ -1,0 +1,35 @@
+name: Design E cream theme
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/design-e.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import glob,re,os
+          def winner(b):
+              c=glob.glob('*-'+b); return max(c) if c else None
+          css="<style id=\"design-e\">body,#app{background:#f7f5ec!important;color:#17352b!important}#app h1,#app h2,#app h3{color:#0b3d2e!important}#app .card,#app [class*=card],#app [class*=tile],#app [class*=box]{background:#fff!important;border:1px solid #e4dec9!important;border-radius:24px!important;box-shadow:0 6px 18px rgba(11,61,46,.06)!important}#app button,#app .btn,#app [class*=btn]{border-radius:999px!important}#app a{color:#0b5c43}#app .hdr,#app header{background:#f7f5ec!important}#app nav,#app [class*=bottom],#app [class*=tabbar]{background:#fff!important;border-top:1px solid #e4dec9!important}#app input,#app select,#app textarea{background:#fff!important;border:1px solid #ddd6bd!important;border-radius:16px!important}</style>"
+          for p in ['index.html',winner('index.html')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  if 'design-e' not in s: s=s.replace('</head>',css+'</head>',1)
+                  open(p,'w',encoding='utf-8').write(s); print(p)
+          if os.path.exists('83548_11_ssw1.jpg'): os.remove('83548_11_ssw1.jpg')
+          for p in ['sw.js',winner('sw.js')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  open(p,'w',encoding='utf-8').write(re.sub(r'gomia-v[0-9A-Za-z]+','gomia-v20261229designe',s))
+          PY
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Design E cream theme, content and prices unchanged'
+          git push
