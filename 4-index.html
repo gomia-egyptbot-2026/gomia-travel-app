@@ -77,7 +77,11 @@
   setTimeout(function(){if(appReady())hideSplash();},2000);
   window.addEventListener('error',function(e){var el=e&&e.target;if(el&&el.tagName==='SCRIPT'&&/app\.js/.test(el.src||''))panel();},true);
 })();
-</script></head>
+</script><meta property="og:image" content="https://www.gomiatravel.net/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+<meta property="og:image:type" content="image/jpeg">
+</head>
 <body>
 <!-- SPLASH -->
 
