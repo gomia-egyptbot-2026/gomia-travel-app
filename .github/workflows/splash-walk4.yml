@@ -1,0 +1,33 @@
+name: Splash walk logo nudge
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/splash-walk4.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import glob,re,os
+          def winner(b):
+              c=glob.glob('*-'+b); return max(c) if c else None
+          for p in ['index.html',winner('index.html')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  s=s.replace('margin-top:-205px!important','margin-top:-178px!important').replace('margin-top:302px!important','margin-top:275px!important')
+                  open(p,'w',encoding='utf-8').write(s)
+          for p in ['sw.js',winner('sw.js')]:
+              if p and os.path.exists(p):
+                  s=open(p,encoding='utf-8',errors='ignore').read()
+                  open(p,'w',encoding='utf-8').write(re.sub(r'gomia-v[0-9A-Za-z]+','gomia-v20261229fix14',s))
+          PY
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Splash logo fully visible above walking Abdullah'
+          git push
