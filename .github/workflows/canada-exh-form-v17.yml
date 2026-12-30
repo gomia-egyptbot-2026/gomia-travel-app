@@ -1,0 +1,43 @@
+name: canada-exh-form-v17
+on:
+  push:
+    paths: ['.github/workflows/canada-exh-form-v17.yml']
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - name: Stop removing Canada from invitations
+        run: |
+          python3 - <<'PY'
+          import re, glob, os
+          def winner(pat):
+              xs=[x for x in glob.glob(pat) if re.match(r'^\d+-',x)]
+              return max(xs,key=lambda x:int(x.split('-')[0])) if xs else None
+          js=['app.js']; w=winner('*-app.js')
+          if w: js.append(w)
+          html=['index.html']; wh=winner('*-index.html')
+          if wh: html.append(wh)
+          for fn in js+html:
+              s=open(fn,encoding='utf-8').read()
+              s2,n=re.subn(r"if\(t==='Canada'\|\|t==='كندا'\)el\.remove\(\);",'',s)
+              print(fn,'removed Canada-exh deletion x',n)
+              open(fn,'w',encoding='utf-8').write(s2)
+          for fn in html:
+              s=open(fn,encoding='utf-8').read()
+              s=re.sub(r'(app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform18',s)
+              s=re.sub(r'(-app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform18',s)
+              open(fn,'w',encoding='utf-8').write(s)
+          if os.path.exists('canada-debug.txt'): os.remove('canada-debug.txt')
+          PY
+          node --check app.js && echo "app.js syntax OK"
+          git config user.name "gomia-bot"
+          git config user.email "bot@gomiatravel.net"
+          git add -A
+          git diff --cached --stat
+          git commit -m "Stop removing Canada from invitations; keep out of visas" || echo nothing
+          git pull --rebase origin main
+          git push origin main

@@ -1,0 +1,29 @@
+name: canada-debug
+on:
+  push:
+    paths: ['.github/workflows/canada-debug.yml']
+permissions:
+  contents: write
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - run: |
+          python3 - <<'PY'
+          import re
+          out=[]
+          for fn in ['app.js','index.html']:
+              s=open(fn,encoding='utf-8').read()
+              out.append('FILE '+fn+' len '+str(len(s)))
+              for m in re.finditer(r'Canada|كندا',s):
+                  out.append(fn+' @'+str(m.start())+' '+repr(s[max(0,m.start()-220):m.start()+220]))
+          open('canada-debug.txt','w',encoding='utf-8').write('\n\n'.join(out))
+          PY
+          git config user.name "gomia-bot"
+          git config user.email "bot@gomiatravel.net"
+          git add canada-debug.txt
+          git commit -m "Canada debug contexts" || echo nothing
+          git pull --rebase origin main
+          git push origin main
