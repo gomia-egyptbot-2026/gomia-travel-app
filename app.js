@@ -5404,7 +5404,7 @@ function ctx(el,words){var c=el;for(var i=0;i<7&&c;i++){var tx=c.textContent||''
 function fix(){try{
 var h=location.hash||'';var en=document.documentElement.lang==='en';
 if(!h||h==='#'||h==='#/'){/* three main sections stay visible */var sq=document.querySelector('.squares');if(sq){sq.style.display='';/* agents section restored */}}
-if(h.indexOf('/exh')>-1){document.querySelectorAll('button,a,div,span,h2,h3').forEach(function(el){var t=(el.textContent||'').trim();if(t==='Canada'||t==='كندا')el.remove();});}
+if(h.indexOf('/exh')>-1){document.querySelectorAll('button,a,div,span,h2,h3').forEach(function(el){var t=(el.textContent||'').trim();});}
 if(h.indexOf('/apply/qa')>-1||h.indexOf('/dest/Qatar')>-1||h.indexOf('/apply/dest/Qatar')>-1){document.querySelectorAll('label').forEach(function(l){if(/job title|bank statement|proof of employment|commercial register|المسمى الوظيفي|كشف حساب|إثبات عمل|سجل تجاري/i.test(l.textContent))l.remove();});}
 var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var node;var nodes=[];while(node=walker.nextNode())nodes.push(node);
 nodes.forEach(function(n){try{if(n.parentElement&&/OPTION|SCRIPT|STYLE/.test(n.parentElement.tagName))return;var v=n.nodeValue;var orig=v;
