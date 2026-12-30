@@ -1,0 +1,48 @@
+name: canada-exh-form-v13
+on:
+  push:
+    paths: ['.github/workflows/canada-exh-form-v13.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - name: Label/input invitation country to form
+        run: |
+          python3 - <<'PY'
+          import re, glob
+          def winner(pat):
+              xs=[x for x in glob.glob(pat) if re.match(r'^\d+-',x)]
+              return max(xs,key=lambda x:int(x.split('-')[0])) if xs else None
+          js=['app.js']; w=winner('*-app.js')
+          if w: js.append(w)
+          html=['index.html']; wh=winner('*-index.html')
+          if wh: html.append(wh)
+          for fn in js:
+              s=open(fn,encoding='utf-8').read()
+              i=s.find('gm-exh-canada-form-v1')
+              head,tail=s[:i],s[i:]
+              tail=tail.replace("e.target.closest('#fexh button[data-c]')","e.target.closest('#fexh button[data-c],#fexh label[data-c],#fexh input[data-c]')",1)
+              tail=tail.replace("e.target.closest('#fexh button')","e.target.closest('#fexh button,#fexh label')",1)
+              tail=tail.replace("f.querySelectorAll('button')","f.querySelectorAll('button,label')",1)
+              tail=tail.replace("x.setAttribute('data-c','Canada');x.type='button';","x.setAttribute('data-c','Canada');if(x.tagName==='BUTTON')x.type='button';if('value' in x)x.value='Canada';",1)
+              open(fn,'w',encoding='utf-8').write(head+tail)
+              print(fn,'v13 patched')
+          for fn in html:
+              s=open(fn,encoding='utf-8').read()
+              s=re.sub(r'(app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform14',s)
+              s=re.sub(r'(-app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform14',s)
+              open(fn,'w',encoding='utf-8').write(s)
+          PY
+          node --check app.js && echo "app.js syntax OK"
+          git config user.name "gomia-bot"
+          git config user.email "bot@gomiatravel.net"
+          git add -A
+          git diff --cached --stat
+          git commit -m "Label invitation country to form" || echo "nothing to commit"
+          git pull --rebase origin main
+          git push origin main
