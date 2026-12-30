@@ -1,0 +1,54 @@
+name: canada-exh-form-fix
+on:
+  push:
+    paths: ['.github/workflows/canada-exh-form-fix.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - name: Restore pre-patch files, re-append Canada/form patch only, syntax-check
+        run: |
+          python3 - <<'PY'
+          import os, re, glob, subprocess
+          cur=open('app.js',encoding='utf-8').read()
+          i=cur.find('/* gm-exh-canada-form-v1')
+          patch=cur[i:] if i>=0 else ''
+          print('patch chars',len(patch))
+          bad=subprocess.check_output(['git','log','--grep=Canada in invitations only','--format=%H','-1']).decode().strip()
+          print('bad commit',bad)
+          parent=bad+'^'
+          files=subprocess.check_output(['git','ls-tree','--name-only',parent]).decode().splitlines()
+          def winner(pat,src):
+              xs=[x for x in src if re.match(r'^\d+-'+pat+'$',x)]
+              return max(xs,key=lambda x:int(x.split('-')[0])) if xs else None
+          js=['app.js']; w=winner('app\\.js',files)
+          if w: js.append(w)
+          html=['index.html']; wh=winner('index\\.html',files)
+          if wh: html.append(wh)
+          print('restore',js,html)
+          subprocess.check_call(['git','checkout',parent,'--']+js+html)
+          for fn in js:
+              s=open(fn,encoding='utf-8').read()
+              if 'gm-exh-canada-form-v1' not in s and patch:
+                  s=s.rstrip()+'\n'+patch.rstrip()+'\n'
+              open(fn,'w',encoding='utf-8').write(s)
+          for fn in html:
+              s=open(fn,encoding='utf-8').read()
+              s=re.sub(r'(app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform2',s)
+              s=re.sub(r'(-app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform2',s)
+              open(fn,'w',encoding='utf-8').write(s)
+          PY
+          node --check app.js && echo "app.js syntax OK"
+          for f in *-app.js; do node --check "$f" && echo "$f syntax OK"; done
+          git config user.name "gomia-bot"
+          git config user.email "bot@gomiatravel.net"
+          git add -A
+          git diff --cached --stat
+          git commit -m "Fix: restore files, Canada invitations + form patch only, syntax checked" || echo "nothing to commit"
+          git pull --rebase origin main
+          git push origin main
