@@ -1,0 +1,47 @@
+name: canada-exh-form-v9
+on:
+  push:
+    paths: ['.github/workflows/canada-exh-form-v9.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - name: Window capture click + safe showForm
+        run: |
+          python3 - <<'PY'
+          import re, glob
+          def winner(pat):
+              xs=[x for x in glob.glob(pat) if re.match(r'^\d+-',x)]
+              return max(xs,key=lambda x:int(x.split('-')[0])) if xs else None
+          js=['app.js']; w=winner('*-app.js')
+          if w: js.append(w)
+          html=['index.html']; wh=winner('*-index.html')
+          if wh: html.append(wh)
+          for fn in js:
+              s=open(fn,encoding='utf-8').read()
+              i=s.find('gm-exh-canada-form-v1')
+              assert i>=0, fn
+              head,tail=s[:i],s[i:]
+              tail=tail.replace("document.addEventListener('click'","window.addEventListener('click'",1)
+              tail=tail.replace('function showForm(btn){',"function showForm(btn){try{showFormInner(btn);}catch(e){var f=document.getElementById('fexh');if(f){var ci=f.querySelector('input[name=country]');if(ci)ci.value=btn.getAttribute('data-c')||'Canada';window.scrollTo(0,0);}}}function showFormInner(btn){",1)
+              open(fn,'w',encoding='utf-8').write(head+tail)
+              print(fn,'v9 patched')
+          for fn in html:
+              s=open(fn,encoding='utf-8').read()
+              s=re.sub(r'(app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform10',s)
+              s=re.sub(r'(-app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform10',s)
+              open(fn,'w',encoding='utf-8').write(s)
+          PY
+          node --check app.js && echo "app.js syntax OK"
+          git config user.name "gomia-bot"
+          git config user.email "bot@gomiatravel.net"
+          git add -A
+          git diff --cached --stat
+          git commit -m "Window capture invitation click, safe form step" || echo "nothing to commit"
+          git pull --rebase origin main
+          git push origin main
