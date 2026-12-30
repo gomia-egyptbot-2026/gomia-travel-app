@@ -2,6 +2,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/blog",
+      "destination": "/ar/blog",
+      "statusCode": 301
+    },
+    {
       "source": "/ar/canada-visa",
       "destination": "/#/visas",
       "statusCode": 301
@@ -143,6 +148,22 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/ar/blog",
+      "destination": "/blog-ar.html"
+    },
+    {
+      "source": "/en/blog",
+      "destination": "/blog-en.html"
+    },
+    {
+      "source": "/ar/blog/:slug",
+      "destination": "/blog-ar-:slug.html"
+    },
+    {
+      "source": "/en/blog/:slug",
+      "destination": "/blog-en-:slug.html"
+    },
     {
       "source": "/owner",
       "destination": "/owner.html"
