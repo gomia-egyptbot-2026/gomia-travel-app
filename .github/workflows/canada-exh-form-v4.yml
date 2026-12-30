@@ -1,0 +1,47 @@
+name: canada-exh-form-v4
+on:
+  push:
+    paths: ['.github/workflows/canada-exh-form-v4.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - name: Capture-phase country click to form
+        run: |
+          python3 - <<'PY'
+          import re, glob
+          def winner(pat):
+              xs=[x for x in glob.glob(pat) if re.match(r'^\d+-',x)]
+              return max(xs,key=lambda x:int(x.split('-')[0])) if xs else None
+          js=['app.js']; w=winner('*-app.js')
+          if w: js.append(w)
+          html=['index.html']; wh=winner('*-index.html')
+          if wh: html.append(wh)
+          old='setTimeout(function(){showForm(b);},40);});'
+          new='setTimeout(function(){showForm(b);},40);},true);'
+          for fn in js:
+              s=open(fn,encoding='utf-8').read()
+              i=s.find('gm-exh-canada-form-v1')
+              assert i>=0 and old in s[i:], fn
+              s=s[:i]+s[i:].replace(old,new,1)
+              open(fn,'w',encoding='utf-8').write(s)
+              print(fn,'v4 patched')
+          for fn in html:
+              s=open(fn,encoding='utf-8').read()
+              s=re.sub(r'(app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform5',s)
+              s=re.sub(r'(-app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform5',s)
+              open(fn,'w',encoding='utf-8').write(s)
+          PY
+          node --check app.js && echo "app.js syntax OK"
+          git config user.name "gomia-bot"
+          git config user.email "bot@gomiatravel.net"
+          git add -A
+          git diff --cached --stat
+          git commit -m "Capture-phase invitation country click goes to form" || echo "nothing to commit"
+          git pull --rebase origin main
+          git push origin main
