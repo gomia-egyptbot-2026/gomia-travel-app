@@ -1,0 +1,46 @@
+name: canada-exh-form-v12
+on:
+  push:
+    paths: ['.github/workflows/canada-exh-form-v12.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - name: Pointerdown invitation country to form
+        run: |
+          python3 - <<'PY'
+          import re, glob
+          def winner(pat):
+              xs=[x for x in glob.glob(pat) if re.match(r'^\d+-',x)]
+              return max(xs,key=lambda x:int(x.split('-')[0])) if xs else None
+          js=['app.js']; w=winner('*-app.js')
+          if w: js.append(w)
+          html=['index.html']; wh=winner('*-index.html')
+          if wh: html.append(wh)
+          for fn in js:
+              s=open(fn,encoding='utf-8').read()
+              i=s.find('gm-exh-canada-form-v1')
+              head,tail=s[:i],s[i:]
+              tail=tail.replace("window.addEventListener('click',function(e){","var gmClick=function(e){",1)
+              tail=tail.replace('if(n>12)clearInterval(iv);},350);},true);',"if(n>12)clearInterval(iv);},350);};window.addEventListener('click',gmClick,true);window.addEventListener('pointerdown',gmClick,true);",1)
+              open(fn,'w',encoding='utf-8').write(head+tail)
+              print(fn,'v12 patched')
+          for fn in html:
+              s=open(fn,encoding='utf-8').read()
+              s=re.sub(r'(app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform13',s)
+              s=re.sub(r'(-app\.js\?v=)[^"\'\s<>]+',r'\g<1>canadaexhform13',s)
+              open(fn,'w',encoding='utf-8').write(s)
+          PY
+          node --check app.js && echo "app.js syntax OK"
+          git config user.name "gomia-bot"
+          git config user.email "bot@gomiatravel.net"
+          git add -A
+          git diff --cached --stat
+          git commit -m "Pointerdown invitation country to form" || echo "nothing to commit"
+          git pull --rebase origin main
+          git push origin main
