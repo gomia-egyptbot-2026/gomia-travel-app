@@ -5958,15 +5958,7 @@ start();setInterval(ensureCanada,500);window.addEventListener('hashchange',funct
         if (noTravel && /تاريخ السفر|Travel date|الشهر|Month/i.test(t)) l.remove();
         if (noQ && /الوظيفة|كشف حساب|إثبات عمل|سجل تجاري|job|bank statement|proof of employment|commercial register/i.test(t)) l.remove();
       });
-      /* item 25: one nationality list, the same one the visa section serves */
-      var sel = f.querySelector('select[name="nationality"]');
-      if (sel && typeof STATS !== 'undefined' && STATS && STATS.lists) {
-        var keep = Object.keys(STATS.lists);
-        if (keep.length) {
-          sel.querySelectorAll('option').forEach(function (o) { if (keep.indexOf(o.value) < 0) o.remove(); });
-          sel.querySelectorAll('optgroup').forEach(function (g) { if (!g.querySelector('option')) g.remove(); });
-        }
-      }
+      /* item 25: the form keeps the full union list (12 served + Gulf + African), same in AR and EN */
       /* a passport + photo order still needs someone to deliver to */
       if (!f.querySelector('[name="name"]')) {
         var extra = '<label class="f"><span>' + (isEn ? 'Full name *' : 'الاسم الكامل *') + '</span><input class="in" name="name" required value="' + esc(draft.data.name || '') + '"></label>'
@@ -6010,8 +6002,11 @@ start();setInterval(ensureCanada,500);window.addEventListener('hashchange',funct
           var s = l.querySelector('span');
           if (s && /^(اليوم|Day)\s*\*?$/.test(s.textContent.trim())) l.remove();
         });
-        f.querySelectorAll('.note').forEach(function (n) {
-          n.textContent = n.textContent.replace(/\s*=\s*EGP[\d,\s.\-–]+$/,'').replace(/\s*=\s*[\d,\s.]+\s*جنيه\s*-\s*[\d,\s.]+/,'');
+        f.querySelectorAll('div,span,p').forEach(function (n) {
+          if (n.children.length) return;
+          var t = n.textContent || '';
+          var v = t.replace(/\s*=?\s*EGP\s*[\d,]+\s*[-–]\s*[\d,]+\s*$/, '').replace(/\s*=?\s*[\d,]+\s*جنيه\s*[-–]\s*[\d,]+\s*$/, '');
+          if (v !== t) n.textContent = v;
         });
         html = doc.body.innerHTML;
       }
@@ -6070,14 +6065,30 @@ start();setInterval(ensureCanada,500);window.addEventListener('hashchange',funct
       if (!document.getElementById('gm-fix1231-css')) {
         var st = document.createElement('style');
         st.id = 'gm-fix1231-css';
-        st.textContent = '@media(max-width:430px){#finv .upl,#finv .upl .t{min-width:0;max-width:100%;overflow:visible}'
-          + '#finv .upl input[type=file],#finv .gm-upload-btn{max-width:100%;width:100%;box-sizing:border-box;margin:6px 0}'
-          + '#finv .note{max-width:100%;box-sizing:border-box;margin:8px 0 96px;line-height:1.7}'
-          + '#finv{padding-bottom:calc(96px + env(safe-area-inset-bottom))}'
-          + '#finv label.f>span{overflow-wrap:anywhere}}';
+        st.textContent = '@media(max-width:430px){'
+          + '#finv .upl{display:block!important;position:relative!important;overflow:visible!important;padding:10px!important}'
+          + '#finv .upl .t{display:block!important;width:100%!important;max-width:100%!important;gap:6px!important}'
+          + '#finv .upl .t>span{display:inline-block!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;max-width:100%!important}'
+          + '#finv .upl .req{display:inline-block!important;white-space:nowrap!important}'
+          + '#finv .upl .note,#finv .upl>div:not(.t):not(.ok){position:static!important;float:none!important;width:auto!important;max-width:100%!important;margin:10px 0 0!important;box-sizing:border-box!important;font-size:11.5px!important}'
+          + '#finv .upl input[type=file]{display:none!important}'
+          + '#finv .upl .gm-upload-btn,#finv .upl button{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:8px 0!important}'
+          + '#finv .upl .ok,#finv .upl .gm-file-list{width:100%!important;max-width:100%!important;overflow-wrap:break-word!important}'
+          + '#finv{padding-bottom:calc(170px + env(safe-area-inset-bottom))!important}'
+          + '#finv .note{max-width:100%!important;box-sizing:border-box!important;margin:8px 0!important}}';
         document.head.appendChild(st);
       }
 
+      /* invitation form: duplicated EGP range and the year/month/day hint */
+      if (/apply\/inv/.test(location.hash)) {
+        document.querySelectorAll('#finv div,#finv span,#finv p').forEach(function (el) {
+          if (el.children.length) return;
+          var t = el.textContent || ''; if (!t) return;
+          var v = t.replace(/\s*=?\s*EGP\s*[\d,]+\s*[-–]\s*[\d,]+\s*$/, '').replace(/\s*=?\s*[\d,]+\s*جنيه\s*[-–]\s*[\d,]+\s*$/, '');
+          if (/year, month and day|السنة والشهر واليوم/.test(v)) v = v.replace('year, month and day', 'year and month').replace('السنة والشهر واليوم', 'السنة والشهر');
+          if (v !== t) el.textContent = v;
+        });
+      }
       /* notes and labels that a later layer rewrites */
       var NOTES = [
         ['تأشيرة عند الوصول لجنسيتك.', 'تأشيرة إلكترونية تُطلب قبل السفر.', ['Qatar','Cambodia']],
