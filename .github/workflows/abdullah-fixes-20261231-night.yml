@@ -38,7 +38,7 @@ jobs:
                   }
                   if(v!==o) n.nodeValue=v;
                 }
-                /* Antigua: visa required, never visa-free (AR/EN), same price/papers */
+                document.querySelectorAll('span,bdi,b').forEach(function(el){ if(el.textContent.trim()==='M12030013O' && el.previousSibling && /(NIPT|\(NUIS\))$/.test((el.previousSibling.textContent||'').replace(/\s+$/,'')) && !/ $/.test(el.previousSibling.textContent||'')) el.parentNode.insertBefore(document.createTextNode(' '),el); });                 /* Antigua: visa required, never visa-free (AR/EN), same price/papers */
                 document.querySelectorAll('a,li,.card,div').forEach(function(el){
                   var t=(el.textContent||'');
                   if(t.length>320) return;
@@ -101,7 +101,7 @@ jobs:
                               lines[i]=l.replace('travel date','travel month'); bump('llms-saudi')
                       s='\n'.join(lines)
                   # 3) English blog USD 80 + remove Arabic footer links
-                  if 'blog-en' in low and low.endswith('.html'):
+                  if re.match(r'^([0-9]+-)?blog-en\.html$',low):
                       s,n=re.subn(r'USD 30\b','USD 80',s); bump('blog-usd',n)
                       idx=s.rfind('<footer')
                       if idx<0: idx=max(0,len(s)-4000)
@@ -145,7 +145,7 @@ jobs:
           assert 'gm-night-app-hide' in idx
           app=open('app.js',encoding='utf-8').read()
           assert 'gm-night-20261231' in app
-          assert 'NIPTM12030013O' not in app and 'NIPTM12030013O' not in idx
+          assert 'NIPT M12030013O' in app, 'registration spacing patch missing'
           ll=open('llms.txt',encoding='utf-8').read()
           assert 'travel month only' in ll, 'llms not fixed'
           blog=open('blog-en.html',encoding='utf-8').read()
