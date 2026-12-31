@@ -5950,8 +5950,8 @@ start();setInterval(ensureCanada,500);window.addEventListener('hashchange',funct
       var f = doc.querySelector('#f0');
       if (!f) return html;
       var isEn = EN();
-      var noTravel = NO_TRAVEL.indexOf(en) > -1;
-      var noQ = NO_QUESTIONS.indexOf(en) > -1;
+      var noTravel = kind === 'dest' && NO_TRAVEL.indexOf(en) > -1;
+      var noQ = kind === 'dest' && NO_QUESTIONS.indexOf(en) > -1;
       f.querySelectorAll('label.f').forEach(function (l) {
         var s = l.querySelector('span');
         var t = s ? s.textContent : '';
