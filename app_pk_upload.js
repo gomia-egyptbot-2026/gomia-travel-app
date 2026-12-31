@@ -2207,7 +2207,7 @@ function vAbout() {
     <div class="card"><b>نبذة عن الشركة</b><ul class="list" style="margin-top:6px">
       <li>جوميا ترافيل تأسست عام 2021 (مسجلة رسميًا في أغسطس 2021)</li>
       <li>المقر الرئيسي: تيرانا، ألبانيا - Rruga e Barrikadave, Nr.2/3-N2</li>
-      <li>رقم الترخيص (NUIS): M12030013O</li>
+      <li>رقم الترخيص (NUIS) : M12030013O</li>
       <li>فرع مصر: محافظة دمياط</li>
       <li>وكلاء في المغرب والأردن واليمن والإمارات وتركيا</li>
       <li>المدير المسؤول: عبد الله عبد الرازق (Abdalla Abdelrazak)</li><li><span>البريد الإلكتروني</span>: <a href="mailto:info@gomiatravel.net" style="direction:ltr;unicode-bidi:embed">info@gomiatravel.net</a></li><li><span>الموقع الإلكتروني</span>: <a href="https://www.gomiatravel.net" target="_blank" rel="noopener" style="direction:ltr;unicode-bidi:embed">www.gomiatravel.net</a></li></ul></div>

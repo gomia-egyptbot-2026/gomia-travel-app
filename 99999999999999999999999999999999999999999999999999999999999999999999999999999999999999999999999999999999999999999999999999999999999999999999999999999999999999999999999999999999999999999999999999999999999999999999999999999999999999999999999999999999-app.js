@@ -2217,7 +2217,7 @@ function vAbout() {
     <div class="card"><b>نبذة عن الشركة</b><ul class="list" style="margin-top:6px">
       <li>جوميا ترافيل تأسست عام 2021 (مسجلة رسميًا في أغسطس 2021)</li>
       <li>المقر الرئيسي: تيرانا، ألبانيا - Rruga e Barrikadave, Nr.2/3-N2</li>
-      <li>رقم الترخيص (NUIS): M12030013O</li>
+      <li>رقم الترخيص (NUIS) : M12030013O</li>
       <li>فرع مصر: محافظة دمياط</li>
       <li>وكلاء في المغرب والأردن واليمن والإمارات وتركيا</li>
       <li>المدير المسؤول: عبد الله عبد الرازق (Abdalla Abdelrazak)</li><li><span>البريد الإلكتروني</span>: <a href="mailto:info@gomiatravel.net" style="direction:ltr;unicode-bidi:embed">info@gomiatravel.net</a></li><li><span>الموقع الإلكتروني</span>: <a href="https://www.gomiatravel.net" target="_blank" rel="noopener" style="direction:ltr;unicode-bidi:embed">www.gomiatravel.net</a></li></ul></div>
@@ -4268,4 +4268,4 @@ var mo=new MutationObserver(function(){ensureCanada();});
 function start(){if(document.body){mo.observe(document.body,{childList:true,subtree:true});ensureCanada();}else setTimeout(start,200);}
 start();setInterval(ensureCanada,500);window.addEventListener('hashchange',function(){setTimeout(ensureCanada,60);setTimeout(ensureCanada,400);setTimeout(ensureCanada,1200);});})();
 
-;(function(){if(window.__gmRegSpace)return;window.__gmRegSpace=1;function fix(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var v=n.nodeValue;if(v.indexOf('(NUIS) M12030013O')>-1)n.nodeValue=v.replace('(NUIS) M12030013O','(NUIS) M12030013O');else if(v.indexOf('NIPT M12030013O')>-1)n.nodeValue=v.replace('NIPT M12030013O','NIPT M12030013O');else if(/M12030013O/.test(v)&&n.parentElement){var p=n.parentElement.previousSibling;var t=p?(p.nodeType===3?p.nodeValue:(p.textContent||'')):'';if(/(\(NUIS\)|NIPT)$/.test(t.trim())&&p.parentNode)p.parentNode.insertBefore(document.createTextNode(' '),n.parentElement);}}}catch(e){}}fix();new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});})();
+;(function(){if(window.__gmRegSpace)return;window.__gmRegSpace=1;function fix(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var v=n.nodeValue;if(v.indexOf('(NUIS) M12030013O')>-1)n.nodeValue=v.replace('(NUIS) M12030013O','(NUIS) M12030013O');else if(v.indexOf('NIPT M12030013O')>-1)n.nodeValue=v.replace('NIPT M12030013O','NIPT M12030013O');else if(/M12030013O/.test(v)&&n.parentElement){var p=n.parentElement.previousSibling;var t=p?(p.nodeType===3?p.nodeValue:(p.textContent||'')):'';if(/(\(NUIS\)|NIPT )$/.test(t.trim())&&p.parentNode)p.parentNode.insertBefore(document.createTextNode(' '),n.parentElement);}}}catch(e){}}fix();new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});})();
