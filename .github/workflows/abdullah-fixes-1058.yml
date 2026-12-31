@@ -1,0 +1,61 @@
+name: abdullah-fixes-1058
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/abdullah-fixes-1058.yml']
+permissions:
+  contents: write
+concurrency: abdullah-fixes-1058
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply remaining Abdullah fixes
+        run: |
+          python3 - <<'PY'
+          import os, re
+          changed=[]
+          for root,dirs,files in os.walk('.'):
+              dirs[:]=[d for d in dirs if d not in ('.git','.github','node_modules')]
+              for fn in files:
+                  if not fn.lower().endswith(('.js','.html','.txt','.py','.json','.md')): continue
+                  p=os.path.join(root,fn)
+                  try: s=open(p,encoding='utf-8').read()
+                  except Exception: continue
+                  o=s
+                  s=s.replace("en==='Qatar'", "(en==='Qatar'||/qatar|hayya/i.test(en||'')||location.hash.indexOf('/apply/qa')>-1)")
+                  s=re.sub(r'(application service[^0-9<\n]{0,15})30\b', r'\g<1>80', s)
+                  s=re.sub(r'(Albania e-Visa[^<\n]{0,60}?USD\s*)30\b', r'\g<1>80', s)
+                  if 'Albania travel blog' in s or 'en-blog' in fn:
+                      s=re.sub(r'<a\b[^>]*>\s*(?:المدونة|تأشيرة ألبانيا)\s*</a>', '', s)
+                  s=re.sub(r'\(NUIS\)\s*(<[^>]+>)\s*M12030013O', r'(NUIS) \1M12030013O', s)
+                  s=re.sub(r'NIPT\s*(<[^>]+>)\s*M12030013O', r'NIPT \1M12030013O', s)
+                  s=s.replace("'(NUIS)'+'M12030013O'","'(NUIS) '+'M12030013O'")
+                  s=s.replace('"(NUIS)"+"M12030013O"','"(NUIS) "+"M12030013O"')
+                  s=s.replace("'NIPT'+'M12030013O'","'NIPT '+'M12030013O'")
+                  s=s.replace('"NIPT"+"M12030013O"','"NIPT "+"M12030013O"')
+                  s=s.replace('(NUIS)M12030013O','(NUIS) M12030013O')
+                  s=s.replace('NIPTM12030013O','NIPT M12030013O')
+                  s=s.replace('(NUIS) <bdi>','(NUIS)&nbsp;<bdi>')
+                  s=s.replace('NIPT <bdi>','NIPT&nbsp;<bdi>')
+                  if s!=o:
+                      open(p,'w',encoding='utf-8').write(s); changed.append(p)
+          for root,dirs,files in os.walk('.'):
+              dirs[:]=[d for d in dirs if d not in ('.git','.github')]
+              for fn in files:
+                  if fn.endswith('sw.js'):
+                      p=os.path.join(root,fn); s=open(p,encoding='utf-8').read()
+                      s2=re.sub(r'(gm-cache-v)(\d+)', lambda m:m.group(1)+str(int(m.group(2))+1), s, count=1)
+                      if s2!=s: open(p,'w',encoding='utf-8').write(s2); changed.append(p)
+          print('CHANGED',len(changed))
+          for c in changed: print(c)
+          PY
+      - name: Commit fixes
+        run: |
+          git config user.name "gomia-egyptbot-2026"
+          git config user.email "actions@github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Abdullah fixes 2: Qatar no travel date, blog 80 and no Arabic links, registration spacing"
+          git push
