@@ -1,0 +1,165 @@
+name: abdullah-fixes-20261231-night
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/abdullah-fixes-20261231-night.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply named fixes only
+        run: |
+          python3 - <<'PY'
+          import os, re
+          counts={}
+          def bump(k,n=1):
+              if n: counts[k]=counts.get(k,0)+n
+          RUNTIME = r'''
+          /* gm-night-20261231: named fixes, client papers only */
+          (function(){
+            function isEn(){ try{ return /[?&]lang=en/.test(location.search) || document.documentElement.lang==='en' || (document.getElementById('langBtn')||{}).textContent.trim()==='عربي'; }catch(e){ return false; } }
+            function fixText(){
+              try{
+                var en=isEn();
+                var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); var n;
+                while(n=w.nextNode()){
+                  var v=n.nodeValue; if(!v) continue; var o=v;
+                  v=v.replace(/NIPTM12030013O/g,'NIPT M12030013O').replace(/\(NUIS\)M12030013O/g,'(NUIS) M12030013O');
+                  if(en){
+                    v=v.replace(/هل معك Bank statement حديث؟/g,'Do you have a recent bank statement?')
+                       .replace(/هل معك كشف حساب حديث؟/g,'Do you have a recent bank statement?')
+                       .replace(/هل لديك كشف حساب[^؟]*؟/g,'Do you have a recent bank statement?');
+                  }
+                  if(v!==o) n.nodeValue=v;
+                }
+                /* Antigua: visa required, never visa-free (AR/EN), same price/papers */
+                document.querySelectorAll('a,li,.card,div').forEach(function(el){
+                  var t=(el.textContent||'');
+                  if(t.length>320) return;
+                  if(!/Antigua and Barbuda|أنتيغوا/.test(t)) return;
+                  if(!/Visa-free|visa-free|بدون تأشيرة/.test(t)) return;
+                  var ww=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); var m;
+                  while(m=ww.nextNode()){
+                    if(/Visa-free|visa-free/.test(m.nodeValue)) m.nodeValue=m.nodeValue.replace(/Visa-free|visa-free/g,'E-visa required');
+                    if(m.nodeValue.indexOf('بدون تأشيرة')>=0) m.nodeValue=m.nodeValue.replace(/بدون تأشيرة/g,'تأشيرة إلكترونية مطلوبة');
+                  }
+                });
+                /* Bahrain: clear client-papers box, exact order, no company papers */
+                var head=document.querySelector('h1,h2');
+                var ht=head?(head.textContent||''):'';
+                if(/Bahrain|البحرين/.test(ht) && /apply/.test(location.hash||'')){
+                  var items=en?['Passport photo (bio page)','Recent personal photo on a white background','Bank statement for the last 3 months']:['صورة جواز السفر (صفحة البيانات)','صورة شخصية حديثة بخلفية بيضاء','كشف حساب بنكي لآخر 3 شهور'];
+                  var box=document.querySelector('.gm-papers');
+                  if(!box){
+                    var f=document.querySelector('form')||document.getElementById('app');
+                    if(f){
+                      var d=document.createElement('div'); d.className='card gm-papers';
+                      d.innerHTML='<div class="sec-title" style="margin-top:0">'+(en?'Papers you provide':'الورق المطلوب منك')+'</div><ul class="gmp-list" style="margin:0;padding:0 18px;list-style:disc">'+items.map(function(x){return '<li style="margin:6px 0;line-height:1.6">'+x+'</li>';}).join('')+'</ul>';
+                      var lab=f.querySelector('label.f');
+                      if(lab) lab.insertAdjacentHTML('afterend',d.outerHTML); else f.insertAdjacentHTML('afterbegin',d.outerHTML);
+                    }
+                  } else {
+                    box.querySelectorAll('.small').forEach(function(s){ if(/Everything else|وكل ما عدا ذلك/.test(s.textContent||'')) s.remove(); });
+                    var lis=box.querySelectorAll('li');
+                    if(lis.length>=3){ lis[2].textContent=items[2]; }
+                  }
+                }
+              }catch(e){}
+            }
+            fixText();
+            try{ new MutationObserver(function(){ fixText(); }).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+            setInterval(fixText,700);
+          })();
+          '''
+          for root,dirs,files in os.walk('.'):
+              if '.git' in dirs: dirs.remove('.git')
+              if '.github' in dirs and root=='.': dirs.remove('.github')
+              for fn in files:
+                  path=os.path.join(root,fn)
+                  low=fn.lower()
+                  if not low.endswith(('.html','.js','.txt','.json','.xml','.md')): continue
+                  try: s=open(path,encoding='utf-8').read()
+                  except Exception: continue
+                  o=s
+                  # 6) registration spacing everywhere it appears
+                  s,n=re.subn(r'NIPTM12030013O','NIPT M12030013O',s); bump('nipt',n)
+                  s,n=re.subn(r'\(NUIS\)M12030013O','(NUIS) M12030013O',s); bump('nuis',n)
+                  s,n=re.subn(r'(\(NUIS\))\s*(<bdi[^>]*>|<span[^>]*>)\s*(M12030013O)',r'\1 \2\3',s); bump('nuis-tag',n)
+                  s,n=re.subn(r'(NIPT)\s*(<bdi[^>]*>|<span[^>]*>)\s*(M12030013O)',r'\1 \2\3',s); bump('nipt-tag',n)
+                  # 5) llms.txt Saudi travel month
+                  if low.endswith('llms.txt'):
+                      s,n=re.subn(r'travel date only','travel month only',s); bump('llms',n)
+                      lines=s.split('\n')
+                      for i,l in enumerate(lines):
+                          if 'Saudi' in l and 'travel date' in l:
+                              lines[i]=l.replace('travel date','travel month'); bump('llms-saudi')
+                      s='\n'.join(lines)
+                  # 3) English blog USD 80 + remove Arabic footer links
+                  if 'blog-en' in low and low.endswith('.html'):
+                      s,n=re.subn(r'USD 30\b','USD 80',s); bump('blog-usd',n)
+                      idx=s.rfind('<footer')
+                      if idx<0: idx=max(0,len(s)-4000)
+                      head,tail=s[:idx],s[idx:]
+                      tail,n=re.subn(r'<a\b[^>]*>\s*(?:المدونة|تأشيرة ألبانيا)\s*</a>','',tail); bump('blog-footer-ar',n)
+                      s=head+tail
+                  # splash + cache-bust in index copies (canonical and numbered)
+                  if low.endswith('index.html') or re.match(r'^[0-9]+-index\.html$',low):
+                      s,n=re.subn(r'<div class="sp-flag">.*?</div>','',s,flags=re.S); bump('splash-flag',n)
+                      s,n=re.subn(r'<svg class="sp-arc".*?</svg>','',s,flags=re.S); bump('splash-arc',n)
+                      s,n=re.subn(r'<span class="sp-cap">.*?</span>','',s,flags=re.S); bump('splash-cap',n)
+                      s,n=re.subn(r'transform:rotate\(270deg\)','transform:rotate(0deg)',s); bump('plane-upright',n)
+                      s,n=re.subn(r'\.sp-plane\{[^}]*\}','.sp-plane{position:relative;width:34px;height:34px;margin:0 auto;animation:none}',s); bump('plane-css',n)
+                      s,n=re.subn(r'(<div class="sp-plane"[^>]*>\s*<svg[^>]*?)width="22" height="22"',r'\1width="34" height="34"',s); bump('plane-size',n)
+                      if 'gm-night-app-hide' not in s:
+                          s=s.replace('</head>','<style id="gm-night-app-hide">#app{visibility:hidden}</style></head>',1); bump('app-hide')
+                      s,n=re.subn(r"a\.querySelector\('\.screen,\.spin'\)", "a.querySelector('.screen')", s); bump('splash-ready',n)
+                      s,n=re.subn(r'setTimeout\(out, 5000\)','setTimeout(out, 12000)',s); bump('splash-timeout',n)
+                      if "getElementById('app').style.visibility" not in s:
+                          s,n=re.subn(r"s\.classList\.add\('sp-dim'\);", "try{document.getElementById('app').style.visibility='visible';}catch(e){} s.classList.add('sp-dim');", s, count=1); bump('app-show',n)
+                      s,n=re.subn(r'(app\.js\?v=)[^"\' ]+',r'\g<1>20261231night',s); bump('app-ver',n)
+                      s,n=re.subn(r'(style\.css\?v=)[^"\' ]+',r'\g<1>20261231night',s); bump('css-ver',n)
+                      s,n=re.subn(r'(pwa\.js\?v=)[^"\' ]+',r'\g<1>20261231night',s); bump('pwa-ver',n)
+                  # app.js copies (canonical and numbered)
+                  if low.endswith('app.js'):
+                      s,n=re.subn(r"'كشف حساب بنكي لآخر 3 أو 6 شهور إذا كان متوفراً',false,'Bank statement for the last 3 or 6 months, if available'", "'كشف حساب بنكي لآخر 3 شهور',true,'Bank statement for the last 3 months'", s); bump('bahrain-bank',n)
+                      s,n=re.subn(r"\+ '</ul><div class=\"small\">' \+ \(isEn \? 'Everything else.*?علينا نحن\.'\) \+ '</div></div>'", "+ '</ul></div>'", s); bump('papers-company-line',n)
+                      s,n=re.subn(r' علينا: حجز الفندق وتذكرة العودة وتقديم الطلب\.','',s); bump('bahrain-sub-company',n)
+                      if 'gm-night-20261231' not in s:
+                          s=s.rstrip()+'\n'+RUNTIME+'\n'; bump('runtime-patch')
+                  if low.endswith('sw.js'):
+                      s,n=re.subn(r'gomia-static-v[0-9A-Za-z_-]+','gomia-static-v20261231night',s); bump('sw-cache',n)
+                      s,n=re.subn(r'(app\.js\?v=)[^"\' ]+',r'\g<1>20261231night',s); bump('sw-app-ver',n)
+                  if s!=o:
+                      open(path,'w',encoding='utf-8').write(s); bump('files-changed')
+          print(counts)
+          # assertions on canonical served files
+          idx=open('index.html',encoding='utf-8').read()
+          assert 'sp-flag' not in idx.split('id="splash"')[1].split('</script>')[0], 'flag still in splash'
+          assert 'rotate(270deg)' not in idx, 'plane still rotated'
+          assert 'gm-night-app-hide' in idx
+          app=open('app.js',encoding='utf-8').read()
+          assert 'gm-night-20261231' in app
+          assert 'NIPTM12030013O' not in app and 'NIPTM12030013O' not in idx
+          ll=open('llms.txt',encoding='utf-8').read()
+          assert 'travel month only' in ll, 'llms not fixed'
+          blog=open('blog-en.html',encoding='utf-8').read()
+          assert 'USD 30' not in blog, 'blog USD30 remains'
+          print('assertions ok')
+          PY
+      - name: Syntax check
+        run: node --check app.js
+      - name: Commit and push
+        run: |
+          rm -f .github/workflows/abdullah-fixes-20261231-night.yml
+          git config user.name "gomia-egyptbot-2026"
+          git config user.email "gomia-egyptbot-2026@users.noreply.github.com"
+          git add -A
+          git status --short | head -100
+          git commit -m "Fix named defects 2026-12-31 night: Antigua, Bahrain papers, blog, Albania bank question, llms, registration spacing, splash plane" || echo "nothing to commit"
+          git push origin main
