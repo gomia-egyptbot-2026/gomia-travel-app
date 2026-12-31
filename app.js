@@ -1739,7 +1739,7 @@ const DETAILS = {
    "خطاب من جهة العمل يوضح الغرض من الرحلة (لرحلات العمل)"
   ],
   "docs_en": [
-   "Scanned colour copy of the passport bio page, valid",
+   "Scanned colour copy of the passport bio page; the passport must be valid",
    "Recent personal photo on a white background",
    "Recent bank statement",
    "Employer letter stating the purpose of the trip (business travel)"
@@ -1753,7 +1753,7 @@ const DETAILS = {
     "passport",
     "صورة الجواز (صفحة البيانات)",
     true,
-    "Scanned colour copy of the passport bio page, valid"
+    "Scanned colour copy of the passport bio page; the passport must be valid"
    ],
    [
     "photo",
