@@ -3670,7 +3670,7 @@ document.addEventListener('submit', async e => {
 })();
 
 /* ===== Albania itemised price card, 10 December 2026 =====
-   Owner's documented offer, as the parent set it: invitation USD 50 + application service USD 30
+   Owner's documented offer, as the parent set it: invitation USD 50 + application service USD 80
    (= the USD 80 the visa list already shows), then the government embassy fee on top, which
    varies by nationality and is non-refundable. The hand-set all-in totals for the three
    nationalities that have them (117.11, 77.06, 80) are shown unchanged as one number. */

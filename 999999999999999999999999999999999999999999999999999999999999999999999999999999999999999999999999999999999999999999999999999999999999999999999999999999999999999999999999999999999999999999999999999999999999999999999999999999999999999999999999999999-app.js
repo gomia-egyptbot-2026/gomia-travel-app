@@ -3574,7 +3574,7 @@ document.addEventListener('submit', async e => {
 })();
 
 /* ===== Albania itemised price card, 10 December 2026 =====
-   Owner's documented offer, as the parent set it: invitation USD 50 + application service USD 30
+   Owner's documented offer, as the parent set it: invitation USD 50 + application service USD 80
    (= the USD 80 the visa list already shows), then the government embassy fee on top, which
    varies by nationality and is non-refundable. The hand-set all-in totals for the three
    nationalities that have them (117.11, 77.06, 80) are shown unchanged as one number. */
@@ -3596,7 +3596,7 @@ document.addEventListener('submit', async e => {
         card = '<div class="card" style="border:1.5px solid #0B4F3F;background:#fff;margin-top:10px">' +
           '<div class="sec-title" style="margin-top:0">Price breakdown</div>' +
           alLine('Albania tourist invitation', '$50') +
-          alLine('E-visa application service', '$30') +
+          alLine('E-visa application service', '$80') +
           alLine('Our services, total', '$80', true) +
           '<div class="small" style="margin-top:8px">The embassy fee is a government fee paid separately. It varies by nationality: EUR 35 for Egyptian nationals and EUR 20 to 80 for the other nationalities, and it is non-refundable.</div>' +
           '<div style="margin-top:10px;background:#F6F0E1;border:1px solid #C9A961;border-radius:10px;padding:10px">' +
