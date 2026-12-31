@@ -173,6 +173,14 @@
       "destination": "/blog-fr-:slug.html"
     },
     {
+      "source": "/pt/blog",
+      "destination": "/blog-pt.html"
+    },
+    {
+      "source": "/pt/blog/:slug",
+      "destination": "/blog-pt-:slug.html"
+    },
+    {
       "source": "/owner",
       "destination": "/owner.html"
     },
