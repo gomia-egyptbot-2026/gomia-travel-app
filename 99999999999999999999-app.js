@@ -2868,7 +2868,8 @@ document.addEventListener('submit', async e => {
         }
         if(v!==o) n.nodeValue=v;
       }
-      document.querySelectorAll('span,bdi,b').forEach(function(el){ if(el.textContent.trim()==='M12030013O' && el.previousSibling && /(NIPT|\(NUIS\))$/.test((el.previousSibling.textContent||'').replace(/\s+$/,'')) && !/ $/.test(el.previousSibling.textContent||'')) el.parentNode.insertBefore(document.createTextNode(' '),el); });                 /* Antigua: visa required, never visa-free (AR/EN), same price/papers */
+      document.querySelectorAll('span,bdi,b').forEach(function(el){ if(el.textContent.trim()==='M12030013O' && el.previousSibling && /(NIPT|\(NUIS\))$/.test((el.previousSibling.textContent||'').replace(/\s+$/,'')) && !/ $/.test(el.previousSibling.textContent||'')) el.parentNode.insertBefore(document.createTextNode(' '),el); });                 document.querySelectorAll('p,div,span,li,footer').forEach(function(el){ if(el.children.length===1 && /(NIPT|\(NUIS\))M12030013O/.test(el.textContent||'')){ var c=el.children[0]; if(c.textContent.trim()==='M12030013O') el.insertBefore(document.createTextNode(' '),c); } });
+                /* Antigua: visa required, never visa-free (AR/EN), same price/papers */
       document.querySelectorAll('a,li,.card,div').forEach(function(el){
         var t=(el.textContent||'');
         if(t.length>320) return;
@@ -2903,7 +2904,7 @@ document.addEventListener('submit', async e => {
     }catch(e){}
   }
   fixText();
-  try{ new MutationObserver(function(){ fixText(); }).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
-  setInterval(fixText,700);
+  
+  setInterval(fixText,1200);
 })();
 
