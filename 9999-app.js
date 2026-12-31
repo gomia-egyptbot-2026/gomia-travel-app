@@ -1965,7 +1965,7 @@ function payView(o, phone) {
     <div class="card"><div class="orow"><div><div class="dname">${esc(o.destination_ar || 'طلب طيران')}</div><div class="muted">${esc(o.applicant?.product_title || '')}</div></div><span class="badge b-${stCls(o.order_status)}">${esc(SL(o.order_status))}</span></div>
       <div class="kv" style="margin-top:8px"><span class="k">رقم الطلب (احتفظ به)</span><span class="v">${o.code}</span><button class="copy" data-copy="${o.code}">نسخ</button></div></div>
     ${status}${pay}
-    ${contactBtns('بخصوص طلبي رقم ' + o.code)}
+    ${contactBtns('بخصوص طلبي رقم ' + o.code + ' (' + ((o.applicant&&o.applicant.product_title)||o.destination_ar||o.destination_en||'خدمة') + ')')}
   </div>${nav('orders')}`;
 }
 
