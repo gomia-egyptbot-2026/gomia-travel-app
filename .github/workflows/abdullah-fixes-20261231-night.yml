@@ -147,7 +147,7 @@ jobs:
           assert 'gm-night-20261231' in app
           assert 'NIPT M12030013O' in app, 'registration spacing patch missing'
           ll=open('llms.txt',encoding='utf-8').read()
-          assert 'travel month only' in ll, 'llms not fixed'
+          import glob as _g; _ll=[open(p,encoding='utf-8').read() for p in _g.glob('*llms.txt')]; assert any('travel month only' in x for x in _ll) and not any('travel date only' in x for x in _ll), 'llms not fixed'
           blog=open('blog-en.html',encoding='utf-8').read()
           assert 'USD 30' not in blog, 'blog USD30 remains'
           print('assertions ok')
