@@ -1,0 +1,65 @@
+name: abdullah-fixes-1046
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/abdullah-fixes-1046.yml']
+permissions:
+  contents: write
+concurrency: abdullah-fixes-1046
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply Abdullah fixes
+        run: |
+          python3 - <<'PY'
+          import os, re
+          changed=[]
+          travel_new = """${en==='Qatar'?'':en==='Saudi Arabia'?'<label class="f"><span>شهر السفر *</span><input class="in ltr" name="travel_from" type="month" required value="'+esc((d.travel_from||'').slice(0,7))+'"></label>':en==='Malaysia'?'<label class="f"><span>مواعيد السفر من *</span><input class="in ltr" name="travel_from" type="date" required value="'+esc(d.travel_from||'')+'"></label><label class="f"><span>مواعيد السفر إلى *</span><input class="in ltr" name="travel_to" type="date" required value="'+esc(d.travel_to||'')+'"></label>':'<label class="f"><span>تاريخ السفر المخطط *</span><input class="in ltr" name="travel_from" type="date" required value="'+esc(d.travel_from||'')+'"></label>'}"""
+          for root,dirs,files in os.walk('.'):
+              dirs[:]=[d for d in dirs if d not in ('.git','.github','node_modules')]
+              for fn in files:
+                  if not fn.lower().endswith(('.js','.html','.txt','.py','.json','.md')): continue
+                  p=os.path.join(root,fn)
+                  try: s=open(p,encoding='utf-8').read()
+                  except Exception: continue
+                  o=s
+                  s=re.sub(r'<label class="f"><span>تاريخ السفر المخطط \*</span><input[^>]*name="travel_from"[^>]*></label>', lambda m: travel_new, s)
+                  s=re.sub(r'("Qatar"\s*:\s*\{[^}]*?docs\s*:\s*\[)"صورة جواز السفر","صورة شخصية","موعد السفر"(\])', r'\1"صورة جواز السفر","صورة شخصية"\2', s)
+                  s=s.replace('وصورة شخصية وموعد السفر فقط','وصورة شخصية وشهر السفر فقط')
+                  s=re.sub(r'("Saudi Arabia"\s*:\s*\{[^}]*?docs\s*:\s*\[)"صورة جواز السفر","صورة شخصية","موعد السفر"(\])', r'\1"صورة جواز السفر","صورة شخصية","شهر السفر"\2', s)
+                  s=s.replace('"تاريخ السفر المخطط":"Planned travel date"','"تاريخ السفر المخطط":"Planned travel date","شهر السفر":"Travel month","مواعيد السفر من":"Travel dates from","مواعيد السفر إلى":"Travel dates to"')
+                  s=s.replace("'تاريخ السفر المخطط':'Planned travel date'","'تاريخ السفر المخطط':'Planned travel date','شهر السفر':'Travel month','مواعيد السفر من':'Travel dates from','مواعيد السفر إلى':'Travel dates to'")
+                  s=s.replace("contactBtns('بخصوص طلبي رقم ' + o.code)", "contactBtns('بخصوص طلبي رقم ' + o.code + ' (' + ((o.applicant&&o.applicant.product_title)||o.destination_ar||o.destination_en||'خدمة') + ')')")
+                  s=re.sub(r'(Albania e-Visa \(e-Visa\) application file preparation and review:\s*)(?:USD\s*)?(?:30|100)(\s*USD)?', r'\g<1>80 USD', s)
+                  s=re.sub(r'(Albania e-Visa filing from\s*)30(\s*USD)', r'\g<1>80\g<2>', s)
+                  s=re.sub(r'(e-Visa filing[^<\n]{0,40}?)\b30(\s*USD)', r'\g<1>80\g<2>', s)
+                  s=re.sub(r'((?:تجهيز ملف|تقديم)[^<\n]{0,80}?ألبانيا[^<\n]{0,40}?)\b30(\s*دولار)', r'\g<1>80\g<2>', s)
+                  if 'en-blog' in fn or 'en/blog' in p:
+                      s=re.sub(r'<a\b[^>]*>\s*(?:المدونة|تأشيرة ألبانيا)\s*</a>', '', s)
+                  s=s.replace('(NUIS)M12030013O','(NUIS) M12030013O')
+                  s=s.replace('NIPTM12030013O','NIPT M12030013O')
+                  s=s.replace('رقم التسجيل:M12030013O','رقم التسجيل: M12030013O')
+                  s=s.replace('(NUIS) <bdi>','(NUIS)&nbsp;<bdi>')
+                  s=s.replace('NIPT <bdi>','NIPT&nbsp;<bdi>')
+                  if s!=o:
+                      open(p,'w',encoding='utf-8').write(s); changed.append(p)
+          for root,dirs,files in os.walk('.'):
+              dirs[:]=[d for d in dirs if d not in ('.git','.github')]
+              for fn in files:
+                  if fn.endswith('sw.js'):
+                      p=os.path.join(root,fn); s=open(p,encoding='utf-8').read()
+                      s2=re.sub(r'(gm-cache-v)(\d+)', lambda m:m.group(1)+str(int(m.group(2))+1), s, count=1)
+                      if s2!=s: open(p,'w',encoding='utf-8').write(s2); changed.append(p)
+          print('CHANGED',len(changed))
+          for c in changed: print(c)
+          PY
+      - name: Commit fixes
+        run: |
+          git config user.name "gomia-egyptbot-2026"
+          git config user.email "actions@github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Abdullah fixes: Qatar/Saudi/Malaysia travel fields, llms/blog 80, registration spacing, WhatsApp service"
+          git push
