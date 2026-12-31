@@ -5399,7 +5399,7 @@ if(typeof ALB!=='undefined'&&ALB.me){ALB.me.eur=300;ALB.me.title_en='Montenegro 
 try{delete DETAILS['Canada'];}catch(e){}
 var keepDay='';var restoring=false;
 window.addEventListener('change',function(e){try{var s=e.target;if(s&&s.tagName==='SELECT'){var vals=[].map.call(s.options,function(o){return o.value;});if(vals.indexOf('31')>-1&&vals.indexOf('2026')<0&&s.value)keepDay=s.value;}}catch(err){}},true);
-window.addEventListener('click',function(e){try{var t=e.target.closest&&e.target.closest('[data-backstep],#prev');if(!t)return;var seg=location.hash.replace(/^#\/?/,'').split('/');e.preventDefault();e.stopImmediatePropagation();if(seg[0]==='apply'){if(typeof draft!=='undefined'&&draft.step>0){var _ks='';try{_ks=(productFor(draft.kind,draft.en).docs||[]).map(function(d){return d[0];}).sort().join(',');}catch(e){}draft.step=(draft.step===2&&(_ks==='passport,photo'||draft.kind==='qa'))?0:draft.step-1;route();}else location.hash='#/visas';}else if(seg[0]==='pay'&&typeof draft!=='undefined'&&draft.kind){draft.step=draft.kind==='inv'?1:2;var target='#/apply/'+draft.kind+(draft.en?'/'+encodeURIComponent(draft.en):'');if(location.hash===target)route();else location.hash=target;}else location.hash='#/visas';}catch(err){}},true);
+window.addEventListener('click',function(e){try{var t=e.target.closest&&e.target.closest('[data-backstep],#prev');if(!t)return;var seg=location.hash.replace(/^#\/?/,'').split('/');e.preventDefault();e.stopImmediatePropagation();if(seg[0]==='apply'){if(typeof draft!=='undefined'&&draft.kind==='inv'){location.hash='#/albania';}else if(typeof draft!=='undefined'&&draft.step>0){var _ks='';try{_ks=(productFor(draft.kind,draft.en).docs||[]).map(function(d){return d[0];}).sort().join(',');}catch(e){}draft.step=(draft.step===2&&(_ks==='passport,photo'||draft.kind==='qa'))?0:draft.step-1;route();}else location.hash='#/visas';}else if(seg[0]==='pay'&&typeof draft!=='undefined'&&draft.kind){draft.step=draft.kind==='inv'?1:2;var target='#/apply/'+draft.kind+(draft.en?'/'+encodeURIComponent(draft.en):'');if(location.hash===target)route();else location.hash=target;}else location.hash='#/visas';}catch(err){}},true);
 function ctx(el,words){var c=el;for(var i=0;i<7&&c;i++){var tx=c.textContent||'';for(var j=0;j<words.length;j++)if(tx.indexOf(words[j])>-1)return true;c=c.parentElement;}return false;}
 function fix(){try{
 var h=location.hash||'';var en=document.documentElement.lang==='en';
@@ -5410,8 +5410,6 @@ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var nod
 nodes.forEach(function(n){try{if(n.parentElement&&/OPTION|SCRIPT|STYLE/.test(n.parentElement.tagName))return;var v=n.nodeValue;var orig=v;
 if(h.indexOf('Saudi')>-1||ctx(n.parentElement,['Saudi Arabia','المملكة العربية السعودية'])){v=v.replace(/\s*·\s*USD\s*314\s*\(approx\.\)/g,'').replace(/≈\s*314\s*دولار\s*\(تقريبي\)/g,'');}
 if(h.indexOf('Thailand')>-1||ctx(n.parentElement,['Thailand','تايلاند'])){v=v.replace(/\s*·\s*USD\s*87\s*\(approx\.\)/g,'').replace(/≈\s*87\s*دولار\s*\(تقريبي\)/g,'');}
-if(/Required documents only: personal photo and passport photo/.test(v))v=v.replace('Required documents only: personal photo and passport photo.','Required documents only: passport photo, personal photo and travel date.');
-if(/المستندات المطلوبة فقط: الصورة الشخصية وصورة الجواز/.test(v))v=v.replace('المستندات المطلوبة فقط: الصورة الشخصية وصورة الجواز.','المستندات المطلوبة فقط: صورة الجواز والصورة الشخصية وموعد السفر.');
 if(/Embassy visa required — we prepare the file and book the appointment/.test(v))v=v.replace('Embassy visa required — we prepare the file and book the appointment. Prices are fixed and final.','Embassy visa required, with full embassy papers — we prepare the file and book the appointment. EUR 300 fixed.');
 if(/بدون تأشيرة جبل الأسود|without a Montenegro visa|visa-free.*Montenegro|Montenegro.*visa-free/i.test(v))v=en?'Embassy visa required, with full embassy papers. EUR 300 fixed.':'مطلوب تأشيرة من السفارة، وورق سفارة كامل. 300 يورو ثابت.';
 if(h.indexOf('/eu')>-1||h.indexOf('Schengen')>-1){v=v.replace(/Schengen e-visa/gi,'Schengen embassy appointment').replace(/تأشيرة شنغن الإلكترونية/g,'موعد سفارة شنغن');}
@@ -5776,3 +5774,359 @@ var gmClick=function(e){var b=e.target&&e.target.closest?e.target.closest('#fexh
 var mo=new MutationObserver(function(){ensureCanada();});
 function start(){if(document.body){mo.observe(document.body,{childList:true,subtree:true});ensureCanada();}else setTimeout(start,200);}
 start();setInterval(ensureCanada,500);window.addEventListener('hashchange',function(){setTimeout(ensureCanada,60);setTimeout(ensureCanada,400);setTimeout(ensureCanada,1200);});})();
+
+/* ===== 2026-12-31 audit fix list (29 items). Appended last on purpose: it must win over every
+   earlier patch layer. Data mutations run before each render; form rules wrap vApply. ===== */
+;(function(){
+  if (window.__gmF1231) return; window.__gmF1231 = 1;
+  var EN = function(){ return typeof LANG !== 'undefined' && LANG === 'en'; };
+
+  /* ---- papers: client's own documents only (items 2,3,4,5,6,7,8,9,10,11,12,15,16,17,18,19,23) ---- */
+  var PAS  = ['passport','صورة الجواز (صفحة البيانات)',true,'Passport photo (bio page)'];
+  var PHO  = ['photo','صورة شخصية حديثة بخلفية بيضاء',true,'Recent personal photo on a white background'];
+  var BANK = ['bank','كشف حساب بنكي حديث يوضح القدرة المالية',true,'Recent bank statement showing sufficient funds'];
+  var WORK = ['work','إثبات عمل أو سجل تجاري',true,'Proof of employment or commercial register'];
+  var PP   = [PAS, PHO];
+
+  var DOCS2 = {
+    /* item 3: Qatar is passport + photo only */
+    'Qatar': PP,
+    /* item 4: Seychelles is passport + photo only */
+    'Seychelles': PP,
+    /* item 5: Tanzania is passport + photo only; the visa fee is not a client paper */
+    'Tanzania': PP,
+    /* item 6: Cambodia is passport + photo only */
+    'Cambodia': PP,
+    /* item 7: Ethiopia and Gabon are passport + photo only */
+    'Ethiopia': PP,
+    'Gabon': PP,
+    /* item 8: Kenya is passport + photo only */
+    'Kenya': PP,
+    /* item 9: Malaysia entry permit is passport (+ travel dates, not a paper) */
+    'Malaysia': [PAS],
+    /* item 23: Djibouti is passport only; no contact details listed as a paper */
+    'Djibouti': [PAS],
+    /* item 17: Schengen is an appointment-only service: passport + payment receipt */
+    'Schengen': [PAS, ['receipt','إيصال دفع رسوم الموعد',true,'Appointment fee payment receipt']],
+    /* item 19: Côte d'Ivoire, one list for page and form */
+    'Ivory Coast': PP,
+    /* item 15: Albania tourist, passport + photo only for Egyptians */
+    'Albania': PP,
+    /* item 12: Colombia, the full client file in both languages and the form */
+    'Colombia': [PAS, ['photo','صورتان شخصيتان حديثتان 3×3 بخلفية بيضاء',true,'Two recent 3x3 photos on a white background'], BANK, WORK],
+    /* item 11: Australia, official papers only; visit plans and itinerary are ours, not the client's */
+    'Australia': [PAS,
+      ['identity','مستند هوية',true,'Identity document'],
+      ['bank','إثبات أموال مفصّل لآخر 3 أشهر',true,'Detailed evidence of funds for the last 3 months'],
+      ['ties','أسباب العودة وروابطك ببلد الإقامة',true,'Reasons to return and ties to your home country'],
+      ['minor','نماذج إضافية لمن هم تحت 18 سنة عند الانطباق',false,'Additional forms for applicants under 18, where applicable'],
+      ['translation','ترجمات معتمدة للمستندات غير الإنجليزية',false,'Certified translations of non-English documents']],
+    /* item 10: Korea, bank statement for the last 3 months, mandatory for every nationality */
+    'South Korea': [PAS, PHO,
+      ['bank','كشف حساب بنكي لآخر 3 شهور',true,'Bank statement for the last 3 months'],
+      WORK,
+      ['residence','إقامة قانونية عند التقديم من خارج بلد الجنسية',false,'Legal residence when applying outside the country of nationality']],
+    /* item 18: Kazakhstan, the invitation is ours to arrange, not a client paper */
+    'Kazakhstan': [PAS],
+    /* item 16: Montenegro, the full file in the form too */
+    'Montenegro': [PAS, PHO, ['bank','كشف حساب بنكي لآخر 3 أشهر',true,'Bank statement for the last 3 months'], WORK],
+    /* item 2: Bahrain, a clear papers box in the form */
+    'Bahrain': [PAS, PHO, ['bank','كشف حساب بنكي لآخر 3 أو 6 شهور إذا كان متوفراً',false,'Bank statement for the last 3 or 6 months, if available']],
+    'Bhutan': PP
+  };
+
+  /* countries whose requirement is passport + photo only: no travel date, no job/bank/work questions
+     (the file's binding rule) */
+  var NO_TRAVEL = ['Qatar','Seychelles','Tanzania','Cambodia','Ethiopia','Gabon','Kenya','Djibouti','Ivory Coast','Albania','Bhutan'];
+  /* countries where the generic job / bank / work questions must go */
+  var NO_QUESTIONS = NO_TRAVEL.concat(['Malaysia','Schengen','Bahrain','Montenegro','Antigua and Barbuda']);
+  var WANT_DOCS_BOX = ['Bahrain','Montenegro','Schengen','Albania','Qatar','Seychelles','Tanzania','Cambodia','Ethiopia','Gabon','Kenya','Djibouti','Ivory Coast','Colombia','Australia','South Korea','Kazakhstan','Malaysia','Bhutan','Antigua and Barbuda'];
+
+  /* ---- 1. papers into DETAILS (country page + productFor default) ---- */
+  function applyDocs() {
+    if (typeof DETAILS === 'undefined') return;
+    Object.keys(DOCS2).forEach(function (k) {
+      var rows = DOCS2[k];
+      DETAILS[k] = Object.assign({}, DETAILS[k] || {}, {
+        docs: rows.map(function (d) { return d[1]; }),
+        docs_en: rows.map(function (d) { return d[3]; }),
+        form: rows
+      });
+    });
+    /* item 18: say who arranges the Kazakh invitation */
+    DETAILS['Kazakhstan'] = Object.assign({}, DETAILS['Kazakhstan'] || {}, {
+      cond_ar: 'تأشيرة إلكترونية تُطلب قبل السفر. الدخول عبر مطاري أستانا أو ألماتي فقط. الدعوة الكازاخية المعتمدة نستخرجها نحن، وليست ورقة مطلوبة منك.',
+      cond_en: 'An e-visa applied for before travel. Entry is through Astana or Almaty airports only. We obtain the approved Kazakh invitation ourselves; it is not a paper you provide.'
+    });
+    /* item 13: Bhutan, honest inclusion wording in both languages */
+    DETAILS['Bhutan'] = Object.assign({}, DETAILS['Bhutan'] || {}, {
+      note: 'رسوم التأشيرة الرسمية 40 دولارًا للشخص (غير قابلة للاسترداد). رسم التنمية المستدامة (SDF) إلزامي ومنفصل ويدفعه المسافر: 100 دولار للشخص في الليلة (ساري حتى 31 أغسطس 2027). السعر المعروض يشمل رسوم التأشيرة وخدمتنا فقط.',
+      noteEn: 'The official visa fee is USD 40 per person (non-refundable). The Sustainable Development Fee (SDF) is mandatory and separate, paid by the traveller: USD 100 per person per night (valid until 31 August 2027). The price shown covers the visa fee and our service only.'
+    });
+  }
+
+  /* ---- 2. product docs (beats the older DOCS map) and travel/price flags ---- */
+  function applyProducts() {
+    if (typeof ALB !== 'undefined' && ALB) {
+      var t = { inv:'Albania tourist invitation', tour:'Albania tourist e-visa', bh14:'Bahrain visa, 14 days', bh3m:'Bahrain visa, 3 months', bh1y:'Bahrain visa, 1 year', me:'Montenegro visa', inves:'Albania investor visa' };
+      Object.keys(t).forEach(function (k) { if (ALB[k] && !ALB[k].title_en) ALB[k].title_en = t[k]; });
+      if (ALB.tour) ALB.tour.docs = PP.slice();                       /* item 15 */
+      if (ALB.me) ALB.me.docs = DOCS2['Montenegro'].slice();           /* item 16 */
+      if (ALB.qa) ALB.qa.docs = PP.slice();                           /* item 3  */
+      if (ALB.my) ALB.my.docs = [PAS].slice();                        /* item 9  */
+      ['bh14','bh3m','bh1y'].forEach(function (k) { if (ALB[k]) ALB[k].docs = DOCS2['Bahrain'].slice(); }); /* item 2 */
+      if (ALB.inves) ALB.inves.docs = [PAS, ['poa','توكيل (POA) مصدَّق من الخارجية وسفارة ألبانيا',true,'Power of attorney, attested by the foreign ministry and the Albanian embassy']];
+    }
+  }
+
+  /* ---- 3. destination rows and prices (items 1,6,9,23) ---- */
+  function applyRows() {
+    if (typeof CAT === 'undefined' || !CAT || !CAT.byNat) return;
+    function move(nat, en, ar, cc, to) {
+      var L = (typeof STATS !== 'undefined' && STATS && STATS.lists) ? STATS.lists[nat] : null;
+      if (!L) return;
+      ['free','voa','eta','evisa','req'].forEach(function (k) { if (Array.isArray(L[k])) L[k] = L[k].filter(function (x) { return x[0] !== en; }); });
+      if (!Array.isArray(L[to])) L[to] = [];
+      L[to].push([en, ar, cc]);
+      if (STATS.stats && STATS.stats[nat]) { ['free','voa','eta','evisa','req'].forEach(function (k) { STATS.stats[nat][k] = (L[k] || []).length; }); }
+    }
+    function row(nat, en) {
+      var rows = CAT.byNat[nat] || [];
+      return rows.filter(function (x) { return x.en === en; })[0] || null;
+    }
+    /* the lists drive the card category, so move them there too */
+    function inList(nat, en) {
+      var L = (typeof STATS !== 'undefined' && STATS && STATS.lists) ? STATS.lists[nat] : null;
+      if (!L) return false;
+      return ['free','voa','eta','evisa','req'].some(function (k) { return Array.isArray(L[k]) && L[k].some(function (x) { return x[0] === en; }); });
+    }
+    Object.keys((typeof STATS !== 'undefined' && STATS && STATS.lists) || {}).forEach(function (nat) {
+      if (inList(nat, 'Antigua and Barbuda')) move(nat, 'Antigua and Barbuda', 'أنتيغوا وبربودا', 'ag', 'evisa');
+      if (inList(nat, 'Cambodia')) move(nat, 'Cambodia', 'كمبوديا', 'kh', 'evisa');
+      if (inList(nat, 'Malaysia') && (nat === 'مصري' || nat === 'يمني')) move(nat, 'Malaysia', 'ماليزيا', 'my', 'eta');
+    });
+    /* item 1: Antigua is an e-visa for Egyptians, not visa-free */
+    Object.keys(CAT.byNat).forEach(function (nat) {
+      var r = row(nat, 'Antigua and Barbuda');
+      if (r) { r.st = 'تأشيرة إلكترونية'; r.cond = true; move(nat, 'Antigua and Barbuda', 'أنتيغوا وبربودا', 'ag', 'evisa'); }
+      /* item 6: Cambodia is an e-visa, not on arrival */
+      var c = row(nat, 'Cambodia');
+      if (c) { c.st = 'تأشيرة إلكترونية'; c.cond = true; move(nat, 'Cambodia', 'كمبوديا', 'kh', 'evisa'); }
+      /* item 9: Malaysia is an entry permit, shown as a service for Egyptians and Yemenis */
+      var m = row(nat, 'Malaysia');
+      if (m && (nat === 'مصري' || nat === 'يمني')) { m.st = 'تصريح دخول إلكتروني'; m.cond = true; move(nat, 'Malaysia', 'ماليزيا', 'my', 'eta'); }
+    });
+    /* item 9: the permit service is 3,000 EGP for Egyptians and Yemenis */
+    if (typeof RETAIL_EGP !== 'undefined') RETAIL_EGP['Malaysia'] = 3000;
+  }
+
+  /* ---- 4. texts the list calls out (items 6,10,13,14,22) ---- */
+  function applyTexts() {
+    if (typeof DETAILS === 'undefined') return;
+    /* item 6: Cambodia service type */
+    DETAILS['Cambodia'] = Object.assign({}, DETAILS['Cambodia'] || {}, {
+      cond_ar: 'تأشيرة إلكترونية تُطلب قبل السفر ولا تُمنح عند الوصول.',
+      cond_en: 'An e-visa applied for before travel; it is not issued on arrival.'
+    });
+    /* item 6: Qatar is a paid e-visa, not visa on arrival */
+    DETAILS['Qatar'] = Object.assign({}, DETAILS['Qatar'] || {}, {
+      cond_ar: 'تأشيرة إلكترونية تُطلب قبل السفر ولا تُمنح عند الوصول.',
+      cond_en: 'An e-visa applied for before travel; it is not issued on arrival.'
+    });
+    /* item 10: Korea, no per-nationality restriction on the bank statement */
+    DETAILS['South Korea'] = Object.assign({}, DETAILS['South Korea'] || {}, {
+      cond_ar: 'المتطلبات تختلف حسب القنصلية، وكشف حساب بنكي لآخر 3 شهور إلزامي لكل الجنسيات.',
+      cond_en: 'Requirements vary by consulate; a bank statement for the last 3 months is mandatory for every nationality.'
+    });
+  }
+
+  /* ---- 5. form rules: travel date, generic questions, papers box ---- */
+  var _vApply1231 = vApply;
+  vApply = function (kind, en) {
+    var html = _vApply1231.apply(this, arguments);
+    try {
+      if (typeof html !== 'string' || !en || kind === 'inv') return html;
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var f = doc.querySelector('#f0');
+      if (!f) return html;
+      var isEn = EN();
+      var noTravel = NO_TRAVEL.indexOf(en) > -1;
+      var noQ = NO_QUESTIONS.indexOf(en) > -1;
+      f.querySelectorAll('label.f').forEach(function (l) {
+        var s = l.querySelector('span');
+        var t = s ? s.textContent : '';
+        if (noTravel && /تاريخ السفر|Travel date|الشهر|Month/i.test(t)) l.remove();
+        if (noQ && /الوظيفة|كشف حساب|إثبات عمل|سجل تجاري|job|bank statement|proof of employment|commercial register/i.test(t)) l.remove();
+      });
+      /* item 25: one nationality list, the same one the visa section serves */
+      var sel = f.querySelector('select[name="nationality"]');
+      if (sel && typeof STATS !== 'undefined' && STATS && STATS.lists) {
+        var keep = Object.keys(STATS.lists);
+        if (keep.length) {
+          sel.querySelectorAll('option').forEach(function (o) { if (keep.indexOf(o.value) < 0) o.remove(); });
+          sel.querySelectorAll('optgroup').forEach(function (g) { if (!g.querySelector('option')) g.remove(); });
+        }
+      }
+      /* a passport + photo order still needs someone to deliver to */
+      if (!f.querySelector('[name="name"]')) {
+        var extra = '<label class="f"><span>' + (isEn ? 'Full name *' : 'الاسم الكامل *') + '</span><input class="in" name="name" required value="' + esc(draft.data.name || '') + '"></label>'
+          + '<label class="f"><span>' + (isEn ? 'Contact number (calls and WhatsApp) *' : 'رقم التواصل (اتصال واتساب) *') + '</span><input class="in ltr" name="phone" type="tel" required inputmode="tel" value="' + esc(draft.data.phone || '') + '"></label>'
+          + '<label class="f"><span>' + (isEn ? 'Email *' : 'البريد الإلكتروني *') + '</span><input class="in ltr" name="email" type="email" required value="' + esc(draft.data.email || '') + '"></label>';
+        var btn0 = f.querySelector('button.bigbtn');
+        if (btn0) btn0.insertAdjacentHTML('beforebegin', extra); else f.insertAdjacentHTML('beforeend', extra);
+      }
+      /* a clear papers box, so the price and the papers are visible before any data (items 2,21) */
+      var p = null;
+      try { p = productFor(kind, en); } catch (e) { p = null; }
+      var rows = (p && p.docs && p.docs.length) ? p.docs : (DOCS2[en] || null);
+      if (rows && rows.length && !f.querySelector('.gm-papers')) {
+        var box = '<div class="card gm-papers"><div class="sec-title" style="margin-top:0">' + (isEn ? 'Papers you provide' : 'الورق المطلوب منك')
+          + '</div><ul class="list">' + rows.map(function (d) { return '<li>' + esc(isEn && d[3] ? d[3] : d[1]) + (d[2] === false ? (isEn ? ' (if available)' : ' (إن توفر)') : '') + '</li>'; }).join('')
+          + '</ul><div class="small">' + (isEn ? 'Everything else, including the invitation, the booking and the file itself, is ours.' : 'وكل ما عدا ذلك، من دعوة وحجز وتجهيز الملف، علينا نحن.') + '</div></div>';
+        var nat = f.querySelector('label.f');
+        if (nat) nat.insertAdjacentHTML('afterend', box); else f.insertAdjacentHTML('afterbegin', box);
+      }
+      /* the papers banner must not claim a travel date for passport + photo countries (items 3,6,7,8) */
+      var note = f.querySelector('.note');
+      if (note && noTravel) {
+        note.textContent = isEn ? 'Required documents only: passport photo and personal photo.' : 'المستندات المطلوبة فقط: صورة الجواز والصورة الشخصية.';
+      }
+      html = doc.body.innerHTML;
+    } catch (e) {}
+    return html;
+  };
+
+  /* ---- 6. invitation form: one full date, working back button, mobile upload (items 27,28) ---- */
+  var _vApplyInv = vApply;
+  vApply = function (kind, en) {
+    var html = _vApplyInv.apply(this, arguments);
+    try {
+      if (kind !== 'inv' || typeof html !== 'string') return html;
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var f = doc.querySelector('#finv');
+      if (f) {
+        /* the separate day select duplicated the full travel date */
+        f.querySelectorAll('label.f').forEach(function (l) {
+          var s = l.querySelector('span');
+          if (s && /^(اليوم|Day)\s*\*?$/.test(s.textContent.trim())) l.remove();
+        });
+        f.querySelectorAll('.note').forEach(function (n) {
+          n.textContent = n.textContent.replace(/\s*=\s*EGP[\d,\s.\-–]+$/,'').replace(/\s*=\s*[\d,\s.]+\s*جنيه\s*-\s*[\d,\s.]+/,'');
+        });
+        html = doc.body.innerHTML;
+      }
+    } catch (e) {}
+    return html;
+  };
+
+  /* ---- 7. data-dependent pass, run before every render ---- */
+  function run() {
+    try { applyDocs(); } catch (e) {}
+    try { applyProducts(); } catch (e) {}
+    try { applyTexts(); } catch (e) {}
+    try { if (!window.__gmF1231rows && typeof STATS !== 'undefined' && STATS && STATS.lists && Object.keys(STATS.lists).length) { applyRows(); window.__gmF1231rows = 1; } } catch (e) {}
+  }
+  var _route1231 = route;
+  route = function () { try { run(); } catch (e) {} return _route1231.apply(this, arguments); };
+  try { run(); } catch (e) {}
+})();
+
+/* ===== 2026-12-31 items 22, 24, 25, 27: DOM pass ===== */
+;(function(){
+  if (window.__gmF1231dom) return; window.__gmF1231dom = 1;
+  function isEn() { return (document.documentElement.lang || '').indexOf('en') === 0; }
+  var ENMAP = [
+    ['مقالات Albania · Albania travel guides', 'Articles · Albania travel guides'],
+    ['مقالات ', ''],
+    ['Albania visa · Albania visa', 'Albania visa'],
+    ['خطاب دعوة للVisa', 'Invitation letter'],
+    ['تأسيس شركة في Albania', 'Company formation in Albania'],
+    ['Albania للSaudiين visa', 'Albania visa for Saudis'],
+    ['Albania للQatariين visa', 'Albania visa for Qataris'],
+    ['Albania للKuwaitiين visa', 'Albania visa for Kuwaitis'],
+    ['Albania للEmiratiين visa', 'Albania visa for Emiratis'],
+    ['المدونة', 'Blog'],
+    ['ثبّت Gomia Travel على جهازك', 'Install Gomia Travel on your device'],
+    ['ثبّت جوميا ترافيل على جهازك', 'Install Gomia Travel on your device'],
+    ['وصول أسرع لVisa Albania وخدماتك من الشاشة Home', 'Faster access to your Albania visa and services from the home screen'],
+    ['تثبيت على الشاشة Home', 'Install on home screen'],
+    ['إغلاق', 'Close'],
+    ['تفاصيل عننا', 'About us'],
+    ['عننا', 'About'],
+    ['الرئيسية', 'Home'],
+    ['الطلبات', 'Orders'],
+    ['التأشيرات', 'Visas'],
+    ['الدعم', 'Support'],
+    ['صفحات التأشيرة', 'Visa pages'],
+    ['صفحات التأشيرة المفصلة', 'Detailed visa pages'],
+    ['صفحات أخرى', 'Other pages'],
+    ['تثبيت على الشاشة الرئيسية', 'Install on home screen'],
+    ['دليل تأشيرة ألبانيا', 'Albania visa guide']
+  ];
+  function fix() {
+    try {
+      var en = isEn();
+      /* item 27: the invitation passport upload and its side note on a narrow phone */
+      if (!document.getElementById('gm-fix1231-css')) {
+        var st = document.createElement('style');
+        st.id = 'gm-fix1231-css';
+        st.textContent = '@media(max-width:430px){#finv .upl,#finv .upl .t{min-width:0;max-width:100%;overflow:visible}'
+          + '#finv .upl input[type=file],#finv .gm-upload-btn{max-width:100%;width:100%;box-sizing:border-box;margin:6px 0}'
+          + '#finv .note{max-width:100%;box-sizing:border-box;margin:8px 0 96px;line-height:1.7}'
+          + '#finv{padding-bottom:calc(96px + env(safe-area-inset-bottom))}'
+          + '#finv label.f>span{overflow-wrap:anywhere}}';
+        document.head.appendChild(st);
+      }
+
+      /* notes and labels that a later layer rewrites */
+      var NOTES = [
+        ['تأشيرة عند الوصول لجنسيتك.', 'تأشيرة إلكترونية تُطلب قبل السفر.', ['Qatar','Cambodia']],
+        ['Visa on arrival for your nationality.', 'An e-visa applied for before travel.', ['Qatar','Cambodia']],
+        ['بدون تأشيرة لجنسيتك.', 'تأشيرة إلكترونية تُطلب قبل السفر.', ['Antigua and Barbuda','Malaysia']],
+        ['Visa-free for your nationality.', 'An e-visa applied for before travel.', ['Antigua and Barbuda','Malaysia']],
+        ['شامل كل الرسوم', 'رسوم التأشيرة وخدمتنا فقط', ['Bhutan']],
+        ['All fees included', 'Visa fee and our service only', ['Bhutan']]
+      ];
+      var h = location.hash || '';
+      NOTES.forEach(function (r) {
+        if (!r[2].some(function (k) { return h.indexOf(encodeURIComponent(k)) > -1 || h.indexOf(k) > -1; })) return;
+        document.querySelectorAll('.note,.pricebox span,.pricebox b').forEach(function (el) {
+          if (el.children.length) return;
+          if ((el.textContent || '').trim() === r[0]) el.textContent = r[1];
+        });
+      });
+      /* item 22: the garbled line under the Montserrat price in the visa list */
+      if (/visas|cat|stats/.test(h) || !h) {
+        document.querySelectorAll('a[href*="Montserrat"]').forEach(function (a) {
+          var card = a.parentElement; if (!card) return;
+          card.querySelectorAll('div').forEach(function (d) {
+            if (d.children.length) return;
+            var t = (d.textContent || '').trim();
+            if (t.length > 40 && /تأشيرة إلكترونية متعددة الدخول|multiple-entry e-visa/i.test(t)) d.remove();
+          });
+        });
+      }
+      /* item 24: English footer and header, no Arabic left in them */
+      if (en) {
+        var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), arr = [], n;
+        while ((n = walk.nextNode())) arr.push(n);
+        arr.forEach(function (node) {
+          if (node.parentElement && /OPTION|SCRIPT|STYLE/.test(node.parentElement.tagName)) return;
+          var v = node.nodeValue; if (!v) return;
+          var nv = v;
+          ENMAP.forEach(function (m) { if (nv.indexOf(m[0]) > -1) nv = nv.split(m[0]).join(m[1]); });
+          if (nv !== v) node.nodeValue = nv;
+        });
+        document.querySelectorAll('footer a, .lang a, header a').forEach(function (a) {
+          var t = (a.textContent || '').trim();
+          if (t === 'English') a.textContent = 'العربية';
+          if (/blog|مدونة/i.test(a.getAttribute('href') || '') || t === 'Blog') a.setAttribute('href', '/en/blog');
+        });
+      }
+    } catch (e) {}
+  }
+  if (typeof __gmWatch === 'function') { __gmWatch(function () { setTimeout(fix, 60); }); }
+  if (document.body) { fix(); } else document.addEventListener('DOMContentLoaded', fix);
+  setInterval(fix, 1200);
+})();
+
