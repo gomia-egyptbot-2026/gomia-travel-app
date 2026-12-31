@@ -682,9 +682,20 @@ function vVisas() {
 const DETAILS = {
  "Brazil": {
   "time": "من خمسة إلى عشرة أيام عمل",
-  "docs": ["صورة واضحة لصفحة بيانات جواز السفر، ساري ستة أشهر على الأقل وفيه صفحتان فارغتان", "صورة شخصية واحدة مقاس 3×4 بخلفية بيضاء", "كشف حساب بنكي لآخر ثلاثة أشهر", "تعريف من جهة العمل، أو السجل التجاري مع البطاقة الضريبية لأصحاب الأعمال"],
-  "docs_en": ["A clear copy of the passport bio page, valid for at least six months with two blank pages", "One 3x4 photograph on a white background", "Bank statement for the last three months", "Proof of employment, or the commercial register with the tax card for business owners"],
-  "note": "3,000 جنيه رسوم تقديم الملف (application) + رسوم سفارة حوالي 80 دولارًا منفصلة، وقرار القبول أو الرفض يعود إلى الجهة المختصة.", "note_en": "EGP 3,000 application (file submission) fee + embassy fee of about USD 80 paid separately. Approval or refusal is the competent authority's decision."
+  "docs": [
+   "صورة واضحة لصفحة بيانات جواز السفر، ساري ستة أشهر على الأقل وفيه صفحتان فارغتان",
+   "صورة شخصية واحدة مقاس 3×4 بخلفية بيضاء",
+   "كشف حساب بنكي لآخر ثلاثة أشهر",
+   "تعريف من جهة العمل، أو السجل التجاري مع البطاقة الضريبية لأصحاب الأعمال"
+  ],
+  "docs_en": [
+   "A clear copy of the passport bio page, valid for at least six months with two blank pages",
+   "One 3x4 photograph on a white background",
+   "Bank statement for the last three months",
+   "Proof of employment, or the commercial register with the tax card for business owners"
+  ],
+  "note": "3,000 جنيه رسوم تقديم الملف (application) + رسوم سفارة حوالي 80 دولارًا منفصلة، وقرار القبول أو الرفض يعود إلى الجهة المختصة.",
+  "note_en": "EGP 3,000 application (file submission) fee + embassy fee of about USD 80 paid separately. Approval or refusal is the competent authority's decision."
  },
  "Antigua and Barbuda": {
   "time": "معالجة الطلب عادة 7 أيام عمل، وقد تمتد إلى 15 يومًا (الجهة الرسمية)",
@@ -714,32 +725,38 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ],
    [
     "bank",
     "كشف حساب بنكي",
-    true
+    true,
+    "Bank statement"
    ],
    [
     "police",
     "صحيفة الحالة الجنائية",
-    true
+    true,
+    "Police clearance certificate"
    ],
    [
     "birth",
     "شهادة الميلاد",
-    true
+    true,
+    "Birth certificate"
    ],
    [
     "residence",
     "إثبات الإقامة أو الوضع القانوني (إن وُجد)",
-    false
+    false,
+    "Proof of residence or legal status (if any)"
    ]
   ]
  },
@@ -763,17 +780,20 @@ const DETAILS = {
    [
     "application",
     "نموذج طلب موقع، والأسماء مطابقة لجواز السفر",
-    true
+    true,
+    "Signed application form with names matching the passport"
    ],
    [
     "passport",
     "صورة جواز السفر، ساري 6 أشهر على الأقل بعد مدة الإقامة المخططة",
-    true
+    true,
+    "Passport copy valid for at least 6 months beyond the planned stay"
    ],
    [
     "bank",
     "كشف حساب بنكي برصيد 3,000 دولار أمريكي على الأقل أو ما يعادله، يوضح اسم صاحب الحساب ورقمه والرصيد والعملة",
-    true
+    true,
+    "Bank statement showing at least USD 3,000 or its equivalent, with the account holder name, number, balance and currency"
    ]
   ]
  },
@@ -797,7 +817,38 @@ const DETAILS = {
   "cond_ar": "تأشيرة إلكترونية سياحية تُطلب قبل السفر. صلاحية التأشيرة ثلاثة أشهر لدخول واحد، والإقامة تصل إلى 60 يومًا. الإثبات المالي لا يقل عن 20,000 بات، ويُقبل كشف حساب لآخر ثلاثة أشهر. المستندات المطلوبة قد تختلف بحسب البعثة التايلاندية المختصة، ونؤكدها لحالتك قبل التقديم.",
   "cond_en": "A tourist e-visa applied for before travel. The visa is valid three months for a single entry, with a stay of up to 60 days. Financial evidence of at least THB 20,000 is required, and three months of bank statements are accepted. Requirements can differ by the Thai mission handling the case, and we confirm them for your file before applying.",
   "src": "https://www.thaievisa.go.th/visa/tourist-visa",
-  "form": [["passport", "صورة صفحة بيانات جواز السفر", true, "Copy of the passport bio page"], ["photo", "صورة شخصية ملتقطة خلال آخر ستة أشهر", true, "Personal photo taken within the last six months"], ["bank", "كشف حساب بنكي لآخر ثلاثة أشهر يثبت مبلغًا لا يقل عن 20,000 بات", true, "Bank statements for the last three months showing at least THB 20,000"], ["residence", "إثبات مكان الإقامة الحالي (إقامة سارية أو ما يثبت الوضع القانوني)", false, "Proof of current location (valid residence permit or equivalent)"], ["employment", "إثبات العمل أو الدراسة أو المعاش حسب الحالة", true, "Proof of employment, study or pension as applicable"]]
+  "form": [
+   [
+    "passport",
+    "صورة صفحة بيانات جواز السفر",
+    true,
+    "Copy of the passport bio page"
+   ],
+   [
+    "photo",
+    "صورة شخصية ملتقطة خلال آخر ستة أشهر",
+    true,
+    "Personal photo taken within the last six months"
+   ],
+   [
+    "bank",
+    "كشف حساب بنكي لآخر ثلاثة أشهر يثبت مبلغًا لا يقل عن 20,000 بات",
+    true,
+    "Bank statements for the last three months showing at least THB 20,000"
+   ],
+   [
+    "residence",
+    "إثبات مكان الإقامة الحالي (إقامة سارية أو ما يثبت الوضع القانوني)",
+    false,
+    "Proof of current location (valid residence permit or equivalent)"
+   ],
+   [
+    "employment",
+    "إثبات العمل أو الدراسة أو المعاش حسب الحالة",
+    true,
+    "Proof of employment, study or pension as applicable"
+   ]
+  ]
  },
  "Singapore": {
   "time": "3-5 working days",
@@ -823,32 +874,38 @@ const DETAILS = {
    [
     "form14a",
     "نموذج 14A",
-    true
+    true,
+    "Form 14A"
    ],
    [
     "passport",
     "صورة ملونة من جواز السفر، ساري لمدة 6 أشهر على الأقل",
-    true
+    true,
+    "Colour passport scan, valid for at least 6 months"
    ],
    [
     "photo",
     "صورتان حديثتان بخلفية بيضاء",
-    true
+    true,
+    "Two recent white-background photos"
    ],
    [
     "selfie",
     "صورة سيلفي حديثة",
-    true
+    true,
+    "A recent selfie"
    ],
    [
     "hr",
     "خطاب من جهة العمل (HR)",
-    true
+    true,
+    "HR letter"
    ],
    [
     "loi",
     "خطاب تعريف / دعوة (LOI)",
-    true
+    true,
+    "Letter of Introduction / Invitation (LOI)"
    ]
   ]
  },
@@ -881,12 +938,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -908,12 +967,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Colour copy of the passport bio page, valid at least six months"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -929,12 +990,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -952,12 +1015,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -974,12 +1039,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1003,12 +1070,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية 4×6 سم خلال آخر 6 أشهر",
-    true
+    true,
+    "Personal photo, 4x6 cm, taken within the last 6 months"
    ]
   ]
  },
@@ -1027,12 +1096,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1048,12 +1119,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1079,22 +1152,26 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Recent colour photo, JPG up to 1 MB, 5 x 5 cm on a white background"
    ],
    [
     "photo",
     "صورة شخصية حديثة 5×5 سم بخلفية بيضاء",
-    true
+    true,
+    "Colour copy of the passport bio page, valid at least six months"
    ],
    [
     "police",
     "صحيفة الحالة الجنائية المترجمة والمصدقة",
-    true
+    true,
+    "Original police record from the country of nationality or residence covering the last five years, translated and apostilled or legalised, valid 180 days (applicants 18 and over)"
    ],
    [
     "bank",
     "كشف حساب بنكي",
-    true
+    true,
+    "Proof of lawful means of support (bank statement)"
    ]
   ]
  },
@@ -1113,12 +1190,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1140,12 +1219,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Colour copy of the valid passport bio page"
    ],
    [
     "photo",
     "صورة شخصية بخلفية فاتحة",
-    true
+    true,
+    "Passport-size personal photo on a light background"
    ]
   ]
  },
@@ -1164,12 +1245,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1178,7 +1261,6 @@ const DETAILS = {
   "docs": [
    "نسخة ممسوحة من أول ثلاث صفحات من الجواز، صالحة أكثر من 3 أشهر بعد التأشيرة المطلوبة (إلزامي)",
    "صورة شخصية حديثة (إلزامي)",
-   
    "كشف حساب أو شهادة بنكية تثبت موارد مالية كافية (اختياري)"
   ],
   "note": "مستندات تأشيرة السياحة والأعمال الرسمية.",
@@ -1187,12 +1269,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1208,12 +1292,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1229,12 +1315,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1251,12 +1339,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1276,12 +1366,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1299,12 +1391,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1322,12 +1416,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1343,12 +1439,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "bank",
     "كشف حساب بنكي",
-    false
+    false,
+    "Bank statement"
    ]
   ]
  },
@@ -1365,12 +1463,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1387,12 +1487,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1408,12 +1510,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Passport photo (bio page)"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1451,22 +1555,26 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Colour copy of the passport bio page"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ],
    [
     "insurance",
     "تأمين طبي للسفر",
-    true
+    true,
+    "Travel medical insurance"
    ],
    [
     "bank",
     "كشف حساب بنكي",
-    true
+    true,
+    "Bank statement"
    ]
   ]
  },
@@ -1513,22 +1621,26 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Colour copy of the passport bio page, valid at least three months beyond the visa's expiry"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ],
    [
     "bank",
     "كشف حساب بنكي حديث",
-    false
+    false,
+    "Recent bank statement"
    ],
    [
     "insurance",
     "تأمين طبي للسفر",
-    false
+    false,
+    "Travel medical insurance"
    ]
   ]
  },
@@ -1545,7 +1657,6 @@ const DETAILS = {
    "صورة شخصية 3.5×4.5 سم",
    "كشف حساب بنكي لآخر ثلاثة أشهر",
    "إثبات العمل أو الدراسة أو المعاش باللغة الإنجليزية",
-   
    "لأصحاب الأعمال: سجل تجاري وبطاقة ضريبية مترجمان ترجمة معتمدة"
   ],
   "docs_en": [
@@ -1553,7 +1664,6 @@ const DETAILS = {
    "Personal photo 3.5 x 4.5 cm",
    "Bank statement for the last three months",
    "Proof of employment, study or pension in English",
-   
    "Business owners: commercial register and tax card with certified translation"
   ],
   "note": "نؤكد متطلبات مونتينيجرو لحالتك قبل الدفع.",
@@ -1564,26 +1674,29 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Colour copy of the passport bio page"
    ],
    [
     "photo",
     "صورة شخصية 3.5×4.5 سم",
-    true
+    true,
+    "Personal photo 3.5 x 4.5 cm"
    ],
    [
     "bank",
     "كشف حساب بنكي لآخر 3 أشهر",
-    true
+    true,
+    "Bank statement for the last three months"
    ],
    [
     "employment",
     "إثبات العمل أو الدراسة أو المعاش",
-    true
+    true,
+    "Proof of employment, study or pension in English"
    ],
    [
     "insurance",
-    
     true
    ]
   ]
@@ -1606,12 +1719,14 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Colour copy of the passport bio page, valid at least six months"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ]
   ]
  },
@@ -1637,22 +1752,26 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Scanned colour copy of the passport bio page, valid"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ],
    [
     "bank",
     "كشف حساب بنكي حديث",
-    false
+    false,
+    "Recent bank statement"
    ],
    [
     "employment",
     "خطاب من جهة العمل (لرحلات العمل)",
-    false
+    false,
+    "Employer letter stating the purpose of the trip (business travel)"
    ]
   ]
  },
@@ -1678,22 +1797,26 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Colour copy of the passport bio page"
    ],
    [
     "photo",
     "صورة شخصية حديثة بخلفية بيضاء",
-    true
+    true,
+    "Recent personal photo on a white background"
    ],
    [
     "bank",
     "كشف حساب بنكي حديث",
-    false
+    false,
+    "Recent bank statement"
    ],
    [
     "employment",
     "خطاب من جهة العمل (لرحلات العمل)",
-    false
+    false,
+    "Employer letter stating the purpose of the trip (business travel)"
    ]
   ]
  },
@@ -1721,27 +1844,32 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات والصلاحية)",
-    true
+    true,
+    "Recent colour photo 35 x 45 mm to ICAO standards, taken within the last six months"
    ],
    [
     "photo",
     "صورة شخصية 35×45 مم",
-    true
+    true,
+    "Clear colour copy of the passport identity and validity pages, ordinary passport only"
    ],
    [
     "bank",
     "كشف حساب بنكي حديث",
-    true
+    true,
+    "Recent bank statement"
    ],
    [
     "insurance",
     "تأمين يشمل الإعادة الصحية",
-    false
+    false,
+    "Insurance covering health repatriation"
    ],
    [
     "employment",
     "خطاب الغرض من الرحلة (لرحلات العمل)",
-    false
+    false,
+    "Business trips: a letter stating the purpose of the trip"
    ]
   ]
  },
@@ -1769,27 +1897,32 @@ const DETAILS = {
    [
     "passport",
     "صورة الجواز (صفحة البيانات)",
-    true
+    true,
+    "Colour copy of the passport bio page, valid at least six months with blank pages"
    ],
    [
     "photo",
     "صورة شخصية حديثة",
-    true
+    true,
+    "Recent passport-size personal photo"
    ],
    [
     "bank",
     "كشف حساب بنكي",
-    true
+    true,
+    "Bank statement covering 30 to 180 days depending on the visa category"
    ],
    [
     "employment",
     "خطاب دعوة وشهادة تسجيل الشركة (لرحلات العمل)",
-    false
+    false,
+    "Business travel: invitation letter and the company's registration certificate"
    ],
    [
     "birth",
     "شهادة الميلاد وموافقة الوالدين (لمن هم دون 18)",
-    false
+    false,
+    "Under 18: birth certificate and parental consent letter"
    ]
   ]
  }
@@ -5192,7 +5325,7 @@ set('Sri Lanka',['جواز سفر ساري 6 أشهر على الأقل من ت�
 set('South Korea',['صورة جواز السفر (صفحة البيانات)','صورة شخصية حديثة بخلفية بيضاء','كشف حساب بنكي — إلزامي للسوري والسوداني','إقامة قانونية سارية عند التقديم من خارج بلد الجنسية'],['Passport bio page copy','Recent photo on a white background','Bank statement — mandatory','Valid legal residence when applying outside your country of citizenship'],[PP,PH,BK,['residence','إقامة قانونية عند التقديم من خارج بلد الجنسية',false,'Legal residence when applying outside your country of citizenship']],'المتطلبات تختلف حسب القنصلية؛ كشف الحساب إلزامي للسوري والسوداني.','Requirements vary by consulate; a Bank statement — mandatory');
 set('Suriname',['صورة جواز السفر (صفحة البيانات)','صورة شخصية حديثة بخلفية بيضاء','أموال كافية لتغطية نفقات الإقامة'],['Passport bio page copy','Recent photo on a white background','Sufficient funds to cover the stay'],[PP,PH,BK]);
 set('New Zealand',['صورة جواز السفر (صفحة البيانات)','صورة شخصية حديثة','أموال لا تقل عن NZD 1,000 شهريًا، أو NZD 400 شهريًا مع إقامة مدفوعة مسبقًا','شهادة شرطة وفحص طبي إن طُلبا','مستندات المعالين أو الكفالة عند الانطباق','ترجمات معتمدة للمستندات غير الإنجليزية'],['Passport bio page copy','Recent personal photograph','Funds of at least NZD 1,000 per month, or NZD 400 per month with prepaid accommodation','Police certificate and medical examination if requested','Dependent or sponsorship documents where applicable','Certified translations of non-English documents'],[PP,PH,['bank','إثبات الأموال (NZD 1,000 شهريًا أو 400 مع إقامة مدفوعة)',true,'Evidence of funds (NZD 1,000/month or 400 with prepaid accommodation)'],['police','شهادة شرطة/فحص طبي إن طُلبا',false,'Police certificate / medical if requested'],['dependents','مستندات المعالين أو الكفالة عند الانطباق',false,'Dependent or sponsorship documents where applicable'],['translation','ترجمات معتمدة عند الحاجة',false,'Certified translations where needed']],'يُرجى مراجعة قيد الستة أشهر المطبق على حالتك قبل التقديم.','Please check the six-month restriction applying to your case before applying.');
-set('Tajikistan',['جواز سفر ساري 6 أشهر على الأقل','صورة شخصية حديثة بخلفية بيضاء','متطلبات إضافية حسب الجنسية عند الانطباق','تصريح GBAO عند زيارة منطقة غورنو-باداخشان'],['Passport valid for at least 6 months','Recent photo on a white background','Additional requirements by nationality where applicable','GBAO permit when visiting the Gorno-Badakhshan region'],[PP,PH,['gbao','تصريح GBAO عند الانطباق',false,'GBAO permit where applicable']],'المتطلبات تختلف حسب الجنسية، وتصريح GBAO لازم عند زيارة غورنو-باداخشان.','Requirements vary by nationality, and a GBAO permit is required for Gorno-Badakhshan.');
+set('Tajikistan',['جواز سفر ساري 6 أشهر على الأقل','صورة شخصية حديثة بخلفية بيضاء','متطلبات إضافية حسب الجنسية عند الانطباق','تصريح GBAO عند زيارة منطقة غورنو-باداخشان'],['Passport valid for at least 6 months','Recent photo on a white background','Additional requirements by nationality where applicable','GBAO permit when visiting the Gorno-Badakhshan region'],[PP,PH,['extra','متطلبات إضافية حسب الجنسية عند الانطباق',false,'Additional requirements by nationality where applicable'],['gbao','تصريح GBAO عند الانطباق',false,'GBAO permit where applicable']],'المتطلبات تختلف حسب الجنسية، وتصريح GBAO لازم عند زيارة غورنو-باداخشان.','Requirements vary by nationality, and a GBAO permit is required for Gorno-Badakhshan.');
 set('Uzbekistan',['صورة شخصية بمواصفات ICAO DOC9303','نسخة واضحة من صفحة بيانات جواز السفر بحجم لا يزيد عن 500 كيلوبايت'],['Personal photo to ICAO DOC9303 specifications','Clear copy of the passport bio page, no larger than 500 KB'],[PP,PH]);
 }catch(e){}})();
 
