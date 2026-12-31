@@ -1,0 +1,41 @@
+name: abdullah-fixes-1105
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/abdullah-fixes-1105.yml']
+permissions:
+  contents: write
+concurrency: abdullah-fixes-1105
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Registration spacing in splash and footer
+        run: |
+          python3 - <<'PY'
+          import os, re
+          snippet = """
+          ;(function(){if(window.__gmRegSpace)return;window.__gmRegSpace=1;function fix(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var v=n.nodeValue;if(v.indexOf('(NUIS)M12030013O')>-1)n.nodeValue=v.replace('(NUIS)M12030013O','(NUIS) M12030013O');else if(v.indexOf('NIPTM12030013O')>-1)n.nodeValue=v.replace('NIPTM12030013O','NIPT M12030013O');else if(/M12030013O/.test(v)&&n.parentElement){var p=n.parentElement.previousSibling;var t=p?(p.nodeType===3?p.nodeValue:(p.textContent||'')):'';if(/(\(NUIS\)|NIPT)$/.test(t.trim())&&p.parentNode)p.parentNode.insertBefore(document.createTextNode(' '),n.parentElement);}}}catch(e){}}fix();new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});})();
+          """
+          changed=[]
+          for fn in os.listdir('.'):
+              if fn.endswith('app.js') and os.path.isfile(fn):
+                  s=open(fn,encoding='utf-8').read()
+                  if '__gmRegSpace' not in s:
+                      open(fn,'w',encoding='utf-8').write(s+snippet); changed.append(fn)
+          for fn in os.listdir('.'):
+              if fn.endswith('sw.js'):
+                  s=open(fn,encoding='utf-8').read()
+                  s2=re.sub(r'(gm-cache-v)(\d+)', lambda m:m.group(1)+str(int(m.group(2))+1), s, count=1)
+                  if s2!=s: open(fn,'w',encoding='utf-8').write(s2); changed.append(fn)
+          print('CHANGED',changed)
+          PY
+      - name: Commit fixes
+        run: |
+          git config user.name "gomia-egyptbot-2026"
+          git config user.email "actions@github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Abdullah fixes 3: space before registration number in splash and footer"
+          git push
