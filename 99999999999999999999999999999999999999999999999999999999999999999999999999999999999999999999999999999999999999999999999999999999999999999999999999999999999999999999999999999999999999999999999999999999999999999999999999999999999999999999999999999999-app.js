@@ -4327,3 +4327,6 @@ start();setInterval(ensureCanada,500);window.addEventListener('hashchange',funct
   setInterval(fixText,1200);
 })();
 
+/* gm-night3-20261231 footer registration spacing */
+(function(){ function f(){ try{ document.querySelectorAll('span,bdi,b').forEach(function(el){ if(el.textContent.trim()==='M12030013O' && el.parentNode && /(NIPT|\(NUIS\))M12030013O/.test(el.parentNode.textContent||'') && !el.dataset.gmSp){ el.dataset.gmSp='1'; el.parentNode.insertBefore(document.createTextNode(' '),el); } }); }catch(e){} } f(); setInterval(f,1200); })();
+

@@ -107,7 +107,7 @@
   setTimeout(function(){if(appReady())hideSplash();},2000);
   window.addEventListener('error',function(e){var el=e&&e.target;if(el&&el.tagName==='SCRIPT'&&/app\.js/.test(el.src||''))panel();},true);
 })();
-</script><style id="gm-night-app-hide">#app{visibility:hidden}</style></head>
+</script><style id="gm-night-app-hide">#app{visibility:hidden}</style><style id="gm-night3-splash">#splash .sp-logo,#splash .sp-plane,#splash .sp-ar,#splash .sp-en,#splash .sp-lic,#splash .sp-rule,#splash .sp-bar{opacity:1!important;animation:none!important;transform:none!important}</style></head>
 <body>
 <!-- SPLASH -->
 
@@ -151,7 +151,7 @@
   function appReady(){ var a=document.getElementById('app'); return !!(a && a.querySelector('.screen')); }
   // Leave the splash the moment the first screen has something to show, not before a fixed
   // delay, and never hold it past five seconds whatever the network is doing.
-  function tick(){ if(appReady()) out(); else setTimeout(tick,80); }
+  function tick(){ if(appReady() && now()-t0>=1600) out(); else setTimeout(tick,80); }
   tick();
   setTimeout(out, 12000);
 })();
