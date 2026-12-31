@@ -2771,3 +2771,60 @@ document.addEventListener('submit', async e => {
 /*remove-egypt-dest*/(function(){function fix(){document.querySelectorAll('a[href="#/dest/Egypt"],a[href="#/apply/dest/Egypt"]').forEach(function(a){a.remove()});var mon=document.querySelector('a[href="#/dest/Montenegro"]'),bra=document.querySelector('a[href="#/dest/Brazil"]');if(mon&&bra&&mon.parentNode===bra.parentNode&&mon.nextElementSibling!==bra)mon.parentNode.insertBefore(bra,mon.nextSibling)}var n=0,iv;function run(){n=0;clearInterval(iv);iv=setInterval(function(){fix();if(++n>20)clearInterval(iv)},600)}addEventListener('hashchange',run);run()})();
 
 ;(function(){if(window.__gmRegSpace)return;window.__gmRegSpace=1;function fix(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var v=n.nodeValue;if(v.indexOf('(NUIS) M12030013O')>-1)n.nodeValue=v.replace('(NUIS) M12030013O','(NUIS) M12030013O');else if(v.indexOf('NIPT M12030013O')>-1)n.nodeValue=v.replace('NIPT M12030013O','NIPT M12030013O');else if(/M12030013O/.test(v)&&n.parentElement){var p=n.parentElement.previousSibling;var t=p?(p.nodeType===3?p.nodeValue:(p.textContent||'')):'';if(/(\(NUIS\)|NIPT )$/.test(t.trim())&&p.parentNode)p.parentNode.insertBefore(document.createTextNode(' '),n.parentElement);}}}catch(e){}}fix();new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});})();
+
+/* gm-night-20261231: named fixes, client papers only */
+(function(){
+  function isEn(){ try{ return /[?&]lang=en/.test(location.search) || document.documentElement.lang==='en' || (document.getElementById('langBtn')||{}).textContent.trim()==='عربي'; }catch(e){ return false; } }
+  function fixText(){
+    try{
+      var en=isEn();
+      var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); var n;
+      while(n=w.nextNode()){
+        var v=n.nodeValue; if(!v) continue; var o=v;
+        v=v.replace(/NIPTM12030013O/g,'NIPT M12030013O').replace(/\(NUIS\)M12030013O/g,'(NUIS) M12030013O');
+        if(en){
+          v=v.replace(/هل معك Bank statement حديث؟/g,'Do you have a recent bank statement?')
+             .replace(/هل معك كشف حساب حديث؟/g,'Do you have a recent bank statement?')
+             .replace(/هل لديك كشف حساب[^؟]*؟/g,'Do you have a recent bank statement?');
+        }
+        if(v!==o) n.nodeValue=v;
+      }
+      document.querySelectorAll('span,bdi,b').forEach(function(el){ if(el.textContent.trim()==='M12030013O' && el.previousSibling && /(NIPT|\(NUIS\))$/.test((el.previousSibling.textContent||'').replace(/\s+$/,'')) && !/ $/.test(el.previousSibling.textContent||'')) el.parentNode.insertBefore(document.createTextNode(' '),el); });                 /* Antigua: visa required, never visa-free (AR/EN), same price/papers */
+      document.querySelectorAll('a,li,.card,div').forEach(function(el){
+        var t=(el.textContent||'');
+        if(t.length>320) return;
+        if(!/Antigua and Barbuda|أنتيغوا/.test(t)) return;
+        if(!/Visa-free|visa-free|بدون تأشيرة/.test(t)) return;
+        var ww=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); var m;
+        while(m=ww.nextNode()){
+          if(/Visa-free|visa-free/.test(m.nodeValue)) m.nodeValue=m.nodeValue.replace(/Visa-free|visa-free/g,'E-visa required');
+          if(m.nodeValue.indexOf('بدون تأشيرة')>=0) m.nodeValue=m.nodeValue.replace(/بدون تأشيرة/g,'تأشيرة إلكترونية مطلوبة');
+        }
+      });
+      /* Bahrain: clear client-papers box, exact order, no company papers */
+      var head=document.querySelector('h1,h2');
+      var ht=head?(head.textContent||''):'';
+      if(/Bahrain|البحرين/.test(ht) && /apply/.test(location.hash||'')){
+        var items=en?['Passport photo (bio page)','Recent personal photo on a white background','Bank statement for the last 3 months']:['صورة جواز السفر (صفحة البيانات)','صورة شخصية حديثة بخلفية بيضاء','كشف حساب بنكي لآخر 3 شهور'];
+        var box=document.querySelector('.gm-papers');
+        if(!box){
+          var f=document.querySelector('form')||document.getElementById('app');
+          if(f){
+            var d=document.createElement('div'); d.className='card gm-papers';
+            d.innerHTML='<div class="sec-title" style="margin-top:0">'+(en?'Papers you provide':'الورق المطلوب منك')+'</div><ul class="gmp-list" style="margin:0;padding:0 18px;list-style:disc">'+items.map(function(x){return '<li style="margin:6px 0;line-height:1.6">'+x+'</li>';}).join('')+'</ul>';
+            var lab=f.querySelector('label.f');
+            if(lab) lab.insertAdjacentHTML('afterend',d.outerHTML); else f.insertAdjacentHTML('afterbegin',d.outerHTML);
+          }
+        } else {
+          box.querySelectorAll('.small').forEach(function(s){ if(/Everything else|وكل ما عدا ذلك/.test(s.textContent||'')) s.remove(); });
+          var lis=box.querySelectorAll('li');
+          if(lis.length>=3){ lis[2].textContent=items[2]; }
+        }
+      }
+    }catch(e){}
+  }
+  fixText();
+  try{ new MutationObserver(function(){ fixText(); }).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  setInterval(fixText,700);
+})();
+

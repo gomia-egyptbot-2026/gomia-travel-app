@@ -34,7 +34,7 @@
 #splash .sp-flag img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 #splash .sp-arc{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #splash .sp-arc path{fill:none;stroke:rgba(255,255,255,.6);stroke-width:1.3;stroke-dasharray:3 6;stroke-linecap:round;stroke-dashoffset:170;animation:spDraw.9s ease-out.9s both}
-#splash .sp-plane{position:absolute;left:0;top:0;width:22px;height:22px;offset-path:path("M198 35 L 56 35");offset-rotate:0deg;animation:spFly 1.05s cubic-bezier(.42,.02,.5,.98).92s both}
+#splash .sp-plane{position:relative;width:34px;height:34px;margin:0 auto;animation:none}
 #splash .sp-rule{width:44px;height:2px;border-radius:2px;background:rgba(255,255,255,.6);margin-top:24px;animation:spRule.5s ease-out.5s both}
 #splash .sp-ar{font-family:'Reem Kufi','Noto Sans Arabic',sans-serif;font-weight:700;font-size:26px;line-height:1.6;word-spacing:0;color:#fff;max-width:344px;margin-top:13px;text-shadow:0 2px 16px rgba(0,0,0,.6);animation:spUp.55s cubic-bezier(.2,.8,.25,1).58s both}
 #splash .sp-en{font-family:'Noto Sans Arabic',sans-serif;font-weight:500;font-size:12.2px;line-height:1.62;color:rgba(255,255,255,.84);max-width:300px;margin-top:15px;direction:ltr;text-shadow:0 2px 14px rgba(0,0,0,.5);animation:spUp.55s cubic-bezier(.2,.8,.25,1).78s both}
@@ -81,7 +81,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="1200">
 <meta property="og:image:type" content="image/jpeg">
-</head>
+<style id="gm-night-app-hide">#app{visibility:hidden}</style></head>
 <body>
 <h1>جوميا ترافيل</h1>
 <!-- SPLASH -->
@@ -92,18 +92,16 @@
   <div class="sp-in">
     <div class="sp-logo"><img src="splash-logo.png" alt="Gomia Travel"></div>
     <div class="sp-route">
-      <svg class="sp-arc" viewBox="0 0 222 70" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M198 35 L 56 35"/>
-      </svg>
-      <div class="sp-flag"><img src="al.png" alt="Albania"></div>
+      
+      
       <div class="sp-plane" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" style="transform:rotate(270deg)"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="#fff" style="transform:rotate(0deg)"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
       </div>
     </div>
     <div class="sp-rule"></div>
     <p class="sp-ar">شركة جوميا ترافيل للسياحة والسفر بدولة ألبانيا ترحب بكم، خدمتكم شرف لنا</p>
     <p class="sp-en">Gomia Travel for Tourism and Travel, Albania, welcomes you. Serving you is our honour.</p>
-    <span class="sp-cap">Tirana · Albania</span>
+    
     <div class="sp-lic">
       <span class="sp-lic-ar">رقم التسجيل (NUIS) &nbsp;<bdi>M12030013O</bdi></span>
       <span class="sp-lic-en">Registration No. (NUIS) M12030013O</span>
@@ -120,7 +118,7 @@
   var t0=now(), done=false;
   function out(){
     if(done) return; done=true;
-    s.classList.add('sp-dim');
+    try{document.getElementById('app').style.visibility='visible';}catch(e){} s.classList.add('sp-dim');
     setTimeout(function(){ s.classList.add('sp-out'); }, 260);
     setTimeout(function(){ if(s&&s.parentNode) s.parentNode.removeChild(s); }, 640);
   }
