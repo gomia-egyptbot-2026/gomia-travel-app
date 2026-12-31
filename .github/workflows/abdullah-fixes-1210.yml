@@ -1,0 +1,49 @@
+name: abdullah-fixes-1210
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/abdullah-fixes-1210.yml']
+permissions:
+  contents: write
+concurrency: abdullah-fixes-1210
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Space before registration number at source
+        run: |
+          python3 - <<'PY'
+          import os, re
+          changed=[]
+          reps=[('NIPT${','NIPT ${'),('(NUIS)${','(NUIS) ${'),("'NIPT'+","'NIPT '+"),('"NIPT"+','"NIPT "+'),("'NIPT' +","'NIPT ' +"),('"NIPT" +','"NIPT " +'),("'Gomia Travel \u00b7 NIPT'","'Gomia Travel \u00b7 NIPT '"),('NIPT<','NIPT <'),('(NUIS)<','(NUIS) <'),('NIPTM12030013O','NIPT M12030013O'),('(NUIS)M12030013O','(NUIS) M12030013O'),('Registration No.:M12030013O','Registration No.: M12030013O'),('رقم التسجيل:M12030013O','رقم التسجيل: M12030013O')]
+          for root,dirs,files in os.walk('.'):
+              dirs[:]=[d for d in dirs if d not in ('.git','.github','node_modules')]
+              for fn in files:
+                  p=os.path.join(root,fn)
+                  if os.path.getsize(p)>6000000: continue
+                  try: s=open(p,encoding='utf-8').read()
+                  except Exception: continue
+                  if 'NIPT' not in s and 'NUIS' not in s and 'M12030013O' not in s: continue
+                  o=s
+                  for a,b in reps: s=s.replace(a,b)
+                  s=re.sub(r'NIPT\s{2,}M12030013O','NIPT M12030013O',s)
+                  s=re.sub(r'\(NUIS\)\s{2,}M12030013O','(NUIS) M12030013O',s)
+                  if s!=o:
+                      open(p,'w',encoding='utf-8').write(s); changed.append(p)
+          for fn in os.listdir('.'):
+              if fn.endswith('sw.js'):
+                  s=open(fn,encoding='utf-8').read()
+                  s2=re.sub(r'(gm-cache-v)(\d+)', lambda m:m.group(1)+str(int(m.group(2))+1), s, count=1)
+                  if s2!=s: open(fn,'w',encoding='utf-8').write(s2); changed.append(fn)
+          print('CHANGED',len(changed))
+          for c in changed: print(c)
+          PY
+      - name: Commit fixes
+        run: |
+          git config user.name "gomia-egyptbot-2026"
+          git config user.email "actions@github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Abdullah fixes 4: space before registration number at source"
+          git push
