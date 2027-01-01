@@ -2879,7 +2879,7 @@ async function visitStats() {
 
 /* I18N START */
 
-let LANG = (function(){ try { if (location.pathname === '/en' || location.pathname === '/en/') { try { ls.set('gm_lang','en'); } catch(e){} return 'en'; } } catch(e){} try { const q=new URLSearchParams(location.search).get('lang'); if (q==='en'||q==='ar') { ls.set('gm_lang',q); ls.set('gm_lang_ar_default','1'); return q; } } catch(e){} try { const sv=ls.get('gm_lang'); if (sv==='en' || sv==='ar') return sv; } catch(e){} try { const d=(document.documentElement.getAttribute('lang')||'').slice(0,2); const r=document.documentElement.getAttribute('dir'); if (d==='en' || r==='ltr') return 'en'; } catch(e){} return 'ar'; })();
+let LANG = (function(){ try { if (location.pathname === '/en' || location.pathname === '/en/') return 'en'; } catch(e){} try { const q=new URLSearchParams(location.search).get('lang'); if (q==='en'||q==='ar') { ls.set('gm_lang',q); ls.set('gm_lang_ar_default','1'); return q; } } catch(e){} try { const sv=ls.get('gm_lang'); if (sv==='en' || sv==='ar') return sv; } catch(e){} try { const d=(document.documentElement.getAttribute('lang')||'').slice(0,2); const r=document.documentElement.getAttribute('dir'); if (d==='en' || r==='ltr') return 'en'; } catch(e){} return 'ar'; })();
 // One-time switch to Arabic as the default everywhere; after this the language toggle decides.
 try { if (!ls.get('gm_lang_ar_default')) { LANG = 'ar'; ls.set('gm_lang', 'ar'); ls.set('gm_lang_ar_default', '1'); } } catch { }
 let I18N_DYN = {}, I18N_ALL = null, I18N_KEYS = [];
