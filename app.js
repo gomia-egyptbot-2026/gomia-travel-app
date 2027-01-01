@@ -1,3 +1,5 @@
+/* /en/ language boot */
+(function(){try{var p=location.pathname;if(p==='/en'||p==='/en/'){document.documentElement.lang='en';document.documentElement.dir='ltr';}}catch(e){}})();
 /* gm-single-observer: every patch rule shares ONE MutationObserver, with a circuit breaker.
    Before this, ten observers on document.body each wrote to the DOM and re-fired the others,
    which could feed each other forever and lock the page. */
@@ -3019,7 +3021,7 @@ async function route() {
   if (OV.images && OV.images.logo) $app.querySelectorAll('img[src="logo.png"]').forEach(i => { i.src = OV.images.logo; });
   applyLang();
   try { seApplyPage(a || 'home'); } catch (e) { console.warn('site-edits', e); }
-  if (a !== 'owner') { try { const sess = await ownerSession(); if (sess && my === rendering) $app.insertAdjacentHTML('afterbegin', '<a href="#/owner/orders" style="display:block;background:#0B4F3F;color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px;position:sticky;top:0;z-index:50">لوحة المالك · العودة للطلبات</a>'); } catch { } }
+  if (a !== 'owner') { try { const sess = await ownerSession(); /* owner bar removed: never shown outside the owner session */ } catch { } }
   if (!['visas', 'dest'].includes(a) || true) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);

@@ -299,6 +299,14 @@
     {
       "source": "/fr/refund/",
       "destination": "/v2-fr-refund.html"
+    },
+    {
+      "source": "/en",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/",
+      "destination": "/index.html"
     }
   ],
   "headers": [
