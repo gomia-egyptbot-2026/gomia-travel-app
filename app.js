@@ -6194,7 +6194,7 @@ start();setInterval(ensureCanada,500);window.addEventListener('hashchange',funct
           if (el.children.length) return;
           var t = el.textContent || ''; if (!t) return;
           var v = t.replace(/\s*=?\s*EGP\s*[\d,]+\s*[-–]\s*[\d,]+\s*$/, '').replace(/\s*=?\s*[\d,]+\s*جنيه\s*[-–]\s*[\d,]+\s*$/, '');
-          if (/year, month and day|السنة والشهر واليوم/.test(v)) v = v.replace('year, month and day', 'year and month').replace('السنة والشهر واليوم', 'السنة والشهر');
+          /* 2027-01-01 owner fix: the invitation form asks for the full travel date, day included */
           if (v !== t) el.textContent = v;
         });
       }
@@ -6313,3 +6313,73 @@ start();setInterval(ensureCanada,500);window.addEventListener('hashchange',funct
 /* gm-night3-20261231 footer registration spacing */
 (function(){ function f(){ try{ document.querySelectorAll('span,bdi,b').forEach(function(el){ if(el.textContent.trim()==='M12030013O' && el.parentNode && /(NIPT|\(NUIS\))M12030013O/.test(el.parentNode.textContent||'') && !el.dataset.gmSp){ el.dataset.gmSp='1'; el.parentNode.insertBefore(document.createTextNode(' '),el); } }); }catch(e){} } f(); setInterval(f,1200); })();
 
+
+/* gm-20270101: Albania invitation form — full travel date, day included (owner fix) */
+;(function(){
+  if (window.__gmInvDay) return; window.__gmInvDay = 1;
+  function fix(){
+    try{
+      if (!/apply\/inv/.test(location.hash || '')) return;
+      var f = document.getElementById('finv'); if (!f) return;
+      var en = (document.documentElement.lang || '').indexOf('en') === 0;
+      var dateInp = f.querySelector('input[name="travel_from"]'); if (!dateInp) return;
+      var wrap = dateInp.parentNode ? dateInp.parentNode.querySelector('.mmy') : null; if (!wrap) return;
+      var sels = [].slice.call(wrap.querySelectorAll('select'));
+      var selY = sels.find(function(s){ return s.options.length > 3 && /^20\d\d$/.test(s.options[1] ? s.options[1].value : ''); });
+      var selM = sels.find(function(s){ return /December|ديسمبر/.test(s.textContent || ''); });
+      if (!selY || !selM) return;
+      var selD = wrap.querySelector('select[name="travel_day"]');
+      if (!selD){
+        selD = document.createElement('select');
+        selD.className = 'in'; selD.name = 'travel_day';
+        wrap.appendChild(selD);
+      }
+      selD.setAttribute('aria-label', en ? 'Day' : 'اليوم');
+      var y = +selY.value, m = +selM.value, keep = selD.value;
+      var max = (y && m) ? new Date(y, m, 0).getDate() : 31;
+      if (selD.getAttribute('data-gm-max') !== String(max)){
+        var html = '<option value="">' + (en ? 'Day' : 'اليوم') + '</option>';
+        for (var d = 1; d <= max; d++) html += '<option value="' + d + '">' + d + '</option>';
+        selD.innerHTML = html;
+        selD.setAttribute('data-gm-max', String(max));
+        if (keep && +keep <= max) selD.value = keep;
+      }
+      selD.style.display = 'block'; selD.style.width = '100%'; selD.required = true;
+      function sync(){
+        if (!selY.value || !selM.value){ dateInp.value = ''; return; }
+        dateInp.value = selY.value + '-' + String(selM.value).padStart(2,'0') + '-' + String(selD.value || 1).padStart(2,'0');
+        dateInp.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (!selD.__gmBound){ selD.__gmBound = 1; selD.addEventListener('change', sync); }
+      if (!selM.__gmBoundD){ selM.__gmBoundD = 1; selM.addEventListener('change', function(){ setTimeout(fix, 0); }); }
+      if (!selY.__gmBoundD){ selY.__gmBoundD = 1; selY.addEventListener('change', function(){ setTimeout(fix, 0); }); }
+      if (selM.value && selY.value && !dateInp.value) sync();
+      f.querySelectorAll('.note').forEach(function(n){
+        var t = n.textContent || '';
+        if (/السنة والشهر\./.test(t)) n.textContent = t.replace('السنة والشهر.', 'السنة والشهر واليوم.');
+        else if (/year and month\./i.test(t)) n.textContent = t.replace(/year and month\./i, 'year, month and day.');
+      });
+    }catch(e){}
+  }
+  __gmWatch(fix);
+  window.addEventListener('hashchange', function(){ setTimeout(fix, 60); });
+  setInterval(fix, 600);
+  fix();
+})();
+
+/* gm-20270101: English About page — the registration label in English, number keeps the letter O */
+;(function(){
+  function fix(){
+    try{
+      if ((document.documentElement.lang || '').indexOf('en') !== 0) return;
+      document.querySelectorAll('.about-screen li').forEach(function(li){
+        if (!/رقم التسجيل \(NUIS\)/.test(li.textContent || '')) return;
+        for (var i = 0; i < li.childNodes.length; i++){
+          var n = li.childNodes[i];
+          if (n.nodeType === 3 && /رقم التسجيل/.test(n.nodeValue)) n.nodeValue = 'Registration No. (NUIS) : ';
+        }
+      });
+    }catch(e){}
+  }
+  __gmWatch(fix); fix(); setInterval(fix, 700);
+})();
