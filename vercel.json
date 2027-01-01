@@ -92,11 +92,6 @@
       "statusCode": 301
     },
     {
-      "source": "/en",
-      "destination": "/?lang=en#/",
-      "statusCode": 301
-    },
-    {
       "source": "/tr/albania-visa",
       "destination": "/tr/arnavutluk-vizesi",
       "statusCode": 301
