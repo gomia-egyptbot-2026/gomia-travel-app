@@ -297,11 +297,11 @@
     },
     {
       "source": "/en",
-      "destination": "/index.html"
+      "destination": "/en.html"
     },
     {
       "source": "/en/",
-      "destination": "/index.html"
+      "destination": "/en.html"
     }
   ],
   "headers": [
