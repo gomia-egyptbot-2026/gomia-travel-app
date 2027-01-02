@@ -663,6 +663,7 @@ function visaRow(r, online, k) {
 function vCat() { return vVisas(); }
 function vVisas() {
   state.q = ''; const raw = '';
+  if (state.nat === 'بنغلاديشي') state.nat = 'بنغلاديش';
   const q = raw.toLowerCase();
   const lists = STATS?.lists?.[state.nat] || {};
   const online = new Set(destList().map(d => d.en));
@@ -6462,4 +6463,37 @@ function f(){try{
   while(n=w.nextNode()){ var v=n.nodeValue; if(v&&v.indexOf('NIPT')>-1) n.nodeValue=v.replace(/NIPT/g,'NUIS'); }
 }catch(e){}}
 __gmWatch(f); f();
+}catch(e){}})();
+
+/* 2027-01-02: the picked nationality, the heading and the list must always name the same country.
+   The apply form saves 'بنغلاديشي' while the lists are keyed 'بنغلاديش', and a render can leave the
+   heading on the previous nationality, so this pass re-renders whenever the pressed chip and the
+   state disagree. */
+;(function(){try{
+var last=0, hits=0;
+function norm(n){ return n === 'بنغلاديشي' ? 'بنغلاديش' : n; }
+function fix(){
+  try{
+    if (typeof state === 'undefined' || typeof route !== 'function') return;
+    var now = Date.now();
+    if (now - last < 600) return;
+    if (state.nat && norm(state.nat) !== state.nat) {
+      last = now; state.nat = norm(state.nat);
+      try { ls.set('gm_nat', state.nat); } catch(e){}
+      route(); return;
+    }
+    var grid = document.querySelector('#app .nationality-grid');
+    if (!grid) return;
+    var on = grid.querySelector('.chip[aria-pressed="true"]');
+    if (!on) return;
+    var want = on.getAttribute('data-nat');
+    if (!want || !state.nat || want === state.nat) { hits = 0; return; }
+    if (hits > 2) return;
+    hits++; last = now; state.nat = want;
+    try { ls.set('gm_nat', want); } catch(e){}
+    route();
+  }catch(e){}
+}
+__gmWatch(function(){ setTimeout(fix, 60); });
+setTimeout(fix, 300);
 }catch(e){}})();
