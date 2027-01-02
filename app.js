@@ -492,7 +492,7 @@ const fx = x => { const s = String(x ?? ''); if (/\$/.test(s)) return FXN; const
 // Approximate USD equivalent for EGP-priced products, from an hourly cached free rate.
 let FXR = null;
 const loadFX = async () => { try { let j = null; try { j = await withDeadline((await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' })).json(), 4000, null); } catch (e) { j = null; }
-  if (j && j.rates && j.rates.EGP) { j = { usdEgp: j.rates.EGP, eurEgp: j.rates.EGP / j.rates.EUR, asOf: new Date().toISOString().slice(0, 10), source: 'open.er-api.com' }; } else { j = await withDeadline((await fetch('fx.json', { cache: 'no-store' })).json(), 4000, null); } if (j && j.usdEgp) { const usd = 1 / j.usdEgp, eur = j.eurEgp ? 1 / j.eurEgp : 1 / j.usdEgp; FXR = { usd, eur, ts: Date.now(), asOf: j.asOf }; localStorage.setItem('gm_fx', JSON.stringify(FXR)); } } catch { } };
+  if (j && j.rates && j.rates.EGP) { j = { usdEgp: Math.round(j.rates.EGP * 100) / 100, eurEgp: Math.round((j.rates.EGP / j.rates.EUR) * 100) / 100, asOf: new Date().toISOString().slice(0, 10), source: 'open.er-api.com' }; } else { j = await withDeadline((await fetch('fx.json', { cache: 'no-store' })).json(), 4000, null); } if (j && j.usdEgp) { const usd = 1 / j.usdEgp, eur = j.eurEgp ? 1 / j.eurEgp : 1 / j.usdEgp; FXR = { usd, eur, ts: Date.now(), asOf: j.asOf }; localStorage.setItem('gm_fx', JSON.stringify(FXR)); } } catch { } };
 const usdTxt = egp => { if (!FXR || !FXR.usd || !egp) return ''; const v = Math.round(egp * FXR.usd).toLocaleString('en'); return LANG === 'en' ? 'USD ' + v + ' (approx.)' : v + ' دولار (تقريبي)'; };
 const usdEq = egp => { const t = usdTxt(egp); return t ? `<div class="muted" style="font-size:11px;font-weight:600">≈ ${t}</div>` : ''; };
 // Price in its own currency, plus the approximate equivalent in the client's currency (EGP).
@@ -4280,9 +4280,9 @@ document.addEventListener('submit', async e => {
     var monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var mi = parseInt(d[1], 10) - 1;
     if (LANG === 'en') {
-      return 'EGP prices use the USD selling rate of ' + FX.source + ': 1 USD = ' + FX.usdEgp + ' EGP (' + parseInt(d[2], 10) + ' ' + monthsEn[mi] + ' ' + d[0] + ')';
+      return 'EGP prices use the USD selling rate of ' + FX.source + ': 1 USD = ' + Number(FX.usdEgp).toFixed(2) + ' EGP (' + parseInt(d[2], 10) + ' ' + monthsEn[mi] + ' ' + d[0] + ')';
     }
-    return 'أسعار الجنيه محسوبة على سعر الصرف المعلن من ' + (FX.source === 'CIB' ? 'بنك CIB' : FX.source) + ': 1 دولار = ' + FX.usdEgp + ' جنيه (' + parseInt(d[2], 10) + ' ' + monthsAr[mi] + ' ' + d[0] + ')';
+    return 'أسعار الجنيه محسوبة على سعر الصرف المعلن من ' + (FX.source === 'CIB' ? 'بنك CIB' : FX.source) + ': 1 دولار = ' + Number(FX.usdEgp).toFixed(2) + ' جنيه (' + parseInt(d[2], 10) + ' ' + monthsAr[mi] + ' ' + d[0] + ')';
   }
   /* Every number a client reads is shown in Western digits, whatever the source string used. */
   function westDigits(t) {
@@ -4357,7 +4357,7 @@ document.addEventListener('submit', async e => {
   document.addEventListener('hashchange', schedule);
   if (window.MutationObserver) __gmWatch(schedule);
   try {
-    fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (l) { if (l && l.rates && l.rates.EGP) return { usdEgp: l.rates.EGP, eurEgp: l.rates.EGP / l.rates.EUR, asOf: new Date().toISOString().slice(0, 10), source: 'open.er-api.com' }; return fetch('fx.json', { cache: 'no-store' }).then(function (r) { return r.json(); }); }).then(function (d) {
+    fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (l) { if (l && l.rates && l.rates.EGP) return { usdEgp: Math.round(l.rates.EGP * 100) / 100, eurEgp: Math.round((l.rates.EGP / l.rates.EUR) * 100) / 100, asOf: new Date().toISOString().slice(0, 10), source: 'open.er-api.com' }; return fetch('fx.json', { cache: 'no-store' }).then(function (r) { return r.json(); }); }).then(function (d) {
       if (d && d.usdEgp) { FX = { usdEgp: Number(d.usdEgp), asOf: d.asOf || FX.asOf, source: d.source || FX.source }; schedule(); }
     }).catch(function () {});
   } catch (e) { console.error('fx load', e); }
@@ -4404,9 +4404,9 @@ document.addEventListener('submit', async e => {
     var mi = parseInt(d[1], 10) - 1;
     var bank = FX.source === 'CIB' ? 'بنك CIB' : FX.source;
     if (LANG === 'en') {
-      return 'EGP prices use the rate published by ' + FX.source + ': 1 USD = ' + FX.usdEgp + ' EGP, 1 EUR = ' + FX.eurEgp + ' EGP (' + parseInt(d[2], 10) + ' ' + monthsEn[mi] + ' ' + d[0] + ')';
+      return 'EGP prices use the rate published by ' + FX.source + ': 1 USD = ' + Number(FX.usdEgp).toFixed(2) + ' EGP, 1 EUR = ' + Number(FX.eurEgp).toFixed(2) + ' EGP (' + parseInt(d[2], 10) + ' ' + monthsEn[mi] + ' ' + d[0] + ')';
     }
-    return 'أسعار الجنيه محسوبة على سعر الصرف المعلن من ' + bank + ': الدولار = ' + FX.usdEgp + ' جنيه، اليورو = ' + FX.eurEgp + ' جنيه (' + parseInt(d[2], 10) + ' ' + monthsAr[mi] + ' ' + d[0] + ')';
+    return 'أسعار الجنيه محسوبة على سعر الصرف المعلن من ' + bank + ': الدولار = ' + Number(FX.usdEgp).toFixed(2) + ' جنيه، اليورو = ' + Number(FX.eurEgp).toFixed(2) + ' جنيه (' + parseInt(d[2], 10) + ' ' + monthsAr[mi] + ' ' + d[0] + ')';
   }
   function pick(re, txt) {
     var out = [], m;
@@ -4492,7 +4492,7 @@ document.addEventListener('submit', async e => {
   document.addEventListener('hashchange', schedule);
   if (window.MutationObserver) __gmWatch(schedule);
   try {
-    fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (l) { if (l && l.rates && l.rates.EGP) return { usdEgp: l.rates.EGP, eurEgp: l.rates.EGP / l.rates.EUR, asOf: new Date().toISOString().slice(0, 10), source: 'open.er-api.com' }; return fetch('fx.json', { cache: 'no-store' }).then(function (r) { return r.json(); }); }).then(function (d) {
+    fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (l) { if (l && l.rates && l.rates.EGP) return { usdEgp: Math.round(l.rates.EGP * 100) / 100, eurEgp: Math.round((l.rates.EGP / l.rates.EUR) * 100) / 100, asOf: new Date().toISOString().slice(0, 10), source: 'open.er-api.com' }; return fetch('fx.json', { cache: 'no-store' }).then(function (r) { return r.json(); }); }).then(function (d) {
       if (d && d.usdEgp) {
         FX = { usdEgp: Number(d.usdEgp), eurEgp: Number(d.eurEgp || FX.eurEgp), asOf: d.asOf || FX.asOf, source: d.source || FX.source };
         var nt = document.querySelector('.egpnote');
@@ -6385,3 +6385,5 @@ start();setInterval(ensureCanada,500);window.addEventListener('hashchange',funct
   }
   __gmWatch(fix); fix(); setInterval(fix, 700);
 })();
+
+;(function(){try{var st=document.createElement('style');st.id='gm-form-stack';st.textContent='/* gm-form-stack */form label.f,form .f{display:block!important;width:100%!important;float:none!important;clear:both!important;margin:0 0 12px!important}form label.f>span,form .f>span{display:block!important;width:auto!important;float:none!important;margin:0 0 5px!important;text-align:start!important}form label.f>input,form label.f>select,form label.f>textarea,form .f>input,form .f>select{display:block!important;width:100%!important;max-width:100%!important;float:none!important;margin:0!important}form div:has(>label.f),form div:has(>.f){display:block!important;width:100%!important}form>button,form>button[type=submit],form>.bigbtn,form>a.bigbtn,form div:has(>label.f)>button,form div:has(>label.f)>.bigbtn{display:flex!important;width:100%!important;max-width:420px!important;margin:16px auto 6px!important;position:static!important;float:none!important;inset:auto!important;left:auto!important;right:auto!important}';document.head.appendChild(st);}catch(e){}})();
