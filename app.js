@@ -6387,6 +6387,7 @@ start();setInterval(ensureCanada,500);window.addEventListener('hashchange',funct
 })();
 ;(function(){try{var st=document.createElement('style');st.id='gm-form-stack';st.textContent="form label.f,form .f{display:block!important;width:100%!important;float:none!important;clear:both!important;margin:0 0 12px!important}form label.f>span,form .f>span{display:block!important;width:auto!important;float:none!important;margin:0 0 5px!important;text-align:start!important}form label.f>input,form label.f>select,form label.f>textarea,form .f>input,form .f>select{display:block!important;width:100%!important;max-width:100%!important;float:none!important;margin:0!important}form div:has(>label.f),form div:has(>.f){display:block!important;width:100%!important}form>button,form>button[type=submit],form>.bigbtn,form>a.bigbtn,form div:has(>label.f)>button,form div:has(>label.f)>.bigbtn{display:flex!important;width:100%!important;max-width:420px!important;margin:16px auto 6px!important;position:static!important;float:none!important;inset:auto!important;left:auto!important;right:auto!important}";document.head.appendChild(st);}catch(e){}})();
 
+
 /* 2027-01-02 batch: footer links deduped and titled in the page language, the date fields stop
    flashing mm/dd/yyyy, and the exhibitions card prints its EGP range at the published rate. */
 ;(function(){try{
@@ -6404,6 +6405,14 @@ function exh(){
     if(/^(EGP )?5,415 to 10,830$/.test(t)||/^من 5,415 إلى 10,830 جنيه$/.test(t)) d.textContent=txt;
   });
 }
+function dropLink(a){
+  var li=a.closest('li');
+  var nx=a.nextSibling, pv=a.previousSibling;
+  if(nx&&nx.nodeType===3&&/^\s*·/.test(nx.nodeValue)) nx.parentNode.removeChild(nx);
+  else if(pv&&pv.nodeType===3&&/·\s*$/.test(pv.nodeValue)) pv.parentNode.removeChild(pv);
+  if(a.parentNode) a.parentNode.removeChild(a);
+  if(li&&!li.querySelector('a')&&li.parentNode) li.parentNode.removeChild(li);
+}
 function foot(){
   var secs=[].slice.call(document.querySelectorAll('.site-index'));
   if(!secs.length) return;
@@ -6411,8 +6420,9 @@ function foot(){
   secs.forEach(function(sec){
     [].slice.call(sec.querySelectorAll('a')).forEach(function(a){
       var h=a.getAttribute('href')||'';
-      if(h&&seen[h]){ var li=a.closest('li')||a; if(li.parentNode) li.parentNode.removeChild(li); return; }
-      if(h) seen[h]=1;
+      if(!h) return;
+      if(seen[h]){ dropLink(a); return; }
+      seen[h]=1;
     });
   });
   if(document.documentElement.lang==='en'){
