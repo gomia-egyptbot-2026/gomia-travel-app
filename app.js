@@ -6386,3 +6386,61 @@ start();setInterval(ensureCanada,500);window.addEventListener('hashchange',funct
   __gmWatch(fix); fix(); setInterval(fix, 700);
 })();
 ;(function(){try{var st=document.createElement('style');st.id='gm-form-stack';st.textContent="form label.f,form .f{display:block!important;width:100%!important;float:none!important;clear:both!important;margin:0 0 12px!important}form label.f>span,form .f>span{display:block!important;width:auto!important;float:none!important;margin:0 0 5px!important;text-align:start!important}form label.f>input,form label.f>select,form label.f>textarea,form .f>input,form .f>select{display:block!important;width:100%!important;max-width:100%!important;float:none!important;margin:0!important}form div:has(>label.f),form div:has(>.f){display:block!important;width:100%!important}form>button,form>button[type=submit],form>.bigbtn,form>a.bigbtn,form div:has(>label.f)>button,form div:has(>label.f)>.bigbtn{display:flex!important;width:100%!important;max-width:420px!important;margin:16px auto 6px!important;position:static!important;float:none!important;inset:auto!important;left:auto!important;right:auto!important}";document.head.appendChild(st);}catch(e){}})();
+
+/* 2027-01-02 batch: footer links deduped and titled in the page language, the date fields stop
+   flashing mm/dd/yyyy, and the exhibitions card prints its EGP range at the published rate. */
+;(function(){try{
+function egpRate(){ try{ if(typeof FXR!=='undefined'&&FXR&&FXR.usd) return 1/FXR.usd; }catch(e){}
+  try{ var j=JSON.parse(localStorage.getItem('gm_fx')||'{}'); if(j&&j.usd) return 1/j.usd; }catch(e){} return null; }
+function num(n){ var r=Math.round(n*100)/100; var s=String(r); var p=s.split('.');
+  var i=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,','); return p[1]?(i+'.'+(p[1].length<2?p[1]+'0':p[1])):i; }
+function exh(){
+  var r=egpRate(); if(!r) return;
+  var en=document.documentElement.lang==='en';
+  var txt=en?('EGP '+num(100*r)+' to '+num(200*r)):('من '+num(100*r)+' إلى '+num(200*r)+' جنيه');
+  [].slice.call(document.querySelectorAll('#app div')).forEach(function(d){
+    if(d.children.length) return;
+    var t=(d.textContent||'').trim();
+    if(/^(EGP )?5,415 to 10,830$/.test(t)||/^من 5,415 إلى 10,830 جنيه$/.test(t)) d.textContent=txt;
+  });
+}
+function foot(){
+  var secs=[].slice.call(document.querySelectorAll('.site-index'));
+  if(!secs.length) return;
+  var seen={};
+  secs.forEach(function(sec){
+    [].slice.call(sec.querySelectorAll('a')).forEach(function(a){
+      var h=a.getAttribute('href')||'';
+      if(h&&seen[h]){ var li=a.closest('li')||a; if(li.parentNode) li.parentNode.removeChild(li); return; }
+      if(h) seen[h]=1;
+    });
+  });
+  if(document.documentElement.lang==='en'){
+    var s4=secs[3];
+    if(s4){
+      var h2=s4.querySelector('h2'); if(h2) h2.textContent='Blog and more';
+      [].slice.call(s4.querySelectorAll('a')).forEach(function(a){
+        var h=a.getAttribute('href')||'';
+        if(/\/blog$/.test(h)&&(a.textContent||'').trim()==='Albania') a.textContent='Albania travel guides';
+      });
+    }
+  }
+}
+function dates(){
+  [].slice.call(document.querySelectorAll('input[type="date"]')).forEach(function(i){
+    if(!!i.value!==i.classList.contains('gm-dv')) i.classList.toggle('gm-dv',!!i.value);
+  });
+}
+function fix(){ try{foot();}catch(e){} try{exh();}catch(e){} try{dates();}catch(e){} }
+if(!document.querySelector('style[data-gm-date]')){
+  var st=document.createElement('style'); st.setAttribute('data-gm-date','1');
+  st.textContent='input[type="date"]:not(.gm-dv):not(:focus)::-webkit-datetime-edit{color:transparent!important}';
+  document.head.appendChild(st);
+}
+['input','change','blur'].forEach(function(ev){
+  document.addEventListener(ev,function(e){ var t=e.target;
+    if(t&&t.tagName==='INPUT'&&t.type==='date') t.classList.toggle('gm-dv',!!t.value); },true);
+});
+__gmWatch(fix); fix();
+var n=0, iv=setInterval(function(){ fix(); if(++n>25) clearInterval(iv); },1200);
+}catch(e){}})();
