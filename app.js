@@ -205,7 +205,7 @@ function applyTrinidad() {
     const rows = CAT.byNat[n] || (CAT.byNat[n] = []);
     let r = rows.find(x => x.en === TT);
     if (!r) { r = { en: TT, st: 'تأشيرة إلكترونية', stay: 'حسب الموافقة', cond: true }; rows.push(r); }
-    r.st = 'تأشيرة إلكترونية'; r.stay = 'حسب الموافقة'; r.cond = true; r.note = NOTE; r.noteEn = NOTE_EN;
+    r.st = 'تأشيرة إلكترونية'; r.stay = 'حسب الموافقة'; r.stayEn = 'as approved'; r.cond = true; r.note = NOTE; r.noteEn = NOTE_EN;
     const L = (STATS && STATS.lists && STATS.lists[n]) || null;
     if (L) {
       ['voa', 'free', 'eta', 'req'].forEach(k => { if (Array.isArray(L[k])) L[k] = L[k].filter(x => x[0] !== TT); });
@@ -491,7 +491,8 @@ const FXN = '<div class="fxn" style="font-size:10.5px;color:#6B7F76;font-weight:
 const fx = x => { const s = String(x ?? ''); if (/\$/.test(s)) return FXN; const m = s.match(/^([\d,]+)\s*(?:جنيه|EGP)/); if (m) return usdEq(Number(m[1].replace(/,/g, ''))); return ''; };
 // Approximate USD equivalent for EGP-priced products, from an hourly cached free rate.
 let FXR = null;
-const loadFX = async () => { try { const j = await withDeadline((await fetch('fx.json', { cache: 'no-store' })).json(), 4000, null); if (j && j.usdEgp) { const usd = 1 / j.usdEgp, eur = j.eurEgp ? 1 / j.eurEgp : 1 / j.usdEgp; FXR = { usd, eur, ts: Date.now(), asOf: j.asOf }; localStorage.setItem('gm_fx', JSON.stringify(FXR)); } } catch { } };
+const loadFX = async () => { try { let j = null; try { j = await withDeadline((await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' })).json(), 4000, null); } catch (e) { j = null; }
+  if (j && j.rates && j.rates.EGP) { j = { usdEgp: j.rates.EGP, eurEgp: j.rates.EGP / j.rates.EUR, asOf: new Date().toISOString().slice(0, 10), source: 'open.er-api.com' }; } else { j = await withDeadline((await fetch('fx.json', { cache: 'no-store' })).json(), 4000, null); } if (j && j.usdEgp) { const usd = 1 / j.usdEgp, eur = j.eurEgp ? 1 / j.eurEgp : 1 / j.usdEgp; FXR = { usd, eur, ts: Date.now(), asOf: j.asOf }; localStorage.setItem('gm_fx', JSON.stringify(FXR)); } } catch { } };
 const usdTxt = egp => { if (!FXR || !FXR.usd || !egp) return ''; const v = Math.round(egp * FXR.usd).toLocaleString('en'); return LANG === 'en' ? 'USD ' + v + ' (approx.)' : v + ' دولار (تقريبي)'; };
 const usdEq = egp => { const t = usdTxt(egp); return t ? `<div class="muted" style="font-size:11px;font-weight:600">≈ ${t}</div>` : ''; };
 // Price in its own currency, plus the approximate equivalent in the client's currency (EGP).
@@ -599,7 +600,7 @@ function homeDestCard(en) {
   const i = destInfo(en), t = totalOf(en);
   return `<div class="card" style="border:1.5px solid #0B4F3F;background:#fff">
     <div class="drow">${flagImg(i.cc)}<div class="info"><div class="dname">تأشيرة ${esc(i.ar)}</div><div class="muted">${esc(en)}</div></div></div>${en === 'Serbia' ? '<div style="margin-top:8px"><span class="tag warn">لجنسيات محددة</span></div>' : ''}
-    <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? priceStr(en) : noPriceTxt()}</div>${t != null ? fx(priceStr(en)) : ''}<a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div>${t != null ? `<div class="muted" style="font-size:10.5px;font-weight:600;line-height:1.55;margin-top:4px">${LANG === 'en' ? 'Our service price: the invitation and the filing. The government fee is separate and paid to the authorities.' : 'سعر خدمتنا: الدعوة وتقديم الطلب. الرسم الحكومي منفصل ويُدفع للسلطات مباشرة.'}</div>` : ''}</div>`;
+    <div class="orow" style="margin-top:10px"><div class="${t != null ? 'price' : 'price-pending'}">${t != null ? priceStr(en) : noPriceTxt()}</div>${t != null ? fx(priceStr(en)) : ''}<a class="sbtn" href="#/apply/dest/${encodeURIComponent(en)}">قدم الآن</a></div>${t != null && en !== 'Serbia' && en !== 'Moldova' ? `<div class="muted" style="font-size:10.5px;font-weight:600;line-height:1.55;margin-top:4px">${LANG === 'en' ? 'Our service price: the invitation and the filing. The government fee is separate and paid to the authorities.' : 'سعر خدمتنا: الدعوة وتقديم الطلب. الرسم الحكومي منفصل ويُدفع للسلطات مباشرة.'}</div>` : ''}</div>`;
 }
 function vHome() {
   return `<style>.screen .card{padding:10px 12px;margin:8px 0}.squares{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.squares .sq{max-width:none;aspect-ratio:auto}.squares .sq{min-height:82px;padding:10px 6px}.hdr{padding:10px 12px}.screen a.card{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:5px;overflow:hidden;max-width:100%;box-sizing:border-box}.screen a.card *{max-width:100%;overflow-wrap:break-word}.screen a.card svg{width:40px;height:40px}.screen .cta,.screen .sbtn{margin:2px auto!important;position:static!important;transform:none!important;align-self:center}.screen a[href="#/exh"],.screen a[href="#/eu"],.screen a[href="#/albania"]{display:flex!important;flex-direction:column;align-items:center;text-align:center;overflow:hidden;height:auto!important;min-height:0!important}</style>${`<div class="hdr"><div class="toprow"><span class="icobtn" style="opacity:0"></span>
@@ -1649,6 +1650,7 @@ const DETAILS = {
  "Bhutan": {
   "time": "",
   "docs": [],
+  "note_en": "Official visa fee: USD 40 per person, non-refundable. The Sustainable Development Fee (SDF) is compulsory and separate and is paid by the traveller: USD 100 per person per night (valid until 31 August 2027), under the official terms. The price shown covers the visa fee and our service only.",
   "note": "رسوم التأشيرة الرسمية 40 دولارًا للشخص (غير قابلة للاسترداد). رسوم التنمية المستدامة (SDF) إلزامية ومنفصلة ويدفعها المسافر: 200 دولار للشخص في الليلة، وبخصم 50% للمدفوعين بالدولار الأمريكي تصبح 100 دولار للشخص في الليلة (ساري حتى 31 أغسطس 2027)، حسب الجهة الرسمية. السعر المعروض يشمل رسوم التأشيرة وخدمتنا فقط.",
   "src": "https://www.visit.doi.gov.bt/help/faq"
  },
@@ -1938,7 +1940,7 @@ function moldovaCard(p) {
 }
 function vDest(en) { if (en === 'Egypt') return vVisas();
   if (en === 'Moldova') {
-    return `${topbar(LANG === 'en' ? 'Moldova visa' : 'تأشيرة مولدوفا', LANG === 'en' ? 'Two ways to apply' : 'طريقتان للتقديم')}<div class="screen"><div class="note">${LANG === 'en' ? 'Choose the option that fits you. The price shown is the whole price; the government fee is separate where the authorities charge one.' : 'اختر الطريقة المناسبة لك. السعر المعروض هو السعر الكامل، والرسم الحكومي منفصل إن كانت السلطات تفرضه.'}</div>${moldovaCard(ALB.md130)}${moldovaCard(ALB.md400)}</div>${nav('visas')}`;
+    return `${topbar(LANG === 'en' ? 'Moldova visa' : 'تأشيرة مولدوفا', LANG === 'en' ? 'Two ways to apply' : 'طريقتان للتقديم')}<div class="screen"><div class="note">${LANG === 'en' ? 'Choose the option that fits you. The price shown is the whole price.' : 'اختر الطريقة المناسبة لك. السعر المعروض هو السعر الكامل.'}</div>${moldovaCard(ALB.md130)}${moldovaCard(ALB.md400)}</div>${nav('visas')}`;
   }
   if (en === 'Iraq') return vVisas();
   const ncat = natCat(en);
@@ -1978,10 +1980,10 @@ function vDest(en) { if (en === 'Egypt') return vVisas();
     ${tlist ? `<div class="card"><div class="sec-title" style="margin-top:0">${LANG === 'en' ? 'Visa duration' : 'مدة التأشيرة'}</div>${tlist.map(x => `<button type="button" data-tier="${x.k}" data-dest="${esc(en)}" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;margin:7px 0;border-radius:12px;border:2px solid ${selT && selT.k === x.k ? '#C9A961' : '#E3EFE8'};background:${selT && selT.k === x.k ? '#F6F0E1' : '#fff'};font:inherit;font-weight:700;color:#0A3D31;cursor:pointer"><span>${esc(tierName(x))}</span><span style="color:#0B4F3F">$${x.usd + MARGIN}</span></button>`).join('')}</div>` : ''}
     ${en === 'Bahrain' ? bahrainCard(1) : ''}
     ${DETAILS[en] && (DETAILS[en].cond_ar || DETAILS[en].cond_en) ? `<div class="note">${esc(stripUrl(LANG === 'en' ? (DETAILS[en].cond_en || DETAILS[en].cond_ar) : (DETAILS[en].cond_ar || DETAILS[en].cond_en)))}</div>` : ''}
-    ${DETAILS[en] && !dDocs.length && !['Bhutan','Mauritania','Ghana'].includes(en) ? '' : DETAILS[en] ? `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div>${dDocs.length ? `<ul class="list">${dDocs.map(x => `<li>${esc(stripUrl(x))}</li>`).join('')}</ul>` : ''}${['Bhutan','Mauritania','Ghana'].includes(en) ? `<div class="small">${esc(stripUrl(DETAILS[en].note))}</div>` : ''}</div>` : `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div><ul class="list"><li>صورة جواز السفر (صفحة البيانات)</li><li>صورة شخصية حديثة بخلفية بيضاء</li></ul><div class="small">قد تُطلب مستندات إضافية حسب الوجهة، وسنبلغك بها بعد مراجعة طلبك.</div></div>`}
+    ${DETAILS[en] && !dDocs.length && !['Bhutan','Mauritania','Ghana'].includes(en) ? '' : DETAILS[en] ? `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div>${dDocs.length ? `<ul class="list">${dDocs.map(x => `<li>${esc(stripUrl(x))}</li>`).join('')}</ul>` : ''}${['Bhutan','Mauritania','Ghana'].includes(en) ? `<div class="small">${esc(stripUrl((LANG === 'en' && DETAILS[en].note_en) ? DETAILS[en].note_en : DETAILS[en].note))}</div>` : ''}</div>` : `<div class="card"><div class="sec-title" style="margin-top:0">المستندات</div><ul class="list"><li>صورة جواز السفر (صفحة البيانات)</li><li>صورة شخصية حديثة بخلفية بيضاء</li></ul><div class="small">قد تُطلب مستندات إضافية حسب الوجهة، وسنبلغك بها بعد مراجعة طلبك.</div></div>`}
     ${['Singapore','Philippines','Thailand'].includes(en) ? `<div class="note">${en === 'Singapore' ? (LANG==='en'?'Filed through an authorised visa agent. Processing: 3-5 working days.':'يتم التقديم من خلال وكيل تأشيرات معتمد. المعالجة: 3-5 أيام عمل.') : en === 'Philippines' ? (LANG==='en'?'E-visa for Egyptian and Sudanese nationals through the Cairo mission, including permanent residents in Egypt. Other nationalities retain their current route. Single entry. Processing: 7-12 working days.':'تأشيرة إلكترونية للمصريين والسودانيين من خلال بعثة القاهرة، بما في ذلك المقيمون إقامة دائمة في مصر. باقي الجنسيات حسب مسارها الحالي. دخول واحد. المعالجة: 7-12 يوم عمل.') : (LANG==='en'?'Single-entry tourist e-visa, stay up to 60 days. Available through Cairo to Egyptian, Sudanese, Djibouti and Eritrean nationals, and other nationalities holding Egyptian residency. Proof of Egyptian residency is required for other nationalities.':'تأشيرة سياحية إلكترونية لدخول واحد وإقامة حتى 60 يومًا. متاحة من خلال القاهرة للمصريين والسودانيين وجيبوتي وإريتريا، وللجنسيات الأخرى الحاملة لإقامة مصرية. إثبات الإقامة المصرية مطلوب للجنسيات الأخرى.')}</div>` : ''}
     ${en === 'Turkey' && state.nat === 'مصري' ? albaniaCard(ALB.tr45) : ''}${en === 'Morocco' ? `<div class="note">${LANG === 'en' ? "The Morocco e-visa is open only to a fixed list of nationalities, and to residents holding a valid residence permit in the EU, USA, Canada, UK, Japan, Norway, New Zealand, UAE or Switzerland. An Egyptian resident in Egypt applies at the Moroccan embassy in Cairo. A trade-fair registration opens the event e-visa track (fee shown at payment)." : "التأشيرة الإلكترونية للمغرب متاحة لقائمة جنسيات محددة فقط، وللمقيمين إقامة سارية في الاتحاد الأوروبي أو أمريكا أو كندا أو بريطانيا أو اليابان أو النرويج أو نيوزيلندا أو الإمارات أو سويسرا. المصري المقيم في مصر يقدم من سفارة المغرب في القاهرة. تسجيلك في معرض تجاري يفتح لك مسار تأشيرة المعرض الإلكترونية (الرسوم تظهر عند الدفع)."}</div>` : ''}
-    ${d.stay ? `<div class="muted" style="font-size:11.5px;font-weight:600;margin:9px 2px 12px">${LANG === 'en' ? 'Stay: ' + esc(d.stay_en || d.stayEn || d.stay) : 'مدة الإقامة: ' + esc(d.stay)}</div>` : ''}
+    ${d.stay ? `<div class="stayline" style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin:12px 0 16px;padding:10px 14px;border-radius:12px;background:#F1F6F2;border:1px solid #DDE9E1;font-size:12.5px;font-weight:700;color:#0A3D31"><span>${LANG === 'en' ? 'Length of stay' : 'مدة الإقامة'}</span><span>${LANG === 'en' ? esc(d.stay_en || d.stayEn || d.stay) : esc(d.stay)}</span></div>` : ''}
     ${en === 'Serbia' ? `<div class="note">${LANG === 'en' ? 'Tourist visa only; work is not permitted. Approval or refusal is the embassy\'s decision alone, with no guarantee of a visa.' : 'تأشيرة سياحية فقط، والعمل غير مسموح بها. الموافقة أو الرفض قرار السفارة وحدها، ولا يوجد أي ضمان للحصول على التأشيرة.'}</div>` : ''}
     ${en === 'Bahrain' ? '' : `<a class="bigbtn" href="#/apply/dest/${encodeURIComponent(en)}"${ke ? ' onclick="return window.keConfirm()"' : ''}>${ke ? "قدم الآن (لأكثر من 60 يومًا فقط)" : 'قدم الآن'}</a>`}
   </div>${nav('visas')}`;
@@ -4355,7 +4357,7 @@ document.addEventListener('submit', async e => {
   document.addEventListener('hashchange', schedule);
   if (window.MutationObserver) __gmWatch(schedule);
   try {
-    fetch('fx.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (l) { if (l && l.rates && l.rates.EGP) return { usdEgp: l.rates.EGP, eurEgp: l.rates.EGP / l.rates.EUR, asOf: new Date().toISOString().slice(0, 10), source: 'open.er-api.com' }; return fetch('fx.json', { cache: 'no-store' }).then(function (r) { return r.json(); }); }).then(function (d) {
       if (d && d.usdEgp) { FX = { usdEgp: Number(d.usdEgp), asOf: d.asOf || FX.asOf, source: d.source || FX.source }; schedule(); }
     }).catch(function () {});
   } catch (e) { console.error('fx load', e); }
@@ -4490,7 +4492,7 @@ document.addEventListener('submit', async e => {
   document.addEventListener('hashchange', schedule);
   if (window.MutationObserver) __gmWatch(schedule);
   try {
-    fetch('fx.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (l) { if (l && l.rates && l.rates.EGP) return { usdEgp: l.rates.EGP, eurEgp: l.rates.EGP / l.rates.EUR, asOf: new Date().toISOString().slice(0, 10), source: 'open.er-api.com' }; return fetch('fx.json', { cache: 'no-store' }).then(function (r) { return r.json(); }); }).then(function (d) {
       if (d && d.usdEgp) {
         FX = { usdEgp: Number(d.usdEgp), eurEgp: Number(d.eurEgp || FX.eurEgp), asOf: d.asOf || FX.asOf, source: d.source || FX.source };
         var nt = document.querySelector('.egpnote');
@@ -5740,7 +5742,7 @@ h=R(h,'Required Embassy visa required','Embassy visa required');
 if(h.indexOf('#/apply/dest/Schengen')===-1){var link='<span class="apply-link" data-apply="#/apply/dest/Schengen" style="display:inline-block;cursor:pointer;margin-top:6px;padding:5px 10px;border:1.5px solid #0B4F3F;border-radius:9px;color:#0B4F3F;background:#F4FAF6;font-size:11px;font-weight:800;text-decoration:none" >\u2192 '+(LANG==='en'?'Apply for the visa here':'قدم لطلب التأشيرة من هنا')+'</a>';var pt=LANG==='en'?'EGP 3,500 to 5,000':'من 3,500 إلى 5,000 جنيه';var pi=h.indexOf(pt);if(pi>-1){var pe=h.indexOf('</div>',pi);if(pe>-1)h=h.slice(0,pe+6)+link+h.slice(pe+6);}}
 }catch(e){}return h;};
 var _va=vApply;vApply=function(kind,en){var h=_va.apply(this,arguments);try{if(typeof h!=='string')return h;
-if(en==='Brazil'){h=R(h,'السعر: 3,000 جنيه','السعر: 3,000 جنيه + نحو 80 دولارًا رسم سفارة منفصل');h=R(h,'Price: EGP 3,000','Price: EGP 3,000 + about USD 80 separate embassy fee');}
+if(en==='Brazil'){h=R(h,'السعر: 3,000 جنيه','السعر: 3,000 جنيه + نحو 80 دولارًا رسم سفارة منفصل');h=R(h,'Price: EGP 3,000','Price: EGP 3,000 + about USD 80 separate embassy fee');h=R(h,'Price: 3,000 EGP','Price: 3,000 EGP + about USD 80 separate embassy fee');}
 if(en==='Schengen'){h=R(h,'تُطلب من السفارة — السعر يُؤكَّد قبل الدفع','حجز موعد سفارة — السعر: 3,500–5,000 جنيه');h=R(h,'Embassy visa \u2014 price confirmed before payment','Embassy appointment booking \u2014 Price: EGP 3,500\u20135,000');}
 }catch(e){}return h;};
 var _al=applyLang;applyLang=function(){var r=_al.apply(this,arguments);try{

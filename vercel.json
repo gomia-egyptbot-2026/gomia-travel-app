@@ -88,8 +88,8 @@
     },
     {
       "source": "/ar",
-      "destination": "/ar/albania-visa",
-      "statusCode": 301
+      "destination": "/?lang=ar",
+      "statusCode": 302
     },
     {
       "source": "/tr/albania-visa",
@@ -302,6 +302,22 @@
     {
       "source": "/en/",
       "destination": "/en.html"
+    },
+    {
+      "source": "/fr",
+      "destination": "/fr.html"
+    },
+    {
+      "source": "/fr/",
+      "destination": "/fr.html"
+    },
+    {
+      "source": "/pt",
+      "destination": "/pt.html"
+    },
+    {
+      "source": "/pt/",
+      "destination": "/pt.html"
     }
   ],
   "headers": [
