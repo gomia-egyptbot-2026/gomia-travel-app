@@ -2407,7 +2407,7 @@ function vHotels() {   const en = LANG === 'en';   const wa = 'https://wa.me/' +
 
 /* ----- about ----- */
 function vAbout() {
-  return `${topbar('تفاصيل عننا', 'جوميا ترافيل', { back: false })}<style>.about-screen{font-size:12.5px;line-height:1.65}.about-screen .card{padding:12px 14px;text-align:left}.about-screen .list{margin:6px 0 0;padding:0;list-style:none}.about-screen .list li{padding:5px 0;border-bottom:1px solid #E3EFE8;overflow-wrap:anywhere;text-align:left}.about-screen .list li:last-child{border-bottom:0}</style><div class="screen about-screen">
+  return `${topbar('تفاصيل عننا', 'About us', { back: false })}<style>.about-screen{font-size:12.5px;line-height:1.65}.about-screen .card{padding:12px 14px;text-align:left}.about-screen .list{margin:6px 0 0;padding:0;list-style:none}.about-screen .list li{padding:5px 0;border-bottom:1px solid #E3EFE8;overflow-wrap:anywhere;text-align:left}.about-screen .list li:last-child{border-bottom:0}</style><div class="screen about-screen">
     <div class="card"><b>نبذة عن الشركة</b><ul class="list" style="margin-top:6px">
       <li>جوميا ترافيل تأسست عام 2021 (مسجلة رسميًا في أغسطس 2021)</li>
       <li>المقر الرئيسي: تيرانا، ألبانيا - Rruga e Barrikadave, Nr.2/3-N2</li>
@@ -5377,7 +5377,7 @@ var order=['Schengen','Montenegro','Brazil','Egypt'];rows(req).sort(function(x,y
 var applyLink=function(r,en){if(r.querySelector('a[href^="#/apply/"]'))return;var src=screen.querySelector('.items a[href^="#/apply/dest/"]');if(!src)return;var a=src.cloneNode(true);a.href='#/apply/dest/'+encodeURIComponent(en);r.appendChild(a);};
 var priceDiv=function(r,txt){var info=r.querySelector('.info');if(!info||info.textContent.indexOf(txt)>-1)return;var d=doc.createElement('div');d.style.cssText='font-size:11.5px;font-weight:800;color:#0B4F3F;margin-top:2px';d.textContent=txt;info.appendChild(d);};
 rows(evisa).concat(rows(req)).forEach(function(r){var en=rowEn(r);
-if(en===SA){priceDiv(r,saPrice());applyLink(r,SA);var notes=r.querySelectorAll('div');notes.forEach(function(n){if(n.children.length===0&&n.textContent.length>40)n.textContent=LANG==='en'?'Documents: passport photo, personal photo and travel date only.':'المستندات: صورة الجواز والصورة الشخصية وموعد السفر فقط.';});}
+if(en===SA){priceDiv(r,saPrice());applyLink(r,SA);var notes=r.querySelectorAll('div');notes.forEach(function(n){if(n.children.length===0&&n.textContent.length>40)n.textContent=LANG==='en'?'Documents: passport photo, personal photo and travel month only.':'المستندات: صورة الجواز والصورة الشخصية وشهر السفر فقط.';});}
 if(en==='Brazil'){var t=LANG==='en'?'Embassy visa required':'مطلوب تأشيرة من السفارة';r.querySelectorAll('div').forEach(function(n){if(n.children.length===0){n.textContent=n.textContent.split('تتطلب تأشيرة').join('مطلوب تأشيرة من السفارة').replace('تأشيرة من السفارة','مطلوب تأشيرة من السفارة').replace('Visa from the embassy','Embassy visa required');}});if(r.textContent.indexOf(t)===-1){var d=doc.createElement('div');d.style.cssText='flex:1 0 100%;font-size:11px;font-weight:700;color:#0B4F3F;margin-top:3px';d.textContent=t;r.appendChild(d);}applyLink(r,'Brazil');}
 if(en==='Montenegro'){priceDiv(r,LANG==='en'?'EUR 300':'300 يورو');applyLink(r,'Montenegro');}});
 var titles=[].slice.call(screen.querySelectorAll(':scope > .sec-title'));
@@ -6264,7 +6264,7 @@ start();setInterval(ensureCanada,500);window.addEventListener('hashchange',funct
       var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); var n;
       while(n=w.nextNode()){
         var v=n.nodeValue; if(!v) continue; var o=v;
-        v=v.replace(/NIPTM12030013O/g,'NIPT M12030013O').replace(/\(NUIS\)M12030013O/g,'(NUIS) M12030013O');
+        v=v.replace(/NUISM12030013O/g,'NUIS M12030013O').replace(/NIPTM12030013O/g,'NUIS M12030013O').replace(/\(NUIS\)M12030013O/g,'(NUIS) M12030013O');
         if(en){
           v=v.replace(/هل معك Bank statement حديث؟/g,'Do you have a recent bank statement?')
              .replace(/هل معك كشف حساب حديث؟/g,'Do you have a recent bank statement?')
