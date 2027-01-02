@@ -6465,6 +6465,7 @@ function f(){try{
 __gmWatch(f); f();
 }catch(e){}})();
 
+
 /* 2027-01-02: the picked nationality, the heading and the list must always name the same country.
    The apply form saves 'بنغلاديشي' while the lists are keyed 'بنغلاديش', and a render can leave the
    heading on the previous nationality, so this pass re-renders whenever the pressed chip and the
@@ -6472,6 +6473,12 @@ __gmWatch(f); f();
 ;(function(){try{
 var last=0, hits=0;
 function norm(n){ return n === 'بنغلاديشي' ? 'بنغلاديش' : n; }
+try{
+  if (typeof state !== 'undefined' && state.nat && norm(state.nat) !== state.nat) {
+    state.nat = norm(state.nat);
+    try { ls.set('gm_nat', state.nat); } catch(e){}
+  }
+}catch(e){}
 function fix(){
   try{
     if (typeof state === 'undefined' || typeof route !== 'function') return;
