@@ -1,0 +1,50 @@
+name: Site fixes 2027-01-02 c
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/site-fixes-20270102c.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply
+        run: |
+          cat > fix3.py <<'PEOF'
+          #!/usr/bin/env python3
+          import re, sys
+          s=open('app.js',encoding='utf-8').read(); orig=s
+          errors=[]
+          # 1) print the rate with two decimals wherever the note prints it
+          n1=s.count('+ FX.usdEgp +'); n2=s.count('+ FX.eurEgp +')
+          s=s.replace('+ FX.usdEgp +','+ Number(FX.usdEgp).toFixed(2) +')
+          s=s.replace('+ FX.eurEgp +','+ Number(FX.eurEgp).toFixed(2) +')
+          print('note print sites usd/eur:',n1,n2)
+          if n1!=4 or n2!=2: errors.append('note anchors %d %d'%(n1,n2))
+          # 2) round the live rate at the source so every derived figure is clean
+          s=s.replace("usdEgp: j.rates.EGP, eurEgp: j.rates.EGP / j.rates.EUR,",
+                      "usdEgp: Math.round(j.rates.EGP * 100) / 100, eurEgp: Math.round((j.rates.EGP / j.rates.EUR) * 100) / 100,")
+          c=s.count('Math.round(j.rates.EGP * 100) / 100')
+          print('source rounding sites:',c)
+          if c<2: errors.append('source rounding sites %d'%c)
+          if s!=orig:
+              open('app.js','w',encoding='utf-8').write(s)
+              print('app.js updated')
+          else:
+              print('no change')
+          if errors:
+              print('ERRORS',errors); sys.exit(1)
+          print('OK')
+
+          PEOF
+          python3 fix3.py
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'no changes'; exit 0; fi
+          git commit -m 'Print the exchange rate with two decimals everywhere'
+          git push
